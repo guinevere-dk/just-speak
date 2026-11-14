@@ -1,0 +1,47 @@
+[
+  {
+    "attempt": "local87-r6",
+    "implementationSha": "ff2f1e317b29fa2c1267fc86ef500cd336de3ed7",
+    "GradleCalls": 1,
+    "gradleResultLines": [
+      "BUILD FAILED in 1m 59s",
+      "64 actionable tasks: 36 executed, 28 up-to-date"
+    ],
+    "gradleLogSha256": "340c0a68db65e7beb28c50bd67fed19a9c690096fbdbfba47f7a7caf9e589c45",
+    "wrapperExitCode": 1,
+    "wrapperStatus": "WRAPPER_FAILED",
+    "stoppedChildProcesses": 0,
+    "privateInputsUnchanged": true,
+    "supervisorSeconds": 156.666
+  },
+  {
+    "attempt": "local87-r7",
+    "implementationSha": "ab25db923fccadeb2b5e2c08387c0d61e065d3fa",
+    "GradleCalls": 1,
+    "gradleResultLines": [
+      "BUILD FAILED in 4m 53s",
+      "213 actionable tasks: 152 executed, 61 up-to-date"
+    ],
+    "gradleLogSha256": "527ed3cacc7ab48fee27826dc9713f5bdb3c5e7ae9fe3080cd4275d175c904e2",
+    "wrapperExitCode": 1,
+    "wrapperStatus": "WRAPPER_FAILED",
+    "stoppedChildProcesses": 0,
+    "privateInputsUnchanged": true,
+    "supervisorSeconds": 332.606
+  },
+  {
+    "attempt": "local87-r8",
+    "implementationSha": "c154095f08244b4a859c42ba6e177a4fbcc8ba03",
+    "GradleCalls": 1,
+    "gradleResultLines": [
+      "BUILD SUCCESSFUL in 1m 51s",
+      "282 actionable tasks: 77 executed, 205 up-to-date"
+    ],
+    "gradleLogSha256": "23581394f3f586f9fd86b3a3c798471bb4bc153c95e0860d20f170e524bf9b88",
+    "wrapperExitCode": 1,
+    "wrapperStatus": "WRAPPER_FAILED",
+    "stoppedChildProcesses": 0,
+    "privateInputsUnchanged": true,
+    "supervisorSeconds": 158.155
+  }
+]

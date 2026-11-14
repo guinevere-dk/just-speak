@@ -1,0 +1,155 @@
+[
+  {
+    "file": "aab-verification.json",
+    "bytes": 2942,
+    "sha256": "9176194bff8d5637b4563c8912f47df1558c940a13808087068126ab001af87c"
+  },
+  {
+    "file": "actual-execution-summary.json",
+    "bytes": 1534,
+    "sha256": "f92280ebd602ca8dd80c314d6b3486e6358711f3b4b0b5c73a2507e4ac1087be"
+  },
+  {
+    "file": "artifact-identity.json",
+    "sourceRelativePath": "artifacts/release004-v88-signed-20261114/artifact.json",
+    "bytes": 478,
+    "sha256": "ac42a1b250b6509de06ce7097851cc110d5a7ac4effcefbaa8033308318e3e0f"
+  },
+  {
+    "file": "generated-build-config.json",
+    "bytes": 682,
+    "sha256": "36b4b1fd2463849e9b5daa69f4f30ca9735568f0cabf4a144da4eabcb17d2c3b"
+  },
+  {
+    "file": "input-after-r6-before-r7.json",
+    "bytes": 577,
+    "sha256": "47ce48297044ab01ecad00a933409891450ddd1d084d2d675f9930df39e9ecca"
+  },
+  {
+    "file": "input-after-r8.json",
+    "sourceRelativePath": "artifacts/launch-recovery03-local87-20261114/input-after-r8.json",
+    "bytes": 1311,
+    "sha256": "985fd1abf29a3ea5e215a39c92db3306b6ee6c0b50d18b9f20f4529427b70761"
+  },
+  {
+    "file": "maven-delta-manifest.json",
+    "sourceRelativePath": "control/local87-public-r6/public-repository-manifest.json",
+    "bytes": 5969,
+    "sha256": "99e45213b7a3e2b6fdffe1f4d08c4de1a0a04b1f079c94a9b710baec2b6052cf"
+  },
+  {
+    "file": "maven-delta-preparation.json",
+    "sourceRelativePath": "control/local87-public-r6/preparation.json",
+    "bytes": 531,
+    "sha256": "1c05d2c96330244ef5634a72cebdd09f39692f625cc3066066ed29752abc25c2"
+  },
+  {
+    "file": "maven-official-artifacts.jsonl",
+    "sourceRelativePath": "control/local87-public-r6/official-proof/artifact-observations.jsonl",
+    "bytes": 6006,
+    "sha256": "30e4428c069d4540297c0427a3136e400001caf22b804e1caea8eb6378c6b5dd"
+  },
+  {
+    "file": "npm-download-receipt.json",
+    "bytes": 681,
+    "sha256": "5d382add01a9920ac90632091ef1a1589e644b59655d6f200f74cc9507cc5b2d"
+  },
+  {
+    "file": "npm-manifest.json",
+    "sourceRelativePath": "control/local87-npm-r7/public-repository-manifest.json",
+    "bytes": 113283,
+    "sha256": "d8e1d28a5ce3d4e91b0087865881cee3c9e746aa696dec3ae6649f2f4fe126eb"
+  },
+  {
+    "file": "npm-provenance.json",
+    "sourceRelativePath": "control/local87-npm-r7/npm-provenance.json",
+    "bytes": 104305,
+    "sha256": "01c3b4bd955c6cb28fa2c83abdedbf785e4b6f757f6284f913900f9e844e67ac"
+  },
+  {
+    "file": "r6-attempt.json",
+    "sourceRelativePath": "control/local87-r6/signed-build-attempt.json",
+    "bytes": 471,
+    "sha256": "bb5bbe03bbadc7846ab6177e1964a625b76e58a250362089efd6e2af7978fb13"
+  },
+  {
+    "file": "r6-contract.json",
+    "sourceRelativePath": "control/local87-r6/launch-contract.json",
+    "bytes": 2732,
+    "sha256": "6fe063ef7a2a2dac2e8cd39e392ca827baa7d671348ad113cba7e45f3a144129"
+  },
+  {
+    "file": "r6-launch-receipt.json",
+    "sourceRelativePath": "control/local87-r6/local87-launch-receipt.json",
+    "bytes": 3275,
+    "sha256": "a0c4b15dc6eec15fa5ae740f6ffe57ea23a8dfd355e9c89b79e412a97f989e4c"
+  },
+  {
+    "file": "r7-attempt.json",
+    "bytes": 667,
+    "sha256": "9e4eba0b77beb812d3d47d5360e9dbe94d56578f04b613289a0a44fbd4e5144b"
+  },
+  {
+    "file": "r7-contract.json",
+    "sourceRelativePath": "control/local87-r7/launch-contract.json",
+    "bytes": 3085,
+    "sha256": "d5bfe793b6ebeb525eb71bf51fa688f31bf3792dacc22773b5c509732d278ebb"
+  },
+  {
+    "file": "r7-launch-receipt.json",
+    "bytes": 3990,
+    "sha256": "80db6c851eff878adc79f14c8938b2b9ec7821ec35dfb37045b298c13d777c3a"
+  },
+  {
+    "file": "r7-preparation.json",
+    "sourceRelativePath": "control/local87-r7/preparation.json",
+    "bytes": 377,
+    "sha256": "eaad9ca22f0c844e6a513014756a7472647616fa1dc329d7233b15cda9742f86"
+  },
+  {
+    "file": "r8-attempt.json",
+    "bytes": 667,
+    "sha256": "2ea85f82954e39d5fae960b67bf7957883270d16299b1ade7a470281b07eac82"
+  },
+  {
+    "file": "r8-contract.json",
+    "bytes": 3596,
+    "sha256": "8b3f7bf5826433a6bba788143ee980888e788e92f15fabde1f8b5437dfbfbb59"
+  },
+  {
+    "file": "r8-launch-receipt.json",
+    "bytes": 4282,
+    "sha256": "f4975330a1bd764032928b38a8680e884a761928c96aa0a2ce17151e8668cdfc"
+  },
+  {
+    "file": "r8-official-artifacts.jsonl",
+    "bytes": 943,
+    "sha256": "154377681bfd67e7cc9571986035c9373a3835ca569ba8df1294aff922b65e5c"
+  },
+  {
+    "file": "r8-preparation.json",
+    "bytes": 377,
+    "sha256": "c7750a4b175ed835310ea6829806b61cd086218ee8d6cb8602a14aac47f6be45"
+  },
+  {
+    "file": "r8-public-manifest.json",
+    "bytes": 1242,
+    "sha256": "7009288e103889fba5bf7346fe55d636e0f4fb7a10cac870bc0b034c918ab7f4"
+  },
+  {
+    "file": "r8-public-preparation.json",
+    "bytes": 523,
+    "sha256": "773fd8bcf7fbff93ab2757bee292b47ecacd552a947b5e665eb1555bff43971e"
+  },
+  {
+    "file": "verification-metadata-final.xml",
+    "bytes": 352822,
+    "sha256": "f1567ebd19c06a5bbe13ff065b5e24ef00460aef7343a0cdf5ee89f4c2cc22c3"
+  },
+  {
+    "file": "verification-metadata-r7.xml",
+    "sourceRelativePath": "control/local87-npm-r7/verification-metadata.xml",
+    "bytes": 352653,
+    "sha256": "1eeb08de48a9a653a1e98c71c6b284a7b93ad01f8eb6859c66946d39d2d5e124"
+  }
+]

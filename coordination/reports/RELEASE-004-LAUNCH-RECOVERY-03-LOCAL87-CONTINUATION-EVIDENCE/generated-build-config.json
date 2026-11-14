@@ -1,0 +1,18 @@
+{
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "generatedSourceSha256": "2adf991f0c548f5d416ff7e1d3c2556b2ed5bb4b082ca05fb85e10238a0bb13e",
+  "booleanFields": {
+    "DEBUG": false,
+    "IS_EDGE_TO_EDGE_ENABLED": true,
+    "IS_HERMES_ENABLED": true,
+    "IS_NEW_ARCHITECTURE_ENABLED": true,
+    "VERORY_ACCOUNT_AI_VERIFICATION": true,
+    "VERORY_ACCOUNT_BILLING": true,
+    "VERORY_ACCOUNT_VERIFICATION_CLIENT": true,
+    "VERORY_INTERNAL_PLAY_ACCOUNT_CANARY": true,
+    "VERORY_LOCAL_FAST_DEV": false,
+    "VERORY_OFFLINE_LEARNING_METADATA": false,
+    "VERORY_TRANSFER_WORKSPACE": true
+  },
+  "scope": "Generated build input; not a device runtime behavior test."
+}

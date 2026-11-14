@@ -1,0 +1,25 @@
+{
+  "status": "PUBLIC_ORIGINAL_INPUTS_PRESERVED",
+  "checkedUtc": "2026-11-14T13:33:59.090406+00:00",
+  "afterAttempt": "local87-r6",
+  "r7Started": false,
+  "groups": [
+    {
+      "group": "files",
+      "expectedFiles": 389,
+      "matchedFiles": 389,
+      "actualBytesHashed": 5326842,
+      "issues": []
+    },
+    {
+      "group": "nodeFiles",
+      "expectedFiles": 28968,
+      "matchedFiles": 28968,
+      "actualBytesHashed": 489671210,
+      "issues": []
+    }
+  ],
+  "elapsedSeconds": 502.938,
+  "privateInputsRead": 0,
+  "GradleCalls": 0
+}

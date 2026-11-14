@@ -1,0 +1,627 @@
+{
+  "status": "SEVEN_ARCHIVES_SRI_VERIFIED_ONE_REQUIRES_FRESH_ORIGINAL",
+  "lockSha256": "d9a7cb89994d393af1c22658a085881f1473d3aa5c35416b1813799d106fb9ce",
+  "currentPolicySha256": "08c68dbaacd5e203003c397e0e9a6cf4bf9c2d513c72480e44086076596b0c3e",
+  "reportFinding": "All eight R6 table rows report missing checksums, not a checksum mismatch.",
+  "packages": [
+    {
+      "packagePath": "node_modules/expo-asset",
+      "packageName": "expo-asset",
+      "version": "57.0.17",
+      "officialResolvedUrl": "https://registry.npmjs.org/expo-asset/-/expo-asset-57.0.17.tgz",
+      "lockIntegrity": "sha512-qSdWZBSfEg06o3GJMwcj36tw0vXkB6eYjqkQistWmyJkHxhUOKnsKJnev6OraXxLdoI+KOd1+qgp/ENx8gcqYA==",
+      "userCacheObservation": {
+        "alias": "USER_NPM_CACHE",
+        "relativePath": "_cacache/content-v2/sha512/a9/27/5664149f120d3aa37189330723dfab70d2f5e407a7988ea9108acb569b22641f185438a9ec2899debfa3ab697c4b76823e28e775faa829fc4371f2072a60",
+        "exists": true,
+        "bytes": 92419,
+        "sha256": "4d8d4738a05404975464b04865f4a21a3f72bc55392a47436abdfdf56b81f33e",
+        "actualSha512": "916c2919d5e235c5082bd82e00a32f93fa7a44473ba6959a4f2712331d5a76da93550d588edf59f06b4445ebe37250ceae549cd6b789ad787a910738e6883ce2",
+        "sriMatchesFrozenLock": false
+      },
+      "selectedArchive": {
+        "alias": "CANONICAL_EVIDENCE",
+        "relativePath": "artifacts/launch-recovery02-rework-20261113/native-archives/expo-asset-57.0.17.tgz"
+      },
+      "selectedArchiveBytes": 92419,
+      "selectedArchiveSha256": "5c07c71dc5736367513fb921da9ccc4c921432218706b37b8628c463124c4878",
+      "selectedArchiveSriMatchesLock": true,
+      "localMavenFileCount": 25,
+      "verificationArtifactCount": 4,
+      "localMavenTarMemberMismatches": [],
+      "frozenNodeManifestMismatches": [],
+      "verificationArtifacts": [
+        {
+          "key": [
+            "expo.modules.asset",
+            "expo.modules.asset",
+            "57.0.17",
+            "expo.modules.asset-57.0.17-sources.jar"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-asset/local-maven-repo/expo/modules/asset/expo.modules.asset/57.0.17/expo.modules.asset-57.0.17-sources.jar",
+          "bytes": 4369,
+          "sha256": "3e0978bd705ddf8bbe335aa372165f5bc4fdb569d98214fa9e8f68d9657f083e",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "expo.modules.asset",
+            "expo.modules.asset",
+            "57.0.17",
+            "expo.modules.asset-57.0.17.aar"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-asset/local-maven-repo/expo/modules/asset/expo.modules.asset/57.0.17/expo.modules.asset-57.0.17.aar",
+          "bytes": 29619,
+          "sha256": "1e71ea20d2ce42ff6ab775611fd7a0bd7f6dbb02af4e8b16c31e3ea1251d3c21",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "expo.modules.asset",
+            "expo.modules.asset",
+            "57.0.17",
+            "expo.modules.asset-57.0.17.module"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-asset/local-maven-repo/expo/modules/asset/expo.modules.asset/57.0.17/expo.modules.asset-57.0.17.module",
+          "bytes": 3537,
+          "sha256": "b04c9907b646bfd1a46f1a482a29ca5c8f4086e526323b4ea984ef28e8b757fd",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "expo.modules.asset",
+            "expo.modules.asset",
+            "57.0.17",
+            "expo.modules.asset-57.0.17.pom"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-asset/local-maven-repo/expo/modules/asset/expo.modules.asset/57.0.17/expo.modules.asset-57.0.17.pom",
+          "bytes": 2546,
+          "sha256": "cd21cbbec3281eb6679c61b9b97f5bc310ac1e366569c35a689aec3ec3269496",
+          "existingPin": false
+        }
+      ]
+    },
+    {
+      "packagePath": "node_modules/expo-audio",
+      "packageName": "expo-audio",
+      "version": "57.0.5",
+      "officialResolvedUrl": "https://registry.npmjs.org/expo-audio/-/expo-audio-57.0.5.tgz",
+      "lockIntegrity": "sha512-39fX5JC5zDvELB4/eDJPj2XAYRN0W9+K2DfDWm5N3aC5WZ7HRrhupWtT6hbH09NlfYpsRSqYOwEZnocFM42ynQ==",
+      "userCacheObservation": {
+        "alias": "USER_NPM_CACHE",
+        "relativePath": "_cacache/content-v2/sha512/df/d7/d7e490b9cc3bc42c1e3f78324f8f65c06113745bdf8ad837c35a6e4ddda0b9599ec746b86ea56b53ea16c7d3d3657d8a6c452a983b01199e8705338db29d",
+        "exists": true,
+        "bytes": 688132,
+        "sha256": "c7b44f116b2cd0877377cad65d950f047606b06bdeb37fb27a6054fd841b9543",
+        "actualSha512": "8a4d8948a465bd4c2d4a4cadbe664373babfe760da38272d79817462d3f05e4ea471895224cbff6ce8926d9a996c4396c56f832c8eb5e0243ebe534bdac77a19",
+        "sriMatchesFrozenLock": false
+      },
+      "selectedArchive": {
+        "alias": "CANONICAL_EVIDENCE",
+        "relativePath": "artifacts/launch-recovery02-rework-20261113/native-archives/expo-audio-57.0.5.tgz"
+      },
+      "selectedArchiveBytes": 688132,
+      "selectedArchiveSha256": "5b26f87d644dfe05c7259d66078de98de7c9658c1e8a2041d2fe1fd51cf2f9b8",
+      "selectedArchiveSriMatchesLock": true,
+      "localMavenFileCount": 25,
+      "verificationArtifactCount": 4,
+      "localMavenTarMemberMismatches": [],
+      "frozenNodeManifestMismatches": [],
+      "verificationArtifacts": [
+        {
+          "key": [
+            "expo.modules.audio",
+            "expo.modules.audio",
+            "57.0.5",
+            "expo.modules.audio-57.0.5-sources.jar"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-audio/local-maven-repo/expo/modules/audio/expo.modules.audio/57.0.5/expo.modules.audio-57.0.5-sources.jar",
+          "bytes": 37275,
+          "sha256": "7fd4e8f5d3f06fb442c2837c192b68d91237d6bd105740580f15aad1d5702e7f",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "expo.modules.audio",
+            "expo.modules.audio",
+            "57.0.5",
+            "expo.modules.audio-57.0.5.aar"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-audio/local-maven-repo/expo/modules/audio/expo.modules.audio/57.0.5/expo.modules.audio-57.0.5.aar",
+          "bytes": 482660,
+          "sha256": "fc899874ee28bdab4db26511b6dc46ac64909e1feb5dfe133dedf5abda547b96",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "expo.modules.audio",
+            "expo.modules.audio",
+            "57.0.5",
+            "expo.modules.audio-57.0.5.module"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-audio/local-maven-repo/expo/modules/audio/expo.modules.audio/57.0.5/expo.modules.audio-57.0.5.module",
+          "bytes": 4946,
+          "sha256": "84a6cf4d0bcd97d9bf4b6354c30307044dc59b49fc0834f133e312bcc8a68b21",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "expo.modules.audio",
+            "expo.modules.audio",
+            "57.0.5",
+            "expo.modules.audio-57.0.5.pom"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-audio/local-maven-repo/expo/modules/audio/expo.modules.audio/57.0.5/expo.modules.audio-57.0.5.pom",
+          "bytes": 4065,
+          "sha256": "07a1ed94d880e8696a6267e4cd4b805c326ca9a5c137b7152ebfc6c616c6c49c",
+          "existingPin": false
+        }
+      ]
+    },
+    {
+      "packagePath": "node_modules/expo-file-system",
+      "packageName": "expo-file-system",
+      "version": "57.0.7",
+      "officialResolvedUrl": "https://registry.npmjs.org/expo-file-system/-/expo-file-system-57.0.7.tgz",
+      "lockIntegrity": "sha512-1vkZRadOsIputFDBcclqBa1pO3iXOO6iIsdqJipQWw4V5TSnWgmRTuOF7ro8IzrVue+PHbum++KCG3Tawem4cg==",
+      "userCacheObservation": {
+        "alias": "USER_NPM_CACHE",
+        "relativePath": "_cacache/content-v2/sha512/d6/f9/1945a74eb08a6eb450c171c96a05ad693b789738eea222c76a262a505b0e15e534a75a09914ee385eeba3c233ad5b9ef8f1dbba6fbe2821b74dac1e9b872",
+        "exists": true,
+        "bytes": 7235570,
+        "sha256": "793d8ecba0a0dcf009b4a12acc9124bd23366f71a82d236e5f856e8368ce780e",
+        "actualSha512": "4fe8a2acbaa3c450e54a757c7e62249304cf38bb130bfad210049db716660c30b5d9263ffaa0b68e3d06e2778b0d10572c5706621c726065ef1841cb3d2576be",
+        "sriMatchesFrozenLock": false
+      },
+      "selectedArchive": {
+        "alias": "CANONICAL_EVIDENCE",
+        "relativePath": "artifacts/launch-recovery02-rework-20261113/native-archives/expo-file-system-57.0.7.tgz"
+      },
+      "selectedArchiveBytes": 7235570,
+      "selectedArchiveSha256": "6e6c41298ef68fff2e894ca85517d8c494c40b16e5032501575769717b0a29a9",
+      "selectedArchiveSriMatchesLock": true,
+      "localMavenFileCount": 25,
+      "verificationArtifactCount": 4,
+      "localMavenTarMemberMismatches": [],
+      "frozenNodeManifestMismatches": [],
+      "verificationArtifacts": [
+        {
+          "key": [
+            "host.exp.exponent",
+            "expo.modules.filesystem",
+            "57.0.7",
+            "expo.modules.filesystem-57.0.7-sources.jar"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-file-system/local-maven-repo/host/exp/exponent/expo.modules.filesystem/57.0.7/expo.modules.filesystem-57.0.7-sources.jar",
+          "bytes": 51453,
+          "sha256": "198d441c46eefe2bcf7a848a0a2526d708f4aedf7df793afd661220a58f0ac80",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "host.exp.exponent",
+            "expo.modules.filesystem",
+            "57.0.7",
+            "expo.modules.filesystem-57.0.7.aar"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-file-system/local-maven-repo/host/exp/exponent/expo.modules.filesystem/57.0.7/expo.modules.filesystem-57.0.7.aar",
+          "bytes": 693468,
+          "sha256": "3e2b67c2e0b15fd89354be1f282473e954058d89970ea7e91ec0aebb42fd5833",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "host.exp.exponent",
+            "expo.modules.filesystem",
+            "57.0.7",
+            "expo.modules.filesystem-57.0.7.module"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-file-system/local-maven-repo/host/exp/exponent/expo.modules.filesystem/57.0.7/expo.modules.filesystem-57.0.7.module",
+          "bytes": 5384,
+          "sha256": "47c92e67b37e17c9e5e7d076f265f34d07cb95b07b6b5d4753be9b0448b270d7",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "host.exp.exponent",
+            "expo.modules.filesystem",
+            "57.0.7",
+            "expo.modules.filesystem-57.0.7.pom"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-file-system/local-maven-repo/host/exp/exponent/expo.modules.filesystem/57.0.7/expo.modules.filesystem-57.0.7.pom",
+          "bytes": 3456,
+          "sha256": "0a6449854b323883d5da16582a5b2bee88c74a1f4ce38e68d8215071494db7a3",
+          "existingPin": false
+        }
+      ]
+    },
+    {
+      "packagePath": "node_modules/expo-font",
+      "packageName": "expo-font",
+      "version": "57.0.4",
+      "officialResolvedUrl": "https://registry.npmjs.org/expo-font/-/expo-font-57.0.4.tgz",
+      "lockIntegrity": "sha512-7WOMC2oA6xCfOm8bbofqWn2bIqyWFm7YLEnpc/gA1MJH0Ll0TfT/3+CqRkoW2eNRWMS8sxrz5WukUmSvmNquHA==",
+      "userCacheObservation": {
+        "alias": "USER_NPM_CACHE",
+        "relativePath": "_cacache/content-v2/sha512/ed/63/8c0b6a00eb109f3a6f1b6e87ea5a7d9b22ac96166ed82c49e973f800d4c247d0b9744df4ffdfe0aa464a16d9e35158c4bcb31af3e56ba45264af98daae1c",
+        "exists": true,
+        "bytes": 1805397,
+        "sha256": "4705fc1cc33607df660c5a48548fad5fbd3e9b7c954c230f83c6d0baa48fddcd",
+        "actualSha512": "9bcc1210fef71049db53be981516894041e647adbfaa1b0ac75e22ddf896cd0b7a235f0953f723785150fa2f3ef590d6d415c29f9af8671f028f75b3b9405b31",
+        "sriMatchesFrozenLock": false
+      },
+      "selectedArchive": {
+        "alias": "CANONICAL_EVIDENCE",
+        "relativePath": "artifacts/launch-recovery02-rework-20261113/native-archives/expo-font-57.0.4.tgz"
+      },
+      "selectedArchiveBytes": 1805397,
+      "selectedArchiveSha256": "a0c31613129a759ed77313e1fb28bf3645a550e4752042693c6729c39737e00e",
+      "selectedArchiveSriMatchesLock": true,
+      "localMavenFileCount": 25,
+      "verificationArtifactCount": 4,
+      "localMavenTarMemberMismatches": [],
+      "frozenNodeManifestMismatches": [],
+      "verificationArtifacts": [
+        {
+          "key": [
+            "host.exp.exponent",
+            "expo.modules.font",
+            "57.0.4",
+            "expo.modules.font-57.0.4-sources.jar"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-font/local-maven-repo/host/exp/exponent/expo.modules.font/57.0.4/expo.modules.font-57.0.4-sources.jar",
+          "bytes": 4135,
+          "sha256": "87a25fe7ac775341198279e739706b7594f5a863da55f215422209e737e5562f",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "host.exp.exponent",
+            "expo.modules.font",
+            "57.0.4",
+            "expo.modules.font-57.0.4.aar"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-font/local-maven-repo/host/exp/exponent/expo.modules.font/57.0.4/expo.modules.font-57.0.4.aar",
+          "bytes": 29409,
+          "sha256": "d7ea73905f045bfec5b9c40172b9b29f327d7a80a0bf05389d12966d157a1430",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "host.exp.exponent",
+            "expo.modules.font",
+            "57.0.4",
+            "expo.modules.font-57.0.4.module"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-font/local-maven-repo/host/exp/exponent/expo.modules.font/57.0.4/expo.modules.font-57.0.4.module",
+          "bytes": 3361,
+          "sha256": "dad0ffa3154c0b11867d03cf4442d8a1d0ab33b66b33a6670692aa67599cf9bd",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "host.exp.exponent",
+            "expo.modules.font",
+            "57.0.4",
+            "expo.modules.font-57.0.4.pom"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-font/local-maven-repo/host/exp/exponent/expo.modules.font/57.0.4/expo.modules.font-57.0.4.pom",
+          "bytes": 2363,
+          "sha256": "6b862b6783e24f53ebf6887b2473b6a5c9be85c26b0f3adab82408f599afae96",
+          "existingPin": false
+        }
+      ]
+    },
+    {
+      "packagePath": "node_modules/expo-sqlite",
+      "packageName": "expo-sqlite",
+      "version": "57.0.3",
+      "officialResolvedUrl": "https://registry.npmjs.org/expo-sqlite/-/expo-sqlite-57.0.3.tgz",
+      "lockIntegrity": "sha512-gbu9Nwm76DNpSK+MEhCjjjF3/EMyFE96IEDSlfO9jPiF4q48a7bef5EXnWVrwW8rvqCZKYAfSGqSpYNhhhpgIg==",
+      "userCacheObservation": {
+        "alias": "USER_NPM_CACHE",
+        "relativePath": "_cacache/content-v2/sha512/81/bb/bd3709bbe8336948af8c1210a38e3177fc4332144f7a2040d295f3bd8cf885e2ae3c6bb6de7f91179d656bc16f2bbea09929801f486a92a58361861a6022",
+        "exists": false
+      },
+      "selectedArchive": {
+        "alias": "CANONICAL_EVIDENCE",
+        "relativePath": "artifacts/launch-recovery02-rework-20261113/native-archives/expo-sqlite-57.0.3.tgz"
+      },
+      "selectedArchiveBytes": 33075534,
+      "selectedArchiveSha256": "1766ba239d7716dd2b255c5636418e6d4fc150bd2fd58427987a32d97c80f66f",
+      "selectedArchiveSriMatchesLock": true,
+      "localMavenFileCount": 25,
+      "verificationArtifactCount": 4,
+      "localMavenTarMemberMismatches": [],
+      "frozenNodeManifestMismatches": [],
+      "verificationArtifacts": [
+        {
+          "key": [
+            "host.exp.exponent",
+            "expo.modules.sqlite",
+            "57.0.3",
+            "expo.modules.sqlite-57.0.3-sources.jar"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3-sources.jar",
+          "bytes": 11551,
+          "sha256": "b8f668275e3ec93cff367011da2b3ae7bd83f43a690ce56473395ba6284c8b7c",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "host.exp.exponent",
+            "expo.modules.sqlite",
+            "57.0.3",
+            "expo.modules.sqlite-57.0.3.aar"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.aar",
+          "bytes": 3823160,
+          "sha256": "df1da5f5381b01deb84c69e946436e98f69fb7a3c3f55c03b01e88061fd88e4d",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "host.exp.exponent",
+            "expo.modules.sqlite",
+            "57.0.3",
+            "expo.modules.sqlite-57.0.3.module"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.module",
+          "bytes": 3282,
+          "sha256": "ee3f075f3c6a0fd48956f50476ba6b9b2c53dfe35b19cce7f8e1976a1edb57a7",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "host.exp.exponent",
+            "expo.modules.sqlite",
+            "57.0.3",
+            "expo.modules.sqlite-57.0.3.pom"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.pom",
+          "bytes": 2214,
+          "sha256": "3af19f382afed8dd75aec53c44bf8e83edc810d919cb7603b9c70e055314bf85",
+          "existingPin": false
+        }
+      ]
+    },
+    {
+      "packagePath": "node_modules/expo-status-bar",
+      "packageName": "expo-status-bar",
+      "version": "57.0.1",
+      "officialResolvedUrl": "https://registry.npmjs.org/expo-status-bar/-/expo-status-bar-57.0.1.tgz",
+      "lockIntegrity": "sha512-Xwaq1gAoVRWx5dPG5VhT5RSbnI9OilhZnO5qoPBnUaBAa5VzRzfdS8q0/bsPt0jR2DKLtGuP0bQ6efMJ4RIMDg==",
+      "userCacheObservation": {
+        "alias": "USER_NPM_CACHE",
+        "relativePath": "_cacache/content-v2/sha512/5f/06/aad600285515b1e5d3c6e55853e5149b9c8f4e8a58599cee6aa0f06751a0406b95734737dd4bcab4fdbb0fb748d1d8328bb46b8fd1b43a79f309e1120c0e",
+        "exists": true,
+        "bytes": 18592,
+        "sha256": "8ccdc0a9eee86ba0545c8f8d2878a02fa8297fb6a5dff735f7ec85f43c363948",
+        "actualSha512": "5f06aad600285515b1e5d3c6e55853e5149b9c8f4e8a58599cee6aa0f06751a0406b95734737dd4bcab4fdbb0fb748d1d8328bb46b8fd1b43a79f309e1120c0e",
+        "sriMatchesFrozenLock": true
+      },
+      "selectedArchive": {
+        "alias": "USER_NPM_CACHE",
+        "relativePath": "_cacache/content-v2/sha512/5f/06/aad600285515b1e5d3c6e55853e5149b9c8f4e8a58599cee6aa0f06751a0406b95734737dd4bcab4fdbb0fb748d1d8328bb46b8fd1b43a79f309e1120c0e"
+      },
+      "selectedArchiveBytes": 18592,
+      "selectedArchiveSha256": "8ccdc0a9eee86ba0545c8f8d2878a02fa8297fb6a5dff735f7ec85f43c363948",
+      "selectedArchiveSriMatchesLock": true,
+      "localMavenFileCount": 25,
+      "verificationArtifactCount": 4,
+      "localMavenTarMemberMismatches": [],
+      "frozenNodeManifestMismatches": [],
+      "verificationArtifacts": [
+        {
+          "key": [
+            "host.exp.exponent",
+            "expo.modules.statusbar",
+            "57.0.1",
+            "expo.modules.statusbar-57.0.1-sources.jar"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-status-bar/local-maven-repo/host/exp/exponent/expo.modules.statusbar/57.0.1/expo.modules.statusbar-57.0.1-sources.jar",
+          "bytes": 1964,
+          "sha256": "38fbc64f2188add1af8dc6f57fc342e55efdde687857562a73f6f636040dc972",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "host.exp.exponent",
+            "expo.modules.statusbar",
+            "57.0.1",
+            "expo.modules.statusbar-57.0.1.aar"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-status-bar/local-maven-repo/host/exp/exponent/expo.modules.statusbar/57.0.1/expo.modules.statusbar-57.0.1.aar",
+          "bytes": 4219,
+          "sha256": "be5d8dc65b7c6b4d95010745052b684de34ba80bb521a1ff0de1028c3800ed71",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "host.exp.exponent",
+            "expo.modules.statusbar",
+            "57.0.1",
+            "expo.modules.statusbar-57.0.1.module"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-status-bar/local-maven-repo/host/exp/exponent/expo.modules.statusbar/57.0.1/expo.modules.statusbar-57.0.1.module",
+          "bytes": 3611,
+          "sha256": "d2ebfb455f15c2d67404964f64e9cbd7d3f0d27feea19a29d2c34a6068463d8e",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "host.exp.exponent",
+            "expo.modules.statusbar",
+            "57.0.1",
+            "expo.modules.statusbar-57.0.1.pom"
+          ],
+          "taskSourceRelativePath": "node_modules/expo-status-bar/local-maven-repo/host/exp/exponent/expo.modules.statusbar/57.0.1/expo.modules.statusbar-57.0.1.pom",
+          "bytes": 2571,
+          "sha256": "deefd7a6aef1ce43ddf654870e6a48fbdb172051fe005a56a88b245f2cd5a668",
+          "existingPin": false
+        }
+      ]
+    },
+    {
+      "packagePath": "node_modules/expo/node_modules/expo-keep-awake",
+      "packageName": "expo-keep-awake",
+      "version": "57.0.2",
+      "officialResolvedUrl": "https://registry.npmjs.org/expo-keep-awake/-/expo-keep-awake-57.0.2.tgz",
+      "lockIntegrity": "sha512-GqgH746wtJImmsbyHmCQoi7cOslKuWQBbJHXr53S35Bpf5UvxCAztvnitUEd7D0QvFN2rvkOhylbZpgZZfBLlQ==",
+      "userCacheObservation": {
+        "alias": "USER_NPM_CACHE",
+        "relativePath": "_cacache/content-v2/sha512/1a/a8/07ef8eb0b492269ac6f21e6090a22edc3ac94ab964016c91d7af9dd2df90697f952fc42033b6f9e2b5411dec3d10bc5376aef90e87295b66981965f04b95",
+        "exists": true,
+        "bytes": 30521,
+        "sha256": "7a074be1d262144614671ad8d11fbed1052826749bb4481f723c1c9ffa317951",
+        "actualSha512": "1aa807ef8eb0b492269ac6f21e6090a22edc3ac94ab964016c91d7af9dd2df90697f952fc42033b6f9e2b5411dec3d10bc5376aef90e87295b66981965f04b95",
+        "sriMatchesFrozenLock": true
+      },
+      "selectedArchive": {
+        "alias": "USER_NPM_CACHE",
+        "relativePath": "_cacache/content-v2/sha512/1a/a8/07ef8eb0b492269ac6f21e6090a22edc3ac94ab964016c91d7af9dd2df90697f952fc42033b6f9e2b5411dec3d10bc5376aef90e87295b66981965f04b95"
+      },
+      "selectedArchiveBytes": 30521,
+      "selectedArchiveSha256": "7a074be1d262144614671ad8d11fbed1052826749bb4481f723c1c9ffa317951",
+      "selectedArchiveSriMatchesLock": true,
+      "localMavenFileCount": 25,
+      "verificationArtifactCount": 4,
+      "localMavenTarMemberMismatches": [],
+      "frozenNodeManifestMismatches": [],
+      "verificationArtifacts": [
+        {
+          "key": [
+            "host.exp.exponent",
+            "expo.modules.keepawake",
+            "57.0.2",
+            "expo.modules.keepawake-57.0.2-sources.jar"
+          ],
+          "taskSourceRelativePath": "node_modules/expo/node_modules/expo-keep-awake/local-maven-repo/host/exp/exponent/expo.modules.keepawake/57.0.2/expo.modules.keepawake-57.0.2-sources.jar",
+          "bytes": 2234,
+          "sha256": "f491abf3901c42dd5c889d2b4864f4444faa528a687c60491e3565d9707124c6",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "host.exp.exponent",
+            "expo.modules.keepawake",
+            "57.0.2",
+            "expo.modules.keepawake-57.0.2.aar"
+          ],
+          "taskSourceRelativePath": "node_modules/expo/node_modules/expo-keep-awake/local-maven-repo/host/exp/exponent/expo.modules.keepawake/57.0.2/expo.modules.keepawake-57.0.2.aar",
+          "bytes": 15770,
+          "sha256": "7f059d9be13ca2b9658a205a61ffa8490a004c7ce83ea9ed76044058237739c4",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "host.exp.exponent",
+            "expo.modules.keepawake",
+            "57.0.2",
+            "expo.modules.keepawake-57.0.2.module"
+          ],
+          "taskSourceRelativePath": "node_modules/expo/node_modules/expo-keep-awake/local-maven-repo/host/exp/exponent/expo.modules.keepawake/57.0.2/expo.modules.keepawake-57.0.2.module",
+          "bytes": 3298,
+          "sha256": "bd676576ae41261215d20993882135666bd6f3fa6459ff9c5aa410b3b327d9fe",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "host.exp.exponent",
+            "expo.modules.keepawake",
+            "57.0.2",
+            "expo.modules.keepawake-57.0.2.pom"
+          ],
+          "taskSourceRelativePath": "node_modules/expo/node_modules/expo-keep-awake/local-maven-repo/host/exp/exponent/expo.modules.keepawake/57.0.2/expo.modules.keepawake-57.0.2.pom",
+          "bytes": 2220,
+          "sha256": "065370ebe611154e8274afebe24b50dba11807e276662b5ad6c16eb57dbe7367",
+          "existingPin": false
+        }
+      ]
+    },
+    {
+      "packagePath": "node_modules/expo/node_modules/@expo/dom-webview",
+      "packageName": "@expo/dom-webview",
+      "version": "57.0.1",
+      "officialResolvedUrl": "https://registry.npmjs.org/@expo/dom-webview/-/dom-webview-57.0.1.tgz",
+      "lockIntegrity": "sha512-lAKsME4SAq+8sf56oN0DX5TBYyruupoRxbWbD2xf9RnKY8y6x8eb9LCE5pxSN0qyWdqnp+0wmyWzDkKboThKAw==",
+      "userCacheObservation": {
+        "alias": "USER_NPM_CACHE",
+        "relativePath": "_cacache/content-v2/sha512/94/02/ac304e1202afbcb1fe7aa0dd035f94c1632aeeba9a11c5b59b0f6c5ff519ca63ccbac7c79bf4b084e69c52374ab259daa7a7ed309b25b30e429ba1384a03",
+        "exists": true,
+        "bytes": 113759,
+        "sha256": "945652860e4068195cb7566214619d74a851866ec3f5903cad80cd6f3cbb0308",
+        "actualSha512": "26eebfb5bc7dc8bf76089fe4f73e18fe49557301e5593670b294d8da62439aa258e95e6fac2e19195dd32bda0bdb663d58b2f4f89ea2b9980a483c75836637dc",
+        "sriMatchesFrozenLock": false
+      },
+      "selectedArchive": null,
+      "selectedArchiveBytes": null,
+      "selectedArchiveSha256": null,
+      "selectedArchiveSriMatchesLock": false,
+      "localMavenFileCount": 25,
+      "verificationArtifactCount": 4,
+      "localMavenTarMemberMismatches": null,
+      "frozenNodeManifestMismatches": [],
+      "verificationArtifacts": [
+        {
+          "key": [
+            "expo.modules.webview",
+            "expo.modules.webview",
+            "57.0.1",
+            "expo.modules.webview-57.0.1-sources.jar"
+          ],
+          "taskSourceRelativePath": "node_modules/expo/node_modules/@expo/dom-webview/local-maven-repo/expo/modules/webview/expo.modules.webview/57.0.1/expo.modules.webview-57.0.1-sources.jar",
+          "bytes": 9240,
+          "sha256": "d185b319e0ffc038ab8bd032558f9afc64761d41f56f05e6209c81d82707c2cf",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "expo.modules.webview",
+            "expo.modules.webview",
+            "57.0.1",
+            "expo.modules.webview-57.0.1.aar"
+          ],
+          "taskSourceRelativePath": "node_modules/expo/node_modules/@expo/dom-webview/local-maven-repo/expo/modules/webview/expo.modules.webview/57.0.1/expo.modules.webview-57.0.1.aar",
+          "bytes": 79547,
+          "sha256": "2d319293dab9a90216f66c1788188656d5960a77f6cb14baaceeaa4eff370b7e",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "expo.modules.webview",
+            "expo.modules.webview",
+            "57.0.1",
+            "expo.modules.webview-57.0.1.module"
+          ],
+          "taskSourceRelativePath": "node_modules/expo/node_modules/@expo/dom-webview/local-maven-repo/expo/modules/webview/expo.modules.webview/57.0.1/expo.modules.webview-57.0.1.module",
+          "bytes": 3287,
+          "sha256": "aa6ee1962f2127cad01041777ea21a15d8919bab8804c13792cdb283de1b1b28",
+          "existingPin": false
+        },
+        {
+          "key": [
+            "expo.modules.webview",
+            "expo.modules.webview",
+            "57.0.1",
+            "expo.modules.webview-57.0.1.pom"
+          ],
+          "taskSourceRelativePath": "node_modules/expo/node_modules/@expo/dom-webview/local-maven-repo/expo/modules/webview/expo.modules.webview/57.0.1/expo.modules.webview-57.0.1.pom",
+          "bytes": 2219,
+          "sha256": "5407bfd2291dd5ba7ec87082fd148b3c7618fd624546d204d6655254cadaf5af",
+          "existingPin": false
+        }
+      ]
+    }
+  ],
+  "badUserCacheArchives": 5,
+  "selectedSriVerifiedArchives": 7,
+  "allListedLocalMavenArtifactCount": 32,
+  "newPinArtifactCount": 32,
+  "newHttpRequests": 0,
+  "GradleCalls": 0,
+  "privateInputsRead": 0,
+  "cacheChanges": 0,
+  "tarExtractionWrites": 0,
+  "conclusion": "Do not trust the npm content-address directory name alone. Use the preserved SRI-matching archives or freshly fetch the exact lockfile URL, verify SHA512, then verify each local Maven member before appending exact artifact hashes. Existing mismatching npm cache bytes are left untouched."
+}

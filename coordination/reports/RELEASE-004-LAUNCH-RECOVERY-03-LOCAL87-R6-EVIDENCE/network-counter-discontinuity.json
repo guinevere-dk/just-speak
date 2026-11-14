@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "status": "ORIGINAL_HOST_RX_CONTINUITY_UNKNOWN",
+  "detectedBeforeAttempt": "local87-r7",
+  "readOnlyRecheckUtc": "2026-11-14T13:22:27.9523059Z",
+  "originalBaselineSha256": "2567bcc753a786a0e74c14a0275b55ac7eb69f8d0b8174e8aaf03a3ed8b0a438",
+  "originalActiveAdapterBaselineReceivedBytes": 10721524371,
+  "currentActiveAdapterReceivedBytes": 13820074,
+  "sameAdapterIdentity": true,
+  "currentLinkSpeed": "288 Mbps",
+  "disconnectedAdapterBaselineAndCurrentBytes": 0,
+  "lastProvenCumulativeChargeBytes": 1698860581,
+  "lastProvenCumulativeChargeUtc": "2026-11-14T13:11:26.7903436Z",
+  "lastReceiptSha256": "a0c4b15dc6eec15fa5ae740f6ffe57ea23a8dfd355e9c89b79e412a97f989e4c",
+  "originalCumulativeEightGiBLimitComplianceAfterReset": "UNKNOWN",
+  "resetCause": "UNKNOWN",
+  "r7GradleCalls": 0,
+  "r7AttemptMarkerExists": false,
+  "r7LaunchReceiptExists": false,
+  "networkSettingsChanged": false,
+  "priorCountersOrReceiptsRewritten": false,
+  "requestedContinuation": "Preserve historical observation and unknown interval; enforce a separate additional 1 GiB epoch only after owner approval."
+}

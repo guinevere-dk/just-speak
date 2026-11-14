@@ -1,0 +1,37 @@
+{
+  "status": "EIGHT_EXPO_ARCHIVES_SRI_AND_LOCAL_MEMBERS_VERIFIED",
+  "priorInspectionSha256": "f64edf71ce817fb80b6de7874ad70c16c4de49b7223e02f07c42c9c06f6876e0",
+  "completedPackage": {
+    "name": "@expo/dom-webview",
+    "version": "57.0.1",
+    "taskPackageRelativePath": "node_modules/expo/node_modules/@expo/dom-webview",
+    "archiveRelativePath": "artifacts/launch-recovery03-local87-npm-20261114/dom-webview-57.0.1.tgz",
+    "archiveBytes": 113759,
+    "archiveSha256": "2b69ab3556f94617b1e714c022b149107537322838540d08774e63d602936fdf",
+    "archiveSha512MatchesFrozenLock": true,
+    "localMavenMembersCompared": 25,
+    "localMavenMemberMismatches": []
+  },
+  "combinedArchiveCount": 8,
+  "combinedLocalMavenMembersCompared": 200,
+  "combinedLocalMavenMemberMismatches": 0,
+  "artifactTypeCorrection": {
+    "perPackage": [
+      "module metadata (.module)",
+      "Maven POM (.pom)",
+      "Android library (.aar)",
+      "source archive (-sources.jar)"
+    ],
+    "perPackageArtifactCount": 4,
+    "allArtifactPinCoverageCount": 32,
+    "priorProseLabelWasIncorrect": "The earlier prose called the two binary artifacts Debug/Release AARs. Actual filenames are one AAR and one sources JAR per package. The original JSON already contained the correct filenames and hashes.",
+    "requiredRuntimeArtifactCountNotAsserted": true,
+    "explanation": "The32-pin set covers all listed Maven artifacts; inclusion of eight sources JARs does not establish that they are required by the release runtime configuration."
+  },
+  "originalInspectionPreserved": true,
+  "newHttpRequestsByThisIndependentReview": 0,
+  "GradleCalls": 0,
+  "privateInputsRead": 0,
+  "cacheChanges": 0,
+  "tarExtractionWrites": 0
+}

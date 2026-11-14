@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "task": "RELEASE-004-LAUNCH-RECOVERY-03",
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "route": "LOCAL_WINDOWS_ALPHA87_INTERNAL_PLAY_CONTINUATION",
+  "attemptId": "local87-r7",
+  "status": "WRAPPER_FAILED",
+  "wrapperAttempts": 1,
+  "gradleInvocationCount": null,
+  "signedAabApprovalConsumed": true,
+  "exitCode": 1,
+  "activeProcessesAfterStop": 0,
+  "startedUtc": "2026-11-14T13:39:00.0131461Z",
+  "privateInputsUnchanged": true,
+  "stdoutPublished": false,
+  "stderrPublished": false,
+  "boundary": "Normal Windows Job; no restricted token or claim of OS isolation.",
+  "limits": {
+    "rootBytes": 10737418240,
+    "receivedBytes": null,
+    "outputBytes": 4194304,
+    "minimumFreeBytes": 8724152320,
+    "seconds": 1183
+  },
+  "sampledStoragePeakBytes": 5170317181,
+  "receivedBytesSinceLauncherStart": 7565968,
+  "prechargedReceivedBytes": 1698860581,
+  "totalReceivedChargeBytes": 1706426549,
+  "counterScope": "Best-effort observed lower bound including unrelated host traffic; original total is unknown after counter reset. Owner removed the receive cap.",
+  "unlimitedReceiveAuthorizationSha256": "be380d81c41414eb79a9729651f5b8bfe2409d54e6cb5544ab27583aa70f33c4",
+  "receivePolicy": "UNLIMITED_OWNER_APPROVED",
+  "originalContinuityUnknown": true,
+  "originalNetworkCapFullyProven": false,
+  "lastProvenCumulativeReceivedBytes": 1698860581,
+  "networkCounterContinuity": "UNKNOWN",
+  "knownReceivedBytesLowerBound": 1706426549,
+  "batchId": "local87-continuation",
+  "authorizationSha256": "3524c98216aa8563d834627ed711cd7b0ff7dc286d7174987bd03589877c5535",
+  "networkBaselineSha256": "2567bcc753a786a0e74c14a0275b55ac7eb69f8d0b8174e8aaf03a3ed8b0a438",
+  "continuationAttemptNumber": 2,
+  "previousAttempts": [
+    {
+      "status": "WRAPPER_FAILED",
+      "receiptSha256": "67433d7794e4a4d5c823abc39f52b21088a23d144d4b5bfc6afb1acadb3918eb",
+      "markerSha256": "58ab14e615a86db72be517d8272e416b2ebb3145c83fa1bb08788957d034f63b",
+      "attemptId": "",
+      "preserved": true
+    },
+    {
+      "status": "WRAPPER_FAILED",
+      "receiptSha256": "038c31497e18aee4baeb92fa7e1d25e254041624fc4ca6d4fc6c5ccc5b3994d2",
+      "markerSha256": "fffa4a97567cb14ebb8abcf0fa357a0e3b3de619c902fd78505200ad621f331c",
+      "attemptId": "local87-r2",
+      "preserved": true
+    },
+    {
+      "status": "WRAPPER_FAILED",
+      "receiptSha256": "8fcdc49f3d82e5cc65fe5380bacf18795808bb7efe3dbbc7e60b5521fd8ea246",
+      "markerSha256": "1a54e62104e20f1d3bd6150f1311f4d80f23124205fb588ae70b2b27f29cf53e",
+      "attemptId": "local87-r3",
+      "preserved": true
+    },
+    {
+      "status": "WRAPPER_FAILED",
+      "receiptSha256": "be2ee84703847f32b95bfffd8274c931404a016c0564bc6b7e9067dcd4290987",
+      "markerSha256": "4e51b62341881d7cb7114a28ab1a4ff8a66f8b39b5fb04c81f41acdbc1d511d4",
+      "attemptId": "local87-r4",
+      "preserved": true
+    },
+    {
+      "status": "WRAPPER_FAILED",
+      "receiptSha256": "ffdb92b58393b5a3bb1d71f36a5ff84e45247fa4c33a5713fbffd3e005ed00ca",
+      "markerSha256": "f091a6f896ef0494e1579329834351ead3e288e0f96e34c6e63a2cd7e618df09",
+      "attemptId": "local87-r5",
+      "preserved": true
+    },
+    {
+      "status": "WRAPPER_FAILED",
+      "receiptSha256": "a0c4b15dc6eec15fa5ae740f6ffe57ea23a8dfd355e9c89b79e412a97f989e4c",
+      "markerSha256": "bb5bbe03bbadc7846ab6177e1964a625b76e58a250362089efd6e2af7978fb13",
+      "attemptId": "local87-r6",
+      "preserved": true
+    }
+  ],
+  "initialRootBytes": 3062487184,
+  "initialFreeBytes": 58600071168,
+  "stdoutSha256": "2ff6c078105202cd73e75d3d0afc16e6603850baea3fc3e86e09a9a1e8e34293",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "finalFreeBytes": 56725577728,
+  "failureCode": "WRAPPER_NONZERO",
+  "elapsedSeconds": 332.606,
+  "completedUtc": "2026-11-14T13:44:32.6508817Z",
+  "absoluteStoragePeakProven": false
+}

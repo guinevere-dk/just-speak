@@ -1,0 +1,10 @@
+{
+  "authorizationSha256": "3524c98216aa8563d834627ed711cd7b0ff7dc286d7174987bd03589877c5535",
+  "attemptId": "local87-r6",
+  "startedUtc": "2026-11-14T13:09:11.0650532Z",
+  "batchId": "local87-continuation",
+  "wrapperSha256": "cfdf24cedfbb91ea82c3ee1f58f82515f97a2e75702b8c67bff7eca6a4b20e58",
+  "jobSha256": "62394a18101141ba23750f6c4929a76b8c165084f6d6d96d2dd8e789efd71d22",
+  "maximumAttempts": 1,
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2"
+}

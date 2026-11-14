@@ -1,0 +1,45 @@
+{
+  "status": "PUBLIC_ORIGINAL_INPUTS_PRESERVED",
+  "checkedUtc": "2026-11-14T13:58:24.936387+00:00",
+  "afterAttempt": "local87-r8",
+  "r8ReceiptSha256": "f4975330a1bd764032928b38a8680e884a761928c96aa0a2ce17151e8668cdfc",
+  "groups": [
+    {
+      "group": "files",
+      "expectedFiles": 389,
+      "matchedFiles": 389,
+      "actualBytesHashed": 5326842,
+      "issues": []
+    },
+    {
+      "group": "nodeFiles",
+      "expectedFiles": 28968,
+      "matchedFiles": 28968,
+      "actualBytesHashed": 489671210,
+      "issues": []
+    }
+  ],
+  "frozenRefs": [
+    {
+      "branch": "release/minimal-88-20261103",
+      "sha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+      "expected": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+      "matches": true
+    },
+    {
+      "branch": "release/isolated-play-signing-20261104",
+      "sha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+      "expected": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+      "matches": true
+    },
+    {
+      "branch": "release/account-p0-completion-20261104",
+      "sha": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf",
+      "expected": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf",
+      "matches": true
+    }
+  ],
+  "elapsedSeconds": 214.143,
+  "privateInputsRead": 0,
+  "GradleCalls": 0
+}

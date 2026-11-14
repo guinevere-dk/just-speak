@@ -1,0 +1,15 @@
+{
+  "status": "OFFICIAL_NPM_LOCK_SRI_VERIFIED",
+  "url": "https://registry.npmjs.org/@expo/dom-webview/-/dom-webview-57.0.1.tgz",
+  "version": "57.0.1",
+  "integrity": "sha512-lAKsME4SAq+8sf56oN0DX5TBYyruupoRxbWbD2xf9RnKY8y6x8eb9LCE5pxSN0qyWdqnp+0wmyWzDkKboThKAw==",
+  "bytes": 113759,
+  "sha256": "2b69ab3556f94617b1e714c022b149107537322838540d08774e63d602936fdf",
+  "sha512": "9402ac304e1202afbcb1fe7aa0dd035f94c1632aeeba9a11c5b59b0f6c5ff519ca63ccbac7c79bf4b084e69c52374ab259daa7a7ed309b25b30e429ba1384a03",
+  "httpRequests": 1,
+  "downloadBodyBytes": 113759,
+  "elapsedSeconds": 0.77,
+  "automaticRetries": 0,
+  "executed": false,
+  "originalCacheChanged": false
+}

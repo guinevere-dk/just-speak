@@ -1,0 +1,11 @@
+{
+  "status": "CONTINUATION_ATTEMPT_PREPARED",
+  "attemptId": "local87-r8",
+  "policySha256": "f1567ebd19c06a5bbe13ff065b5e24ef00460aef7343a0cdf5ee89f4c2cc22c3",
+  "authorizationSha256": "3524c98216aa8563d834627ed711cd7b0ff7dc286d7174987bd03589877c5535",
+  "publicInputs": 256,
+  "initCount": 5,
+  "previousAttemptsPreserved": 7,
+  "GradleCalls": 0,
+  "privateInputsRead": 0
+}

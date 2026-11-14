@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "appSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "candidateRoot": "C:\\b\\r03-w87-f8200aa",
+  "attemptId": "local87-r8",
+  "attemptNumber": 8,
+  "batchId": "local87-continuation",
+  "authorizationSha256": "3524c98216aa8563d834627ed711cd7b0ff7dc286d7174987bd03589877c5535",
+  "jobSha256": "62394a18101141ba23750f6c4929a76b8c165084f6d6d96d2dd8e789efd71d22",
+  "wrapperSha256": "715edac09e168a0a805b3097e86b8108eb50e271d923b8b76dc57dc159a5145d",
+  "originalWrapperSha256": "ea7dc5fd6c8270721404eb21f1e75a3b4a08f614fd2b74b7499ef83849d5954f",
+  "strictPolicySha256": "f1567ebd19c06a5bbe13ff065b5e24ef00460aef7343a0cdf5ee89f4c2cc22c3",
+  "publicInventorySha256": "e9307239e9ed19b279a94e5d627fc90bc02f123e57dae520c3b10f5639bf3b8f",
+  "inits": [
+    {
+      "relativePath": "control/local87-r8/local87-release-repository.init.gradle",
+      "sha256": "cf2672dfc01f1d585063f1e94a7c0a7c228ccc4e60c782464a42a4df82844c15"
+    },
+    {
+      "relativePath": "control/local87-r8/local87-transform-repository.init.gradle",
+      "sha256": "2950a34f2a408392d8d0837d32718a26ab625d77032778d57af2fb2fd41caeba"
+    },
+    {
+      "relativePath": "control/local87-r8/local87-lint-repository.init.gradle",
+      "sha256": "f19fcb0b84d23533ff0b8c6777186112e03c2f70f4e822e21617a3748d126808"
+    },
+    {
+      "relativePath": "control/local87-r8/local87-public-repository-r8.init.gradle",
+      "sha256": "b15d9b8933c74647fef3b55e1081cdc721816ed5e814c933533b225f2a832f8f"
+    },
+    {
+      "relativePath": "control/local87-r8/local87-public-repository-r6.init.gradle",
+      "sha256": "d9852bdffe6ddca61dfdf912c95818054cbcb30c76cb3350a8564c2428265f04"
+    }
+  ],
+  "previousAttempts": [
+    {
+      "attemptId": "",
+      "markerSha256": "58ab14e615a86db72be517d8272e416b2ebb3145c83fa1bb08788957d034f63b",
+      "receiptSha256": "67433d7794e4a4d5c823abc39f52b21088a23d144d4b5bfc6afb1acadb3918eb"
+    },
+    {
+      "attemptId": "local87-r2",
+      "markerSha256": "fffa4a97567cb14ebb8abcf0fa357a0e3b3de619c902fd78505200ad621f331c",
+      "receiptSha256": "038c31497e18aee4baeb92fa7e1d25e254041624fc4ca6d4fc6c5ccc5b3994d2"
+    },
+    {
+      "attemptId": "local87-r3",
+      "markerSha256": "1a54e62104e20f1d3bd6150f1311f4d80f23124205fb588ae70b2b27f29cf53e",
+      "receiptSha256": "8fcdc49f3d82e5cc65fe5380bacf18795808bb7efe3dbbc7e60b5521fd8ea246"
+    },
+    {
+      "attemptId": "local87-r4",
+      "markerSha256": "4e51b62341881d7cb7114a28ab1a4ff8a66f8b39b5fb04c81f41acdbc1d511d4",
+      "receiptSha256": "be2ee84703847f32b95bfffd8274c931404a016c0564bc6b7e9067dcd4290987"
+    },
+    {
+      "attemptId": "local87-r5",
+      "markerSha256": "f091a6f896ef0494e1579329834351ead3e288e0f96e34c6e63a2cd7e618df09",
+      "receiptSha256": "ffdb92b58393b5a3bb1d71f36a5ff84e45247fa4c33a5713fbffd3e005ed00ca"
+    },
+    {
+      "attemptId": "local87-r6",
+      "markerSha256": "bb5bbe03bbadc7846ab6177e1964a625b76e58a250362089efd6e2af7978fb13",
+      "receiptSha256": "a0c4b15dc6eec15fa5ae740f6ffe57ea23a8dfd355e9c89b79e412a97f989e4c"
+    },
+    {
+      "attemptId": "local87-r7",
+      "markerSha256": "9e4eba0b77beb812d3d47d5360e9dbe94d56578f04b613289a0a44fbd4e5144b",
+      "receiptSha256": "80db6c851eff878adc79f14c8938b2b9ec7821ec35dfb37045b298c13d777c3a"
+    }
+  ],
+  "publicPackages": {
+    "control/local87-public-r6": "99e45213b7a3e2b6fdffe1f4d08c4de1a0a04b1f079c94a9b710baec2b6052cf",
+    "control/local87-public-r8": "7009288e103889fba5bf7346fe55d636e0f4fb7a10cac870bc0b034c918ab7f4"
+  },
+  "sourceManifestSha256": "80d45dd69dc2601c4adb4524531f3140d0018b143ecfef54a27dbe888bdf7665"
+}

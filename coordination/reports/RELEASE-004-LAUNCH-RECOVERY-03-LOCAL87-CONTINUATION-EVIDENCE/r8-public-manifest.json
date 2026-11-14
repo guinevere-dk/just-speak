@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "status": "OFFICIAL_PUBLIC_FILES_AUTHENTICATED",
+  "basePolicySha256": "1eeb08de48a9a653a1e98c71c6b284a7b93ad01f8eb6859c66946d39d2d5e124",
+  "policySha256": "f1567ebd19c06a5bbe13ff065b5e24ef00460aef7343a0cdf5ee89f4c2cc22c3",
+  "files": [
+    {
+      "key": [
+        "com.google.errorprone",
+        "error_prone_annotations",
+        "2.15.0",
+        "error_prone_annotations-2.15.0.pom"
+      ],
+      "relativePath": "com/google/errorprone/error_prone_annotations/2.15.0/error_prone_annotations-2.15.0.pom",
+      "bytes": 2163,
+      "sha256": "7bae617e32681ebbb289c203c905f646c2a0397598af786d961a54aaa3d2b1e6",
+      "sha1": "dd12a10c4b267375dc32938dcec2c986793af9dc"
+    },
+    {
+      "key": [
+        "com.google.errorprone",
+        "error_prone_annotations",
+        "2.15.0",
+        "error_prone_annotations-2.15.0.jar"
+      ],
+      "relativePath": "com/google/errorprone/error_prone_annotations/2.15.0/error_prone_annotations-2.15.0.jar",
+      "bytes": 16023,
+      "sha256": "067047714349e7789a5bdbfad9d1c0af9f3a1eb28c55a0ee3f68e682f905c4eb",
+      "sha1": "38c8485a652f808c8c149150da4e5c2b0bd17f9a"
+    }
+  ],
+  "officialProofSha256": "154377681bfd67e7cc9571986035c9373a3835ca569ba8df1294aff922b65e5c"
+}

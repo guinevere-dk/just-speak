@@ -1,0 +1,252 @@
+{
+  "status": "FINITE_DECLARED_DELTA_FOR_OFFICIAL_AUTHENTICATION",
+  "rootGav": [
+    "com.android.tools.lint",
+    "lint-gradle",
+    "31.12.0"
+  ],
+  "declaredGraphStatus": "DECLARED_POM_GRAPH_COMPLETE",
+  "actualGradleSelectedGraphVerified": false,
+  "versionEvictionApplied": false,
+  "sourcePlanSha256": "1b439eb8e807db589fb234d84fad68a061f6e908f42ae7ff2d3f037cac46bcfc",
+  "availableFiles": [
+    {
+      "key": [
+        "com.google.errorprone",
+        "error_prone_annotations",
+        "2.28.0",
+        "error_prone_annotations-2.28.0.pom"
+      ],
+      "sourceAlias": "ORIGINAL_PUBLIC_GRADLE_CACHE",
+      "relativePath": "com.google.errorprone/error_prone_annotations/2.28.0/6ab92cea437b733e5ef832e575cbf50fa8aebfad/error_prone_annotations-2.28.0.pom",
+      "bytes": 4252,
+      "sha256": "0ce909f13a568148476e5ee200f380f98c75ba08971aaf15db295eb77598ef3a",
+      "sha1": "6ab92cea437b733e5ef832e575cbf50fa8aebfad",
+      "policyPinned": false,
+      "officialUrl": "https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.28.0/error_prone_annotations-2.28.0.pom",
+      "availableInTaskCache": false,
+      "availableInTaskRepository": false
+    },
+    {
+      "key": [
+        "com.google.errorprone",
+        "error_prone_annotations",
+        "2.28.0",
+        "error_prone_annotations-2.28.0.jar"
+      ],
+      "sourceAlias": "ORIGINAL_PUBLIC_GRADLE_CACHE",
+      "relativePath": "com.google.errorprone/error_prone_annotations/2.28.0/59fc00087ce372de42e394d2c789295dff2d19f0/error_prone_annotations-2.28.0.jar",
+      "bytes": 19370,
+      "sha256": "f3fc8a3a0a4020706a373b00e7f57c2512dd26d1f83d28c7d38768f8682b231e",
+      "sha1": "59fc00087ce372de42e394d2c789295dff2d19f0",
+      "policyPinned": false,
+      "officialUrl": "https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.28.0/error_prone_annotations-2.28.0.jar",
+      "availableInTaskCache": false,
+      "availableInTaskRepository": false
+    },
+    {
+      "key": [
+        "com.google.errorprone",
+        "error_prone_parent",
+        "2.28.0",
+        "error_prone_parent-2.28.0.pom"
+      ],
+      "sourceAlias": "ORIGINAL_PUBLIC_GRADLE_CACHE",
+      "relativePath": "com.google.errorprone/error_prone_parent/2.28.0/5f307de93ba6c82a0ca99404c1ab927f68c7038a/error_prone_parent-2.28.0.pom",
+      "bytes": 13124,
+      "sha256": "accefdbb5416cef5fcd2ddc37db4f1fcb34a2193cc1a55dfe5970a131b3e7683",
+      "sha1": "5f307de93ba6c82a0ca99404c1ab927f68c7038a",
+      "policyPinned": false,
+      "officialUrl": "https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_parent/2.28.0/error_prone_parent-2.28.0.pom",
+      "availableInTaskCache": false,
+      "availableInTaskRepository": false
+    },
+    {
+      "key": [
+        "com.google.guava",
+        "guava",
+        "18.0",
+        "guava-18.0.pom"
+      ],
+      "sourceAlias": "OFFICIAL_METADATA_R2",
+      "relativePath": "public-poms/com.google.guava/guava/18.0/guava-18.0.pom",
+      "bytes": 5666,
+      "sha256": "e743d61d76f76b5dc060d6f7914fdd41c4418b3529062556920116a716719836",
+      "sha1": "2ec12f8d27a64e970b8be0fbd1d52dfec51cd41c",
+      "policyPinned": false,
+      "officialUrl": "https://repo.maven.apache.org/maven2/com/google/guava/guava/18.0/guava-18.0.pom",
+      "availableInTaskCache": false,
+      "availableInTaskRepository": false
+    },
+    {
+      "key": [
+        "com.google.guava",
+        "guava-parent",
+        "18.0",
+        "guava-parent-18.0.pom"
+      ],
+      "sourceAlias": "OFFICIAL_METADATA_R3",
+      "relativePath": "public-metadata/com.google.guava/guava-parent/18.0/guava-parent-18.0.pom",
+      "bytes": 7686,
+      "sha256": "a4accc8895e757f6a33f087e4fd0b661c5638ffe5e0728f298efe7d80551b166",
+      "sha1": "5398932a9ef2828eb9fc4f01e8d6cac626c219d2",
+      "policyPinned": false,
+      "officialUrl": "https://repo.maven.apache.org/maven2/com/google/guava/guava-parent/18.0/guava-parent-18.0.pom",
+      "availableInTaskCache": false,
+      "availableInTaskRepository": false
+    },
+    {
+      "key": [
+        "org.apache.httpcomponents",
+        "httpclient",
+        "4.5.6",
+        "httpclient-4.5.6.pom"
+      ],
+      "sourceAlias": "ORIGINAL_PUBLIC_GRADLE_CACHE",
+      "relativePath": "org.apache.httpcomponents/httpclient/4.5.6/db40edda8b95d880d2a810560fd5e46eb4fa6909/httpclient-4.5.6.pom",
+      "bytes": 6639,
+      "sha256": "7efc1241e73e7fbb268bfd33242d11ebd3ca07061d7d85f2962dc32a0f0b8855",
+      "sha1": "db40edda8b95d880d2a810560fd5e46eb4fa6909",
+      "policyPinned": false,
+      "officialUrl": "https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpclient/4.5.6/httpclient-4.5.6.pom",
+      "availableInTaskCache": false,
+      "availableInTaskRepository": false
+    },
+    {
+      "key": [
+        "org.apache.httpcomponents",
+        "httpclient",
+        "4.5.6",
+        "httpclient-4.5.6.jar"
+      ],
+      "sourceAlias": "ORIGINAL_PUBLIC_GRADLE_CACHE",
+      "relativePath": "org.apache.httpcomponents/httpclient/4.5.6/1afe5621985efe90a92d0fbc9be86271efbe796f/httpclient-4.5.6.jar",
+      "bytes": 767140,
+      "sha256": "c03f813195e7a80e3608d0ddd8da80b21696a4c92a6a2298865bf149071551c7",
+      "sha1": "1afe5621985efe90a92d0fbc9be86271efbe796f",
+      "policyPinned": false,
+      "officialUrl": "https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpclient/4.5.6/httpclient-4.5.6.jar",
+      "availableInTaskCache": false,
+      "availableInTaskRepository": false
+    },
+    {
+      "key": [
+        "org.apache.httpcomponents",
+        "httpcomponents-core",
+        "4.4.10",
+        "httpcomponents-core-4.4.10.pom"
+      ],
+      "sourceAlias": "OFFICIAL_METADATA_R3",
+      "relativePath": "public-metadata/org.apache.httpcomponents/httpcomponents-core/4.4.10/httpcomponents-core-4.4.10.pom",
+      "bytes": 13487,
+      "sha256": "61e9427d4be326c307a7f16ba828d1cb3b14713c9b04fc8ba992a58f376c3136",
+      "sha1": "43dd1af3c408840fa4d19679da7db9c8dec9f7fa",
+      "policyPinned": false,
+      "officialUrl": "https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpcomponents-core/4.4.10/httpcomponents-core-4.4.10.pom",
+      "availableInTaskCache": false,
+      "availableInTaskRepository": false
+    },
+    {
+      "key": [
+        "org.apache.httpcomponents",
+        "httpcore",
+        "4.4.10",
+        "httpcore-4.4.10.pom"
+      ],
+      "sourceAlias": "OFFICIAL_METADATA_R2",
+      "relativePath": "public-poms/org.apache.httpcomponents/httpcore/4.4.10/httpcore-4.4.10.pom",
+      "bytes": 5354,
+      "sha256": "c5c12066df2b3b88a89a2c8602b81ea9a61627e976e5129eea1899ebbaea392b",
+      "sha1": "cbbf1989463d9f3e284c1348e50ea8bf426e4e1c",
+      "policyPinned": false,
+      "officialUrl": "https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpcore/4.4.10/httpcore-4.4.10.pom",
+      "availableInTaskCache": false,
+      "availableInTaskRepository": false
+    },
+    {
+      "key": [
+        "org.jetbrains.kotlin",
+        "kotlin-stdlib",
+        "2.0.0",
+        "kotlin-stdlib-2.0.0.pom"
+      ],
+      "sourceAlias": "OFFICIAL_METADATA_R2",
+      "relativePath": "public-poms/org.jetbrains.kotlin/kotlin-stdlib/2.0.0/kotlin-stdlib-2.0.0.pom",
+      "bytes": 2842,
+      "sha256": "590e626bc93397a5e75cc788f2cec835b37a1ee2e54839af30dbd8d5ba1c2ef2",
+      "sha1": "028759a886ea2f745a324c2d58ae631692dac90f",
+      "policyPinned": true,
+      "officialUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.0.0/kotlin-stdlib-2.0.0.pom",
+      "availableInTaskCache": false,
+      "availableInTaskRepository": false
+    },
+    {
+      "key": [
+        "org.jetbrains.kotlin",
+        "kotlin-stdlib",
+        "2.0.0",
+        "kotlin-stdlib-2.0.0.module"
+      ],
+      "sourceAlias": "OFFICIAL_METADATA_R3",
+      "relativePath": "public-metadata/org.jetbrains.kotlin/kotlin-stdlib/2.0.0/kotlin-stdlib-2.0.0.module",
+      "bytes": 13065,
+      "sha256": "64f96ea8e7b9896731052241ffd3a265f8274d761e5fe9dc088ac45b31718341",
+      "sha1": "2753eb5e4958b5462bcc3bd38458a9589cdd1fd3",
+      "policyPinned": true,
+      "officialUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.0.0/kotlin-stdlib-2.0.0.module",
+      "availableInTaskCache": false,
+      "availableInTaskRepository": false
+    }
+  ],
+  "missingFiles": [
+    {
+      "key": [
+        "com.google.guava",
+        "guava",
+        "18.0",
+        "guava-18.0.jar"
+      ],
+      "officialUrl": "https://repo.maven.apache.org/maven2/com/google/guava/guava/18.0/guava-18.0.jar"
+    },
+    {
+      "key": [
+        "org.apache.httpcomponents",
+        "httpcore",
+        "4.4.10",
+        "httpcore-4.4.10.jar"
+      ],
+      "officialUrl": "https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpcore/4.4.10/httpcore-4.4.10.jar"
+    },
+    {
+      "key": [
+        "org.jetbrains.kotlin",
+        "kotlin-stdlib",
+        "2.0.0",
+        "kotlin-stdlib-2.0.0.jar"
+      ],
+      "officialUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.0.0/kotlin-stdlib-2.0.0.jar"
+    }
+  ],
+  "metadataFetchProofs": [
+    {
+      "relativePath": "artifacts/local87-lint-closure-poms-20261114-r2/result.json",
+      "sha256": "62e7c767ed6cc285671e2344391c522138ee3b8dadc7057ea6000fcc7570d095",
+      "requests": 9,
+      "bodyBytes": 13982
+    },
+    {
+      "relativePath": "artifacts/local87-lint-closure-poms-20261114-r3/result.json",
+      "sha256": "2be7904aba2a96f6d420034d7e2c7b9e38051f64c2d29b90c3a4f97ff71c025a",
+      "requests": 9,
+      "bodyBytes": 34358
+    }
+  ],
+  "sourceAliases": {
+    "ORIGINAL_PUBLIC_GRADLE_CACHE": "User public Gradle files-2.1 cache; derive from Path.home()",
+    "OFFICIAL_METADATA_R2": "artifacts/local87-lint-closure-poms-20261114-r2",
+    "OFFICIAL_METADATA_R3": "artifacts/local87-lint-closure-poms-20261114-r3"
+  },
+  "reusedR5RepositoryFiles": 18,
+  "GradleCalls": 0,
+  "productChanges": 0
+}

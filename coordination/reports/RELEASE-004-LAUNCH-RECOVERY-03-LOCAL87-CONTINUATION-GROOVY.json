@@ -1,0 +1,70 @@
+{
+    "status": "PASS",
+    "cases": 10,
+    "results": [
+        {
+            "caseName": "explicit_project_receiver_exact_selected_versions",
+            "status": "PASS",
+            "failureType": null,
+            "failureMessage": null
+        },
+        {
+            "caseName": "unqualified_maven_reproduces_delegate_error",
+            "status": "PASS",
+            "failureType": "MissingMethodException",
+            "failureMessage": "No signature of method: ExclusiveSpec.maven() is applicable for argument types: (transform-init$_run_closure2$_closure4$_closure5$_closure7) values: [transform-"
+        },
+        {
+            "caseName": "online_rejected",
+            "status": "PASS",
+            "failureType": "GradleException",
+            "failureMessage": "LOCAL87_EXACT_OFFLINE_STRICT_TASK_REQUIRED"
+        },
+        {
+            "caseName": "wrong_task_rejected",
+            "status": "PASS",
+            "failureType": "GradleException",
+            "failureMessage": "LOCAL87_EXACT_OFFLINE_STRICT_TASK_REQUIRED"
+        },
+        {
+            "caseName": "additional_task_rejected",
+            "status": "PASS",
+            "failureType": "GradleException",
+            "failureMessage": "LOCAL87_EXACT_OFFLINE_STRICT_TASK_REQUIRED"
+        },
+        {
+            "caseName": "lenient_rejected",
+            "status": "PASS",
+            "failureType": "GradleException",
+            "failureMessage": "LOCAL87_EXACT_OFFLINE_STRICT_TASK_REQUIRED"
+        },
+        {
+            "caseName": "changed_policy_rejected",
+            "status": "PASS",
+            "failureType": "GradleException",
+            "failureMessage": "LOCAL87_POLICY_IDENTITY"
+        },
+        {
+            "caseName": "changed_manifest_rejected",
+            "status": "PASS",
+            "failureType": "GradleException",
+            "failureMessage": "LOCAL87_PUBLIC_MANIFEST_IDENTITY"
+        },
+        {
+            "caseName": "changed_input_rejected",
+            "status": "PASS",
+            "failureType": "GradleException",
+            "failureMessage": "LOCAL87_PUBLIC_INPUT_DIGEST"
+        },
+        {
+            "caseName": "included_build_untouched",
+            "status": "PASS",
+            "failureType": null,
+            "failureMessage": null
+        }
+    ],
+    "GradleInvocations": 0,
+    "buildTasks": 0,
+    "engine": "GroovyShell 4.0.29 with inert Gradle DSL doubles",
+    "actualGradleCompatibilityProven": false
+}

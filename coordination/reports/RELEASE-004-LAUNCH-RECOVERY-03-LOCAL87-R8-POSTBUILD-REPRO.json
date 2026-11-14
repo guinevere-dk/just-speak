@@ -1,0 +1,65 @@
+{
+  "artifactChanged": false,
+  "powershellVersion": "5.1.26100.9818",
+  "cases": [
+    {
+      "errorAction": "Stop",
+      "certificateSha256Present": false,
+      "exitCode": null,
+      "tool": "jarsigner",
+      "jarVerifiedEnglish": false,
+      "failureId": "NativeCommandError",
+      "thrown": true,
+      "javaOptionsStderr": true
+    },
+    {
+      "errorAction": "Continue",
+      "certificateSha256Present": false,
+      "exitCode": 0,
+      "tool": "jarsigner",
+      "jarVerifiedEnglish": true,
+      "failureId": null,
+      "thrown": false,
+      "javaOptionsStderr": true
+    },
+    {
+      "errorAction": "Stop",
+      "certificateSha256Present": false,
+      "exitCode": null,
+      "tool": "keytool",
+      "jarVerifiedEnglish": false,
+      "failureId": "NativeCommandError",
+      "thrown": true,
+      "javaOptionsStderr": true
+    },
+    {
+      "errorAction": "Continue",
+      "certificateSha256Present": true,
+      "exitCode": 0,
+      "tool": "keytool",
+      "jarVerifiedEnglish": false,
+      "failureId": null,
+      "thrown": false,
+      "javaOptionsStderr": true
+    }
+  ],
+  "privateInputsRead": 0,
+  "GradleInvocations": 0,
+  "artifactSha256": "80b534b4d660add400126467368bd3aeb502eafbcab3a4f8debcc3412d0e7742",
+  "artifactBytes": 26418882,
+  "originalWrappersPreserved": [
+    {
+      "attemptId": "local87-r6",
+      "sha256": "cfdf24cedfbb91ea82c3ee1f58f82515f97a2e75702b8c67bff7eca6a4b20e58"
+    },
+    {
+      "attemptId": "local87-r7",
+      "sha256": "7df80b151e38505fcefc5d60cbc9f2a9c66df8d5e1008d19048a8af1a9e78c96"
+    },
+    {
+      "attemptId": "local87-r8",
+      "sha256": "715edac09e168a0a805b3097e86b8108eb50e271d923b8b76dc57dc159a5145d"
+    }
+  ],
+  "r8ReceiptSha256": "f4975330a1bd764032928b38a8680e884a761928c96aa0a2ce17151e8668cdfc"
+}

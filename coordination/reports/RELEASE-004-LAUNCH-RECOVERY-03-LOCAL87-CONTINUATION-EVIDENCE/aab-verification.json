@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "status": "SIGNED_AAB_ARTIFACT_VERIFIED",
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "aabSha256": "80b534b4d660add400126467368bd3aeb502eafbcab3a4f8debcc3412d0e7742",
+  "aabBytes": 26418882,
+  "verificationTools": {
+    "bundletool": "1.18.1",
+    "verifiedRuntimeJars": 13
+  },
+  "privateKeyReads": 0,
+  "passwordReads": 0,
+  "firebaseConfigurationReads": 0,
+  "gradleCalls": 0,
+  "signingCalls": 0,
+  "deviceCalls": 0,
+  "AAB_READY": false,
+  "PRODUCTION_NO_GO": true,
+  "zip": {
+    "entryCount": 1546,
+    "crcAllMembersRead": true,
+    "abi": [
+      "arm64-v8a"
+    ],
+    "nativeLibraryCount": 17,
+    "hermesMagic": "c61fbc03c103191f",
+    "hermesBytecodeBytes": 3000916,
+    "hermesBytecodeSha256": "c5875462f0af7895138e6ba15536a62c0514b0dcfa2b3f5239ab61c60cbb1440",
+    "signatureBlockCount": 1,
+    "protectedFilenameMatches": 0,
+    "privateKeyMarkerMatches": 0,
+    "scanLimit": "Filename and explicit private-key marker checks; not a universal secret detector."
+  },
+  "jarPayloadAndResources": {
+    "status": "SIGNED_PAYLOAD_AND_RESOURCES_VERIFIED",
+    "aabSha256": "80b534b4d660add400126467368bd3aeb502eafbcab3a4f8debcc3412d0e7742",
+    "allFileEntriesRead": true,
+    "entryCount": 1546,
+    "payloadEntries": 1543,
+    "signedPayloadEntries": 1543,
+    "unsignedPayloadEntries": 0,
+    "signerCertificateSha256": "E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0",
+    "trueResourceBooleans": 4,
+    "firebaseResourceValuesMatchedAlpha87": 6,
+    "privateInputsRead": 0
+  },
+  "jarsigner": {
+    "strictExit": 4,
+    "jarVerified": true,
+    "unsignedEntriesWarning": false,
+    "selfSignedWarning": true,
+    "certificateChainWarning": true,
+    "jarInputStreamWarning": true,
+    "timestampWarning": true,
+    "warningFree": false,
+    "stdoutAndStderrSha256": "4e40931e35661a7ce39709e823f5f800ebf3f242192ec32c8b3749bef5e3713e"
+  },
+  "manifest": {
+    "package": "com.justspeak.app",
+    "versionCode": 88,
+    "versionName": "1.1.9",
+    "debuggable": false,
+    "testOnly": false,
+    "allowBackup": false,
+    "minSdk": "24",
+    "targetSdk": "36",
+    "manifestXmlSha256": "5f3fc796895cda9f45243832ddae8daf9d32fc5fd0d982525709e83028c79866"
+  },
+  "resourceBooleanNames": [
+    "verory_auth_enabled",
+    "verory_account_vault_enabled",
+    "verory_google_auth_enabled",
+    "verory_internal_play_account_canary_enabled"
+  ],
+  "firebaseComparedResourceNames": [
+    "google_app_id",
+    "google_api_key",
+    "project_id",
+    "gcm_defaultSenderId",
+    "verory_auth_project_id",
+    "default_web_client_id"
+  ],
+  "postVerificationAabSha256": "80b534b4d660add400126467368bd3aeb502eafbcab3a4f8debcc3412d0e7742",
+  "limitation": "Artifact verification is not device QA, production approval or confirmation of all BuildConfig feature fields.",
+  "elapsedSeconds": 4.442
+}

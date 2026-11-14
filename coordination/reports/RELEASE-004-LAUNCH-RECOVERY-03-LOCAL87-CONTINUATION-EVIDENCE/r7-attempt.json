@@ -1,0 +1,13 @@
+{
+  "attemptId": "local87-r7",
+  "jobSha256": "62394a18101141ba23750f6c4929a76b8c165084f6d6d96d2dd8e789efd71d22",
+  "batchId": "local87-continuation",
+  "startedUtc": "2026-11-14T13:39:16.3056799Z",
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "authorizationSha256": "3524c98216aa8563d834627ed711cd7b0ff7dc286d7174987bd03589877c5535",
+  "originalContinuityUnknown": true,
+  "unlimitedReceiveAuthorizationSha256": "be380d81c41414eb79a9729651f5b8bfe2409d54e6cb5544ab27583aa70f33c4",
+  "maximumAttempts": 1,
+  "wrapperSha256": "7df80b151e38505fcefc5d60cbc9f2a9c66df8d5e1008d19048a8af1a9e78c96",
+  "receivePolicy": "UNLIMITED_OWNER_APPROVED"
+}

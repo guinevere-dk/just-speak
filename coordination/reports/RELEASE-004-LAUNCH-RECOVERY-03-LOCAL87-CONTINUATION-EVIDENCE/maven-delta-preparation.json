@@ -1,0 +1,17 @@
+{
+  "status": "OFFICIAL_PUBLIC_FILES_AUTHENTICATED",
+  "files": 14,
+  "bytes": 5170925,
+  "basePolicySha256": "f7c76a7a77c427021c47fde37eace208469437d5571735918e4ddeb67eee5074",
+  "policySha256": "08c68dbaacd5e203003c397e0e9a6cf4bf9c2d513c72480e44086076596b0c3e",
+  "addedPins": 11,
+  "GradleCalls": 0,
+  "privateInputsRead": 0,
+  "originalCacheChanges": 0,
+  "sourcePolicyApplied": false,
+  "newHttpRequests": 24,
+  "newResponseBodyBytes": 5123145,
+  "reusedObservations": 18,
+  "elapsedSeconds": 4.684,
+  "automaticRetries": 0
+}

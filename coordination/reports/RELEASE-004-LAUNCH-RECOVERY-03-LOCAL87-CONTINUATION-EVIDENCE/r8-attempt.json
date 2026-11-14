@@ -1,0 +1,13 @@
+{
+  "receivePolicy": "UNLIMITED_OWNER_APPROVED",
+  "startedUtc": "2026-11-14T13:49:53.5333336Z",
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "maximumAttempts": 1,
+  "authorizationSha256": "3524c98216aa8563d834627ed711cd7b0ff7dc286d7174987bd03589877c5535",
+  "wrapperSha256": "715edac09e168a0a805b3097e86b8108eb50e271d923b8b76dc57dc159a5145d",
+  "attemptId": "local87-r8",
+  "batchId": "local87-continuation",
+  "originalContinuityUnknown": true,
+  "unlimitedReceiveAuthorizationSha256": "be380d81c41414eb79a9729651f5b8bfe2409d54e6cb5544ab27583aa70f33c4",
+  "jobSha256": "62394a18101141ba23750f6c4929a76b8c165084f6d6d96d2dd8e789efd71d22"
+}

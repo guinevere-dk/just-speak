@@ -1,0 +1,16 @@
+{
+  "status": "SIGNED_AAB_VERIFIED_COPY",
+  "filename": "Maeil_OPIc_v88_1.1.9_internalPlayRelease_signed.aab",
+  "bytes": 26418882,
+  "sha256": "80b534b4d660add400126467368bd3aeb502eafbcab3a4f8debcc3412d0e7742",
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "package": "com.justspeak.app",
+  "versionCode": 88,
+  "versionName": "1.1.9",
+  "variant": "internalPlayRelease",
+  "abi": [
+    "arm64-v8a"
+  ],
+  "uploaded": false,
+  "installed": false
+}

@@ -2,11 +2,25 @@
 
 # 매일 오픽 — 협업 현재 상태 (2026-11-14 KST)
 
-- `PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false`, AI 공개 기능 OFF 방침 유지. 현재 운영 flag 실측과 혼동하지 않는다.
-- L1~L5 BLOCKED, L6 UNKNOWN. 관문 해제0/6. 기존 입력/실행 차단에서는 실제 진전이 있었으나 정식 AAB와 운영/Play E2E는 없다.
+- `PRODUCTION_NO_GO / PUBLIC_COST_CLOSURE=false`, AI 공개 기능 OFF 방침 유지. 현재 운영 flag 실측과 혼동하지 않는다.
+- **v88 서명 AAB 생성·독립 검증 완료. L1 REVIEW**, L2~L5 BLOCKED, L6 UNKNOWN. 최종 PASS는 ChatGPT 검토 대기이며 운영/Play E2E는 미실행이다. 기존 영수증의 `AAB_READY=false`는 별도 출시 관문 미해제를 뜻하며 파일 미생성을 뜻하지 않는다.
 - [출시 현황표](RELEASE-004-LAUNCH-GATES.md) · [RECOVERY-03 새 목표](tasks/RELEASE-004-LAUNCH-RECOVERY-03.md) · [02 검토/전환](reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-CHATGPT-REVIEW.md).
 
-## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-03 / 로컬 추가 3회 REVIEW — AAB 미생성
+## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-03 / REVIEW — v88 서명 AAB 확보
+
+| 항목 | 현재 |
+|---|---|
+| 상태/지시 | **REVIEW / SIGNED_AAB_ARTIFACT_VERIFIED**. [RECOVERY-03](tasks/RELEASE-004-LAUNCH-RECOVERY-03.md) · [최종 결과](reports/RELEASE-004-LAUNCH-RECOVERY-03-LOCAL87-CONTINUATION-RESULT.md). ChatGPT 검토 대기, Codex PASS 처리 없음 |
+| 실제 실행 | 추가 R6/R7 실패 후 **R8 BUILD SUCCESSFUL in 1m51s**, 282 tasks. 이번 Gradle3회/로컬누적8회/서명 성공 산출물1개. 성공 후 재빌드0·다음 TASK0 |
+| 결과물 | 프로젝트 `artifacts/release004-v88-signed-20261114/Maeil_OPIc_v88_1.1.9_internalPlayRelease_signed.aab`, **26,418,882bytes**, SHA-256 `80b534b4d660add400126467368bd3aeb502eafbcab3a4f8debcc3412d0e7742` |
+| 실물 검증 | **1.1.9(88)/com.justspeak.app/ARM64/Hermes**, payload1543/1543 서명·예상 업로드 인증서 일치. strict exit4의 self-signed/chain/JarInputStream/timestamp 경고 보존. [검증 영수증](reports/RELEASE-004-LAUNCH-RECOVERY-03-LOCAL87-CONTINUATION-EVIDENCE/aab-verification.json) |
+| 구현/시험 | 실제 성공 `c154095f08244b4a859c42ba6e177a4fbcc8ba03`; 사후 공개 서명 검사기 수정 `972b42609a18551334d6a0d5c08b75ee280878ce`. **341회귀 PASS**, PS5/PS7 합성12사례 포함·workspace PASS |
+| 후처리 오류 구분 | R8 wrapper exit1 원본 보존. 실제 빌드 후 PowerShell5가 Java stderr 안내를 오류 처리한 원인 재현. AAB 독립 검증 성공·후속 생성기만 수정·R8 입력 불변·재서명0 |
+| 승인/자원 | 사용자 빌드 횟수·수신 상한 해제 기록 결속. 수신 계수 단절로 전체RX UNKNOWN, 관측하한1,713,993,333bytes. root관측최고5,336,904,602bytes/종료여유56,545,980,416bytes·시간/저장/자손 guard 유지 |
+| 보존 | source389/Node28,968/동결ref3 전부 일치, 실행별 승인 비밀입력3개 불변·값 미공개. 기존 실패·캐시·사용자 자료 삭제0 |
+| 다음 단계/출시 | 동일 AAB 해시의 ChatGPT 검토 후 **별도 승인된 Play 내부 테스트·실기기 E2E**. 이번 업로드/설치/실거래/유료AI/운영 변경0. PRODUCTION_NO_GO, TASK026/028·Track B·02a3 HOLD 유지 |
+
+## 보존 이력 — RELEASE-004-LAUNCH-RECOVERY-03 / 로컬 추가 3회 REVIEW — 당시 AAB 미생성
 
 | 항목 | 현재 |
 |---|---|
