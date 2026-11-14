@@ -1,0 +1,43 @@
+{
+  "observedUtc": "2026-11-14T06:53:05.758430+00:00",
+  "url": "https://dl.google.com/android/repository/android-ndk-r27b-linux.zip",
+  "centralDirectoryBytes": 1594635,
+  "centralDirectorySha256": "bec722dec21640f60bdec8cf925005843f372122a757cedc35c680e4075fe9c3",
+  "entryCount": 9277,
+  "exactDuplicateCount": 0,
+  "casefoldCollisions": [
+    [
+      "android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/linux/netfilter/xt_rateest.h",
+      "android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/linux/netfilter/xt_RATEEST.h"
+    ],
+    [
+      "android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/linux/netfilter/xt_MARK.h",
+      "android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/linux/netfilter/xt_mark.h"
+    ],
+    [
+      "android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/linux/netfilter/xt_dscp.h",
+      "android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/linux/netfilter/xt_DSCP.h"
+    ],
+    [
+      "android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/linux/netfilter/xt_TCPMSS.h",
+      "android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/linux/netfilter/xt_tcpmss.h"
+    ],
+    [
+      "android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/linux/netfilter/xt_connmark.h",
+      "android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/linux/netfilter/xt_CONNMARK.h"
+    ],
+    [
+      "android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/linux/netfilter_ipv4/ipt_ECN.h",
+      "android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/linux/netfilter_ipv4/ipt_ecn.h"
+    ],
+    [
+      "android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/linux/netfilter_ipv4/ipt_TTL.h",
+      "android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/linux/netfilter_ipv4/ipt_ttl.h"
+    ],
+    [
+      "android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/linux/netfilter_ipv6/ip6t_hl.h",
+      "android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/linux/netfilter_ipv6/ip6t_HL.h"
+    ]
+  ],
+  "executableDataRead": false
+}

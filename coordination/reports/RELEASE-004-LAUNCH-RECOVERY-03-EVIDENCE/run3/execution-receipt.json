@@ -1,0 +1,256 @@
+{
+  "AAB_READY": false,
+  "PRODUCTION_NO_GO": true,
+  "completedUtc": "2026-11-14T07:08:15.198764+00:00",
+  "downloads": [
+    {
+      "bytes": 137037885,
+      "checksum": "b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06",
+      "checksumAlgorithm": "sha256",
+      "evidence": "PINNED_OFFICIAL_DISTRIBUTION_CHECKSUM",
+      "independentPublisherSignatureVerified": false,
+      "redirects": [
+        {
+          "assetQueryOmitted": false,
+          "from": "https://downloads.gradle.org/distributions/gradle-9.3.1-bin.zip",
+          "status": 307,
+          "to": "https://github.com/gradle/gradle-distributions/releases/download/v9.3.1/gradle-9.3.1-bin.zip"
+        },
+        {
+          "assetQueryOmitted": true,
+          "from": "https://github.com/gradle/gradle-distributions/releases/download/v9.3.1/gradle-9.3.1-bin.zip",
+          "status": 302,
+          "to": "https://release-assets.githubusercontent.com/github-production-release-asset/696192900/2325dbaf-a499-464d-a105-a1654b028ea5"
+        }
+      ],
+      "sha256": "b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06",
+      "url": "https://downloads.gradle.org/distributions/gradle-9.3.1-bin.zip"
+    },
+    {
+      "bytes": 65878410,
+      "checksum": "2c1a80dd4d9f7d0e6dd336ec603d9b5c55a6f576",
+      "checksumAlgorithm": "sha1",
+      "evidence": "PINNED_OFFICIAL_DISTRIBUTION_CHECKSUM",
+      "independentPublisherSignatureVerified": false,
+      "redirects": [],
+      "sha256": "37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e",
+      "url": "https://dl.google.com/android/repository/platform-36_r02.zip"
+    },
+    {
+      "bytes": 663976775,
+      "checksum": "6fc476b2e57d7c01ac0c95817746b927035b9749",
+      "checksumAlgorithm": "sha1",
+      "evidence": "PINNED_OFFICIAL_DISTRIBUTION_CHECKSUM",
+      "independentPublisherSignatureVerified": false,
+      "redirects": [],
+      "sha256": "33e16af1a6bbabe12cad54b2117085c07eab7e4fa67cdd831805f0e94fd826c1",
+      "url": "https://dl.google.com/android/repository/android-ndk-r27b-linux.zip"
+    },
+    {
+      "bytes": 63737259,
+      "checksum": "b0b6376977657e8ad9b969bacf4093601da2c6fb",
+      "checksumAlgorithm": "sha1",
+      "evidence": "PINNED_OFFICIAL_DISTRIBUTION_CHECKSUM",
+      "independentPublisherSignatureVerified": false,
+      "redirects": [],
+      "sha256": "5d9ac77fb6ff43d9da518a337b4fcf8f9097113df531d99ccefe80ef7ce8250b",
+      "url": "https://dl.google.com/android/repository/build-tools_r36_linux.zip"
+    },
+    {
+      "bytes": 22308647,
+      "checksum": "fd0a48b4a758310df8c7aa51f59840ed48fe7ed8",
+      "checksumAlgorithm": "sha1",
+      "evidence": "PINNED_OFFICIAL_DISTRIBUTION_CHECKSUM",
+      "independentPublisherSignatureVerified": false,
+      "redirects": [],
+      "sha256": "9196644852a978012caf7a4067ba1898debf6cc204c3341562771e31080d6869",
+      "url": "https://dl.google.com/android/repository/cmake-3.22.1-linux.zip"
+    }
+  ],
+  "failure": "OBSERVATION_BUILD_FAILED_NO_SAFE_RETRY",
+  "finalResources": {
+    "elapsedSeconds": 4995.048,
+    "freeBytes": 9837584384,
+    "receivedBytes": 6112937178,
+    "taskAndImagesBytes": 4586222563
+  },
+  "finalStop": {
+    "remainingContainerProcesses": 0,
+    "stopped": true
+  },
+  "frozenRunnerSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+  "gradleStarts": 1,
+  "image": {
+    "aptTrust": "Ubuntu repository signed metadata; installed versions recorded in isolated image, not independently pinned",
+    "base": "ubuntu:24.04@sha256:77eb101c607d6e3d4f5ad0c8a02c2136c689b98aba1f359e6502ba517e5c57ec",
+    "builtConfigId": "sha256:75b5adde48ecf1f2aa630463a994dc5ad5c9563b4184f147bb6e6494413e5569",
+    "dockerfileSha256": "acc06ee12e5331b0c4e4eec65a94f3b9a8755aeb1a1f6a1ae08c83dd48ddfe7e"
+  },
+  "implementationSha": "d4f327fe611f18a0d6ba5337fe38188ed3f8ee96",
+  "isolationLastProof": {
+    "containerId": "7b78b49e6c1646f895b5549507030c7fc7aad1906c3d7f65253cf89b7f56813f",
+    "initialResources": {
+      "elapsedSeconds": 4965.609,
+      "freeBytes": 10029957120,
+      "newImageBytes": 174300051,
+      "observedUtc": "2026-11-14T07:07:45.608519+00:00",
+      "receivedBytes": 6112834970,
+      "taskAndNewImagesBytesIncludingTmpfsReserve": 4394441771
+    },
+    "limits": "host monitored with reserve; not a zero-overshoot disk/network quota",
+    "negativeCanaries": "PASS",
+    "network": "IPv4 public DNS/HTTPS only; private/link-local/multicast and host INPUT denied; no IPv6",
+    "networkLimitation": "Public HTTPS destinations are not an official-repository allowlist; TLS/application integrity is separate.",
+    "proof": {
+      "capabilitiesDropped": true,
+      "credentialEnvironmentAbsent": true,
+      "identity": true,
+      "noNewPrivileges": true,
+      "nonRoot": true,
+      "privatePid": true,
+      "publicMountAllowlist": true,
+      "readOnlyRoot": true
+    },
+    "status": "ISOLATION_PREFLIGHT_PASSED"
+  },
+  "networkBoundary": "Public HTTPS/DNS; destination allowlist not enforced. Host/private network denied by isolated controller.",
+  "npmIntegrity": {
+    "integrity": "Every tarball has SHA512 SRI; npm ci enforces archive integrity; lifecycle scripts disabled.",
+    "lockSha256": "d9a7cb89994d393af1c22658a085881f1473d3aa5c35416b1813799d106fb9ce",
+    "requiredRegistry": "https://registry.npmjs.org",
+    "tarballEntries": 876
+  },
+  "npmStarts": 1,
+  "oldRecovery02A3Used": 0,
+  "signedAabApprovalUsed": 0,
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "status": "BLOCKED",
+  "step": "gradle-observation",
+  "steps": [
+    {
+      "elapsedSeconds": 16.149,
+      "exitCode": 0,
+      "step": "image-build"
+    },
+    {
+      "AAB_READY": false,
+      "commandSha256": "ed46cfe61643d88f96cda4ffdada8459578121c98991433d4a085bf31872ee8c",
+      "completedUtc": "2026-11-14T07:07:43.696122+00:00",
+      "containerId": "2874cdaebcb521e1ee5d3a98bba0c0baa8de7271e57e59fafc3367e63108279b",
+      "counts": {
+        "aab-certificates": 0,
+        "aab-manifest": 0,
+        "aab-validate": 0,
+        "gradle": 0,
+        "npm": 1
+      },
+      "elapsedSeconds": 17.933,
+      "errorSummary": {
+        "lines": [],
+        "rawLogBytes": 2730,
+        "rawLogPublished": false,
+        "rawLogSha256": "c5223c43308d5bacb4a0047f3efb3e7fe11c500885c814407d408cefdc1a6b45"
+      },
+      "exitCode": 0,
+      "failure": null,
+      "finalResources": {
+        "elapsedSeconds": 4963.549,
+        "freeBytes": 10030505984,
+        "newImageBytes": 174300051,
+        "observedUtc": "2026-11-14T07:07:43.548678+00:00",
+        "receivedBytes": 6112834970,
+        "taskAndNewImagesBytesIncludingTmpfsReserve": 4394269215
+      },
+      "gradleAttempt": 0,
+      "gradleStartCount": 0,
+      "kind": "npm",
+      "startedUtc": "2026-11-14T07:07:25.762598+00:00",
+      "stop": {
+        "containerId": "2874cdaebcb521e1ee5d3a98bba0c0baa8de7271e57e59fafc3367e63108279b",
+        "remainingContainerProcesses": 0,
+        "stopped": true
+      }
+    },
+    {
+      "AAB_READY": false,
+      "commandSha256": "bad57bf40eb5d2f5ab0b7a86e47ae04101b0c71117b0d10e2ec981795c421c87",
+      "completedUtc": "2026-11-14T07:08:12.937444+00:00",
+      "containerId": "7b78b49e6c1646f895b5549507030c7fc7aad1906c3d7f65253cf89b7f56813f",
+      "counts": {
+        "aab-certificates": 0,
+        "aab-manifest": 0,
+        "aab-validate": 0,
+        "gradle": 1,
+        "npm": 1
+      },
+      "elapsedSeconds": 23.815,
+      "errorSummary": {
+        "lines": [
+          "Here are the highlights of this release:",
+          "FAILURE: Build completed with 3 failures.",
+          "* Where:",
+          "Settings file '[PATH]' line: 16",
+          "* What went wrong:",
+          "- Plugin Repositories (could not resolve plugin artifact 'org.gradle.toolchains.foojay-resolver-convention:org.gradle.toolchains.foojay-resolver-convention.gradle.plugin:1.0.0')",
+          "* What went wrong:",
+          "There was a failure while populating the build operation queue: The root project is not yet available for build.",
+          "* What went wrong:",
+          "There was a failure while populating the build operation queue: The root project is not yet available for build."
+        ],
+        "rawLogBytes": 2864,
+        "rawLogPublished": false,
+        "rawLogSha256": "271833fddcfad52b851baf7173b7190cbe1dfe34d495ceffb2c73d13c27adbcb"
+      },
+      "exitCode": 1,
+      "failure": null,
+      "finalResources": {
+        "elapsedSeconds": 4992.791,
+        "freeBytes": 9837592576,
+        "newImageBytes": 174300051,
+        "observedUtc": "2026-11-14T07:08:12.790582+00:00",
+        "receivedBytes": 6112937178,
+        "taskAndNewImagesBytesIncludingTmpfsReserve": 4586216457
+      },
+      "gradleAttempt": 1,
+      "gradleStartCount": 1,
+      "kind": "gradle-observation",
+      "startedUtc": "2026-11-14T07:07:49.122650+00:00",
+      "stop": {
+        "containerId": "7b78b49e6c1646f895b5549507030c7fc7aad1906c3d7f65253cf89b7f56813f",
+        "remainingContainerProcesses": 0,
+        "stopped": true
+      }
+    }
+  ],
+  "storageBoundary": "Host sampling with reserve, not a kernel byte quota.",
+  "task": "RELEASE-004-LAUNCH-RECOVERY-03",
+  "taskEntryResources": {
+    "elapsedSeconds": 4875.102,
+    "freeBytes": 14570242048,
+    "receivedBytes": 3631944314,
+    "taskAndImagesBytes": 67108864
+  },
+  "taskVolume": {
+    "candidates": [
+      {
+        "device": 66305,
+        "freeBytes": 14570254336,
+        "path": "/mnt"
+      },
+      {
+        "device": 66305,
+        "freeBytes": 14570254336,
+        "path": "/tmp"
+      }
+    ],
+    "existingFilesChanged": false,
+    "selected": "/mnt"
+  },
+  "toolFilesystemCaseProof": {
+    "device": 66305,
+    "distinctContents": true,
+    "lowerInode": 294772,
+    "status": "CASE_SENSITIVE_FILESYSTEM_PROVED",
+    "upperInode": 294773
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "files": [
+    {
+      "path": "coordination/CURRENT.md",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/RELEASE-004-LAUNCH-GATES.md",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/INPUTS-r3.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/dispatch-r3-preflight.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/evidence-index.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/final-local-resources.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/final-test-validation.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/foojay-cdn-pom-content-address.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/foojay-implementation-availability.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/foojay-official-metadata-diagnosis.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/foojay-redirect-metadata.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/foojay-runtime-hypothesis.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/gradle-redirect-preflight.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/ndk-directory-comparison.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/run-accounting.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/run1/execution-receipt.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/run1/source-integrity.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/run2/execution-receipt.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/run2/source-integrity.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/run3/execution-receipt.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/run3/source-integrity.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/sdk-public-metadata.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/source-import-closure.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/workflow-render-r3-receipt.json",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-RESULT.md",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "scripts/launch_recovery03/execute.py",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "scripts/launch_recovery03/isolation.py",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "scripts/launch_recovery03/verification.py",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "scripts/launch_recovery03/workflow.py",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "tests/launch_recovery03/test_execute.py",
+      "scan": "SYNTHETIC_TEST_PATTERN_REVIEWED",
+      "patternKinds": [
+        "personal-absolute-path",
+        "signed-url"
+      ]
+    },
+    {
+      "path": "tests/launch_recovery03/test_isolation.py",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "tests/launch_recovery03/test_verification.py",
+      "scan": "PASS",
+      "patternKinds": []
+    },
+    {
+      "path": "tests/launch_recovery03/test_workflow.py",
+      "scan": "PASS",
+      "patternKinds": []
+    }
+  ],
+  "actualSecretFound": false,
+  "scope": "new launch_recovery03 control/tests and coordination report only"
+}

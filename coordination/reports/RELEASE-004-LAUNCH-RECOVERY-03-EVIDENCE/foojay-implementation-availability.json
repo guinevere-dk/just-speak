@@ -1,0 +1,32 @@
+{
+  "observedUtc": "2026-11-14T07:22:45.120738+00:00",
+  "scope": "Official public metadata and HEAD only; no plugin execution and no trust-policy updates",
+  "rows": [
+    {
+      "url": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.pom",
+      "method": "GET",
+      "errorClass": "VerificationError"
+    },
+    {
+      "url": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.pom.sha256",
+      "method": "GET",
+      "status": 404,
+      "finalUrl": "https://repo.maven.apache.org/maven2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.pom.sha256",
+      "redirects": [
+        {
+          "from": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.pom.sha256",
+          "to": "https://repo.maven.apache.org/maven2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.pom.sha256",
+          "status": 303
+        }
+      ]
+    },
+    {
+      "url": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.jar",
+      "method": "HEAD",
+      "errorClass": "VerificationError"
+    }
+  ],
+  "rootCause": "UNKNOWN",
+  "GradleStarts": 0,
+  "CIStarts": 0
+}

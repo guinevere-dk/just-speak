@@ -1,0 +1,44 @@
+{
+  "metadataUrl": "https://dl.google.com/android/repository/repository2-3.xml",
+  "metadataSha256": "d670de8bce15cc4ecf5d1a135f2168137ccbb8402111dfc8efcf9cb6f3b2f28f",
+  "metadataBytes": 432488,
+  "packages": [
+    {
+      "package": "platforms;android-36",
+      "revision": "2",
+      "url": "https://dl.google.com/android/repository/platform-36_r02.zip",
+      "bytes": 65878410,
+      "checksumType": "sha1",
+      "checksum": "2c1a80dd4d9f7d0e6dd336ec603d9b5c55a6f576",
+      "host": null
+    },
+    {
+      "package": "ndk;27.1.12297006",
+      "revision": "27.1.12297006",
+      "url": "https://dl.google.com/android/repository/android-ndk-r27b-linux.zip",
+      "bytes": 663976775,
+      "checksumType": "sha1",
+      "checksum": "6fc476b2e57d7c01ac0c95817746b927035b9749",
+      "host": "linux"
+    },
+    {
+      "package": "build-tools;36.0.0",
+      "revision": "36.0.0",
+      "url": "https://dl.google.com/android/repository/build-tools_r36_linux.zip",
+      "bytes": 63737259,
+      "checksumType": "sha1",
+      "checksum": "b0b6376977657e8ad9b969bacf4093601da2c6fb",
+      "host": "linux"
+    },
+    {
+      "package": "cmake;3.22.1",
+      "revision": "3.22.1",
+      "url": "https://dl.google.com/android/repository/cmake-3.22.1-linux.zip",
+      "bytes": 22308647,
+      "checksumType": "sha1",
+      "checksum": "fd0a48b4a758310df8c7aa51f59840ed48fe7ed8",
+      "host": "linux"
+    }
+  ],
+  "trust": "Official TLS repository metadata; provided archive checksums, independent publisher signature not verified"
+}

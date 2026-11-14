@@ -1,0 +1,19 @@
+{
+  "observedUtc": "2026-11-14T07:27:23.689614+00:00",
+  "command": "python -B unittest discovery tests/launch_recovery03",
+  "testsRun": 182,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "elapsedSeconds": 15.748,
+  "successful": true,
+  "priorRestrictedAttempt": {
+    "testsRun": 179,
+    "errors": 1,
+    "cause": "Windows restricted temporary directory denied creation of synthetic hardlink",
+    "test": "test_bounds_and_hardlinks_fail_before_fetch",
+    "skippedInsteadOfTesting": false
+  },
+  "GradleStarts": 0,
+  "CIRuns": 0
+}

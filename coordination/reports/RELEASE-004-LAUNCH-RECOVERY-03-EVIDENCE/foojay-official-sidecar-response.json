@@ -1,0 +1,30 @@
+{
+  "observedUtc": "2026-11-14T07:28:04.182591+00:00",
+  "rows": [
+    {
+      "url": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.pom.sha256",
+      "maximumBodyBytes": 1024,
+      "status": 404,
+      "finalUrl": "https://repo.maven.apache.org/maven2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.pom.sha256",
+      "redirects": [
+        {
+          "from": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.pom.sha256",
+          "to": "https://repo.maven.apache.org/maven2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.pom.sha256",
+          "status": 303
+        }
+      ]
+    },
+    {
+      "url": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.pom.sha1",
+      "maximumBodyBytes": 1024,
+      "status": 200,
+      "finalUrl": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.pom.sha1",
+      "redirects": [],
+      "bytes": 40,
+      "bodySha256": "daefe0e1ec347dc5948dc8644162470755831b684e59a209cda51584cd0bec2e",
+      "checksumText": "57de20700b98ad32b5eae4095c5d93690ed850c1"
+    }
+  ],
+  "networkScope": "Official tiny checksum responses only; no Gradle/CI/JAR body",
+  "rootCause": "UNKNOWN"
+}

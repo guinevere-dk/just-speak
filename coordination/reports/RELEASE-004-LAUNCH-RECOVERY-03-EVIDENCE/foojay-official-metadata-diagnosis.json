@@ -1,0 +1,71 @@
+{
+  "task": "RELEASE-004-LAUNCH-RECOVERY-03",
+  "observedUtc": "2026-11-14T07:21:43.257406+00:00",
+  "networkScope": "Read-only small public metadata; not R3 container runtime",
+  "rows": [
+    {
+      "url": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver-convention/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin/1.0.0/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin-1.0.0.pom",
+      "method": "GET",
+      "maximumBytes": 131072,
+      "status": 200,
+      "bytes": 715,
+      "sha256": "f133249a18754ae6a1d2701d00d849b1afba7b0683ddb5fc1b18a70071cec2fa",
+      "coordinates": {
+        "groupId": "org.gradle.toolchains.foojay-resolver-convention",
+        "artifactId": "org.gradle.toolchains.foojay-resolver-convention.gradle.plugin",
+        "version": "1.0.0"
+      },
+      "dependencies": [
+        {
+          "groupId": "org.gradle.toolchains",
+          "artifactId": "foojay-resolver",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    {
+      "url": "https://repo.maven.apache.org/maven2/org/gradle/toolchains/foojay-resolver-convention/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin/1.0.0/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin-1.0.0.pom",
+      "method": "GET",
+      "maximumBytes": 131072,
+      "status": 404,
+      "location": null
+    },
+    {
+      "url": "https://raw.githubusercontent.com/actions/runner-images/main/images/ubuntu/scripts/build/install-java-tools.sh",
+      "method": "GET",
+      "maximumBytes": 131072,
+      "status": 200,
+      "bytes": 6247,
+      "sha256": "11a27811fe1f725dba4d0d339ef7d44cd8b999a1917fa8de1b577994a8636017",
+      "relevantLineNumbers": [
+        25,
+        28,
+        29,
+        31,
+        34,
+        35,
+        42,
+        43
+      ],
+      "finding": "Runner uses apt-installed Temurin and JAVA_HOME version roots"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/adoptium/installer/master/linux/jdk/debian/src/main/packaging/temurin/17/debian/rules",
+      "method": "GET",
+      "maximumBytes": 131072,
+      "status": 200,
+      "bytes": 3626,
+      "sha256": "1e4069781a680cb7db869034a77ec3a496ec9b0ceab3d72c42356ca04158804b",
+      "relevantLineNumbers": [
+        68,
+        69,
+        70
+      ],
+      "finding": "Debian Temurin replaces bundled cacerts with an absolute symlink to /etc/ssl/certs/adoptium/cacerts"
+    }
+  ],
+  "GradleStarts": 0,
+  "CIRuns": 0,
+  "rootCause": "UNKNOWN",
+  "rawLocalEvidenceSha256": "8084c41fbbfdbbba64bd6f10e74e11ac324bfdb98c94e2e499f617dc54d9662a"
+}

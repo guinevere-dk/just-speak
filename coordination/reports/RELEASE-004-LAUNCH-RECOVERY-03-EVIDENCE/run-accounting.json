@@ -1,0 +1,91 @@
+{
+  "task": "RELEASE-004-LAUNCH-RECOVERY-03",
+  "runs": [
+    {
+      "run": 43567377698,
+      "url": "https://github.com/guinevere-dk/just-speak/actions/runs/43567377698",
+      "workflowRegistrationSha": "542a410a5bdcf0dc492c088d4ecafa039de7fd78",
+      "implementationSha": "7f8a2f93ece64b391abfb2dbd3c47656ac472215",
+      "priorReceiveChargeBytes": 1039276033,
+      "remoteReceiveChargeBytes": 109235797,
+      "receiptSha256": "69202efd13fc9cbbc6ebdbb418246fd13210adf1d1fa4be898c7253713ca5e74",
+      "resultZipSha256": "2b2a23604dac25650ad67b81164a0d0f56f1e736f82c2efa768f36c831784cc9",
+      "gradleStarts": 0,
+      "npmStarts": 0,
+      "failure": "DOWNLOAD_HTTP_307",
+      "observedFinalStoredBytes": 72438507,
+      "finalResources": {
+        "elapsedSeconds": 3282.448,
+        "freeBytes": 16945737728,
+        "receivedBytes": 1148511830,
+        "taskAndImagesBytes": 72438507
+      }
+    },
+    {
+      "run": 43568180782,
+      "url": "https://github.com/guinevere-dk/just-speak/actions/runs/43568180782",
+      "workflowRegistrationSha": "94aa1b344db143d7b438a78094f1892898f57f23",
+      "implementationSha": "92055dd86bfed29deabd8b65a844e782a4c3c131",
+      "priorReceiveChargeBytes": 1207853180,
+      "remoteReceiveChargeBytes": 1896861315,
+      "receiptSha256": "7473810f96d08ecd36c319614ffc1a87323af6cc282d958fa6b16df1207b6a76",
+      "resultZipSha256": "b192707aeca573a7d30d8aeee1d6a8689b0035960dc250749265957790da39cb",
+      "gradleStarts": 0,
+      "npmStarts": 0,
+      "failure": "ARCHIVE_DUPLICATE",
+      "observedFinalStoredBytes": 1197419205,
+      "finalResources": {
+        "elapsedSeconds": 3960.554,
+        "freeBytes": 12330536960,
+        "receivedBytes": 3104714495,
+        "taskAndImagesBytes": 1197419205
+      }
+    },
+    {
+      "run": 43569453784,
+      "url": "https://github.com/guinevere-dk/just-speak/actions/runs/43569453784",
+      "workflowRegistrationSha": "f0902af593e735feabb85bc9d9c6934ac30c6c34",
+      "implementationSha": "d4f327fe611f18a0d6ba5337fe38188ed3f8ee96",
+      "priorReceiveChargeBytes": 3517094085,
+      "remoteReceiveChargeBytes": 2595843093,
+      "receiptSha256": "a4e0bacb0078d71889fbddfca6bdd7aeeafee64c2397aabff72b10f23c487fe2",
+      "resultZipSha256": "834c37586726e30fa4e344f52f1c9a7d59595b30725ce3bf426ff27572a240b8",
+      "gradleStarts": 1,
+      "npmStarts": 1,
+      "failure": "OBSERVATION_BUILD_FAILED_NO_SAFE_RETRY",
+      "observedFinalStoredBytes": 4586222563,
+      "finalResources": {
+        "elapsedSeconds": 4995.048,
+        "freeBytes": 9837584384,
+        "receivedBytes": 6112937178,
+        "taskAndImagesBytes": 4586222563
+      }
+    }
+  ],
+  "remoteReceiveChargeBytes": 4601940205,
+  "gradleStarts": 1,
+  "npmStarts": 1,
+  "runFinalStoredSamplesSumBytes": 5856080275,
+  "storageCumulativePeak": "UNPROVEN: sums of final samples are not cumulative allocated-byte high-water proof",
+  "costObservedUtc": "2026-11-14T07:11:00Z",
+  "cost": {
+    "billableUsd": 0,
+    "includedConsumedUsd": 0.37,
+    "includedUsd": 12,
+    "configurationChanges": 0,
+    "billingMayLag": true
+  },
+  "timingApiRunDurationMs": [
+    39000,
+    106000,
+    154000
+  ],
+  "timingApiBillableMs": [
+    0,
+    0,
+    0
+  ],
+  "AAB_READY": false,
+  "signedAabApprovalUsed": 0,
+  "recovery02A3Used": 0
+}

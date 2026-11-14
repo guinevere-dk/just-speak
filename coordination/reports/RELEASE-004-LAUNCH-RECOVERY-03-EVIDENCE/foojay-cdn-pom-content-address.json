@@ -1,0 +1,11 @@
+{
+  "observedUtc": "2026-11-14T07:25:26.571841+00:00",
+  "url": "https://plugins-artifacts.gradle.org/org.gradle.toolchains/foojay-resolver/1.0.0/9bc48b49e422d9edabc396ac18d8b041dfc22212d7fae8e35667d285d481029a/foojay-resolver-1.0.0.pom",
+  "status": 200,
+  "bytes": 763,
+  "sha256": "9bc48b49e422d9edabc396ac18d8b041dfc22212d7fae8e35667d285d481029a",
+  "contentAddressMatchesBody": true,
+  "source": "Exact official Plugin Portal CDN redirect from preceding HEAD evidence",
+  "policyUpdated": false,
+  "bodyExecuted": false
+}

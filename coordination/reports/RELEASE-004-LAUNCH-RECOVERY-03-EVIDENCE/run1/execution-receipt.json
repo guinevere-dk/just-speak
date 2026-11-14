@@ -1,0 +1,25 @@
+{
+  "AAB_READY": false,
+  "PRODUCTION_NO_GO": true,
+  "completedUtc": "2026-11-14T06:39:42.461055+00:00",
+  "failure": "DOWNLOAD_HTTP_307",
+  "finalResources": {
+    "elapsedSeconds": 3282.448,
+    "freeBytes": 16945737728,
+    "receivedBytes": 1148511830,
+    "taskAndImagesBytes": 72438507
+  },
+  "frozenRunnerSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+  "gradleStarts": 0,
+  "implementationSha": "7f8a2f93ece64b391abfb2dbd3c47656ac472215",
+  "networkBoundary": "Public HTTPS/DNS; destination allowlist not enforced. Host/private network denied by isolated controller.",
+  "npmStarts": 0,
+  "oldRecovery02A3Used": 0,
+  "signedAabApprovalUsed": 0,
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "status": "BLOCKED",
+  "step": "public-tools-prepare",
+  "steps": [],
+  "storageBoundary": "Host sampling with reserve, not a kernel byte quota.",
+  "task": "RELEASE-004-LAUNCH-RECOVERY-03"
+}

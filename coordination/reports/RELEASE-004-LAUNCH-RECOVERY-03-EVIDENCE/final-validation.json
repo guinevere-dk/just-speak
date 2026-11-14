@@ -1,0 +1,54 @@
+{
+  "task": "RELEASE-004-LAUNCH-RECOVERY-03",
+  "observedUtc": "2026-11-14T07:30:12.372194+00:00",
+  "elapsedSeconds": 6312.372194,
+  "executedImplementationSha": "d4f327fe611f18a0d6ba5337fe38188ed3f8ee96",
+  "postRunSafetyImplementationSha": "f6af4af723f9ad0d4fb63746f77ade2206421f0f",
+  "protectedRefs": {
+    "app": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "runner": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+    "server": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf"
+  },
+  "originalPolicySha256": "ac8614ad1e36dc3f8fad606c3e748abb62f6b7ee819fa42d80d636c0c1c7b8c7",
+  "originalPolicyPins": 821,
+  "originalAlternatives": 3,
+  "workspaceCheck": "PASS canonical workspace, collaboration branch, 1.1.9(88), release82 ancestor",
+  "syntax": "PASS",
+  "diffCheck": "PASS",
+  "tests": {
+    "observedUtc": "2026-11-14T07:27:23.689614+00:00",
+    "command": "python -B unittest discovery tests/launch_recovery03",
+    "testsRun": 182,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsedSeconds": 15.748,
+    "successful": true,
+    "priorRestrictedAttempt": {
+      "testsRun": 179,
+      "errors": 1,
+      "cause": "Windows restricted temporary directory denied creation of synthetic hardlink",
+      "test": "test_bounds_and_hardlinks_fail_before_fetch",
+      "skippedInsteadOfTesting": false
+    },
+    "GradleStarts": 0,
+    "CIRuns": 0
+  },
+  "defaultBranchChangeFiles": [
+    ".github/workflows/release004-launch-recovery-03.yml"
+  ],
+  "defaultRegistrationSha": "f0902af593e735feabb85bc9d9c6934ac30c6c34",
+  "actualCIRuns": 3,
+  "actualGradleStarts": 1,
+  "gradleBudget": 2,
+  "postFixCIOrGradleRuns": 0,
+  "aabCount": 0,
+  "signedAabApprovalUsed": 0,
+  "recovery02A3Used": 0,
+  "storageCumulativePeakProven": false,
+  "sensitiveInputsAccessed": false,
+  "existingFileDeletion": false,
+  "protectedRefsChanged": false,
+  "outcome": "BLOCKED",
+  "coordinationStatus": "REVIEW"
+}

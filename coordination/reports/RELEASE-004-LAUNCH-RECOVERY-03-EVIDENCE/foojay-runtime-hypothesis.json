@@ -1,0 +1,115 @@
+{
+  "task": "RELEASE-004-LAUNCH-RECOVERY-03",
+  "reviewedRun": "https://github.com/guinevere-dk/just-speak/actions/runs/43569453784",
+  "rootCause": "UNKNOWN",
+  "runtimeFacts": {
+    "GradleStarts": 1,
+    "GradleExitCode": 1,
+    "GradleElapsedSeconds": 23.815,
+    "pluginMarker": "org.gradle.toolchains.foojay-resolver-convention:org.gradle.toolchains.foojay-resolver-convention.gradle.plugin:1.0.0",
+    "exactNestedCauseCaptured": false,
+    "npmExitCode": 0,
+    "isolationPreflight": "PASSED",
+    "remainingContainerProcesses": 0,
+    "releaseGraphCaptured": false,
+    "AabProduced": false
+  },
+  "officialMarkerAvailability": {
+    "status": "HTTP_200_OUTSIDE_R3_RUNTIME",
+    "bytes": 715,
+    "sha256": "f133249a18754ae6a1d2701d00d849b1afba7b0683ddb5fc1b18a70071cec2fa",
+    "implementation": "org.gradle.toolchains:foojay-resolver:1.0.0",
+    "mavenCentralSameMarker": "HTTP_404",
+    "evidence": "foojay-official-metadata-diagnosis.json",
+    "trustPolicyChanged": false
+  },
+  "primaryHypothesis": {
+    "name": "JAVA_PUBLIC_TRUSTSTORE_OUTSIDE_READ_ONLY_JDK_MOUNT",
+    "confidence": "STRONG_STATIC_CANDIDATE_NOT_RUNTIME_PROVEN",
+    "facts": [
+      "Official GitHub runner image installer obtains Temurin JDK through apt packages and exposes JAVA_HOME_17_X64.",
+      "Official Adoptium Debian JDK17 and JDK21 packaging replaces bundled lib/security/cacerts with an absolute symlink to /etc/ssl/certs/adoptium/cacerts.",
+      "R3 mounts the host JDK tree at /tools/jdk17 and /tools/jdk21 but not the host /etc/ssl/certs/adoptium path.",
+      "R3 image explicitly installs python3, ca-certificates, libstdc++6, zlib1g and unzip; it does not explicitly install adoptium-ca-certificates or a Java keystore package.",
+      "Successful npm HTTPS uses a different runtime trust configuration and does not prove Java HTTPS succeeds."
+    ],
+    "missingProof": [
+      "R3 exact JDK build identity and its actual cacerts symlink target/readability in the container.",
+      "Actual default Java trust-manager accepted issuer count and TLS handshake outcome.",
+      "Nested Java/Gradle failure class establishing PKIX, trustAnchors, DNS, HTTP, repository or another cause."
+    ],
+    "doNotConclude": "Do not state that Foojay is unpublished, that the JDK symlink is definitely the R3 cause, or that changing the plugin version fixes the error."
+  },
+  "independentVerifierDefect": {
+    "status": "OFFICIAL_REDIRECT_SHAPE_OBSERVED_AND_CURRENT_VALIDATOR_REJECTION_REPRODUCED",
+    "evidence": [
+      "foojay-implementation-availability.json",
+      "foojay-redirect-metadata.json",
+      "foojay-cdn-pom-content-address.json"
+    ],
+    "description": "Official implementation POM and JAR redirect to the approved Plugin Portal CDN with one 64-hex content-address segment between version and filename. Current official redirect validator accepts only GAV/filename and rejects that extra segment.",
+    "isR3MarkerFailureCause": "NOT_ESTABLISHED: Gradle transport does not use the post-run Python official verifier.",
+    "minimalFutureRepair": "Permit only this exact observed CDN GAV/64hex/filename shape; preserve filename, group, module and version binding, host/HTTPS/three-hop restrictions; verify content-address SHA256 equals received body and retain official checksum policy. Do not approve arbitrary new hosts, queries or paths.",
+    "repairStatus": "IMPLEMENTED_AND_SYNTHETICALLY_VERIFIED_AFTER_R3; NO_CI_REEXECUTION",
+    "repairFiles": [
+      "scripts/launch_recovery03/verification.py",
+      "tests/launch_recovery03/test_verification.py"
+    ],
+    "repairTests": {
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "actualNetworkOrGradle": 0
+    },
+    "contentAddressEvidence": "foojay-cdn-pom-content-address.json",
+    "existingPinsPreserved": 821,
+    "existingAlternativesPreserved": 3,
+    "publishedSidecarStillRequired": true
+  },
+  "nextPublicJavaCanary": {
+    "status": "DESIGN_ONLY_NOT_EXECUTED",
+    "when": "Before npm/Gradle in the same future isolated user, mount namespace, environment and network policy as the build.",
+    "commands": [
+      [
+        "/tools/jdk17/bin/java",
+        "/work/audit/PublicTlsProbe.java"
+      ],
+      [
+        "/tools/jdk21/bin/java",
+        "/work/audit/PublicTlsProbe.java"
+      ]
+    ],
+    "contract": [
+      "Use a fixed reviewed Java source; no Gradle, plugin, secret or repository token is loaded.",
+      "Record Java runtime vendor/version, configured trustStore presence, default jssecacerts/cacerts file type, resolved target category, readability, byte size and public-file SHA256 only. Do not output certificate bodies or host private paths.",
+      "Initialize default TrustManagerFactory with the default trust store; require nonzero accepted X509 issuers. Never install a trust-all manager or disable hostname validation.",
+      "Perform one HTTPS GET of the exact 715-byte public Foojay marker URL using default Java TLS and explicit hostname validation, no proxy/authentication, redirects disabled initially; connection/read timeout 5 seconds, body limit 64KiB. Record HTTP status, response bytes/hash and parsed exact marker GAV.",
+      "If a redirect occurs, stop or apply the separately reviewed bounded official redirect contract. No automatic retry.",
+      "Output fixed failure category plus bounded sanitized exception-class chain distinguishing missing trust store, PKIX/trustAnchors, DNS, connection, HTTP and content mismatch. Do not emit broad javax.net.debug logs.",
+      "Enforce 30-second total canary deadline, <=256KiB network/output allowances and zero remaining child processes; failure consumes no Gradle start and stops the build."
+    ]
+  },
+  "minimalContainedJdkPlan": {
+    "status": "PROPOSAL_ONLY_NOT_EXECUTED",
+    "preferred": "Use a fixed official Temurin archive with independently checked official digest in a new public tools root; require a readable self-contained regular cacerts file and all required runtime symlinks contained inside approved public tool roots. Bind archive and extracted inventory hashes to the manifest, then pass the same Java HTTPS canary.",
+    "preserve": "Do not alter existing host JDK or cache; do not mount host /etc, user homes or arbitrary trust files; do not disable TLS validation or trust a checksum only because it was observed during the failing run."
+  },
+  "budgetAdvice": {
+    "currentTask": "1 of 2 Gradle starts used; remaining one is not automatically replaced or reset. Current task stops and retains all prior execution/resource evidence.",
+    "whyNewApprovalMayBeNeeded": "A fresh observation-plus-strict build needs two starts, while only one remains; earlier VM end samples do not prove the whole-task cumulative storage upper bound.",
+    "singleProposedBundle": "Separate explicitly approved follow-up task: public-only contained JDK/TLS preflight, observed official CDN-path correction, cumulative cross-stage resource accounting, then at most two Gradle starts (each <=20min), total <=60min, RX<=8GiB, task storage<=10GiB, additional cost0. Preserve existing ledgers and HOLDs; no signing or deployment. Clarify storage accounting across task roots/VMs and retained local artifacts before any run.",
+    "automaticAuthorizationAssumed": false
+  },
+  "primarySources": [
+    "https://plugins.gradle.org/plugin/org.gradle.toolchains.foojay-resolver-convention/1.0.0",
+    "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver-convention/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin/1.0.0/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin-1.0.0.pom",
+    "https://raw.githubusercontent.com/actions/runner-images/main/images/ubuntu/scripts/build/install-java-tools.sh",
+    "https://raw.githubusercontent.com/adoptium/installer/master/linux/jdk/debian/src/main/packaging/temurin/17/debian/rules",
+    "https://raw.githubusercontent.com/adoptium/installer/master/linux/jdk/debian/src/main/packaging/temurin/21/debian/rules"
+  ],
+  "thisDiagnosisGradleStarts": 0,
+  "thisDiagnosisCIStarts": 0,
+  "thisDiagnosisLargeDownloads": 0,
+  "AAB_READY": false,
+  "PRODUCTION_NO_GO": true
+}

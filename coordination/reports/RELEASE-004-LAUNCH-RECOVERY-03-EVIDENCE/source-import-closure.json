@@ -1,0 +1,21 @@
+{
+  "task": "RELEASE-004-LAUNCH-RECOVERY-03",
+  "appSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "sourceSelectionFiles": 389,
+  "method": "Read-only git ls-tree and batched git cat-file of frozen Git objects. Starting at index.ts, App.tsx and AppMain.tsx, traverse literal relative import, export-from, require and import() references; include Android/native and index-extension candidate union. Exclude block and full-line comments. No dependency scripts or Metro execution.",
+  "roots": ["index.ts", "App.tsx", "AppMain.tsx"],
+  "reachableCodeFiles": 250,
+  "relativeEdges": 988,
+  "unresolvedRelativeImports": [],
+  "reachableTargetsOmittedBySelector": [],
+  "nonliteralRequireSites": [],
+  "excludedDirectoriesUnreachable": ["src/features/dev/", "src/ai/benchmark/"],
+  "limits": [
+    "This is a conservative literal static traversal, not actual Metro execution or a complete JavaScript parser.",
+    "Package imports are not traversed here; npm lockfile integrity and the isolated build separately verify them.",
+    "No metro.config.js or babel.config.js root exists in the frozen tree.",
+    "No claim of runtime behavior, native compilation or AAB readiness is made."
+  ],
+  "GradleCalls": 0,
+  "AAB_READY": false
+}

@@ -1,0 +1,20 @@
+{
+  "observedUtc": "2026-11-14T07:23:06.374031+00:00",
+  "method": "HEAD only, redirects not followed",
+  "rows": [
+    {
+      "url": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.pom",
+      "status": 303,
+      "locationWithoutQuery": "https://plugins-artifacts.gradle.org/org.gradle.toolchains/foojay-resolver/1.0.0/9bc48b49e422d9edabc396ac18d8b041dfc22212d7fae8e35667d285d481029a/foojay-resolver-1.0.0.pom",
+      "queryPresent": false,
+      "queryParameterNames": []
+    },
+    {
+      "url": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/1.0.0/foojay-resolver-1.0.0.jar",
+      "status": 303,
+      "locationWithoutQuery": "https://plugins-artifacts.gradle.org/org.gradle.toolchains/foojay-resolver/1.0.0/78b86a47dfdf7697c9bd15da78983fd80da7247d6e02fc106bdf07e0388b60a8/foojay-resolver-1.0.0.jar",
+      "queryPresent": false,
+      "queryParameterNames": []
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "observedUtc": "2026-11-14T07:19:48.1319936Z",
+  "taskStartedUtc": "2026-11-14T05:45:00Z",
+  "elapsedSeconds": 5688.131993,
+  "physicalLocalRxBytes": 1146669392,
+  "priorRemoteReceiveChargeBytes": 4601940205,
+  "totalObservedReceiveChargeBytes": 5748609597,
+  "freeBytes": 40475574272,
+  "observationMethod": "Conservative physical host counters including unrelated local traffic; prior remote counters include preparation tail reserve",
+  "storageCumulativeProof": "UNPROVEN",
+  "extraCIRuns": 0,
+  "elapsedCorrection": "UTC-aware arithmetic; initial local measurement calculation mixed PowerShell local timezone and UTC, raw record preserved"
+}

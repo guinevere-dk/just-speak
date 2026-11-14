@@ -1,0 +1,128 @@
+{
+  "task": "RELEASE-004-LAUNCH-RECOVERY-03",
+  "files": [
+    {
+      "path": "dispatch-r3-preflight.json",
+      "bytes": 493,
+      "sha256": "2298d2d1006ca879f048d56527be7de0b2c28e939180e4c60adc52e4bb5ad445"
+    },
+    {
+      "path": "final-local-resources.json",
+      "bytes": 664,
+      "sha256": "386837bc67e688a3054e432969e389e8e9e6491ba9e28e118396a99c3fa36737"
+    },
+    {
+      "path": "final-scope-scan.json",
+      "bytes": 5349,
+      "sha256": "b24078bc2230e75d6e70f16f7c2b24c2d4d5bce0a703bebfe58d99b44d67872f"
+    },
+    {
+      "path": "final-test-validation.json",
+      "bytes": 559,
+      "sha256": "75c4aeedf478466435b31427d86c50e9980c46feb15bc3c352dc6fd1958b1c6a"
+    },
+    {
+      "path": "final-validation.json",
+      "bytes": 1960,
+      "sha256": "cd2a80bdae48f20715eebd00cabe23c0e3dcd3516b2ee469c71f776d00dde4f6"
+    },
+    {
+      "path": "foojay-cdn-pom-content-address.json",
+      "bytes": 536,
+      "sha256": "c386c820246ccd4079dcac8edb284eb7cd59e9f08f41a122bcdc9c019293ab68"
+    },
+    {
+      "path": "foojay-implementation-availability.json",
+      "bytes": 1302,
+      "sha256": "aaa1136afa1859d8b8f2d2b611da406b9917e8f0d0ea2548a2785491ba05f03f"
+    },
+    {
+      "path": "foojay-official-metadata-diagnosis.json",
+      "bytes": 2651,
+      "sha256": "b496499d9920ea202947c276f9e6b1f74fb5d15bd83c2a2636ab77b24d1cf477"
+    },
+    {
+      "path": "foojay-official-sidecar-response.json",
+      "bytes": 1374,
+      "sha256": "df8946bf9226ddae9e33357525becf788fc7d645494eb7cbc63352bd6826be99"
+    },
+    {
+      "path": "foojay-redirect-metadata.json",
+      "bytes": 971,
+      "sha256": "0eccd85b9593990860aae601b95607cccec171a093995cbe75f7f802d2d5b0ef"
+    },
+    {
+      "path": "foojay-runtime-hypothesis.json",
+      "bytes": 8251,
+      "sha256": "7570d7c131370c0afcd1c7adedbbc6ee3adadb5a9dc9f38d35db865ad80d7da8"
+    },
+    {
+      "path": "gradle-redirect-preflight.json",
+      "bytes": 265,
+      "sha256": "0d2dc0ce88a41114d102c409f5f4b2ef9cf8a49623e2b94c7558e330207c520a"
+    },
+    {
+      "path": "INPUTS-r3.json",
+      "bytes": 95714,
+      "sha256": "1cd242be115f643d9ed2dcd816538caa581485f8235e59dfd96a9e88a1b63f86"
+    },
+    {
+      "path": "ndk-directory-comparison.json",
+      "bytes": 2326,
+      "sha256": "374ee280e6b7815285628c2591a1291f3a442d430947a8f7ada0f57225a1ad2f"
+    },
+    {
+      "path": "run-accounting.json",
+      "bytes": 3382,
+      "sha256": "8341059557c22d3be2003ad33d56410bae5679ffcde8c84ba0b1368fa851f909"
+    },
+    {
+      "path": "run1/execution-receipt.json",
+      "bytes": 909,
+      "sha256": "69202efd13fc9cbbc6ebdbb418246fd13210adf1d1fa4be898c7253713ca5e74"
+    },
+    {
+      "path": "run1/source-integrity.json",
+      "bytes": 1189,
+      "sha256": "a8e1254b78bcfc872d19e8aad224eeba6d354cf364732d5a62008b9508a8fa9c"
+    },
+    {
+      "path": "run2/execution-receipt.json",
+      "bytes": 1373,
+      "sha256": "7473810f96d08ecd36c319614ffc1a87323af6cc282d958fa6b16df1207b6a76"
+    },
+    {
+      "path": "run2/source-integrity.json",
+      "bytes": 1189,
+      "sha256": "a8e1254b78bcfc872d19e8aad224eeba6d354cf364732d5a62008b9508a8fa9c"
+    },
+    {
+      "path": "run3/execution-receipt.json",
+      "bytes": 9806,
+      "sha256": "a4e0bacb0078d71889fbddfca6bdd7aeeafee64c2397aabff72b10f23c487fe2"
+    },
+    {
+      "path": "run3/source-integrity.json",
+      "bytes": 1811,
+      "sha256": "285948f481a24e8d34b29873ac0d4adc8727b739b22ebe87cf46198badc3f87b"
+    },
+    {
+      "path": "sdk-public-metadata.json",
+      "bytes": 1577,
+      "sha256": "12cc7ec703ec8600fcf637470f727bd21fd5d94e49d89286dc383ee6fab2eb6e"
+    },
+    {
+      "path": "source-import-closure.json",
+      "bytes": 1232,
+      "sha256": "7d2f9a939f6ff5df5759d578947ec1de80283435c6382cf46fcdf6ee71581236"
+    },
+    {
+      "path": "workflow-render-r3-receipt.json",
+      "bytes": 491,
+      "sha256": "489912a234de66a17d0f04a327639d439072250f8ed18da89f637752560b102a"
+    }
+  ],
+  "rawLogsPublished": false,
+  "privateSignedUrlsPublished": false,
+  "originalLocalEvidencePreserved": true
+}

@@ -1,22 +1,28 @@
 # RELEASE-004 — 출시 관문 단일 상태표
 
-- **상태: RECOVERY-03 READY / REAL_AAB_GOAL_FIRST.** 02의 공식9파일·821pin 후보·460시험은 PARTIAL 검토 수용, a3미소진HOLD. 240분(+90분) 정적연장 제안은 승인하지 않고, 실제 **비서명 Release AAB 확보**의 안전한 최단 경로로 전환했다. 최초 공개 출시일 **2026-11-11 — MISSED**.
+- **상태: RECOVERY-03 REVIEW / UNSIGNED_AAB_BLOCKED.** 공개 입력만 받는 Ubuntu VM에서 격리 검증·npm 설치 및 Gradle1회 실행까지 진전했으나 Foojay 플러그인 해석 실패로 실제 AAB는 없다. 누적 저장량 검사 결함도 발견해 중단·보완했다. 최초 공개 출시일 **2026-11-11 — MISSED**.
 - 전체 **PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false / 기능 OFF**.
 - 대상은 한국 출시명 마이 오픽(My OPIc), 무료 월 3회와 월 구독 `monthly-33` 12,900원·총 33회다. 상품 판매 상태는 L3에 기록한다.
-- 최신 개발 증거: 02 구현 `e2651edfd4a0d8455e4403e0e25fd67a62e5a83e` / 검토 기준 `a664f35f35e7aa4be4f414c2a9015b9b7d86d817`. [RECOVERY-03 READY 지시](tasks/RELEASE-004-LAUNCH-RECOVERY-03.md) · [ChatGPT A3 검토](reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-CHATGPT-REVIEW.md) · [CURRENT](CURRENT.md).
+- 최신 실행 구현 `d4f327fe611f18a0d6ba5337fe38188ed3f8ee96`, [RECOVERY-03 결과](reports/RELEASE-004-LAUNCH-RECOVERY-03-RESULT.md) · [실제 CI](https://github.com/guinevere-dk/just-speak/actions/runs/43569453784) · [지시](tasks/RELEASE-004-LAUNCH-RECOVERY-03.md) · [CURRENT](CURRENT.md). 사후 보완 SHA/검증은 결과보고에서 분리한다.
 
 ## 필수 출시 관문
 
 | ID | 이전 → 현재 | 최신 관련 증거일·SHA와 확인 계층 | 실사용 차단 | 해제 조건·재검증·승인 주체 |
 | --- | --- | --- | --- | --- |
-| L1 배포 후보·서명 AAB | BLOCKED → **BLOCKED** | 11/14 [a3 사전검사](reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-PREFLIGHT-RESULT.md), 구현e2651ed: 공식9파일/미실행821pin 후보,460시험PASS, a3호출0 | bootstrap 미등록66좌표 후보 및 상속/속성48선언 미완결. 실제graph·전체closure·정식서명AAB없음 | **RECOVERY-03**: 비밀 없는 안전한 빌드 경로를 자율 선택해 실제 Release AAB 생성·무결성/identity 검증. 정적 66좌표/48선언 '전수완결' 강제 대신 실제 Gradle 선택 결과 활용. 02 a3한회/150분은 HOLD, 새TASK 2회/120분·0원 별도 제한. 기존 signedAAB0/1·실제서명/Play는 별도승인 |
+| L1 배포 후보·서명 AAB | BLOCKED → **BLOCKED** | 11/14 [RECOVERY-03 실제 결과](reports/RELEASE-004-LAUNCH-RECOVERY-03-RESULT.md): 공개입력389·npm876 SRI·실제 격리 PASS, Gradle1/2·23.815초 exit1, 자손0 | Foojay1.0.0 plugin marker 해석 실패, 정확한 원인 UNKNOWN. graph0·엄격 재빌드0·AAB0. VM 간 누적 저장 peak 미입증 | 비밀 없는 같은 격리 경로에서 repository/Java HTTPS 원인 분류와 공식 검증→엄격 AAB 재빌드 필요. 남은1회로 새 관측+엄격2회 경로를 자동 실행하지 않음. 별도 유한 실행 묶음 승인 제안, 서명·Play 별도. 기존 a3·signedAAB0/1 HOLD |
 | L2 핵심 앱 E2E | BLOCKED → **BLOCKED** | 11/11 `7db57e17317f0076b4de8ee8c60cfddd0294d9cb`, 11/12 기준 커밋에 ChatGPT 검토. 기기 신원·Debug APK 서명/내용만 확인, 설치·녹음0. 소스에서 QA06 vault 비활성·expo-audio 확인. [CAP20 결과](reports/RELEASE-004-PUBLIC-CAPACITY-20-RESULT.md) · [검토](reports/RELEASE-004-PUBLIC-CAPACITY-20-CHATGPT-REVIEW.md) | Google 로그인→vault→질문→M4A 저장·재실행→ASR→생성·분석/오류 복구의 동일 후보 실증 부재. 분석은 후보 계정 경로에서도 거부 | L1의 signed Internal Play 설치본 하나를 선택. 사용자 승인된 테스터·데이터·기기에서 새 녹음·재생·저장, 제한 AI·복구를 실측. AI 검증은 L4/L5의 통제 확인과 별도 승인 이후 진행 |
 | L3 무료·구독·권리 | BLOCKED → **BLOCKED** | 11/12 기준 소스에 무료3/월 총33·12,900원. 11/08 `7ebd789be6f57b39229faf68d3f7707e8c0d7cb1`에 과거 미활성/기존 횟수권 정책 충돌, 11/04 서버 `8d31ca303c7ab3cc40b910c667c013d537d5f9bf`는 합성 회귀. [상품 계약](../src/commerce/billing/INTEGRATION.md) · [운영 확인](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-RESULT.md) · [서버 검증](reports/RELEASE-003-RESULT.md) | 현재 Play 활성 상태 UNKNOWN. 구매 확인·예약/차감·복원·환불 및 RTDN 미실측. 유료 권리와 기존 회수·삭제 기록 보존 필요 | 소유자가 실제 상품/트랙·라이선스 테스터 및 기존 원장 보존 절차 확인. 사용자 승인 후 검증용 구매/복원/갱신·취소·환불/중복 이벤트에서 지급·차감·ACK·RTDN 대사 확인 |
 | L4 AI 비용·한도·중단 | BLOCKED → **BLOCKED** | 11/11 CAP17 `3a4c0dd55d0b093682b424aafc5de1b85d2756b8` test-only, CAP18 `d1e5f0b10538737222c67316a2d73f8abfbd761f` 실험 사전검토. 11/08 운영 확인 당시 공유 조직 강제 월 $15, just-speak 프로젝트 한도 없음. [CAP17](reports/RELEASE-004-PUBLIC-CAPACITY-17-RESULT.md) · [CAP18](reports/RELEASE-004-PUBLIC-CAPACITY-18-RESULT.md) · [운영 확인](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-RESULT.md) | 모든 live 진입점 비용 예약·기동 HOLD·긴급 OFF·복구·경보 미실증. 현재 프로젝트 cap·키 귀속·공급자 usage/실청구 UNKNOWN | 소유자가 전용 시험 프로젝트/키 귀속·강제 한도와 수신 책임자 확인. 사용자 별도 승인 후 비개인 SHA 고정 2파일로 ASR 최대 2회·재시도0, usage/집계/청구 대조. Terra 계수·생성, 운영 적용과 장애 시험은 별도 범위 |
 | L5 운영 연결·롤백 | BLOCKED → **BLOCKED** | 11/08 운영 보고 `7ebd789be6f57b39229faf68d3f7707e8c0d7cb1`의 Render 두 배포 관측과 11/04 Track B 실행 전 STOP. Git 후보와 실배포 분리. [운영 확인](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-RESULT.md) · [Track B](reports/RELEASE-004-RESULT.md) | 현재 배포·Firebase·flag UNKNOWN. 독립 백업/격리 복원, 비용 중단·롤백·알림 실수신 및 운영 책임 미증명 | 소유자가 두 서비스 SHA·비밀 제외 설정/권한·책임자·예비금·독립 저장 위치 확인. 사용자 별도 승인 후 호환 복원과 writer 중단, 알림 수신, 제한 배포·되돌리기에서 권리/비용 원장 보존 검증 |
 | L6 Play 정책·심사 | UNKNOWN → **UNKNOWN** | 11/03 `c2b15ca0b3b8aa4c0026ec6ac445f40f2b65e3b8` 과거 Play 관측, 11/04 R2 `9989b475865155a6f77f9d1d7abcc5a6c1d74668` 재확인 불가, 11/06 인증서만 후속 확인. 11/12 공식 일반 정책 확인. [Play 관측](reports/RELEASE-001-PLAY-GATES.md) · [R2](reports/RELEASE-004-PLAY-FOLLOWUP-R2.md) | 계정 경고·이의 결과, Internal/Production 자격, 최신 listing·Data safety·삭제 이행, 심사 결과는 OWNER_VERIFICATION_REQUIRED | 소유자가 Console에서 현재 경고/트랙/버전/필수 선언과 실제 데이터 처리 일치 확인. 필요 시 심사 제출·공개는 사용자 승인. [개인 계정 테스트 요건](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) · [계정 삭제](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) · [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) |
 
-**변화량:** 관문해제0/6. 알려진3파일 및 추가6파일 공식검증,821pin 후보·460시험은 진전. bootstrap 완결 미입증으로 a3 0회·추가batch2/3, 이전PhaseA1/1·AAB0/1. L1~L5 BLOCKED/L6 UNKNOWN·AAB_READY=false·NO_GO, TASK026/028/TrackB HOLD. 단일 기술 차단은 bootstrap 인벤토리 완결 미입증이다.
+**변화량:** 관문해제0/6. RECOVERY-03은 실제 격리·npm 설치·Gradle 실행까지 진전했으나 AAB0. Gradle1/2, 기존02 a3 0/1·signedAAB0/1 미소진. L1~L5 BLOCKED/L6 UNKNOWN·AAB_READY=false·NO_GO, TASK026/028/TrackB HOLD. 현재 단일 기술 차단은 Foojay plugin 해석 실패 원인 미확정이며, 과거 정적 인벤토리 전수 완결을 진입 관문으로 다시 적용하지 않는다.
+
+## 2026-11-14 RECOVERY-03 실제 실행 REVIEW
+
+- 수동 CI 준비3회 중 R1/R2는 Gradle0. R3에서 npm1회 성공·Gradle1회 실패. 공식 도구 이동/정상 Linux 대소문자 파일 오거부를 수리했고 비밀 없는 container 경계를 실제 canary로 확인했다.
+- VM별 저장량만 계산하는 결함을 발견해 취소 요청·보완했다. R3 종료 표본4,586,222,563bytes, 세 VM 종료 표본합계5,856,080,275bytes는 전체 누적 peak 증거가 아니다. 회계 불확실성을 숨기거나 새 VM에서 호출 횟수를 초기화하지 않는다.
+- 원본·서명·운영·기기 불변, 추가 청구$0 관측. 사후 보완은 합성 검증만이며 실제 재실행0. 결과보고의 최소 후속 묶음은 제안이고 아직 승인·착수하지 않았다.
 
 ## 2026-11-14 a3 사전검사 REVIEW — 실행 조건 미충족
 
