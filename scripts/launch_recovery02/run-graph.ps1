@@ -112,6 +112,7 @@ function Read-GraphPinnedJson($Path, $Sha256) {
 function Get-GraphBatchEntries($Root) {
     return @([IO.DirectoryInfo]::new($Root).EnumerateFileSystemInfos())
 }
+function Get-GraphUtcNow { return [DateTimeOffset]::UtcNow }
 function Assert-GraphBatch($Plan) {
     $batch = $Plan.batch
     $batchRoot = [IO.Path]::GetFullPath([string]$batch.root).TrimEnd('\')
@@ -138,14 +139,46 @@ function Assert-GraphBatch($Plan) {
             throw 'GRAPH_BATCH_NETWORK_BASELINE'
         }
     }
+    $a2=$null; [long]$cumulativeLimit=3600000; [long]$invocationLimit=1800000
+    [long]$entryMinFree=8GB+128MB; [long]$postDebitMs=0
+    if ($batch.PSObject.Properties['a2AuthorizationSha256']) {
+        if ($attempt -ne 2) { throw 'GRAPH_A2_ONLY' }
+        if($Plan.policySha256 -cne '4ee2bd7c194b4c41414ed0e2d63306592a8f5da0db0ebc78ce0587e4072799ea'){throw 'GRAPH_A2_POLICY_PIN'}
+        $a2Path=Join-Path $batchRoot 'batch-a2-authorization-20261114.json'
+        if ($batch.a2AuthorizationPath -ne $a2Path) { throw 'GRAPH_A2_AUTHORIZATION_CONTRACT' }
+        $a2=Read-GraphPinnedJson $a2Path $batch.a2AuthorizationSha256
+        $a2Expected=@{
+            schemaVersion=1; approvalId='RELEASE-004-LAUNCH-RECOVERY-02-A2-20261114';
+            approvalGitSha='7fcfe6005d6571d35efb542df5e26cdb2d98afba';
+            originalApprovalSha256=$batch.approvalSha256; root=$batchRoot;
+            appSha=$Plan.appSha; runnerSha=$Plan.runnerSha; attempt=2; maximumNewInvocations=1; a3Hold=$true;
+            cumulativeTimeoutMs=7200000; perInvocationTimeoutMs=1200000; hostRxLimitBytes=8GB; rootLimitBytes=10GB;
+            entryMinFreeBytes=12GB; runtimeMinFreeBytes=(8GB+128MB); previousCumulativeElapsedMs=3209132;
+            reviewDebitMs=1836055; resumedUtc='2026-11-14T03:45:00Z';
+            priorCompletedUtc='2026-11-14T00:27:37.9452746Z'; reviewPausedUtc='2026-11-14T00:58:14Z';
+            reviewCommitSha='aadbc12abec1d776d4c57da9979e5f9a53ba9a31';
+            policySha256='4ee2bd7c194b4c41414ed0e2d63306592a8f5da0db0ebc78ce0587e4072799ea'
+        }
+        if ((@($a2.PSObject.Properties.Name|Sort-Object)-join ',') -ne (($a2Expected.Keys|Sort-Object)-join ',')) { throw 'GRAPH_A2_AUTHORIZATION_CONTRACT' }
+        foreach($key in $a2Expected.Keys){
+            $value=$a2.PSObject.Properties[$key].Value
+            if($value -cne $a2Expected[$key]){throw 'GRAPH_A2_AUTHORIZATION_CONTRACT'}
+            if(($a2Expected[$key] -is [int] -or $a2Expected[$key] -is [long]) -and $value -isnot [int] -and $value -isnot [long]){throw 'GRAPH_A2_AUTHORIZATION_CONTRACT'}
+        }
+        if($a2.a3Hold -isnot [bool]){throw 'GRAPH_A2_AUTHORIZATION_CONTRACT'}
+        $cumulativeLimit=7200000; $invocationLimit=1200000; $entryMinFree=12GB
+    } elseif ($attempt -ne 1) { throw 'GRAPH_A2_AUTHORIZATION_REQUIRED' }
+    if($batch.cumulativeTimeoutMs -ne $cumulativeLimit -or $batch.perInvocationTimeoutMs -ne $invocationLimit -or $batch.entryMinFreeBytes -ne $entryMinFree){throw 'GRAPH_A2_AUTHORIZATION_CONTRACT'}
     $debitPath=Join-Path $batchRoot ('batch-preparation-a'+$attempt+'.json')
     if ($batch.preparationDebitPath -ne $debitPath) { throw 'GRAPH_PREPARATION_DEBIT_INVALID' }
     $debit=Read-GraphPinnedJson $debitPath $batch.preparationDebitSha256
-    if ((@($debit.PSObject.Properties.Name | Sort-Object) -join ',') -ne 'approvalSha256,preparationElapsedMs' -or
+    $debitNames=if($a2){'a2AuthorizationSha256,approvalSha256,observedUtc,preparationElapsedMs'}else{'approvalSha256,preparationElapsedMs'}
+    if ((@($debit.PSObject.Properties.Name | Sort-Object) -join ',') -ne $debitNames -or
         $debit.approvalSha256 -ne $batch.approvalSha256 -or
         ($debit.preparationElapsedMs -isnot [int] -and $debit.preparationElapsedMs -isnot [long]) -or
-        $debit.preparationElapsedMs -lt 0 -or $debit.preparationElapsedMs -ge 3600000 -or
+        $debit.preparationElapsedMs -lt 0 -or $debit.preparationElapsedMs -ge $cumulativeLimit -or
         $debit.preparationElapsedMs -ne $batch.preparationElapsedMs) { throw 'GRAPH_PREPARATION_DEBIT_INVALID' }
+    if($a2 -and ($debit.a2AuthorizationSha256 -ne $batch.a2AuthorizationSha256 -or $debit.observedUtc -ne $batch.debitObservedUtc)){throw 'GRAPH_A2_DEBIT_BINDING'}
     [long]$preparationMs=$debit.preparationElapsedMs
     $prior = @($batch.priorAttempts)
     if ($prior.Count -ne $attempt - 1) { throw 'GRAPH_BATCH_SEQUENCE' }
@@ -181,23 +214,40 @@ function Assert-GraphBatch($Plan) {
         $lastPreparation=[long]$receipt.preparationElapsedMs
         $elapsed += [long]$receipt.elapsedMs
         $lastReceive = [long]$receipt.chargedHostReceiveBytes
+        if($a2){
+            [long]$previousCumulative=[long]$receipt.preparationElapsedMs+[long]$receipt.elapsedMs
+            if($receipt.cumulativeElapsedMs -ne $previousCumulative -or $previousCumulative -ne 3209132 -or $receipt.completedUtc -cne $a2.priorCompletedUtc){throw 'GRAPH_A2_PREVIOUS_ELAPSED'}
+            try{
+                $completed=[DateTimeOffset]::Parse([string]$a2.resumedUtc,[Globalization.CultureInfo]::InvariantCulture)
+                $observed=[DateTimeOffset]::Parse([string]$debit.observedUtc,[Globalization.CultureInfo]::InvariantCulture)
+                if($completed.Offset -ne [TimeSpan]::Zero -or $observed.Offset -ne [TimeSpan]::Zero){throw 'GRAPH_A2_WALL_CLOCK'}
+                [long]$deltaMs=[Math]::Ceiling(($observed-$completed).TotalMilliseconds)
+                [long]$postDebitMs=[Math]::Ceiling(((Get-GraphUtcNow)-$observed).TotalMilliseconds)
+            }catch{throw 'GRAPH_A2_WALL_CLOCK'}
+            if($deltaMs -lt 0 -or $postDebitMs -lt 0 -or $preparationMs -lt ([long]$receipt.preparationElapsedMs+1836055+$deltaMs)){throw 'GRAPH_A2_WALL_DEBIT_ROLLBACK'}
+        }
     }
     if ($elapsed -ne $batch.priorRuntimeElapsedMs) { throw 'GRAPH_BATCH_TIME_EXHAUSTED' }
     $elapsed += $preparationMs
-    if ($elapsed -ge 3540000 -or $elapsed -ne $batch.priorElapsedMs -or
-        $Plan.timeoutMs -ne [Math]::Min(1800000,3600000-$elapsed) -or $batch.timeoutMs -ne $Plan.timeoutMs) {
+    if ($elapsed -ge ($cumulativeLimit-60000) -or $elapsed -ne $batch.priorElapsedMs -or
+        $Plan.timeoutMs -ne [Math]::Min($invocationLimit,$cumulativeLimit-$elapsed) -or $batch.timeoutMs -ne $Plan.timeoutMs) {
         throw 'GRAPH_BATCH_TIME_EXHAUSTED'
     }
+    $elapsed += $postDebitMs
+    if($elapsed -ge ($cumulativeLimit-60000)){throw 'GRAPH_BATCH_TIME_EXHAUSTED'}
     foreach ($id in $approvalIds) {
         if ([long]$batch.priorNetworkCounters.PSObject.Properties[$id].Value -ne $lastCounters[$id]) { throw 'GRAPH_BATCH_NETWORK_HISTORY' }
     }
     $allowed = @('tools','batch-approval.json') + @(1..$attempt | ForEach-Object { 'a'+$_; 'batch-preparation-a'+$_+'.json' })
+    if($a2){$allowed += 'batch-a2-authorization-20261114.json'}
     foreach ($entry in (Get-GraphBatchEntries $batchRoot)) {
         if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint -or $allowed -notcontains $entry.Name) {
             throw 'GRAPH_BATCH_UNEXPECTED_ENTRY'
         }
     }
     return @{root=$batchRoot; toolsRoot=(Join-Path $batchRoot 'tools'); attempt=$attempt;
+        cumulativeTimeoutMs=$cumulativeLimit; timeoutMs=[Math]::Min($invocationLimit,$cumulativeLimit-$elapsed);
+        entryMinFreeBytes=$entryMinFree; postDebitElapsedMs=$postDebitMs; a2AuthorizationSha256=$(if($a2){$batch.a2AuthorizationSha256}else{$null});
         priorElapsedMs=$elapsed; preparationElapsedMs=$preparationMs; preparationDebitSha256=$batch.preparationDebitSha256; lastReceiveBytes=$lastReceive; lastNetworkCounters=$lastCounters; reserveBytes=128MB; reserveMs=60000; approvalSha256=$batch.approvalSha256}
 }
 
@@ -216,6 +266,7 @@ foreach ($id in $graphPhysicalIds) {
 $root = [IO.Path]::GetFullPath([string]$plan.root).TrimEnd('\')
 $batchState = $null
 if ($plan.approvalId -eq 'RELEASE-004-LAUNCH-RECOVERY-02-GRAPH3-20261113') { $batchState = Assert-GraphBatch $plan }
+if ($batchState) { $plan.timeoutMs=$batchState.timeoutMs }
 $controlRevision=1
 if ($plan.PSObject.Properties['controlRevision']) {
     if (!$batchState -or $batchState.attempt -ne 1 -or $plan.controlRevision -ne 2) { throw 'GRAPH_CONTROL_REVISION' }
@@ -244,7 +295,7 @@ foreach ($ambient in $ambientPaths) {
 }
 # Check before the long immutable-input hash pass and every 128 completed files.
 # A shared-host disk consumer can exhaust free space while this read-only pass runs.
-$graphPreflightMinFree = 8GB + $(if ($batchState) { [long]$batchState.reserveBytes } else { 0L })
+$graphPreflightMinFree = if ($batchState) { [long]$batchState.entryMinFreeBytes } else { 8GB }
 Assert-GraphPreflightFreeSpace (Get-GraphFreeBytes) $graphPreflightMinFree
         if ($batchState) { [void](Get-GraphChildTimeout $plan.timeoutMs $graphSupervisorWatch.ElapsedMilliseconds $batchState.reserveMs) }
 $graphPreflightHashed = 0
@@ -297,7 +348,7 @@ $lastNetwork = if ($batchState) { $batchState.lastNetworkCounters } else { $null
 $currentNetwork = Get-GraphNetwork
 $received = Get-GraphReceive $plan.networkBaseline $currentNetwork $plan.priorHostRxBytes $lastNetwork
 $lastNetwork = $currentNetwork
-if ($initial.bytes -ge (10GB-$reserve) -or $initial.freeBytes -lt (8GB+$reserve) -or $received -ge (8GB-$reserve)) { throw 'GRAPH_PREFLIGHT_CAPACITY' }
+if ($initial.bytes -ge (10GB-$reserve) -or $initial.freeBytes -lt $graphPreflightMinFree -or $received -ge (8GB-$reserve)) { throw 'GRAPH_PREFLIGHT_CAPACITY' }
 if ($batchState -and $received -lt $batchState.lastReceiveBytes) { throw 'GRAPH_NETWORK_COUNTER_RESET' }
 $environment = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::OrdinalIgnoreCase)
 foreach ($property in $plan.environment.PSObject.Properties) { $environment.Add($property.Name,[string]$property.Value) }
@@ -315,6 +366,7 @@ if ($batchState) {
     $invocationMarker.batchAttempt=$batchState.attempt
     $invocationMarker.batchApprovalSha256=$batchState.approvalSha256
     $invocationMarker.batchPriorElapsedMs=$batchState.priorElapsedMs
+    $invocationMarker.a2AuthorizationSha256=$batchState.a2AuthorizationSha256
 }
 $cancellation = [Threading.CancellationTokenSource]::new()
 $jobTask=$null; $result=$null; $failure=$null; $abort=$null; $active=-1; $rootExited=$false
@@ -388,7 +440,7 @@ $finalReceive = Get-GraphReceive $plan.networkBaseline $currentNetwork $plan.pri
 $lastNetwork=$currentNetwork
 if ($batchState) {
     $elapsed.Stop()
-    if ($elapsed.ElapsedMilliseconds -ge $plan.timeoutMs -or $elapsed.ElapsedMilliseconds + $batchState.priorElapsedMs -ge 3600000) { $abort='GRAPH_FINAL_TIME_LIMIT' }
+    if ($elapsed.ElapsedMilliseconds -ge $plan.timeoutMs -or $elapsed.ElapsedMilliseconds + $batchState.priorElapsedMs -ge $batchState.cumulativeTimeoutMs) { $abort='GRAPH_FINAL_TIME_LIMIT' }
 }
 if ($finalReceive -lt $received) { $abort='GRAPH_NETWORK_COUNTER_RESET' }
 $received=[Math]::Max($received,$finalReceive)
@@ -418,6 +470,8 @@ if ($batchState) {
     $receipt.stopReserveMs=$batchState.reserveMs
     $receipt.preparationElapsedMs=$batchState.preparationElapsedMs
     $receipt.preparationDebitSha256=$batchState.preparationDebitSha256
+    $receipt.postDebitElapsedMs=$batchState.postDebitElapsedMs
+    $receipt.a2AuthorizationSha256=$batchState.a2AuthorizationSha256
     $receipt.preflightElapsedMs=($childStopAtMs-$childTimeoutMs)
     $receipt.finalNetworkCounters=$lastNetwork
     $receipt.networkScope='all physical host receive since immutable batch baseline; includes preparation/inter-attempt traffic; observational'

@@ -66,7 +66,34 @@ def fixture(attempt=1, elapsed=42191):
     debitraw=json.dumps({'approvalSha256':approvalhash,'preparationElapsedMs':0}).encode()
     files[launch._key(launch._join(batchroot,f'batch-preparation-a{attempt}.json'))]=debitraw
     manifest['batch'] = dict(root=batchroot, attempt=attempt, approvalSha256=approvalhash, priorAttempts=prior, preparationDebitSha256=original.digest(debitraw))
-    return manifest, BatchInputs(files, hashes, dirs)
+    fs=BatchInputs(files, hashes, dirs)
+    if attempt == 2:
+        add_a2_authorization(manifest,fs,elapsed)
+    return manifest, fs
+
+
+def add_a2_authorization(manifest,fs,elapsed=42191):
+    batch=manifest['batch']; root=batch['root']
+    supplement=dict(schemaVersion=1,approvalId=launch.A2_APPROVAL_ID,
+        approvalGitSha=launch.A2_APPROVAL_GIT_SHA,originalApprovalSha256=batch['approvalSha256'],
+        root=root,appSha=launch.APP_SHA,runnerSha=launch.RUNNER_SHA,attempt=2,
+        maximumNewInvocations=1,a3Hold=True,cumulativeTimeoutMs=7200000,
+        perInvocationTimeoutMs=1200000,hostRxLimitBytes=8*launch.GIB,rootLimitBytes=10*launch.GIB,
+        entryMinFreeBytes=12*launch.GIB,runtimeMinFreeBytes=8*launch.GIB+128*1024**2,
+        previousCumulativeElapsedMs=3209132,reviewDebitMs=launch.A2_REVIEW_DEBIT_MS,
+        resumedUtc=launch.A2_RESUMED_UTC,priorCompletedUtc=launch.A2_PRIOR_COMPLETED_UTC,
+        reviewPausedUtc=launch.A2_REVIEW_PAUSED_UTC,reviewCommitSha=launch.A2_REVIEW_COMMIT_SHA,
+        policySha256=manifest['policySha256'])
+    raw=json.dumps(supplement).encode()
+    fs.files[launch._key(launch._join(root,launch.A2_AUTHORIZATION_FILE))]=raw
+    batch['a2AuthorizationSha256']=original.digest(raw)
+    replace_receipt(manifest,fs,{'preparationElapsedMs':3209132-elapsed,
+        'cumulativeElapsedMs':3209132,'completedUtc':launch.A2_PRIOR_COMPLETED_UTC})
+    debit=dict(approvalSha256=batch['approvalSha256'],preparationElapsedMs=3209132-elapsed+launch.A2_REVIEW_DEBIT_MS,
+        a2AuthorizationSha256=batch['a2AuthorizationSha256'],observedUtc=launch.A2_RESUMED_UTC)
+    raw=json.dumps(debit).encode()
+    fs.files[launch._key(launch._join(root,'batch-preparation-a2.json'))]=raw
+    batch['preparationDebitSha256']=original.digest(raw)
 
 
 def replace_receipt(manifest, fs, values, n=1):
@@ -84,6 +111,7 @@ class BatchPlanTests(unittest.TestCase):
         raw = json.dumps(manifest).encode()
         with patch.object(launch, 'patch_guard', side_effect=lambda name,data:
                           b'PATCHED_CANARY' if name == launch.CANARY_PATH else b'PATCHED_TRANSFER'), \
+             patch.object(launch,'A2_POLICY_SHA256',manifest['policySha256']), \
              patch('subprocess.Popen', side_effect=AssertionError('NO_PROCESS')):
             return launch.prepare_graph_plan(raw, expected_manifest_sha256=original.digest(raw),
                                              approved_root=manifest['root'], inputs=fs)
@@ -134,16 +162,16 @@ class BatchPlanTests(unittest.TestCase):
             with self.subTest(value=value),self.assertRaisesRegex(launch.GraphLaunchError,code):
                 self.prepare(m,fs)
 
-    def test_preparation_debit_and_prior_supervision_reduce_one_shared_hour(self):
+    def test_preparation_debit_and_prior_supervision_reduce_same_extended_budget(self):
         m,fs=fixture(2);path=launch._key(launch._join(m['batch']['root'],'batch-preparation-a2.json'))
-        obj=json.loads(fs.files[path]);obj['preparationElapsedMs']=2031929;fs.files[path]=json.dumps(obj).encode()
+        obj=json.loads(fs.files[path]);obj['preparationElapsedMs']=5100000;fs.files[path]=json.dumps(obj).encode()
         m['batch']['preparationDebitSha256']=original.digest(fs.files[path])
         plan=self.prepare(m,fs)
-        self.assertEqual(plan['batch']['priorElapsedMs'],2031929+42191)
-        self.assertEqual(plan['timeoutMs'],3600000-2031929-42191)
+        self.assertEqual(plan['batch']['priorElapsedMs'],5100000+42191)
+        self.assertEqual(plan['timeoutMs'],1200000)
 
     def test_preparation_debit_cannot_rollback_between_attempts(self):
-        m,fs=fixture(2);replace_receipt(m,fs,{'preparationElapsedMs':1000})
+        m,fs=fixture(2);replace_receipt(m,fs,{'preparationElapsedMs':5100000})
         with self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_PREPARATION_DEBIT_ROLLBACK'):
             self.prepare(m,fs)
 
@@ -158,19 +186,27 @@ class BatchPlanTests(unittest.TestCase):
         dobj=json.loads(fs.files[dp]);dobj['approvalSha256']=m['batch']['approvalSha256'];fs.files[dp]=json.dumps(dobj).encode();m['batch']['preparationDebitSha256']=original.digest(fs.files[dp])
         self.assertEqual(self.prepare(m, fs)['priorHostRxBytes'], 0)
 
-    def test_second_and_third_attempt_accumulate_completed_receipts(self):
-        for n in (2,3):
-            m, fs = fixture(n)
-            p = self.prepare(m, fs)
-            self.assertEqual(p['batch']['priorElapsedMs'], (n-1)*42191)
-
-    def test_third_attempt_remaining_time_clamps_to_cumulative_cap(self):
-        m, fs = fixture(3, 1500000)
+    def test_second_attempt_preserves_debit_and_third_is_held(self):
+        m, fs = fixture(2)
         p = self.prepare(m, fs)
-        self.assertEqual(p['timeoutMs'], 600000)
+        self.assertEqual(p['batch']['priorElapsedMs'],3209132+launch.A2_REVIEW_DEBIT_MS)
+        m, fs = fixture(3)
+        with self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_A2_AUTHORIZATION_REQUIRED'):
+            self.prepare(m,fs)
+
+    def test_second_attempt_remaining_time_clamps_to_cumulative_cap(self):
+        m,fs=fixture(2)
+        path=launch._key(launch._join(m['batch']['root'],'batch-preparation-a2.json'))
+        obj=json.loads(fs.files[path]);obj['preparationElapsedMs']=6600000-42191
+        fs.files[path]=json.dumps(obj).encode();m['batch']['preparationDebitSha256']=original.digest(fs.files[path])
+        p=self.prepare(m,fs)
+        self.assertEqual(p['timeoutMs'],600000)
 
     def test_time_exhaustion_and_missing_sequence_are_rejected(self):
-        m, fs = fixture(3, 1800000)
+        m,fs=fixture(2)
+        path=launch._key(launch._join(m['batch']['root'],'batch-preparation-a2.json'))
+        obj=json.loads(fs.files[path]);obj['preparationElapsedMs']=7140000-42191
+        fs.files[path]=json.dumps(obj).encode();m['batch']['preparationDebitSha256']=original.digest(fs.files[path])
         with self.assertRaisesRegex(launch.GraphLaunchError, 'GRAPH_BATCH_TIME_EXHAUSTED'):
             self.prepare(m, fs)
         m, fs = fixture(2); m['batch']['priorAttempts'] = []
@@ -211,11 +247,11 @@ class BatchPlanTests(unittest.TestCase):
                 self.prepare(m,fs)
 
     def test_prior_per_adapter_reset_is_rejected_even_with_larger_aggregate(self):
-        m, fs = fixture(3)
+        m, fs = fixture(2)
         keys=sorted(m['networkBaseline'])
-        counters={keys[0]:599,keys[1]:5000}
+        counters={keys[0]:m['networkBaseline'][keys[0]]-1,keys[1]:5000}
         charge=sum(counters[k]-m['networkBaseline'][k] for k in keys)
-        replace_receipt(m,fs,{'finalNetworkCounters':counters,'chargedHostReceiveBytes':charge},n=2)
+        replace_receipt(m,fs,{'finalNetworkCounters':counters,'chargedHostReceiveBytes':charge},n=1)
         with self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_BATCH_NETWORK_HISTORY'):
             self.prepare(m,fs)
 
@@ -238,6 +274,49 @@ class BatchPlanTests(unittest.TestCase):
             m,fs=fixture();fs.files[launch._key(launch._join(m['batch']['root'],leaf))]=b'extra'
             with self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_BATCH_UNEXPECTED_ENTRY'):
                 self.prepare(m,fs)
+
+    def test_a2_exact_limits_and_pause_evidence_cannot_change(self):
+        for key,value in [('attempt',3),('maximumNewInvocations',2),('a3Hold',False),
+                          ('cumulativeTimeoutMs',7200001),('perInvocationTimeoutMs',1200001),
+                          ('entryMinFreeBytes',12*launch.GIB-1),('runtimeMinFreeBytes',8*launch.GIB),
+                          ('hostRxLimitBytes',9*launch.GIB),('rootLimitBytes',11*launch.GIB),
+                          ('reviewDebitMs',1836054),('resumedUtc','2026-11-14T04:00:00Z'),
+                          ('reviewCommitSha','0'*40),('originalApprovalSha256','0'*64),
+                          ('policySha256','0'*64),('schemaVersion',True)]:
+            m,fs=fixture(2);path=launch._key(launch._join(m['batch']['root'],launch.A2_AUTHORIZATION_FILE))
+            value_obj=json.loads(fs.files[path]);value_obj[key]=value;fs.files[path]=json.dumps(value_obj).encode()
+            m['batch']['a2AuthorizationSha256']=original.digest(fs.files[path])
+            with self.subTest(key=key),self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_A2_AUTHORIZATION_CONTRACT'):
+                self.prepare(m,fs)
+
+    def test_a2_supplement_is_pinned_and_third_attempt_remains_held(self):
+        m,fs=fixture(2);m['batch']['a2AuthorizationSha256']='0'*64
+        with self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_BATCH_PIN'):
+            self.prepare(m,fs)
+        m,fs=fixture(3);m['batch']['a2AuthorizationSha256']='0'*64
+        with self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_A2_ONLY'):
+            self.prepare(m,fs)
+        m,fs=fixture(2);del m['batch']['a2AuthorizationSha256']
+        with self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_A2_AUTHORIZATION_REQUIRED'):
+            self.prepare(m,fs)
+
+    def test_a2_production_policy_pin_is_not_manifest_selected(self):
+        m,fs=fixture(2)
+        self.assertNotEqual(m['policySha256'],launch.A2_POLICY_SHA256)
+        with self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_A2_POLICY_PIN'):
+            launch._prepare_batch(m,fs)
+
+    def test_a2_review_and_continuous_preparation_debit_cannot_be_dropped(self):
+        for change,code in [({'observedUtc':'2026-11-14T03:45:01Z'},'GRAPH_A2_WALL_DEBIT_ROLLBACK'),
+                            ({'observedUtc':'2026-11-14T03:44:59Z'},'GRAPH_A2_WALL_DEBIT_ROLLBACK'),
+                            ({'observedUtc':'not-time'},'GRAPH_A2_WALL_CLOCK'),
+                            ({'preparationElapsedMs':5002995},'GRAPH_A2_WALL_DEBIT_ROLLBACK'),
+                            ({'a2AuthorizationSha256':'0'*64},'GRAPH_A2_DEBIT_BINDING')]:
+            m,fs=fixture(2);path=launch._key(launch._join(m['batch']['root'],'batch-preparation-a2.json'))
+            obj=json.loads(fs.files[path]);obj.update(change);fs.files[path]=json.dumps(obj).encode()
+            m['batch']['preparationDebitSha256']=original.digest(fs.files[path])
+            with self.subTest(change=change),self.assertRaisesRegex(launch.GraphLaunchError,code):
+                self.prepare(m,fs)
         for suffix in ('node_modules','a1/node_modules'):
             m,fs=fixture();fs.ambient.add(launch._key(launch._join(m['batch']['root'],suffix)))
             with self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_AMBIENT_NODE_MODULES'):
@@ -250,7 +329,10 @@ class BatchPowerShellTests(unittest.TestCase):
         m,fs=fixture(2)
         p=BatchPlanTests().prepare(m,fs)
         objects={k:json.loads(v) for k,v in fs.files.items() if k.endswith('.json')}
-        small={k:p[k] for k in ('batch','root','networkBaseline','appSha','runnerSha','priorHostRxBytes','timeoutMs')}
+        small={k:p[k] for k in ('batch','root','networkBaseline','appSha','runnerSha','policySha256','priorHostRxBytes','timeoutMs')}
+        # Only the isolated PS batch function runs; no policy file is read.
+        small['policySha256']=launch.A2_POLICY_SHA256
+        objects[launch._key(launch._join(m['batch']['root'],launch.A2_AUTHORIZATION_FILE))]['policySha256']=launch.A2_POLICY_SHA256
         payload=json.dumps({'plan':small,'objects':objects})
         path=Path(__file__).resolve().parents[2]/'scripts/launch_recovery02/run-graph.ps1'
         harness=r"""
@@ -264,10 +346,25 @@ $counter=$ast.FindAll({param($node)$node -is [Management.Automation.Language.Fun
 . ([scriptblock]::Create($counter[0].Extent.Text))
 $fixture=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($args[1]))|ConvertFrom-Json
 function Assert-GraphPath($Path,$Directory){}
+function Get-GraphUtcNow { return [DateTimeOffset]::Parse('2026-11-14T03:45:00Z') }
 function Read-GraphPinnedJson($Path,$Sha256){return $fixture.objects.PSObject.Properties[$Path.ToLowerInvariant()].Value}
 function Get-GraphBatchEntries($Root){return @([pscustomobject]@{Name='tools';Attributes=16},[pscustomobject]@{Name='batch-approval.json';Attributes=0},[pscustomobject]@{Name='a1';Attributes=16},[pscustomobject]@{Name='a2';Attributes=16})}
 $r=Assert-GraphBatch $fixture.plan
-if($r.priorElapsedMs -ne 42191 -or $r.attempt -ne 2 -or $r.lastReceiveBytes -ne 1000){throw 'BAD_BATCH_ACCOUNTING'}
+if($r.priorElapsedMs -ne 5045187 -or $r.attempt -ne 2 -or $r.lastReceiveBytes -ne 1000 -or $r.entryMinFreeBytes -ne 12GB){throw 'BAD_BATCH_ACCOUNTING'}
+function Get-GraphUtcNow { return [DateTimeOffset]::Parse('2026-11-14T03:46:00Z') }
+$later=Assert-GraphBatch $fixture.plan
+if($later.priorElapsedMs -ne 5105187 -or $later.postDebitElapsedMs -ne 60000){throw 'STALE_PLAN_TIME_NOT_CHARGED'}
+function Get-GraphUtcNow { return [DateTimeOffset]::Parse('2026-11-14T04:21:00Z') }
+$blocked=$false
+try{[void](Assert-GraphBatch $fixture.plan)}catch{if($_.Exception.Message -eq 'GRAPH_BATCH_TIME_EXHAUSTED'){$blocked=$true}}
+if(!$blocked){throw 'EXHAUSTED_STALE_PLAN_ALLOWED'}
+function Get-GraphUtcNow { return [DateTimeOffset]::Parse('2026-11-14T03:45:00Z') }
+$authorization=$fixture.objects.PSObject.Properties['c:\b\synthetic-batch\batch-a2-authorization-20261114.json'].Value
+$authorization.a3Hold=$false
+$blocked=$false
+try{[void](Assert-GraphBatch $fixture.plan)}catch{if($_.Exception.Message -eq 'GRAPH_A2_AUTHORIZATION_CONTRACT'){$blocked=$true}}
+if(!$blocked){throw 'A3_HOLD_REMOVAL_ALLOWED'}
+$authorization.a3Hold=$true
 $receipt=$fixture.objects.PSObject.Properties['c:\b\synthetic-batch\a1\output\graph-launch-receipt.json'].Value
 $receipt.activeDescendantsAfterStop=1
 $blocked=$false
@@ -367,6 +464,12 @@ foreach($minimum in @(8GB,(8GB+128MB))){
 Assert-GraphPreflightFreeSpace 8GB 8GB
 Assert-GraphPreflightFreeSpace (8GB+128MB) (8GB+128MB)
 Assert-GraphPreflightFreeSpace (8GB+128MB+1) (8GB+128MB)
+Assert-GraphPreflightFreeSpace 12GB 12GB
+$blocked=$false
+try{Assert-GraphPreflightFreeSpace (12GB-1) 12GB}catch{
+  if($_.Exception.Message -eq 'GRAPH_PREFLIGHT_FREE_SPACE'){$blocked=$true}
+}
+if(!$blocked){throw 'A2_ENTRY_RESERVE_NOT_ENFORCED'}
 $blocked=$false
 try{Assert-GraphPreflightFreeSpace (8GB+128MB-1) (8GB+128MB)}catch{
   if($_.Exception.Message -eq 'GRAPH_PREFLIGHT_FREE_SPACE'){$blocked=$true}

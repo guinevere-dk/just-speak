@@ -12,6 +12,8 @@ import os
 from pathlib import Path, PureWindowsPath
 import re
 import stat
+from datetime import datetime, timezone
+import math
 import subprocess  # list2cmdline only; no process-launch API is used
 from collections.abc import Mapping
 
@@ -27,6 +29,15 @@ JOB_SHA256 = '62394a18101141ba23750f6c4929a76b8c165084f6d6d96d2dd8e789efd71d22'
 PROBE_SHA256 = '830944c0e0895ea11da58383197986d2941d7580ba000b1621049f428873c2e7'
 APPROVAL_ID = 'RELEASE-004-LAUNCH-RECOVERY-02-PHASE-A-20261112'
 BATCH_APPROVAL_ID = 'RELEASE-004-LAUNCH-RECOVERY-02-GRAPH3-20261113'
+A2_APPROVAL_ID = 'RELEASE-004-LAUNCH-RECOVERY-02-A2-20261114'
+A2_APPROVAL_GIT_SHA = '7fcfe6005d6571d35efb542df5e26cdb2d98afba'
+A2_AUTHORIZATION_FILE = 'batch-a2-authorization-20261114.json'
+A2_REVIEW_DEBIT_MS = 1836055
+A2_RESUMED_UTC = '2026-11-14T03:45:00Z'
+A2_PRIOR_COMPLETED_UTC = '2026-11-14T00:27:37.9452746Z'
+A2_REVIEW_PAUSED_UTC = '2026-11-14T00:58:14Z'
+A2_REVIEW_COMMIT_SHA = 'aadbc12abec1d776d4c57da9979e5f9a53ba9a31'
+A2_POLICY_SHA256 = '4ee2bd7c194b4c41414ed0e2d63306592a8f5da0db0ebc78ce0587e4072799ea'
 GIB = 1024**3
 MUTABLE_DIRS = ('gradle-home', 'project-cache', 'home', 'temp', 'android-home',
                 'appdata', 'localappdata', 'npm-cache', 'metro-cache', 'output', 'logs')
@@ -183,8 +194,10 @@ def _pinned_json(fs, path, expected):
 def _prepare_batch(manifest, fs):
     """Pin immutable approval and completed preceding attempts; no writes."""
     batch = manifest['batch']
-    if not isinstance(batch, dict) or set(batch) != {
-            'root', 'attempt', 'approvalSha256', 'priorAttempts', 'preparationDebitSha256'}:
+    fields = {'root', 'attempt', 'approvalSha256', 'priorAttempts', 'preparationDebitSha256'}
+    if isinstance(batch, dict) and 'a2AuthorizationSha256' in batch:
+        fields.add('a2AuthorizationSha256')
+    if not isinstance(batch, dict) or set(batch) != fields:
         fail('GRAPH_BATCH_SCHEMA')
     root = _windows(batch['root'])
     attempt = batch['attempt']
@@ -206,13 +219,53 @@ def _prepare_batch(manifest, fs):
             'schemaVersion', 'maximumInvocations', 'cumulativeTimeoutMs',
             'perInvocationTimeoutMs', 'hostRxLimitBytes', 'rootLimitBytes', 'minFreeBytes')):
         fail('GRAPH_BATCH_APPROVAL_CONTRACT')
+    supplement = None
+    cumulative_limit, invocation_limit = 3600000, 1800000
+    if 'a2AuthorizationSha256' in batch:
+        if attempt != 2:
+            fail('GRAPH_A2_ONLY')
+        if manifest['policySha256'] != A2_POLICY_SHA256:
+            fail('GRAPH_A2_POLICY_PIN')
+        supplement_path = _join(root, A2_AUTHORIZATION_FILE)
+        supplement = _pinned_json(fs, supplement_path, batch['a2AuthorizationSha256'])
+        expected_supplement = {
+            'schemaVersion': 1, 'approvalId': A2_APPROVAL_ID,
+            'approvalGitSha': A2_APPROVAL_GIT_SHA,
+            'originalApprovalSha256': batch['approvalSha256'],
+            'root': root, 'appSha': APP_SHA, 'runnerSha': RUNNER_SHA,
+            'attempt': 2, 'maximumNewInvocations': 1, 'a3Hold': True,
+            'cumulativeTimeoutMs': 7200000, 'perInvocationTimeoutMs': 1200000,
+            'hostRxLimitBytes': 8 * GIB, 'rootLimitBytes': 10 * GIB,
+            'entryMinFreeBytes': 12 * GIB, 'runtimeMinFreeBytes': 8 * GIB + 128 * 1024**2,
+            'previousCumulativeElapsedMs': 3209132,
+            'reviewDebitMs': A2_REVIEW_DEBIT_MS, 'resumedUtc': A2_RESUMED_UTC,
+            'priorCompletedUtc': A2_PRIOR_COMPLETED_UTC,
+            'reviewPausedUtc': A2_REVIEW_PAUSED_UTC, 'reviewCommitSha': A2_REVIEW_COMMIT_SHA,
+            'policySha256': A2_POLICY_SHA256,
+        }
+        if supplement != expected_supplement or any(type(supplement.get(k)) is not int
+                for k in ('schemaVersion', 'attempt', 'maximumNewInvocations',
+                          'cumulativeTimeoutMs', 'perInvocationTimeoutMs', 'hostRxLimitBytes',
+                          'rootLimitBytes', 'entryMinFreeBytes', 'runtimeMinFreeBytes',
+                          'previousCumulativeElapsedMs', 'reviewDebitMs')) or supplement.get('a3Hold') is not True:
+            fail('GRAPH_A2_AUTHORIZATION_CONTRACT')
+        cumulative_limit, invocation_limit = 7200000, 1200000
+    elif attempt != 1:
+        # The newest approval narrows retries to a2 once. Historical approval
+        # files remain immutable but must not enable the held third invocation.
+        fail('GRAPH_A2_AUTHORIZATION_REQUIRED')
     debit_path = _join(root, 'batch-preparation-a' + str(attempt) + '.json')
     debit = _pinned_json(fs, debit_path, batch['preparationDebitSha256'])
-    if (set(debit) != {'approvalSha256', 'preparationElapsedMs'}
+    debit_fields = {'approvalSha256', 'preparationElapsedMs'}
+    if supplement:
+        debit_fields |= {'a2AuthorizationSha256', 'observedUtc'}
+    if (set(debit) != debit_fields
             or debit['approvalSha256'] != batch['approvalSha256']
             or type(debit['preparationElapsedMs']) is not int
-            or not 0 <= debit['preparationElapsedMs'] < 3600000):
+            or not 0 <= debit['preparationElapsedMs'] < cumulative_limit):
         fail('GRAPH_PREPARATION_DEBIT_INVALID')
+    if supplement and debit['a2AuthorizationSha256'] != batch['a2AuthorizationSha256']:
+        fail('GRAPH_A2_DEBIT_BINDING')
     preparation_ms = debit['preparationElapsedMs']
     prior = batch['priorAttempts']
     if not isinstance(prior, list) or len(prior) != attempt - 1:
@@ -255,12 +308,31 @@ def _prepare_batch(manifest, fs):
             fail('GRAPH_PREPARATION_DEBIT_ROLLBACK')
         last_preparation_ms = previous_debit
         runtime_elapsed += receipt['elapsedMs']
+        if supplement:
+            previous_cumulative = previous_debit + receipt['elapsedMs']
+            if (receipt.get('cumulativeElapsedMs') != previous_cumulative
+                    or previous_cumulative != supplement['previousCumulativeElapsedMs']
+                    or receipt.get('completedUtc') != A2_PRIOR_COMPLETED_UTC):
+                fail('GRAPH_A2_PREVIOUS_ELAPSED')
+            try:
+                completed = datetime.fromisoformat(supplement['resumedUtc'].replace('Z', '+00:00'))
+                observed = datetime.fromisoformat(debit['observedUtc'].replace('Z', '+00:00'))
+                if completed.utcoffset() != timezone.utc.utcoffset(None) or observed.utcoffset() != timezone.utc.utcoffset(None):
+                    fail('GRAPH_A2_WALL_CLOCK')
+                delta_ms = math.ceil((observed - completed).total_seconds() * 1000)
+            except (KeyError, ValueError, TypeError, AttributeError):
+                fail('GRAPH_A2_WALL_CLOCK')
+            if delta_ms < 0 or preparation_ms < previous_debit + A2_REVIEW_DEBIT_MS + delta_ms:
+                fail('GRAPH_A2_WALL_DEBIT_ROLLBACK')
     elapsed = preparation_ms + runtime_elapsed
-    if elapsed >= 3600000 - 60000:
+    if elapsed >= cumulative_limit - 60000:
         fail('GRAPH_BATCH_TIME_EXHAUSTED')
     return {**batch, 'root': root, 'approvalPath': approval_path,
+            **({'a2AuthorizationPath': supplement_path, 'debitObservedUtc': debit['observedUtc']} if supplement else {}),
+            'cumulativeTimeoutMs': cumulative_limit, 'perInvocationTimeoutMs': invocation_limit,
+            'entryMinFreeBytes': 12 * GIB if supplement else 8 * GIB + 128 * 1024**2,
             'preparationDebitPath': debit_path, 'preparationElapsedMs': preparation_ms,
-            'priorRuntimeElapsedMs': runtime_elapsed, 'priorElapsedMs': elapsed, 'timeoutMs': min(1800000, 3600000 - elapsed),
+            'priorRuntimeElapsedMs': runtime_elapsed, 'priorElapsedMs': elapsed, 'timeoutMs': min(invocation_limit, cumulative_limit - elapsed),
             'stopReserveBytes': 128 * 1024**2, 'stopReserveMs': 60000,
             'priorNetworkCounters': last_counters}
 
@@ -390,8 +462,11 @@ def prepare_graph_plan(manifest_bytes, *, expected_manifest_sha256, approved_roo
         # No unrelated root or future attempt is allowed in the cumulative scope.
         batch_files, batch_dirs = fs.tree(batch['root'])
         allowed_roots = [tools_root] + [_join(batch['root'], 'a' + str(n)) for n in range(1, batch['attempt'] + 1)]
+        allowed_batch_files = {_key(batch['approvalPath']), *(_key(_join(batch['root'], 'batch-preparation-a' + str(n) + '.json')) for n in range(1,batch['attempt']+1))}
+        if 'a2AuthorizationPath' in batch:
+            allowed_batch_files.add(_key(batch['a2AuthorizationPath']))
         for item in batch_files:
-            if _key(item) not in {_key(batch['approvalPath']), *(_key(_join(batch['root'], 'batch-preparation-a' + str(n) + '.json')) for n in range(1,batch['attempt']+1))} and not any(_under(item, r) for r in allowed_roots):
+            if _key(item) not in allowed_batch_files and not any(_under(item, r) for r in allowed_roots):
                 fail('GRAPH_BATCH_UNEXPECTED_ENTRY')
         for item in batch_dirs:
             if _key(item) != _key(batch['root']) and not any(_key(item) == _key(r) or _under(item, r) for r in allowed_roots):
