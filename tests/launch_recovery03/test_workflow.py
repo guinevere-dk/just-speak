@@ -1,6 +1,7 @@
 import ast
 import base64
 import copy
+import datetime as dt
 import hashlib
 import io
 import json
@@ -25,19 +26,21 @@ def row(name,body):
 def fixture():
     source={'App.tsx':b'export const publicFixture = true;\n'}
     controls={name:b'# public trusted synthetic control\n' for name in w.REQUIRED_CONTROLS}
+    repository=Path(__file__).resolve().parents[2]
+    controls[w.SESSION_AUTH_PATH]=(repository/w.SESSION_AUTH_PATH).read_bytes()
+    controls[w.HISTORY_PATH]=(repository/w.HISTORY_PATH).read_bytes()
     m={'schemaVersion':1,'task':w.TASK,'appSha':w.APP_SHA,'runnerSha':w.RUNNER_SHA,
        'implementationSha':'a'*40,'startedUtc':w.STARTED_UTC,
-       'carryover':{'priorStoredBytes':2*1024**2,'priorGradleStarts':0,'historyComplete':True,'previousRuns':[
-           {'runId':str(i),'observedStorageHighWaterBytes':1024**2,'conservativeStorageUpperBoundBytes':1024**2,
-            'measurementComplete':True,'receiptSha256':str(i)*64,'gradleStarts':0} for i in (1,2)]},
+       'executionSession':copy.deepcopy(w.SESSION_BINDING),
+       'carryover':{'priorStoredBytes':0,'priorGradleStarts':0,'historyComplete':True,'previousRuns':[]},
        'files':[row(n,b) for n,b in source.items()],
        'controlFiles':[row(n,b) for n,b in sorted(controls.items())],
        'executionPolicy':{'workflowPath':w.WORKFLOW_PATH,'authorization':w.AUTHORIZATION,
         'branch':'p1-ai-quality-spike','runNumber':w.EXPECTED_RUN_NUMBER,'runAttempt':1,
-        'gradleStartsMaximum':2,'gradleSecondsMaximum':1200,'activitySecondsMaximum':7200,
+        'gradleStartsMaximum':2,'gradleSecondsMaximum':1200,'activitySecondsMaximum':3600,'reportReserveSeconds':300,
         'receiveBytesMaximum':8*1024**3,'storageBytesMaximum':10*1024**3,
         'entryFreeBytesMinimum':12*1024**3,'runtimeFreeBytesMinimum':8*1024**3+128*1024**2,
-        'prepareMinutes':5,'executeMinutes':65,'artifactBytesMaximum':200*1024**2,
+        'prepareMinutes':5,'executeMinutes':50,'artifactBytesMaximum':200*1024**2,
         'costMaximum':0,'signingAllowed':False}}
     entries={'INPUTS.json':w.canonical(m),**{'source/'+n:b for n,b in source.items()},
              **{'control/'+n:b for n,b in controls.items()}}
@@ -199,7 +202,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_steps_are_bounded(self):
         self.assertEqual(self.y['jobs']['prepare']['timeout-minutes'],'5')
-        self.assertEqual(self.y['jobs']['execute']['timeout-minutes'],'65')
+        self.assertEqual(self.y['jobs']['execute']['timeout-minutes'],'50')
         for job in self.y['jobs'].values():
             for step in job['steps']:
                 if 'run' in step:self.assertLessEqual(len(step['run']),21000)
@@ -213,6 +216,9 @@ class WorkflowTests(unittest.TestCase):
 
 class PublicationTests(unittest.TestCase):
     def run_bootstrap(self,outputs):
+        class FrozenDatetime(dt.datetime):
+            @classmethod
+            def now(cls,tz=None):return cls(2026,11,14,8,15,tzinfo=dt.timezone.utc)
         m,entries=fixture();packed=zip_bytes(entries);manifest_pin=w.digest(entries['INPUTS.json'])
         with tempfile.TemporaryDirectory(prefix='lr03-publish-') as tmp:
             root=Path(tmp);(root/'lr03-received').mkdir()
@@ -232,10 +238,11 @@ class PublicationTests(unittest.TestCase):
                 self.assertEqual(argv[11:14],['-B','-m','scripts.launch_recovery03.execute'])
                 self.assertEqual(argv[argv.index('--prior-stored-bytes')+1],str(m['carryover']['priorStoredBytes']))
                 self.assertEqual(argv[argv.index('--prior-gradle-starts')+1],str(m['carryover']['priorGradleStarts']))
+                self.assertEqual(kwargs['timeout'],2460)
                 out=root/'lr03-unpublished';out.mkdir()
                 for name,raw in outputs.items():(out/name).write_bytes(raw)
                 return SimpleNamespace(returncode=0)
-            with patch.dict('os.environ',env,clear=True),patch('subprocess.run',side_effect=execute),patch('sys.stdout',new=io.StringIO()):
+            with patch.dict('os.environ',env,clear=True),patch('subprocess.run',side_effect=execute),patch('sys.stdout',new=io.StringIO()),patch('datetime.datetime',FrozenDatetime):
                 with self.assertRaises(SystemExit) as caught:
                     exec(compile(w._bootstrap(manifest_pin),'<bound-bootstrap>','exec'),{'__name__':'__main__'})
             published=root/'lr03-published'
@@ -258,24 +265,54 @@ class PublicationTests(unittest.TestCase):
 
 
 class CarryoverTests(unittest.TestCase):
+    def previous(self):
+        return {'priorStoredBytes':3*1024**2,'priorGradleStarts':0,'historyComplete':True,'previousRuns':[
+            {'runId':str(i),'observedStorageHighWaterBytes':1024**2,'conservativeStorageUpperBoundBytes':1024**2,
+             'measurementComplete':True,'receiptSha256':str(i)*64,'gradleStarts':0} for i in (1,2,3)]}
     def test_missing_history_cannot_reset_usage(self):
         with self.assertRaisesRegex(w.WorkflowError,'CARRYOVER_SCHEMA'):w.validate_carryover(None)
         value=fixture()[0]['carryover'];value['previousRuns']=[];value['priorStoredBytes']=0
         with self.assertRaisesRegex(w.WorkflowError,'PRIOR_RUN_HISTORY_MISSING'):w.validate_carryover(value)
     def test_last_sample_or_partial_measurement_not_promoted_to_proven_peak(self):
-        value=fixture()[0]['carryover'];value['previousRuns'][0]['measurementComplete']=False
+        value=self.previous();value['previousRuns'][0]['measurementComplete']=False
         with self.assertRaisesRegex(w.WorkflowError,'PRIOR_STORAGE_UPPER_BOUND_UNPROVEN'):w.validate_carryover(value)
     def test_upper_bound_must_cover_observed_peak_and_sum_exactly(self):
-        value=fixture()[0]['carryover'];value['previousRuns'][0]['conservativeStorageUpperBoundBytes']=0
+        value=self.previous();value['previousRuns'][0]['conservativeStorageUpperBoundBytes']=0
         with self.assertRaisesRegex(w.WorkflowError,'PRIOR_RUN_COUNTER'):w.validate_carryover(value)
-        value=fixture()[0]['carryover'];value['priorStoredBytes']+=1
+        value=self.previous();value['priorStoredBytes']+=1
         with self.assertRaisesRegex(w.WorkflowError,'PRIOR_RUN_COUNTER_SUM'):w.validate_carryover(value)
     def test_previous_gradle_start_prevents_fresh_two_call_pipeline(self):
-        manifest=fixture()[0];manifest['carryover']['previousRuns'][0]['gradleStarts']=1;manifest['carryover']['priorGradleStarts']=1
+        manifest=fixture()[0];manifest['carryover']=self.previous();manifest['carryover']['previousRuns'][0]['gradleStarts']=1;manifest['carryover']['priorGradleStarts']=1
         with self.assertRaisesRegex(w.WorkflowError,'GRADLE_BUDGET_REQUIRES_NEW_APPROVAL'):w.manifest_check(manifest)
     def test_unproven_history_rejected_even_with_numeric_counters(self):
-        value=fixture()[0]['carryover'];value['historyComplete']=False
+        value=self.previous();value['historyComplete']=False
         with self.assertRaisesRegex(w.WorkflowError,'PRIOR_RUN_HISTORY_UNPROVEN'):w.validate_carryover(value)
+
+
+class SessionAuthorizationTests(unittest.TestCase):
+    def test_new_empty_budget_requires_exact_explicit_authorization(self):
+        manifest=fixture()[0]
+        with self.assertRaisesRegex(w.WorkflowError,'PRIOR_RUN_HISTORY_MISSING'):w.validate_carryover(manifest['carryover'])
+        w.validate_carryover(manifest['carryover'],execution_session=manifest['executionSession'])
+        w.manifest_check(manifest)
+        self.assertEqual(manifest['executionSession']['priorHistory']['previousGradleStarts'],1)
+        self.assertEqual(manifest['executionSession']['priorHistory']['previousStoragePeak'],'UNPROVEN')
+    def test_authorization_or_history_digest_tamper_rejected(self):
+        for field in ('authorizationRecord','priorHistory'):
+            manifest=fixture()[0];manifest['executionSession'][field]['sha256']='0'*64
+            with self.assertRaisesRegex(w.WorkflowError,'EXPLICIT_SESSION_AUTHORIZATION_REQUIRED'):w.manifest_check(manifest)
+    def test_bound_documents_must_be_in_public_bundle_with_exact_bytes(self):
+        manifest=fixture()[0]
+        for row_value in manifest['controlFiles']:
+            if row_value['path']==w.SESSION_AUTH_PATH:row_value['sha256']='0'*64
+        with self.assertRaisesRegex(w.WorkflowError,'SESSION_DOCUMENT_BINDING'):w.manifest_check(manifest)
+    def test_new_session_limits_remain_unsigned_and_finite(self):
+        manifest=fixture()[0]
+        self.assertEqual(manifest['executionPolicy']['activitySecondsMaximum'],3600)
+        self.assertEqual(manifest['executionPolicy']['reportReserveSeconds'],300)
+        self.assertEqual(manifest['executionPolicy']['gradleStartsMaximum'],2)
+        self.assertFalse(manifest['executionPolicy']['signingAllowed'])
+        self.assertEqual(manifest['startedUtc'],'2026-11-14T08:01:00Z')
 
 
 if __name__=='__main__':unittest.main()

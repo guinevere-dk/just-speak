@@ -257,6 +257,51 @@ class ToolRedirectTests(unittest.TestCase):
         self.assertEqual(opener.open.call_count,2)
 
 
+class MemoryArchiveTests(unittest.TestCase):
+    def fake(self,body):
+        opener=MagicMock();response=MagicMock();response.__enter__.return_value=response
+        response.geturl.return_value=e.GRADLE_URL;response.status=200;response.read.side_effect=[body,b'']
+        opener.open.return_value=response;return opener
+    def test_pinned_archive_buffer_creates_no_zip_file(self):
+        body=b'public synthetic zip bytes';opener=self.fake(body)
+        with patch.object(e.urllib.request,'build_opener',return_value=opener),patch.object(e.Path,'open',side_effect=AssertionError('no file may be opened')):
+            archive,proof=e.download(e.GRADLE_URL,None,monitor=SimpleNamespace(sample=lambda:None),maximum=len(body),expected_size=len(body),checksum=e.sha(body),memory=True)
+        self.assertEqual(archive.read(),body);archive.close()
+        self.assertEqual(proof['sha256'],e.sha(body));self.assertEqual(proof['bytes'],len(body))
+        self.assertEqual(proof['archiveStorage'],'BOUNDED_MEMORY_ONLY_NO_ZIP_FILE_CREATED')
+    def test_memory_archive_size_hash_and_bound_fail_closed(self):
+        body=b'public archive'
+        for size,pin,code in ((len(body)-1,e.sha(body),'DOWNLOAD_SIZE_LIMIT'),(len(body)+1,e.sha(body),'DOWNLOAD_INTEGRITY'),(len(body),'0'*64,'DOWNLOAD_INTEGRITY')):
+            with self.subTest(code=code),patch.object(e.urllib.request,'build_opener',return_value=self.fake(body)):
+                with self.assertRaisesRegex(e.ExecutionError,code):
+                    e.download(e.GRADLE_URL,None,monitor=SimpleNamespace(sample=lambda:None),maximum=size,expected_size=size,checksum=pin,memory=True)
+        with patch.object(e.urllib.request,'build_opener') as network:
+            with self.assertRaisesRegex(e.ExecutionError,'MEMORY_ARCHIVE_BOUND'):
+                e.download(e.GRADLE_URL,None,monitor=SimpleNamespace(sample=lambda:None),maximum=701*1024**2,expected_size=701*1024**2,checksum=e.GRADLE_SHA,memory=True)
+            network.assert_not_called()
+    def test_memory_archive_sha1_and_independent_sha256_receipt(self):
+        body=b'official sdk fixture'
+        with patch.object(e.urllib.request,'build_opener',return_value=self.fake(body)):
+            archive,proof=e.download(e.GRADLE_URL,None,monitor=SimpleNamespace(sample=lambda:None),maximum=len(body),expected_size=len(body),checksum=hashlib.sha1(body).hexdigest(),algorithm='sha1',memory=True)
+        self.assertEqual(proof['sha256'],e.sha(body));self.assertEqual(proof['checksum'],hashlib.sha1(body).hexdigest());archive.close()
+
+
+class PublicCaPreparationTests(unittest.TestCase):
+    def listing(self,body=b'trustedCertEntry\ntrustedCertEntry',code=0):
+        return SimpleNamespace(stdout=body,stderr=b'',returncode=code)
+    def test_only_certificate_entry_listing_passes_before_copy(self):
+        self.assertEqual(e.validate_public_ca_listing(self.listing()),2)
+    def test_private_secret_empty_and_failed_inspection_rejected(self):
+        for body in (b'trustedCertEntry\nPrivateKeyEntry',b'trustedCertEntry\nSecretKeyEntry',b'no entries'):
+            with self.assertRaisesRegex(e.ExecutionError,'PUBLIC_CA_CONTAINS_KEYS_OR_EMPTY'):
+                e.validate_public_ca_listing(self.listing(body))
+        with self.assertRaisesRegex(e.ExecutionError,'PUBLIC_CA_INSPECTION_FAILED'):
+            e.validate_public_ca_listing(self.listing(code=1))
+    def test_listing_output_limit_prevents_unbounded_receipt(self):
+        with self.assertRaisesRegex(e.ExecutionError,'PUBLIC_CA_INSPECTION_FAILED'):
+            e.validate_public_ca_listing(self.listing(b'x'*(2*1024**2+1)))
+
+
 class VolumeTests(unittest.TestCase):
     def test_larger_canonical_volume_selected_without_mutation(self):
         with patch.object(e.Path,'resolve',lambda path,strict=True:path),patch.object(e.Path,'is_dir',return_value=True),patch.object(e.Path,'is_symlink',return_value=False),patch.object(e.Path,'stat',return_value=SimpleNamespace(st_dev=123)),patch.object(e.shutil,'disk_usage',side_effect=lambda path:SimpleNamespace(free=(30 if path.name=='tmp' else 15)*e.GIB)):

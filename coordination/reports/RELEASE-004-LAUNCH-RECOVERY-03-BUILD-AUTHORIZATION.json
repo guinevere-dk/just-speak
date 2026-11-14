@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "task": "RELEASE-004-LAUNCH-RECOVERY-03",
+  "sessionId": "RELEASE-004-LAUNCH-RECOVERY-03-BUILD-SESSION-02",
+  "recordedBy": "Codex; direct user authorization record, not a ChatGPT PASS",
+  "userMessage": "좋아. 빌드해",
+  "context": "User accepted proceeding with the frozen v88 build after comparison with successful Alpha87 and explanation of introduced environment defects. Uses the finite follow-up bundle already proposed in the previous REVIEW.",
+  "startedUtc": "2026-11-14T08:01:00Z",
+  "deadlineUtc": "2026-11-14T09:01:00Z",
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "runnerSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+  "limits": {
+    "gradleStarts": 2,
+    "gradleSecondsEach": 1200,
+    "activitySeconds": 3600,
+    "physicalReceivedBytes": 8589934592,
+    "newTaskStorageBytes": 10737418240,
+    "costUsd": 0,
+    "entryFreeBytes": 12884901888,
+    "runtimeFreeBytes": 8724152320
+  },
+  "priorHistory": {
+    "commit": "b3eb309474a8c604475ba1f90718f34e3308d850",
+    "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/run-accounting.json",
+    "sha256": "8341059557c22d3be2003ad33d56410bae5679ffcde8c84ba0b1368fa851f909",
+    "previousGradleStarts": 1,
+    "previousGradleBudget": 2,
+    "previousStoragePeak": "UNPROVEN; retained, not reset or retroactively declared PASS",
+    "previousA3Used": 0,
+    "signedAabUsed": 0
+  },
+  "scope": [
+    "public inputs only",
+    "verified disposable OS boundary",
+    "unsigned Release AAB",
+    "minimal public Java truststore and official download-path repair",
+    "no unrelated app features or dependency version changes"
+  ],
+  "forbidden": [
+    "signing/private keys/P12/password/DPAPI",
+    "protected Firebase/production/DB/recordings",
+    "Play upload/track changes",
+    "Render deployment",
+    "paid AI/payment",
+    "existing file/cache deletion",
+    "TASK-026/TASK-028/Track-B resume"
+  ],
+  "autoNextTask": false
+}

@@ -21,10 +21,18 @@ import zipfile
 APP_SHA = '0e632c59d775e072936044d5dce247ae74fb8cc2'
 RUNNER_SHA = 'b48b187cc959e177dea71d8363c3daacdee7bfad'
 TASK = 'RELEASE-004-LAUNCH-RECOVERY-03'
-AUTHORIZATION = 'RECOVERY-03-UNSIGNED-TWO-CALLS'
+AUTHORIZATION = 'RECOVERY-03-BUILD-SESSION-02-EXPLICIT-USER-APPROVAL'
 WORKFLOW_PATH = '.github/workflows/release004-launch-recovery-03.yml'
-STARTED_UTC = '2026-11-14T05:45:00Z'
-EXPECTED_RUN_NUMBER = 3
+STARTED_UTC = '2026-11-14T08:01:00Z'
+EXPECTED_RUN_NUMBER = 4
+SESSION_ID = 'RELEASE-004-LAUNCH-RECOVERY-03-BUILD-SESSION-02'
+SESSION_AUTH_PATH = 'coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-BUILD-AUTHORIZATION.json'
+SESSION_AUTH_SHA = '18f94de1475693570f8c611a2e1fcfbd48eb5b672496a5d8afcd648187127f9e'
+HISTORY_PATH = 'coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/run-accounting.json'
+HISTORY_SHA = '8341059557c22d3be2003ad33d56410bae5679ffcde8c84ba0b1368fa851f909'
+SESSION_BINDING = {'id':SESSION_ID,'authorizationRecord':{'path':SESSION_AUTH_PATH,'sha256':SESSION_AUTH_SHA},
+    'priorHistory':{'path':HISTORY_PATH,'sha256':HISTORY_SHA,'commit':'b3eb309474a8c604475ba1f90718f34e3308d850',
+                    'previousGradleStarts':1,'previousStoragePeak':'UNPROVEN'},'newBudgetExplicitlyAuthorized':True}
 CHECKOUT = '11bd71901bbe5b1630ceea73d27597364c9af683'
 UPLOAD = 'ea165f8d65b6e75b540449e92b4886f43607fa02'
 DOWNLOAD = 'd3f86a106a0bac45b974a628896c90dbdf5c8093'
@@ -33,7 +41,8 @@ MAX_ARTIFACT = 200 * 1024**2
 POLICY_PATH = 'coordination/reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-PREFLIGHT-EVIDENCE/verification-metadata-a3-candidate.xml'
 REQUIRED_CONTROLS = {'scripts/launch_recovery03/workflow.py', 'scripts/launch_recovery03/unsigned.py',
                      'scripts/launch_recovery03/isolation.py', 'scripts/launch_recovery03/execute.py',
-                     'scripts/launch_recovery03/verification.py','scripts/launch_recovery02/strict_policy.py'}
+                     'scripts/launch_recovery03/verification.py','scripts/launch_recovery02/strict_policy.py',
+                     SESSION_AUTH_PATH,HISTORY_PATH}
 
 
 class WorkflowError(ValueError):
@@ -87,10 +96,18 @@ def protected_path(name):
             or re.search(r'(?i)\.(?:p12|pfx|jks|keystore|db|sqlite|sqlite3|pem|key)$', name)
             or 'google-services.json' in name.lower())
 
-def validate_carryover(value):
+def validate_session(value):
+    require(isinstance(value,dict) and value==SESSION_BINDING and value.get('newBudgetExplicitlyAuthorized') is True,
+            'EXPLICIT_SESSION_AUTHORIZATION_REQUIRED')
+    return value
+
+def validate_carryover(value,*,execution_session=None):
     require(isinstance(value,dict) and set(value)=={'priorStoredBytes','priorGradleStarts','historyComplete','previousRuns'},'CARRYOVER_SCHEMA')
     require(value['historyComplete'] is True and isinstance(value['previousRuns'],list),'PRIOR_RUN_HISTORY_UNPROVEN')
-    require(len(value['previousRuns'])>=EXPECTED_RUN_NUMBER-1,'PRIOR_RUN_HISTORY_MISSING')
+    if execution_session is None:
+        require(len(value['previousRuns'])>=EXPECTED_RUN_NUMBER-1,'PRIOR_RUN_HISTORY_MISSING')
+    else:
+        validate_session(execution_session)
     require(type(value['priorStoredBytes']) is int and type(value['priorGradleStarts']) is int
             and 0<=value['priorStoredBytes']<10*1024**3 and 0<=value['priorGradleStarts']<=2,'CARRYOVER_RANGE')
     ids=set();stored=0;starts=0
@@ -112,8 +129,9 @@ def validate_carryover(value):
 def manifest_check(value):
     require(isinstance(value, dict) and set(value) == {
         'schemaVersion','task','appSha','runnerSha','implementationSha','startedUtc',
-        'files','controlFiles','executionPolicy','carryover'}, 'MANIFEST_SCHEMA')
-    carryover=validate_carryover(value['carryover'])
+        'files','controlFiles','executionPolicy','carryover','executionSession'}, 'MANIFEST_SCHEMA')
+    session=validate_session(value['executionSession'])
+    carryover=validate_carryover(value['carryover'],execution_session=session)
     require(carryover['priorGradleStarts']+2<=2,'GRADLE_BUDGET_REQUIRES_NEW_APPROVAL')
     require(type(value['schemaVersion']) is int and value['schemaVersion'] == 1 and
             value['task'] == TASK and value['appSha'] == APP_SHA and
@@ -122,10 +140,10 @@ def manifest_check(value):
             re.fullmatch('[a-f0-9]{40}', value['implementationSha']), 'BINDING')
     policy = {'workflowPath':WORKFLOW_PATH,'authorization':AUTHORIZATION,
         'branch':'p1-ai-quality-spike','runNumber':EXPECTED_RUN_NUMBER,'runAttempt':1,
-        'gradleStartsMaximum':2,'gradleSecondsMaximum':1200,'activitySecondsMaximum':7200,
+        'gradleStartsMaximum':2,'gradleSecondsMaximum':1200,'activitySecondsMaximum':3600,'reportReserveSeconds':300,
         'receiveBytesMaximum':8*1024**3,'storageBytesMaximum':10*1024**3,
         'entryFreeBytesMinimum':12*1024**3,'runtimeFreeBytesMinimum':8*1024**3+128*1024**2,
-        'prepareMinutes':5,'executeMinutes':65,'artifactBytesMaximum':MAX_ARTIFACT,
+        'prepareMinutes':5,'executeMinutes':50,'artifactBytesMaximum':MAX_ARTIFACT,
         'costMaximum':0,'signingAllowed':False}
     require(value['executionPolicy'] == policy and all(type(value['executionPolicy'][k]) is type(v)
             for k,v in policy.items()), 'EXECUTION_POLICY')
@@ -142,13 +160,16 @@ def manifest_check(value):
                         'SOURCE_PATH')
             else:
                 require(bool(re.fullmatch(r'scripts/launch_recovery03/[A-Za-z0-9_]+\.py',name))
-                        or name in (POLICY_PATH,'scripts/launch_recovery02/strict_policy.py'), 'CONTROL_PATH')
+                        or name in (POLICY_PATH,'scripts/launch_recovery02/strict_policy.py',SESSION_AUTH_PATH,HISTORY_PATH), 'CONTROL_PATH')
             require((kind,name.lower()) not in seen, 'DUPLICATE_FILE')
             seen.add((kind,name.lower()))
             require(type(row['bytes']) is int and 0 <= row['bytes'] <= 8*1024**2 and
                     isinstance(row['sha256'],str) and re.fullmatch('[a-f0-9]{64}',row['sha256']) and
                     isinstance(row['gitBlobSha1'],str) and re.fullmatch('[a-f0-9]{40}',row['gitBlobSha1']), 'ENTRY')
     require(REQUIRED_CONTROLS <= {r['path'] for r in value['controlFiles']}, 'CONTROL_IMPORTS')
+    control_pins={r['path']:r['sha256'] for r in value['controlFiles']}
+    require(control_pins.get(SESSION_AUTH_PATH)==SESSION_AUTH_SHA and control_pins.get(HISTORY_PATH)==HISTORY_SHA,
+            'SESSION_DOCUMENT_BINDING')
     require(sum(r['bytes'] for k in ('files','controlFiles') for r in value[k]) < MAX_BUNDLE,
             'TOTAL_LIMIT')
     return value
@@ -188,7 +209,7 @@ def _blobs(repo, names):
 def manifest_from_git(repo, implementation_sha, control_paths, *, carryover=None):
     """Read selected immutable Git blobs only; never execute app/npm/Gradle."""
     from scripts.launch_recovery03.unsigned import source_allowed
-    validate_carryover(carryover)
+    validate_carryover(carryover,execution_session=SESSION_BINDING)
     require(isinstance(implementation_sha,str) and re.fullmatch('[a-f0-9]{40}',implementation_sha),'IMPLEMENTATION_SHA')
     trees = {'files':_tree(repo,APP_SHA),'controlFiles':_tree(repo,implementation_sha)}
     chosen = {'files':sorted(n for n in trees['files'] if source_allowed(n)),
@@ -204,13 +225,14 @@ def manifest_from_git(repo, implementation_sha, control_paths, *, carryover=None
             blob=trees[kind][name][2];raw=bodies[blob];secret_scan(raw)
             rows[kind].append({'path':name,'bytes':len(raw),'sha256':digest(raw),'gitBlobSha1':blob})
     value={'schemaVersion':1,'task':TASK,'appSha':APP_SHA,'runnerSha':RUNNER_SHA,
-        'implementationSha':implementation_sha,'startedUtc':STARTED_UTC,'carryover':carryover,**rows,
+        'implementationSha':implementation_sha,'startedUtc':STARTED_UTC,'carryover':carryover,
+        'executionSession':json.loads(json.dumps(SESSION_BINDING)),**rows,
         'executionPolicy':{'workflowPath':WORKFLOW_PATH,'authorization':AUTHORIZATION,
         'branch':'p1-ai-quality-spike','runNumber':EXPECTED_RUN_NUMBER,'runAttempt':1,
-        'gradleStartsMaximum':2,'gradleSecondsMaximum':1200,'activitySecondsMaximum':7200,
+        'gradleStartsMaximum':2,'gradleSecondsMaximum':1200,'activitySecondsMaximum':3600,'reportReserveSeconds':300,
         'receiveBytesMaximum':8*1024**3,'storageBytesMaximum':10*1024**3,
         'entryFreeBytesMinimum':12*1024**3,'runtimeFreeBytesMinimum':8*1024**3+128*1024**2,
-        'prepareMinutes':5,'executeMinutes':65,'artifactBytesMaximum':MAX_ARTIFACT,
+        'prepareMinutes':5,'executeMinutes':50,'artifactBytesMaximum':MAX_ARTIFACT,
         'costMaximum':0,'signingAllowed':False}}
     return manifest_check(value)
 
@@ -289,9 +311,9 @@ def host_received_bytes():
 
 def _bootstrap(manifest_sha):
     import inspect
-    names=(WorkflowError,require,digest,unique,safe_path,secret_scan,protected_path,validate_carryover,manifest_check,extract_bundle)
-    header='import hashlib,io,json,os,re,stat,subprocess,sys,zipfile\nfrom pathlib import Path,PurePosixPath\n'
-    for name in ('APP_SHA','RUNNER_SHA','TASK','AUTHORIZATION','WORKFLOW_PATH','STARTED_UTC','EXPECTED_RUN_NUMBER','MAX_BUNDLE','MAX_ARTIFACT','POLICY_PATH','REQUIRED_CONTROLS'):
+    names=(WorkflowError,require,digest,unique,safe_path,secret_scan,protected_path,validate_session,validate_carryover,manifest_check,extract_bundle)
+    header='import datetime as dt,hashlib,io,json,os,re,stat,subprocess,sys,zipfile\nfrom pathlib import Path,PurePosixPath\n'
+    for name in ('APP_SHA','RUNNER_SHA','TASK','AUTHORIZATION','WORKFLOW_PATH','STARTED_UTC','EXPECTED_RUN_NUMBER','SESSION_ID','SESSION_AUTH_PATH','SESSION_AUTH_SHA','HISTORY_PATH','HISTORY_SHA','SESSION_BINDING','MAX_BUNDLE','MAX_ARTIFACT','POLICY_PATH','REQUIRED_CONTROLS'):
         value=globals()[name]
         expression='set('+repr(tuple(sorted(value)))+')' if isinstance(value,set) else repr(value)
         header+=name+'='+expression+'\n'
@@ -315,6 +337,9 @@ if __name__ == '__main__':
             safe_env[name]=expected
         Path(safe_env['HOME']).mkdir()
         output=root/'lr03-unpublished'
+        deadline=dt.datetime.fromisoformat(STARTED_UTC.replace('Z','+00:00'))+dt.timedelta(seconds=3600-300)
+        remaining=int((deadline-dt.datetime.now(dt.timezone.utc)).total_seconds())
+        require(remaining>120,'SESSION_TIME_REMAINING')
         result=subprocess.run(['sudo','-n','/usr/bin/env','-i',
             *[key+'='+value for key,value in sorted(safe_env.items())],
             sys.executable,'-B','-m','scripts.launch_recovery03.execute',
@@ -326,7 +351,7 @@ if __name__ == '__main__':
             '--prior-gradle-starts',str(bound_manifest['carryover']['priorGradleStarts']),
             '--prior-storage-complete','true'],
             cwd=payload/'control',env=safe_env,stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=3800,check=False)
+            stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=min(3000,remaining),check=False)
         expected={'execution-receipt.json','source-integrity.json','dependency-verification.json',
                   'aab-verification.json','candidate.aab'}
         if output.exists():
@@ -467,7 +492,7 @@ jobs:
       github.event.inputs.expected_manifest_sha == '{pin}' &&
       github.event.inputs.authorization == '{AUTHORIZATION}'
     runs-on: ubuntu-22.04
-    timeout-minutes: 65
+    timeout-minutes: 50
     permissions: {{}}
     steps:
       - name: Receive public bundle on new execution VM

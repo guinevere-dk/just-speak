@@ -7,6 +7,7 @@ controller has proved the mount, namespace, network and process boundaries.
 from __future__ import annotations
 import argparse
 import base64
+import contextlib
 import datetime as dt
 import hashlib
 import io
@@ -80,7 +81,7 @@ class SetupMonitor:
         self.initial_elapsed=(dt.datetime.now(dt.timezone.utc)-self.started).total_seconds()
     def sample(self,entry=False):
         elapsed=max((dt.datetime.now(dt.timezone.utc)-self.started).total_seconds(),self.initial_elapsed+time.monotonic()-self.begin)
-        require(0<=elapsed<7200-isolation.STOP_RESERVES['taskSeconds'],'TASK_TIME_LIMIT')
+        require(0<=elapsed<isolation.LIMITS['taskSeconds']-isolation.STOP_RESERVES['taskSeconds'],'TASK_TIME_LIMIT')
         rx=isolation.physical_rx();require(sorted(rx)==self.baseline['physicalInterfaces'],'NETWORK_INTERFACE_CHANGED')
         require(self.last_rx is None or all(rx[k]>=self.last_rx[k] for k in rx),'NETWORK_COUNTER_RESET');self.last_rx=rx
         received=self.prior+sum(rx.values());require(received<8*GIB-64*1024**2,'NETWORK_LIMIT')
@@ -117,11 +118,12 @@ def public_download_url(url):
     p=urllib.parse.urlsplit(url)
     return urllib.parse.urlunsplit((p.scheme,p.netloc,p.path,'',''))
 
-def download(url,destination,*,monitor,maximum,expected_size=None,checksum=None,algorithm='sha256',github_release=False):
+def download(url,destination,*,monitor,maximum,expected_size=None,checksum=None,algorithm='sha256',github_release=False,memory=False):
     """One transfer only, bounded exact official release routes, pinned checksum."""
-    require(url.startswith('https://') and not Path(destination).exists(),'DOWNLOAD_CONTRACT')
+    require(url.startswith('https://') and (destination is None if memory else not Path(destination).exists()),'DOWNLOAD_CONTRACT')
+    if memory:require(type(expected_size) is int and 0<expected_size==maximum<=700*1024**2 and checksum is not None,'MEMORY_ARCHIVE_BOUND')
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect)
-    monitor.sample();h=hashlib.new(algorithm);n=0;current=url;redirects=[]
+    monitor.sample();h=hashlib.new(algorithm);h256=hashlib.sha256();n=0;current=url;redirects=[];buffer=io.BytesIO() if memory else None
     try:
         while True:
             try:
@@ -137,15 +139,54 @@ def download(url,destination,*,monitor,maximum,expected_size=None,checksum=None,
             final=r.geturl()
             require(final==current,'DOWNLOAD_REDIRECT')
             require(r.status==200,'DOWNLOAD_STATUS')
-            with Path(destination).open('xb') as out:
+            with (contextlib.nullcontext(buffer) if memory else Path(destination).open('xb')) as out:
                 while True:
                     block=r.read(1024**2)
                     if not block:break
-                    n+=len(block);require(n<=maximum,'DOWNLOAD_SIZE_LIMIT');out.write(block);h.update(block);monitor.sample()
+                    n+=len(block);require(n<=maximum,'DOWNLOAD_SIZE_LIMIT');out.write(block);h.update(block);h256.update(block);monitor.sample()
     except urllib.error.HTTPError as e:raise ExecutionError('DOWNLOAD_HTTP_'+str(e.code)) from None
     require((expected_size is None or n==expected_size) and (checksum is None or h.hexdigest()==checksum),'DOWNLOAD_INTEGRITY')
-    return {'url':url,'redirects':redirects,'bytes':n,'checksumAlgorithm':algorithm,'checksum':h.hexdigest(),'sha256':sha(read_plain(destination,maximum)),
+    result={'url':url,'redirects':redirects,'bytes':n,'checksumAlgorithm':algorithm,'checksum':h.hexdigest(),'sha256':h256.hexdigest(),
             'evidence':'PINNED_OFFICIAL_DISTRIBUTION_CHECKSUM','independentPublisherSignatureVerified':False}
+    if memory:
+        buffer.seek(0);result['archiveStorage']='BOUNDED_MEMORY_ONLY_NO_ZIP_FILE_CREATED'
+        return buffer,result
+    require(sha(read_plain(destination,maximum))==result['sha256'],'DOWNLOAD_POST_WRITE_INTEGRITY')
+    return result
+
+
+def validate_public_ca_listing(result):
+    require(result.returncode==0 and len(result.stdout)+len(result.stderr)<=2*1024**2,'PUBLIC_CA_INSPECTION_FAILED')
+    require(b'PrivateKeyEntry' not in result.stdout and b'SecretKeyEntry' not in result.stdout
+            and result.stdout.count(b'trustedCertEntry')>0,'PUBLIC_CA_CONTAINS_KEYS_OR_EMPTY')
+    return result.stdout.count(b'trustedCertEntry')
+
+
+def prepare_public_ca(jdk17,jdk21,destination):
+    """Copy only the fresh hosted-image public certificate store, never keys."""
+    target=Path(destination);require(not target.exists(),'PUBLIC_CA_DESTINATION_EXISTS')
+    stores=[]
+    for home in (Path(jdk17),Path(jdk21)):
+        require(home.is_absolute() and str(home).startswith(('/usr/lib/jvm/','/opt/hostedtoolcache/')),'PUBLIC_CA_JDK_PATH')
+        store=home/'lib/security/cacerts';resolved=store.resolve(strict=True)
+        require(str(resolved)=='/etc/ssl/certs/adoptium/cacerts' or resolved==store and not store.is_symlink(),'PUBLIC_CA_SOURCE')
+        raw=read_plain(resolved,2*1024**2);require(1024<=len(raw)<=2*1024**2,'PUBLIC_CA_SIZE')
+        listing=subprocess.run([str(home/'bin/keytool'),'-list','-keystore',str(resolved),'-storepass','changeit'],
+            stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=15,
+            env={'PATH':'/usr/bin:/bin','LANG':'C','LC_ALL':'C','JAVA_HOME':str(home)})
+        certificate_count=validate_public_ca_listing(listing)
+        require(sha(read_plain(resolved,2*1024**2))==sha(raw),'PUBLIC_CA_SOURCE_CHANGED')
+        stores.append((raw,sha(raw)))
+    require(stores[0][1]==stores[1][1],'PUBLIC_CA_JDK_STORES_DIFFER')
+    target.mkdir(mode=0o755)
+    with (target/'cacerts').open('xb') as f:f.write(stores[0][0])
+    (target/'cacerts').chmod(0o444)
+    with (target/'PublicTlsProbe.java').open('x',encoding='utf-8') as f:f.write(isolation.PUBLIC_TLS_PROBE_SOURCE)
+    (target/'PublicTlsProbe.java').chmod(0o444)
+    return {'sha256':stores[0][1],'bytes':len(stores[0][0]),'source':'FRESH_HOSTED_IMAGE_PUBLIC_CA_ONLY',
+            'certificateEntries':certificate_count,'privateKeyEntries':0,
+            'privateKeyInspection':'Trusted host keytool checked certificate-only before copy; isolated Java rechecks before Gradle',
+            'originalChanged':False}
 
 def official_fetch(monitor):
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect)
@@ -497,7 +538,7 @@ def execute(args):
     os.umask(0o022)
     output=Path(args.output);require(not output.exists(),'OUTPUT_ALREADY_EXISTS');output.mkdir()
     output.chmod(0o755)
-    receipt={'task':'RELEASE-004-LAUNCH-RECOVERY-03','status':'BLOCKED','step':'host-preflight','gradleStarts':0,'npmStarts':0,
+    receipt={'task':workflow.TASK,'authorization':workflow.AUTHORIZATION,'status':'BLOCKED','step':'host-preflight','gradleStarts':0,'npmStarts':0,
              'signedAabApprovalUsed':0,'oldRecovery02A3Used':0,'AAB_READY':False,'PRODUCTION_NO_GO':True,'steps':[],
              'networkBoundary':'Public HTTPS/DNS; destination allowlist not enforced. Host/private network denied by isolated controller.',
              'storageBoundary':'Host sampling with reserve, not a kernel byte quota.'}
@@ -506,6 +547,7 @@ def execute(args):
         baseline=isolation.capture_baseline()
         require(os.getuid()==0,'TRUSTED_CONTROLLER_ROOT_REQUIRED')
         payload=Path(args.payload);manifest=workflow.manifest_check(json.loads(read_plain(payload/'INPUTS.json',8*1024**2)))
+        receipt['executionSession']=manifest['executionSession']
         carry=manifest['carryover']
         require(args.prior_stored_bytes==carry['priorStoredBytes'] and args.prior_gradle_starts==carry['priorGradleStarts']
                 and args.prior_storage_complete=='true','CARRYOVER_ARGUMENT_BINDING')
@@ -530,16 +572,20 @@ def execute(args):
         for p,raw in patch['files'].items():(source/p).write_bytes(raw)
         source_baseline=snapshot(source)
         source_proof={'sourceSha':unsigned.APP_SHA,'frozenRunnerSha':unsigned.RUNNER_SHA,'copyPatch':patch['proof'],'inputFiles':len(source_baseline),'checks':[]}
-        receipt['step']='public-tools-prepare';downloads=[];receipt['downloads']=downloads;download_root=tools/'archives';download_root.mkdir()
+        receipt['step']='public-tools-prepare';downloads=[];receipt['downloads']=downloads
         case_proof=prove_case_sensitive(tools/'case-sensitivity-proof');receipt['toolFilesystemCaseProof']=case_proof
-        gp=download_root/'gradle.zip';downloads.append(download(GRADLE_URL,gp,monitor=monitor,maximum=GRADLE_BYTES,expected_size=GRADLE_BYTES,checksum=GRADLE_SHA))
-        extract_zip(gp,tools/'gradle',case_proof=case_proof)
+        gp,download_proof=download(GRADLE_URL,None,monitor=monitor,maximum=GRADLE_BYTES,expected_size=GRADLE_BYTES,checksum=GRADLE_SHA,memory=True)
+        downloads.append(download_proof)
+        try:extract_zip(gp,tools/'gradle',case_proof=case_proof)
+        finally:gp.close()
         sdk=tools/'sdk';sdk.mkdir()
         for i,(rel,url,size,pin,revision) in enumerate(SDK):
-            path=download_root/('sdk-'+str(i)+'.zip');downloads.append(download(url,path,monitor=monitor,maximum=size,expected_size=size,checksum=pin,algorithm='sha1'))
+            archive,download_proof=download(url,None,monitor=monitor,maximum=size,expected_size=size,checksum=pin,algorithm='sha1',memory=True)
+            downloads.append(download_proof)
             # Official central-directory evidence: CMake is already rooted at
             # bin/doc/share/source.properties; the other three have one prefix.
-            extract_zip(path,sdk/rel,strip_top=rel!='cmake/3.22.1',case_proof=case_proof)
+            try:extract_zip(archive,sdk/rel,strip_top=rel!='cmake/3.22.1',case_proof=case_proof)
+            finally:archive.close()
             props=read_plain(sdk/rel/'source.properties',64*1024).decode('utf-8')
             require(re.search(r'^Pkg\.Revision\s*=\s*'+re.escape(revision)+r'\s*$',props,re.M),'SDK_REVISION')
             monitor.sample()
@@ -558,15 +604,19 @@ def execute(args):
         work.chmod(0o755)
         for name in ('audit','gradle-home2','projectcache2'):(work/name).chmod(0o755)
         mounts={'jdk17':str(Path(args.jdk17).resolve(strict=True)),'jdk21':str(Path(args.jdk21).resolve(strict=True)),
-                'node':str(Path(args.node_root).resolve(strict=True)),'sdk':str(sdk),'gradle':str(tools/'gradle/gradle-9.3.1')}
+                'node':str(Path(args.node_root).resolve(strict=True)),'sdk':str(sdk),'gradle':str(tools/'gradle/gradle-9.3.1'),
+                'publicca':str(tools/'publicca')}
+        receipt['publicCa']=prepare_public_ca(mounts['jdk17'],mounts['jdk21'],tools/'publicca')
         require((Path(mounts['node'])/'bin/node').is_file() and re.search(r'/22\.[0-9]+\.[0-9]+/x64$',mounts['node']),'NODE22_IDENTITY')
-        env={'HOME':'/work/home','TMPDIR':'/work/temp','PATH':'/tools/node/bin:/tools/jdk17/bin:/usr/bin:/bin',
-          'JAVA_HOME':'/tools/jdk17','JDK17_HOME':'/tools/jdk17','JDK21_HOME':'/tools/jdk21','ANDROID_HOME':'/tools/sdk','ANDROID_SDK_ROOT':'/tools/sdk',
+        env={'HOME':'/work/home','TMPDIR':'/work/temp','PATH':'/tools/node/bin:/tools/jdk21/bin:/usr/bin:/bin',
+          'JAVA_HOME':'/tools/jdk21','JDK17_HOME':'/tools/jdk17','JDK21_HOME':'/tools/jdk21','ANDROID_HOME':'/tools/sdk','ANDROID_SDK_ROOT':'/tools/sdk',
+          'JAVA_TOOL_OPTIONS':'-Djavax.net.ssl.trustStore=/tools/publicca/cacerts',
           'GRADLE_USER_HOME':'/work/gradle-home','NPM_CONFIG_CACHE':'/work/npm-cache','CI':'true','LANG':'C.UTF-8','LC_ALL':'C.UTF-8','TZ':'UTC',
           'EXPO_NO_DOTENV':'1','EXPO_NO_TELEMETRY':'1','npm_config_update_notifier':'false'}
         plan=isolation.make_plan(image_digest=image_id,work_root=str(work),task_storage_root=str(root),tool_mounts=mounts,environment=env,
           commands=command_map(),task_started_utc=args.started_utc,baseline=baseline,prior_received_bytes=args.prior_rx_bytes,
-          prior_stored_bytes=args.prior_stored_bytes,prior_storage_complete=True,prior_gradle_starts=args.prior_gradle_starts)
+          prior_stored_bytes=args.prior_stored_bytes,prior_storage_complete=True,prior_gradle_starts=args.prior_gradle_starts,
+          public_ca_sha256=receipt['publicCa']['sha256'])
         ctl=isolation.IsolatedDockerController(plan,str(root/'control'))
         ctl.storage_high_water=max(ctl.storage_high_water,monitor.storage_high_water)
         def run(kind):

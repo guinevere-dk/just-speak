@@ -32,6 +32,16 @@ def fixture(prior_stored_bytes=0,prior_storage_complete=True,prior_gradle_starts
        prior_gradle_starts=prior_gradle_starts)
 
 
+def public_ca_fixture(ca_sha='a'*64,java_options=m.PUBLIC_CA_OPTION,
+                      ca_path='/mnt/lr03-fixture/tools/publicca'):
+    p=fixture()
+    return m.make_plan(image_digest=p['imageId'],work_root='/mnt/lr03-fixture/work',
+        task_storage_root='/mnt/lr03-fixture',tool_mounts={**p['toolMounts'],'publicca':ca_path},
+        environment={**p['environment'],'JAVA_TOOL_OPTIONS':java_options},commands=p['commands'],
+        task_started_utc=p['taskStartedUtc'],baseline=p['baseline'],prior_stored_bytes=0,
+        prior_storage_complete=True,prior_gradle_starts=0,public_ca_sha256=ca_sha)
+
+
 def inspection(p):
     c={'Id':'b'*64,'Image':p['imageId'],
        'Config':{'User':'10001:10001','Entrypoint':['/bin/sh'],'Cmd':['-c','exec sleep infinity'],
@@ -120,6 +130,19 @@ class PlanTests(unittest.TestCase):
         for value in (0,1,'true',None):
             with self.subTest(value=value),self.assertRaisesRegex(m.IsolationError,'STORAGE_PRIOR_COVERAGE'):
                 fixture(prior_storage_complete=value)
+
+    def test_public_ca_binding_rejects_missing_hash_or_extra_java_option(self):
+        for pin in (None,'not-a-sha',True):
+            with self.subTest(pin=pin),self.assertRaisesRegex(m.IsolationError,'PUBLIC_CA_BINDING'):
+                public_ca_fixture(ca_sha=pin)
+        for option in ('',m.PUBLIC_CA_OPTION+' -javaagent:/work/agent.jar','-Djavax.net.ssl.trustStore=/private/keys'):
+            with self.subTest(option=option),self.assertRaisesRegex(m.IsolationError,'PUBLIC_CA_BINDING'):
+                public_ca_fixture(java_options=option)
+
+    def test_public_ca_mount_is_exact_new_tool_directory(self):
+        p=public_ca_fixture();self.assertEqual(p['publicCaSha256'],'a'*64)
+        for path in ('/etc/ssl/certs','/mnt/lr03-fixture/work/publicca','/mnt/lr03-fixture/tools/publicca-other'):
+            with self.subTest(path=path),self.assertRaises(m.IsolationError):public_ca_fixture(ca_path=path)
 
     def test_audit_arbitrary_path_forbidden(self):
         p=fixture();p['commands']['aab-certificates']=['/tools/jdk17/bin/java','/work/source/Evil.java','/work/a.aab']
@@ -457,6 +480,41 @@ class ControllerTests(unittest.TestCase):
         c=self.ready();rows=[{'tool':key,'contained':True,'regular':True,'readable':True,'nonempty':True} for key in ('jdk17','jdk21')]
         with patch.object(m,'command',return_value=subprocess.CompletedProcess([],0,json.dumps(rows).encode(),b'')):
             self.assertTrue(c.truststore_checks())
+
+    def java_tls_row(self):
+        return {'status':'PUBLIC_JAVA_TLS_PASS','caSha256':'a'*64,'certificateEntries':120,
+                'keyEntries':0,'httpStatus':200,'markerBytes':715,'markerSha256':m.FOOJAY_MARKER_SHA256}
+
+    def test_both_jdks_use_bound_public_ca_and_default_tls_before_gradle(self):
+        c=m.IsolatedDockerController(public_ca_fixture(),str(Path(self.temp.name)/'tls-control'));c.cid='b'*64
+        result=subprocess.CompletedProcess([],0,json.dumps(self.java_tls_row()).encode(),('Picked up JAVA_TOOL_OPTIONS: '+m.PUBLIC_CA_OPTION+'\n').encode())
+        with patch.object(c,'sample',return_value={}),patch.object(m,'command',return_value=result) as call:
+            proof=c.java_tls_checks()
+        self.assertEqual([r['jdk'] for r in proof['checks']],['jdk17','jdk21'])
+        self.assertEqual(c.counts['gradle'],0);self.assertEqual(c.counts['npm'],0)
+        for key,invocation in zip(('jdk17','jdk21'),call.call_args_list):
+            self.assertEqual(invocation.args[0],['docker','exec',c.cid,'/tools/'+key+'/bin/java',m.PUBLIC_CA_OPTION,
+                '/tools/publicca/PublicTlsProbe.java','a'*64])
+        self.assertNotIn('setSSLSocketFactory',m.PUBLIC_TLS_PROBE_SOURCE)
+        self.assertNotIn('setHostnameVerifier',m.PUBLIC_TLS_PROBE_SOURCE)
+
+    def test_public_java_tls_rejects_keys_wrong_body_or_redirect(self):
+        c=m.IsolatedDockerController(public_ca_fixture(),str(Path(self.temp.name)/'tls-rejection'));c.cid='b'*64
+        for key,value in (('keyEntries',1),('certificateEntries',0),('markerSha256','b'*64),('httpStatus',302),('markerBytes',716)):
+            row={**self.java_tls_row(),key:value}
+            with self.subTest(key=key),patch.object(c,'sample',return_value={}),patch.object(m,'command',return_value=subprocess.CompletedProcess([],0,json.dumps(row).encode(),b'')):
+                with self.assertRaisesRegex(m.IsolationError,'PUBLIC_JAVA_TLS_FAILED'):c.java_tls_checks()
+
+    def test_public_java_tls_rejects_unbounded_error_output(self):
+        c=m.IsolatedDockerController(public_ca_fixture(),str(Path(self.temp.name)/'tls-error'));c.cid='b'*64
+        result=subprocess.CompletedProcess([],3,b'{"status":"FAILED","category":"SSLHandshakeException"}',b'')
+        with patch.object(c,'sample',return_value={}),patch.object(m,'command',return_value=result):
+            with self.assertRaisesRegex(m.IsolationError,'PUBLIC_JAVA_TLS_FAILED'):c.java_tls_checks()
+
+    def test_public_ca_metadata_probe_uses_flat_public_copy(self):
+        root=Path(self.temp.name)/'publicca';root.mkdir();(root/'cacerts').write_bytes(b'SYNTHETIC_PUBLIC_CA_ONLY')
+        with patch.object(Path,'open',side_effect=AssertionError('metadata only')):result=self.probe_truststore(root)
+        self.assertTrue(result['contained']);self.assertTrue(result['readable']);self.assertEqual(result['tool'],'publicca')
 
     def add_audit(self):
         c=self.ready();c.plan['commands']['aab-certificates']=['/tools/jdk17/bin/java','/work/audit/UnsignedRead.java',

@@ -21,7 +21,7 @@ import subprocess
 import time
 
 GIB = 1024**3
-LIMITS = dict(taskSeconds=7200, invocationSeconds=1200, receivedBytes=8*GIB,
+LIMITS = dict(taskSeconds=3600, invocationSeconds=1200, receivedBytes=8*GIB,
               storedBytes=10*GIB, entryFreeBytes=12*GIB,
               runtimeFreeBytes=8*GIB+128*1024**2, gradleInvocations=2)
 STOP_RESERVES = dict(taskSeconds=300,invocationSeconds=10,receivedBytes=64*1024**2,storedBytes=640*1024**2)
@@ -31,7 +31,41 @@ PRIVATE_V4 = ('0.0.0.0/8','10.0.0.0/8','100.64.0.0/10','127.0.0.0/8',
 ENV_KEYS = {'HOME','TMPDIR','TMP','TEMP','PATH','JAVA_HOME','JDK17_HOME','JDK21_HOME',
             'ANDROID_HOME','ANDROID_SDK_ROOT','GRADLE_USER_HOME','NPM_CONFIG_CACHE',
             'npm_config_cache','CI','LANG','LC_ALL','TZ','GRADLE_OPTS',
-            'EXPO_NO_DOTENV','EXPO_NO_TELEMETRY','npm_config_update_notifier'}
+            'EXPO_NO_DOTENV','EXPO_NO_TELEMETRY','npm_config_update_notifier','JAVA_TOOL_OPTIONS'}
+PUBLIC_CA_OPTION='-Djavax.net.ssl.trustStore=/tools/publicca/cacerts'
+FOOJAY_MARKER_SHA256='f133249a18754ae6a1d2701d00d849b1afba7b0683ddb5fc1b18a70071cec2fa'
+PUBLIC_TLS_PROBE_SOURCE=r'''import java.io.*;import java.net.*;import java.nio.file.*;import java.security.*;import java.util.*;import javax.net.ssl.*;
+class PublicTlsProbe {
+ public static void main(String[] args) {
+  try {
+   if(args.length!=1||!args[0].matches("[a-f0-9]{64}"))throw new Exception("ARGUMENT");
+   Path p=Path.of("/tools/publicca/cacerts");long size=Files.size(p);
+   if(size<=0||size>2097152)throw new Exception("CA_SIZE");
+   String ca=HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(p)));
+   if(!ca.equals(args[0]))throw new Exception("CA_DIGEST");
+   KeyStore store=KeyStore.getInstance(p.toFile(),"changeit".toCharArray());int certificates=0;
+   for(var aliases=store.aliases();aliases.hasMoreElements();) {
+    String alias=aliases.nextElement();
+    if(store.isKeyEntry(alias)||!store.isCertificateEntry(alias))throw new Exception("KEY_ENTRY_FORBIDDEN");
+    if(!(store.getCertificate(alias) instanceof java.security.cert.X509Certificate))throw new Exception("CA_TYPE");certificates++;
+   }
+   if(certificates==0)throw new Exception("CA_EMPTY");
+   URL url=new URI("https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver-convention/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin/1.0.0/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin-1.0.0.pom").toURL();
+   HttpsURLConnection c=(HttpsURLConnection)url.openConnection();c.setInstanceFollowRedirects(false);
+   c.setConnectTimeout(10000);c.setReadTimeout(10000);c.setRequestProperty("User-Agent","launch-recovery03-public-java-tls-probe");
+   int status=c.getResponseCode();if(status!=200)throw new Exception("HTTPS_STATUS");
+   byte[] body;try(var input=c.getInputStream()){body=input.readNBytes(716);}finally{c.disconnect();}
+   String hash=HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(body));
+   if(body.length!=715||!hash.equals("f133249a18754ae6a1d2701d00d849b1afba7b0683ddb5fc1b18a70071cec2fa"))throw new Exception("MARKER_DIGEST");
+   System.out.print("{\"status\":\"PUBLIC_JAVA_TLS_PASS\",\"caSha256\":\""+ca+"\",\"certificateEntries\":"+certificates+",\"keyEntries\":0,\"httpStatus\":200,\"markerBytes\":715,\"markerSha256\":\""+hash+"\"}");
+  } catch(Exception failure) {
+   var codes=Set.of("ARGUMENT","CA_SIZE","CA_DIGEST","KEY_ENTRY_FORBIDDEN","CA_TYPE","CA_EMPTY","HTTPS_STATUS","MARKER_DIGEST");
+   String category=codes.contains(String.valueOf(failure.getMessage()))?failure.getMessage():failure.getClass().getSimpleName();
+   System.out.print("{\"status\":\"FAILED\",\"category\":\""+category+"\"}");System.exit(3);
+  }
+ }
+}
+'''
 AUDIT_KINDS={'aab-validate','aab-manifest','aab-certificates'}
 _IMAGE_SIZES = {}
 NETWORK_CANARY = r"""
@@ -65,7 +99,7 @@ rows=[]
 for root in sys.argv[1:]:
     base=Path(root);row={'tool':base.name,'contained':False,'regular':False,'readable':False,'nonempty':False}
     try:
-        target=(base/'lib/security/cacerts').resolve(strict=True)
+        target=(base/('cacerts' if base.name=='publicca' else 'lib/security/cacerts')).resolve(strict=True)
         row['contained']=target.is_relative_to(base)
         if row['contained']:
             info=target.stat();row['regular']=stat.S_ISREG(info.st_mode)
@@ -218,19 +252,21 @@ def validate_commands(commands):
 
 def make_plan(*, image_digest, work_root, tool_mounts, environment, commands,
               task_started_utc, baseline, prior_stored_bytes,prior_storage_complete,prior_gradle_starts,
-              prior_received_bytes=0,task_storage_root=None):
+              prior_received_bytes=0,task_storage_root=None,public_ca_sha256=None):
     require(re.fullmatch(r'sha256:[a-f0-9]{64}',image_digest or ''),'ISOLATION_IMAGE_PIN')
     _path(work_root);storage=task_storage_root or work_root;_path(storage)
     require(re.fullmatch(r'/(?:mnt|tmp)/lr03-[a-z0-9-]{6,48}',storage)
             and work_root in (storage,storage+'/work'),'ISOLATION_WORK_ROOT')
-    require(isinstance(tool_mounts,dict) and set(tool_mounts) in
-            ({'jdk17','jdk21','node','sdk'},{'jdk17','jdk21','node','sdk','gradle'}),
+    require(isinstance(tool_mounts,dict) and {'jdk17','jdk21','node','sdk'}<=set(tool_mounts)
+            and set(tool_mounts)<={'jdk17','jdk21','node','sdk','gradle','publicca'},
             'ISOLATION_TOOLS')
     for key,path in tool_mounts.items():
         _path(path)
         public_host=path.startswith(('/opt/hostedtoolcache/','/usr/lib/jvm/')) or key=='sdk' and path=='/usr/local/lib/android/sdk'
-        public_task=(work_root==storage+'/work' and key in ('sdk','gradle') and
+        public_task=(work_root==storage+'/work' and key in ('sdk','gradle','publicca') and
                      path.startswith(storage+'/tools/'+key))
+        if key=='publicca':
+            require(work_root==storage+'/work' and path==storage+'/tools/publicca','ISOLATION_PUBLIC_CA_SOURCE')
         require((public_host or public_task) and not(path==work_root or path.startswith(work_root+'/')),
                 'ISOLATION_TOOL_SOURCE')
     require(isinstance(environment,dict) and set(environment)<=ENV_KEYS
@@ -242,6 +278,11 @@ def make_plan(*, image_digest, work_root, tool_mounts, environment, commands,
     require(all(key not in environment or environment[key]==value for key,value in
             {'EXPO_NO_DOTENV':'1','EXPO_NO_TELEMETRY':'1','npm_config_update_notifier':'false'}.items()),
             'ISOLATION_ENVIRONMENT_PROTECTION')
+    if 'publicca' in tool_mounts:
+        require(isinstance(public_ca_sha256,str) and re.fullmatch('[a-f0-9]{64}',public_ca_sha256)
+                and environment.get('JAVA_TOOL_OPTIONS')==PUBLIC_CA_OPTION,'ISOLATION_PUBLIC_CA_BINDING')
+    else:
+        require(public_ca_sha256 is None and 'JAVA_TOOL_OPTIONS' not in environment,'ISOLATION_PUBLIC_CA_BINDING')
     require(type(prior_received_bytes) is int and 0<=prior_received_bytes<8*GIB,'ISOLATION_RX_PRIOR')
     require(type(prior_stored_bytes) is int and 0<=prior_stored_bytes<LIMITS['storedBytes'],
             'ISOLATION_STORAGE_PRIOR')
@@ -262,6 +303,7 @@ def make_plan(*, image_digest, work_root, tool_mounts, environment, commands,
             'taskStartedUtc':start.isoformat(),'baseline':baseline,
             'priorReceivedBytes':prior_received_bytes,'priorStoredBytes':prior_stored_bytes,
             'priorStorageComplete':prior_storage_complete,'priorGradleStarts':prior_gradle_starts,
+            'publicCaSha256':public_ca_sha256,
             'limits':dict(LIMITS),'stopReserves':dict(STOP_RESERVES)}
 
 
@@ -347,6 +389,7 @@ class IsolatedDockerController:
         self.prior_stored_bytes=plan['priorStoredBytes'];self.storage_high_water=0
         self.prior_storage_complete=plan['priorStorageComplete'];self.prior_gradle_starts=plan['priorGradleStarts']
         self.local_gradle_starts=0
+        self.public_ca_sha256=plan.get('publicCaSha256');self.public_tls_proof=None
         require(not self.control.exists(),'ISOLATION_CONTROL_ALREADY_EXISTS')
         require(not str(self.control).startswith(plan['workRoot']+'/'),'ISOLATION_CONTROL_EXPOSED')
         self.control.mkdir(mode=0o700,parents=True)
@@ -369,6 +412,7 @@ class IsolatedDockerController:
         require(self.prior_storage_complete,'ISOLATION_STORAGE_PRIOR_INCOMPLETE')
         require(type(p.get('priorGradleStarts')) is int and p['priorGradleStarts']==self.prior_gradle_starts,
                 'ISOLATION_GRADLE_PRIOR_CHANGED')
+        require(p.get('publicCaSha256')==self.public_ca_sha256,'ISOLATION_PUBLIC_CA_CHANGED')
 
     def sample(self,entry=False):
         self._prior_contract()
@@ -451,6 +495,10 @@ class IsolatedDockerController:
             self.cgroup=Path('/sys/fs/cgroup')/cgroup[4:]/'cgroup.procs'
             self.canary_checks(pid,network)
             proof['publicJdkTruststoreVisible']=self.truststore_checks()
+            if 'publicca' in p['toolMounts']:
+                self.verify_public_ca_files()
+                if self.public_tls_proof is None:self.public_tls_proof=self.java_tls_checks()
+                proof['publicJavaTls']=self.public_tls_proof
             self.preflight={'status':'ISOLATION_PREFLIGHT_PASSED','containerId':self.cid,
               'proof':proof,'initialResources':initial,'negativeCanaries':'PASS',
               'network':'IPv4 public DNS/HTTPS only; private/link-local/multicast and host INPUT denied; no IPv6',
@@ -464,15 +512,51 @@ class IsolatedDockerController:
     def truststore_checks(self):
         # Public CA metadata only, inside the container. Never open certificate
         # bytes, Java keystores, user paths, or a real signing key.
+        keys=('publicca',) if 'publicca' in self.plan['toolMounts'] else ('jdk17','jdk21')
         result=command(['docker','exec',self.cid,'python3','-c',TRUSTSTORE_PROBE,
-                        '/tools/jdk17','/tools/jdk21'],check=False)
+                        *['/tools/'+key for key in keys]],check=False)
         try:rows=json.loads(result.stdout)
         except (ValueError,UnicodeError):rows=None
         expected=[{'tool':key,'contained':True,'regular':True,'readable':True,'nonempty':True}
-                  for key in ('jdk17','jdk21')]
+                  for key in keys]
         require(result.returncode==0 and not result.stderr and rows==expected,
                 'ISOLATION_PUBLIC_JDK_TRUSTSTORE_UNAVAILABLE')
         return True
+
+    def verify_public_ca_files(self):
+        root=Path(self.plan['toolMounts']['publicca'])
+        for name,expected,maximum in (
+            ('cacerts',self.public_ca_sha256,2*1024**2),
+            ('PublicTlsProbe.java',hashlib.sha256(PUBLIC_TLS_PROBE_SOURCE.encode()).hexdigest(),64*1024)):
+            path=root/name;info=path.lstat()
+            require(path.resolve(strict=True)==path and stat.S_ISREG(info.st_mode) and info.st_nlink==1
+                    and 0<info.st_size<=maximum and info.st_uid==0 and info.st_mode&0o222==0,
+                    'ISOLATION_PUBLIC_CA_FILE')
+            require(hashlib.sha256(path.read_bytes()).hexdigest()==expected,'ISOLATION_PUBLIC_CA_FILE_DIGEST')
+
+    def java_tls_checks(self):
+        proofs=[]
+        for key in ('jdk17','jdk21'):
+            self.sample()
+            result=command(['docker','exec',self.cid,'/tools/'+key+'/bin/java',PUBLIC_CA_OPTION,
+                            '/tools/publicca/PublicTlsProbe.java',self.public_ca_sha256],timeout=35,check=False)
+            try:row=json.loads(result.stdout)
+            except (ValueError,UnicodeError):row=None
+            permitted_stderr=('Picked up JAVA_TOOL_OPTIONS: '+PUBLIC_CA_OPTION).encode()
+            if isinstance(row,dict) and set(row)=={'status','category'} and row['status']=='FAILED':
+                category=row.get('category')
+                category=category if isinstance(category,str) and re.fullmatch('[A-Za-z_]{1,80}',category) else 'UNKNOWN'
+                self._write('public-java-tls-'+key+'-'+self.cid[:12]+'.json',{'jdk':key,'status':'FAILED','category':category})
+                raise IsolationError('ISOLATION_PUBLIC_JAVA_TLS_FAILED_'+category)
+            require(result.returncode==0 and result.stderr.strip() in (b'',permitted_stderr)
+                    and isinstance(row,dict) and set(row)=={'status','caSha256','certificateEntries','keyEntries','httpStatus','markerBytes','markerSha256'}
+                    and row['status']=='PUBLIC_JAVA_TLS_PASS' and row['caSha256']==self.public_ca_sha256
+                    and type(row['certificateEntries']) is int and row['certificateEntries']>0
+                    and type(row['keyEntries']) is int and row['keyEntries']==0 and row['httpStatus']==200
+                    and row['markerBytes']==715 and row['markerSha256']==FOOJAY_MARKER_SHA256,
+                    'ISOLATION_PUBLIC_JAVA_TLS_FAILED')
+            proofs.append({'jdk':key,**row});self.sample()
+        return {'checks':proofs,'defaultCertificateAndHostnameValidation':True,'gradleStarts':0}
 
     def canary_checks(self,host_pid,network):
         canary=self.control/('synthetic-host-only-canary-'+self.cid[:12])
