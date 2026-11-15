@@ -11,6 +11,7 @@ const hash=value=>createHash('sha256').update(value).digest('hex');
 const json=value=>JSON.stringify(value,null,2)+'\n';
 const fail=code=>{throw Error('LEGACY_PACKAGE_'+code);};
 const HELPERS=Object.freeze(['legacyMaintenanceGate','legacyMaintenanceBootstrap','legacyHoldStore']);
+const CONTROL_HELPERS=Object.freeze(['legacyOperatorControl','legacyMaintenanceLauncher']);
 const ROLES=Object.freeze({account:{source:ACCOUNT_SHA,deployed:'4e1b54c6ebf53bd7ef6f347be3e65441c829563e',service:'srv-db9j7ndg1s2s738ts8mg',entry:'src/server/accounts/accountVerificationRuntime.ts',package:'deploy/account-verification/package.json'},
   gateway:{source:GATEWAY_SHA,deployed:GATEWAY_SHA,service:'srv-dapr62s9v7es739l8ejg',entry:'src/server/recoveryGatewayFactory.ts',package:'deploy/gateway/package.json'}});
 function compile(file,source){
@@ -83,8 +84,9 @@ exports.createLegacyRuntimeLoader=function({binding,readEnvironment}){
 };
 `;
 }
-function buildLegacyMaintenancePackage({repoRoot,role,recoveryRevision,helperOverrides={}}){
-  if(!Object.hasOwn(ROLES,role)||!path.isAbsolute(repoRoot)||!/^[a-f0-9]{40}$/.test(recoveryRevision)||ts.version!=='6.0.3')fail('BUILD_INPUT');
+function buildLegacyMaintenancePackage({repoRoot,role,recoveryRevision,helperOverrides={},includeOperatorControl=false}){
+  if(!Object.hasOwn(ROLES,role)||!path.isAbsolute(repoRoot)||!/^[a-f0-9]{40}$/.test(recoveryRevision)||ts.version!=='6.0.3'||typeof includeOperatorControl!=='boolean')fail('BUILD_INPUT');
+  const helpers=includeOperatorControl?[...HELPERS,...CONTROL_HELPERS]:HELPERS;
   if(!helperOverrides||typeof helperOverrides!=='object'||Array.isArray(helperOverrides)
     ||![Object.prototype,null].includes(Object.getPrototypeOf(helperOverrides))
     ||Object.values(Object.getOwnPropertyDescriptors(helperOverrides)).some(d=>!('value'in d)))fail('HELPER_SET');
@@ -97,8 +99,8 @@ function buildLegacyMaintenancePackage({repoRoot,role,recoveryRevision,helperOve
   if(role==='account')virtual['src/server/accounts/accountVerificationServer.ts']=accountLifecycle(virtual['src/server/accounts/accountVerificationServer.ts']);
   else virtual[pin.entry]=GATEWAY_FACTORY;
   const overrideNames=Object.keys(helperOverrides);
-  if(overrideNames.some(name=>!HELPERS.includes(name)))fail('HELPER_SET');
-  for(const name of HELPERS){
+  if(overrideNames.some(name=>!helpers.includes(name)))fail('HELPER_SET');
+  for(const name of helpers){
     const file='scripts/recovery/'+name+'.ts',override=Object.hasOwn(helperOverrides,name)?helperOverrides[name]:undefined;
     if(override&&(typeof override!=='object'||Object.keys(override).sort().join(',')!=='sha256,source'
       ||Object.values(Object.getOwnPropertyDescriptors(override)).some(d=>!('value'in d))||typeof override.source!=='string'||hash(override.source)!==override.sha256))fail('HELPER_OVERRIDE_HASH');
@@ -122,7 +124,7 @@ function buildLegacyMaintenancePackage({repoRoot,role,recoveryRevision,helperOve
       }else{if(!builtinModules.includes(request)&&!['better-sqlite3','firebase-admin/app','firebase-admin/auth','google-auth-library'].includes(request))fail('EXTERNAL_IMPORT');external.add(request);}
     }
   };
-  visit(pin.entry);for(const helper of HELPERS)visit('src/server/'+helper+'.ts');
+  visit(pin.entry);for(const helper of helpers)visit('src/server/'+helper+'.ts');
   payload['app/src/server/recoveryLoader.js']=loaderSource(role);
   const originalPackage=JSON.parse(blob(pin.source,pin.package)),lock=JSON.parse(blob(pin.source,'package-lock.json'));
   const runtimePins=Object.entries(originalPackage.dependencies).map(([name,version])=>{const entry=lock.packages?.['node_modules/'+name];if(!entry||entry.version!==version||!entry.integrity||!/^https:\/\/registry\.npmjs\.org\//.test(entry.resolved))fail('RUNTIME_LOCK');return{name,version,integrity:entry.integrity,resolved:entry.resolved,installedOrNativeVerified:false};});
@@ -153,6 +155,7 @@ function buildLegacyMaintenancePackage({repoRoot,role,recoveryRevision,helperOve
     relativeEdges:edges,externalImports:[...external].sort(),runtimePins,
     lockSourceSha256:hash(blob(pin.source,'package-lock.json')),runtimeLockEntries:Object.keys(runtimeEntries).length,dependencyEdges,optionalMissing,
     originalEntrypointsExcluded:true,accountLifecycle:role==='account'?{startHooks:4,stopHooks:4,event:'explicit activation, not listening'}:null,
+    ...(includeOperatorControl?{operatorControl:{protocol:1,transport:'linux-private-unix',externalTrustedLauncherRequired:true}}:{}),
     files:Object.fromEntries(Object.keys(payload).sort().map(f=>[f,hash(payload[f])])),
     productionApproval:false,nativeDependenciesVerified:false,semanticTypecheck:false,deployed:false};
   const artifactId=hash(json(manifest));payload['artifact.json']=json(manifest);
