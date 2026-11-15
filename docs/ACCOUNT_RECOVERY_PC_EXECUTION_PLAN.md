@@ -119,4 +119,6 @@ SID·개인 계정 이름·사용자 폴더 목록·파일 본문은 출력하�
 
 > 최종 검증된 후보 SHA `[고정할 값]`, 두 서비스/원본 SHA `[1절과 실행 직전 대조]`, generation `[고정할 값]`, 완결된 보존 목록/명세 SHA `[고정할 값]`, PC 신규 경로 `C:\MyOPIcBackups\server\<generation>\`, 그 신규 폴더에만 적용할 private ACL, 별도 키 보관 영수증 `[확정]`, 정비창 `[KST 시작~끝]`, 위 용량·비용 상한, 실패 보고/수동 재개·되돌리기를 확인한 뒤 운영 연결과 암호화 백업1세대·암호문 전송을 승인한다. 실제 DB/키 읽기는 명세의 family/세대로만 한정하고 원본은 변경하지 않는다. 격리 복원은 `[새 비운영 대상·네트워크·키 접근]`이 확정된 범위에서만 실행한다. 운영 데이터 덮어쓰기/삭제, 실결제·유료 AI·Play/Render의 무관한 변경은 승인하지 않는다.
 
-현재는 Node24/runtime와 운영자 연결·전체 보존 목록·키 전달이 먼저다. 조건이 닫히기 전 DB/키 접근이나 정비 전환을 시도하지 않는다. TASK026/028·기존 Track B의 별도 HOLD, 앱88/runner/서버 동결 원본 보존과 기존 출시 NO_GO를 유지한다.
+2026-11-16 KST 후속 확인: 후보 `40ee0bb22ad94eedf7493196a018027250fc0c42`로 [실제 Linux Node24 합성 runtime](https://github.com/guinevere-dk/just-speak/actions/runs/43727215159)이 성공했다. Account billing-only 13항목·Gateway mock 11항목, 종료된 합성 SQLite 9파일의 integrity를 확인했다. 위 표의 Node24 smoke 준비 조건은 이 한정 범위에서 해소됐으며, AI-approved factory·실제 provider 인증·운영 복구 성공으로 확대하지 않는다. 첫 실행 실패와 모듈 경계 수정은 별도 결과보고서에 보존한다.
+
+현재 우선순위는 운영자/instance 연결·전체 보존 목록·일관 사본 포트·키 봉투/전송 helper다. 단순히 사용자 승인만 남은 상태가 아니다. 조건이 닫히기 전 DB/키 접근이나 정비 전환을 시도하지 않는다. TASK026/028·기존 Track B의 별도 HOLD, 앱88/runner/서버 동결 원본 보존과 기존 출시 NO_GO를 유지한다.
