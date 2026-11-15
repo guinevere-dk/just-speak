@@ -1,0 +1,317 @@
+{
+  "task": "RELEASE-004-ACCOUNT-RECOVERY-01",
+  "status": "REVIEW",
+  "candidateBranch": "codex/account-recovery-01",
+  "implementationSha": "f54977d0076ba059792cbf94b36f328b566dff2f",
+  "baseSha": "06812467453a7daef1fe216b90c82ff152d3bcb3",
+  "validation": {
+    "typeScript": "PASS",
+    "canonicalWorkspace": "PASS / 1.1.9(88) / release82 ancestor",
+    "sensitiveScan": "22 implementation/doc/test files: 0 findings",
+    "diffCheck": "PASS",
+    "finalUniqueSuites": 29,
+    "finalUniquePassed": 563,
+    "finalUniqueFailed": 0,
+    "selectionRule": "23-suite regression plus 6-suite recovery; later single-test assertion strengthening replaces same test and is not added again",
+    "runs": [
+      {
+        "file": "artifacts/account-recovery-01/final-regression-jest-results.json",
+        "sha256": "4f07a49b7251f27b921ab2efa99e67d09625f781f517aa234affe4cae5eff152",
+        "passed": 460,
+        "failed": 0,
+        "pending": 0,
+        "suites": 23,
+        "tests": [
+          {
+            "file": "tests/server/accountMaintenanceQuiescence.test.ts",
+            "status": "passed",
+            "passed": 15,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/accounts/managedAiBudget.test.ts",
+            "status": "passed",
+            "passed": 44,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/server/accountVerificationRuntime.test.ts",
+            "status": "passed",
+            "passed": 11,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/accounts/managedCreditPackGateway.test.ts",
+            "status": "passed",
+            "passed": 5,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/accounts/managedAiBudgetAutoscale.test.ts",
+            "status": "passed",
+            "passed": 20,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/accounts/accountDeletionUi.test.ts",
+            "status": "passed",
+            "passed": 11,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/security/adminBudgetRoutes.test.ts",
+            "status": "passed",
+            "passed": 8,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/commerce/statutoryRetention.test.ts",
+            "status": "passed",
+            "passed": 13,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/accounts/managedBudgetDiagnostics.test.ts",
+            "status": "passed",
+            "passed": 6,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/accounts/accountRetention.test.ts",
+            "status": "passed",
+            "passed": 9,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/accounts/accountDeletionClient.test.ts",
+            "status": "passed",
+            "passed": 3,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/accounts/managedAdminCostControl.test.ts",
+            "status": "passed",
+            "passed": 7,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/accounts/managedAiBudgetErasure.test.ts",
+            "status": "passed",
+            "passed": 16,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/server/maintenanceQuiescence.test.ts",
+            "status": "passed",
+            "passed": 49,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/accounts/managedBudgetRuntime.test.ts",
+            "status": "passed",
+            "passed": 14,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/accounts/accountDeletionInventories.test.ts",
+            "status": "passed",
+            "passed": 12,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/accounts/accountDeletionEvidence.test.ts",
+            "status": "passed",
+            "passed": 34,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/server/budgetConnections.test.ts",
+            "status": "passed",
+            "passed": 65,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/commerce/subscriptionSales.test.ts",
+            "status": "passed",
+            "passed": 5,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/server/openAiCosts.test.ts",
+            "status": "passed",
+            "passed": 33,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/server/maintenanceBudgetWriters.test.ts",
+            "status": "passed",
+            "passed": 7,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/accounts/adminBudgetAutomationContract.test.ts",
+            "status": "passed",
+            "passed": 28,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/accounts/accountDeletion.test.ts",
+            "status": "passed",
+            "passed": 45,
+            "failed": 0,
+            "pending": 0
+          }
+        ]
+      },
+      {
+        "file": "artifacts/account-recovery-01/recovery-final-jest-results.json",
+        "sha256": "97aacf174822f66f4a0b0ffc6bbea31185c3514f69bcb3dbe9f4c837956c062c",
+        "passed": 103,
+        "failed": 0,
+        "pending": 0,
+        "suites": 6,
+        "tests": [
+          {
+            "file": "tests/accounts/serverSnapshot.test.ts",
+            "status": "passed",
+            "passed": 31,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/accounts/serverSnapshotKeys.test.ts",
+            "status": "passed",
+            "passed": 14,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/accounts/serverSnapshotMoney.test.ts",
+            "status": "passed",
+            "passed": 16,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/accounts/accountRecoveryGeneration.test.ts",
+            "status": "passed",
+            "passed": 31,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/accounts/serverSnapshotManagedBudget.test.ts",
+            "status": "passed",
+            "passed": 10,
+            "failed": 0,
+            "pending": 0
+          },
+          {
+            "file": "tests/accounts/serverSnapshotProcess.test.ts",
+            "status": "passed",
+            "passed": 1,
+            "failed": 0,
+            "pending": 0
+          }
+        ]
+      },
+      {
+        "file": "artifacts/account-recovery-01/recovery-inventory-final-jest-results.json",
+        "sha256": "c1465af7697702c35571f106adeaadcc253d98e943980c7951e4233289fd6cb9",
+        "passed": 1,
+        "failed": 0,
+        "pending": 30,
+        "suites": 1,
+        "tests": [
+          {
+            "file": "tests/accounts/serverSnapshot.test.ts",
+            "status": "focused",
+            "passed": 1,
+            "failed": 0,
+            "pending": 30
+          }
+        ]
+      }
+    ],
+    "packages": [
+      {
+        "profile": "account-verification",
+        "artifactId": "6557d1546be27a8e4aa9e9385545fa9fbba931f23c8468f23e4167dcdcd8da1d",
+        "directory": "dist/account-verification/6557d1546be27a8e4aa9e9385545fa9fbba931f23c8468f23e4167dcdcd8da1d",
+        "sourceRevision": "f54977d0076ba059792cbf94b36f328b566dff2f",
+        "files": 178,
+        "bytes": 1741217,
+        "runtimeCheck": "artifact_runtime_ok",
+        "node": "v24.15.0"
+      },
+      {
+        "profile": "beta-gateway",
+        "artifactId": "68644d6ffd9f94669694555bd9ba9962d6f5229cb295d97a2506a662018d5332",
+        "directory": "dist/beta-gateway/68644d6ffd9f94669694555bd9ba9962d6f5229cb295d97a2506a662018d5332",
+        "sourceRevision": "f54977d0076ba059792cbf94b36f328b566dff2f",
+        "files": 177,
+        "bytes": 1728128,
+        "runtimeCheck": "artifact_runtime_ok",
+        "node": "v24.15.0"
+      }
+    ]
+  },
+  "protectedRefs": {
+    "app88": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "runner": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+    "server": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf"
+  },
+  "actualOperations": {
+    "productionDbAccess": 0,
+    "productionKeyAccess": 0,
+    "actualAccountDeletion": 0,
+    "actualBackupRestore": 0,
+    "paidAiCalls": 0,
+    "payments": 0,
+    "providerCapChanges": 0,
+    "emailSent": 0,
+    "deployments": 0,
+    "androidBuilds": 0,
+    "deviceActions": 0,
+    "existingFilesDeleted": 0
+  },
+  "storage": {
+    "evidence": {
+      "files": 10,
+      "bytes": 327199
+    },
+    "packages": {
+      "files": 355,
+      "bytes": 3469345
+    },
+    "previousSameScopeBaseline": null,
+    "cleanup": "Existing data untouched; only test-owned synthetic fixtures use their existing guarded cleanup. Evidence/packages retained."
+  },
+  "productionApproval": false,
+  "publicCostClosure": false,
+  "trackB": "HOLD",
+  "task026": "HOLD",
+  "task028": "HOLD"
+}

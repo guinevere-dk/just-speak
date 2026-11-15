@@ -1,5 +1,27 @@
 # 매일 오픽 — 현재 작업 (2026-11-15 KST)
 
+## RELEASE-004-ACCOUNT-RECOVERY-01 — REVIEW
+
+| 항목 | 현재 |
+|---|---|
+| 지시/승인 | 사용자 선택: 탈퇴 자동 접수 후 운영자 검토, 서버 데이터 우선 백업. “Implement the proposed plan.” 직접 승인 범위 기록. 다음 TASK 발행 아님 |
+| 상태 | **REVIEW / 후보 구현·합성 검증 완료 / 운영 삭제·백업·복원 미실행** |
+| 후보 | codex/account-recovery-01, 구현 **f54977d0076ba059792cbf94b36f328b566dff2f** 일반 push·원격 일치 |
+| 결과 | [결과보고서](reports/RELEASE-004-ACCOUNT-RECOVERY-01-RESULT.md) · [검증 집계](reports/RELEASE-004-ACCOUNT-RECOVERY-01-EVIDENCE.json) |
+| 변경 | 탈퇴 검사/정확한 승인 결속, managed 비용 집계 보존·연결 제거, 삭제 완료 watermark, 선택형 계약 보존 차단, 13종 복구 세대/독립 head 검증, timeout 이후 writer 추적 |
+| 검증 | **29 suites / 563 PASS / 0 FAIL**, TypeScript·canonical workspace·민감정보·서버2패키지 runtime_ok |
+| 최우선 차단 | 독립 외부 보관 위치·책임자·비용·키 보호·전 writer 중단 및 최신 금전/삭제/AI 지출 기준의 운영 증거 부재 |
+| 남은 조건 | 레거시 삭제 이력 UNKNOWN 유지, 구독 계약 보존 어댑터/생산용 복구 포트 미연결. COMPATIBLE_HOLD는 실제 복구 승인 아님 |
+| 내부 테스트 | AI 자동 증감·시험 구매·앱 결제 E2E는 사용자 예정 내부 테스트로 유지. 이전 실제429/복원 증거 재실행0 |
+| 보호 | 기존 앱88/runner/서버 ref·사용자 자료 보존. 실제 운영 DB/키/삭제/백업/복원·유료AI·메일·결제·배포·기기·Android·기존파일삭제 모두0 |
+| 출시/보류 | PUBLIC_COST_CLOSURE=false / PRODUCTION_NO_GO, TASK026/028·Track B HOLD. ChatGPT 검토 대기, Codex PASS 처리0 |
+
+---
+
+## 직전 AI 비용 통제 기록 — 원문 보존
+
+# 매일 오픽 — 현재 작업 (2026-11-15 KST)
+
 ## RELEASE-004-AI-BUDGET-AUTO-01 — REVIEW
 
 | 항목 | 현재 |
