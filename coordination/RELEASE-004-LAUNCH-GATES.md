@@ -1,19 +1,19 @@
 # RELEASE-004 — 최신 출시 관문 (2026-11-15 KST)
 
-**REVIEW / PUBLIC_COST_CLOSURE=false / PRODUCTION_NO_GO**. 이번 후보는 실제 운영 설정을 변경하지 않았다.
+**REVIEW / PUBLIC_COST_CLOSURE=false / PRODUCTION_NO_GO**. 공급자 직접 정상 요청1회 성공. 승인된 프로젝트 감액 POST1회는 검증 중단, 후속 API·화면에서 현재 $20 확인. 실제 운영 코드 배포는 없다.
 
 | 관문 | 현재 확인 | 이번 범위/다음 조건 |
 |---|---|---|
 | L1 배포 후보 | 기존 v88 서명 AAB 해시·크기 불변 | 재빌드하지 않음. 기존 후보 유지 |
 | L2 동일 v88 실사용 | 사용자 예정 내부 테스트로 이관, 이번 검증 제외 | 통과로 간주하지 않음. 이번 비용 통제 선행 범위의 차단 항목에서 제외 |
 | L3 결제·이용권 E2E | 사용자 예정 내부 테스트로 이관 | 후보에서 KST 무료3·영구 이용권/시험 출처/예산 연결 합성 검증. 실제 구매·RTDN 실증과 구분 |
-| L4 AI 비용 방어 | **후보 REVIEW, 219회귀 통과. 실제 프로젝트 설정 왕복·Gateway 키 귀속 확인, 모델 거부 미검증** | 프로젝트 $20/조직 $15 API inactive. 비용 후속 조회429로 최신 UNKNOWN. 앱 권리·집계 확인 후 승인된 차단 시험. [최신 보고](reports/RELEASE-004-AI-BUDGET-AUTO-01-CLOSURE-RESULT.md) |
+| L4 AI 비용 방어 | **후보 REVIEW, 직접 시험기33회귀 통과. 정상 모델 HTTP200·사용 집계$0.02, 실제 거부 미검증** | 감액 POST1회는 LOWER_WRITE_UNCERTAIN, 원래 HTTP 원인 미보존. 차단 요청0, 최종 한도$20. 진단 기록 보완 후보는 실재실행하지 않음. [최신 보고](reports/RELEASE-004-AI-BUDGET-AUTO-01-DIRECT-TRIAL-RESULT.md) |
 | L5 운영 연결/복구 | **절차·패키지 준비, 실증 미완료** | Linux FFmpeg·관리자 UID·전체 원장 일관 백업/격리 복원·단일 writer/Gateway 차단·알림을 검토 후 연결. 실제 배포 없음 |
 | L6 Play 출시 자격 | **사용자 해결 확인** | 이번 범위에서 재조사하지 않음. Play 게시 실행 승인과는 별개 |
 
 최우선 P0 하나: **전용 예산 권한을 실제 프로젝트·서버·영속 저장에 연결하고 중단·복구를 확인하는 운영 증거 부재**.
 
-최신 구현 `6eae105dd48354936c53230b76163a974798e2a6`, [후속 결과](reports/RELEASE-004-AI-BUDGET-AUTO-01-CLOSURE-RESULT.md). 이번 최종16파일199개+Node20개 통과. 이전 구현·546개 결과와 백업 하니스7개 실행 불가 기록은 [기존 보고서](reports/RELEASE-004-AI-BUDGET-AUTO-01-RESULT.md)에 보존한다. 실제 비용·계정·메일·배포 검증으로 오인하지 않는다. 새 출시일 또는 공개 GO를 확정하지 않는다. TASK026/028·Track B HOLD, 다음 TASK 자동 발행 없음.
+최신 진단 수정 `dd91f8ce540f814f04fe862193e78881b6878365`, [직접 시험 결과](reports/RELEASE-004-AI-BUDGET-AUTO-01-DIRECT-TRIAL-RESULT.md). 실제 실행본은 `0e01773895729ded4eb2c45cd34c554e3b83a5a8`이며 사후 수정33개 시험은 합성 결과다. 이전219개·546개와 백업 하니스7개 실행 불가 기록은 기존 보고서에 보존한다. 정상 공급자 호출을 차단·앱 이용권·계정·메일·배포 검증으로 오인하지 않는다. 새 출시일 또는 공개 GO를 확정하지 않는다. TASK026/028·Track B HOLD, 다음 TASK 자동 발행 없음.
 
 ---
 
