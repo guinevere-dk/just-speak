@@ -1,5 +1,21 @@
 # 매일 오픽 — 현재 작업 (2026-11-15 KST)
 
+## RELEASE-004-ACCOUNT-RECOVERY-01 — PC 백업 준비 후속 REVIEW
+
+| 항목 | 현재 |
+|---|---|
+| 지시/선택 | 사용자 “다음 진행하자” 후 **이 PC에 암호화 보관부터** 선택. 실제 DB/키·정비·백업/복원 실행은 별도 범위 유지 |
+| 상태 | **REVIEW / 준비 도구 합성 검증 완료 / BACKUP_READY=false / RESTORE_READY=false** |
+| 후보 | `codex/account-recovery-01`, **fe2f03f91e534281d8ca470a904e3fd4c6a77094**. 기존 f54977d 위 5개 파일, runtime/배포 변경 없음 |
+| 결과 | [후속 보고](reports/RELEASE-004-ACCOUNT-RECOVERY-01-PC-PREP-RESULT.md) · [증거](reports/RELEASE-004-ACCOUNT-RECOVERY-01-PC-PREP-EVIDENCE.json) |
+| 검증 | **2 suites / 56 PASS / 0 FAIL**, TypeScript·workspace·구문·diff 검사 통과. 실제 운영 조회는 Render 서비스/배포 메타데이터만 |
+| 실제 운영 | Account `4e1b54c6ebf53bd7ef6f347be3e65441c829563e`, Gateway `2c7e5c970cdf95a587178ed988dee1d6b2ada609`, 각 1인스턴스/1GB disk `/var/data`. DB 실제 크기·writer·키·복구 UNKNOWN |
+| 최우선 차단 | 현재 운영 계보의 전체 writer 중단/일관 사본 연결 부재. Render maintenance만으로 통과 처리하지 않음 |
+| 다음 최소 범위 | 검토된 고정 root 메타데이터 조회로 실제 용량·파일 집합 확인 → 최소 정비 연결 검증 → 별도 승인된 암호화 백업/격리 복원 |
+| 보존 | 운영 DB/키 내용·shell·배포·정비·백업/복원·유료AI·실결제·빌드·기기·기존 파일 삭제0. TASK026/028·Track B HOLD. ChatGPT 검토 대기 |
+
+## 직전 결과 — 보존
+
 ## RELEASE-004-ACCOUNT-RECOVERY-01 — REVIEW
 
 | 항목 | 현재 |

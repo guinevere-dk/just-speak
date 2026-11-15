@@ -1,0 +1,131 @@
+{
+  "schema": "account-recovery-pc-prep-v1",
+  "status": "REVIEW",
+  "observedDate": "2026-11-15",
+  "authorization": {
+    "source": "User continued account-recovery preparation and selected encrypted storage on this PC",
+    "liveDatabaseAccess": false,
+    "productionBackup": false,
+    "productionChange": false
+  },
+  "candidate": {
+    "branch": "codex/account-recovery-01",
+    "sha": "fe2f03f91e534281d8ca470a904e3fd4c6a77094",
+    "baseSha": "f54977d0076ba059792cbf94b36f328b566dff2f"
+  },
+  "renderMetadata": {
+    "source": "Render list_services and list_deploys read-only",
+    "services": [
+      {
+        "role": "account",
+        "id": "srv-db9j7ndg1s2s738ts8mg",
+        "name": "just-speak-account-verification",
+        "branch": "codex/account-verification-20261017",
+        "autoDeploy": "no",
+        "instances": 1,
+        "disk": {
+          "id": "dsk-db9j7ndg1s2s738ts9ig",
+          "mountPath": "/var/data",
+          "name": "disk",
+          "sizeGB": 1
+        },
+        "maintenanceEnabled": false,
+        "healthCheckPath": "/readiness",
+        "plan": "0.5c-512mb",
+        "region": "singapore",
+        "deployment": {
+          "id": "dep-dbfu8uh42hec73d11e2g",
+          "sha": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+          "status": "live",
+          "finishedAt": "2026-10-26T23:39:15.976986Z",
+          "trigger": "api"
+        },
+        "dashboardUrl": "https://dashboard.render.com/web/srv-db9j7ndg1s2s738ts8mg"
+      },
+      {
+        "role": "gateway",
+        "id": "srv-dapr62s9v7es739l8ejg",
+        "name": "just-speak-beta-gateway",
+        "branch": "release/live-baseline-20261011",
+        "autoDeploy": "no",
+        "instances": 1,
+        "disk": {
+          "id": "dsk-dapr6349v7es739l8fc0",
+          "mountPath": "/var/data",
+          "name": "disk",
+          "sizeGB": 1
+        },
+        "maintenanceEnabled": false,
+        "healthCheckPath": "/readiness",
+        "plan": "0.5c-512mb",
+        "region": "singapore",
+        "deployment": {
+          "id": "dep-dbsi66mk1f9s739c2tbg",
+          "sha": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+          "status": "live",
+          "finishedAt": "2026-11-15T03:13:17.721661Z",
+          "trigger": "service_updated"
+        },
+        "dashboardUrl": "https://dashboard.render.com/web/srv-dapr62s9v7es739l8ejg"
+      }
+    ]
+  },
+  "validation": {
+    "jest": {
+      "suites": 2,
+      "passed": 56,
+      "failed": 0,
+      "rawEvidence": "artifacts/account-recovery-pc-prep/prep-tests-final.json",
+      "rawSha256": "6f3310fde76871084d499f7ec4fc8b3056265fae1efa0fc625b6796893562e46"
+    },
+    "typescript": "PASS",
+    "workspace": "PASS",
+    "syntax": "PASS",
+    "independentReviewFixes": [
+      "Bounded actual directory enumeration",
+      "Reject changed root or ancestor identity"
+    ],
+    "initialFixtureFailure": "Sandbox EPERM creating synthetic junction; explicit synthetic-only test execution subsequently passed"
+  },
+  "limits": {
+    "encryptedFileBytes": 1073741824,
+    "encryptedTotalBytes": 4294967296,
+    "files": 64,
+    "metadataEntries": 128
+  },
+  "interpretation": {
+    "encryption": "ENCRYPTED_BYTES_VERIFIED for synthetic files only",
+    "metadata": "synthetic tests only; no service-root inspection",
+    "backupReady": false,
+    "restoreReady": false,
+    "productionApproval": false,
+    "primaryBlocker": "Whole-writer drain not connected to the currently deployed two services"
+  },
+  "operations": {
+    "productionDbContentReads": 0,
+    "productionKeyReads": 0,
+    "remoteShellCommands": 0,
+    "productionBackup": 0,
+    "productionRestore": 0,
+    "accountDeletion": 0,
+    "maintenanceChanges": 0,
+    "deployments": 0,
+    "paidAiCalls": 0,
+    "paymentCalls": 0,
+    "existingFileDeletion": 0,
+    "androidBuilds": 0
+  },
+  "storage": {
+    "localEvidenceFiles": 4,
+    "localEvidenceBytes": 38181,
+    "volumeFreeBytesObserved": 31854182400,
+    "reclaimedBytes": 0,
+    "syntheticTempTotalBytes": "UNKNOWN",
+    "existingSourcesAndEvidence": "PRESERVED"
+  },
+  "frozenRefs": {
+    "app": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "runner": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+    "server": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf"
+  }
+}

@@ -1,5 +1,11 @@
 # RELEASE-004 — 최신 출시 관문 (2026-11-15 KST)
 
+**PC 백업 준비 후속 REVIEW:** 후보 `fe2f03f91e534281d8ca470a904e3fd4c6a77094`, 신규 56시험·TypeScript·workspace PASS. 사용자 PC 암호화 보관 선택, Render 두 서비스의 현재 SHA·1인스턴스·각 1GB 영속 디스크를 확인했다. 실제 DB 크기/내용·키·전 writer 중단은 미확인이다. 기존 backup.cjs의 자료 축약을 재사용하지 않는 암호화 모듈과 한정 metadata 검사기·실행 계획을 준비했다. [보고](reports/RELEASE-004-ACCOUNT-RECOVERY-01-PC-PREP-RESULT.md) · [증거](reports/RELEASE-004-ACCOUNT-RECOVERY-01-PC-PREP-EVIDENCE.json).
+
+L5 준비는 진전됐지만 실제 백업/복원0, **전체 writer 중단과 일관 사본의 운영 연결 부재**가 최우선이다. `BACKUP_READY=false / RESTORE_READY=false / PRODUCTION_NO_GO`. L1/L2/L3/L4/L6의 아래 판정은 변경하지 않는다. AI 구매/예산 E2E는 사용자 예정 내부 테스트, Play 자격 재조사 없음. Track B·TASK026/028 HOLD.
+
+## 직전 후보 검증 — 보존
+
 **REVIEW / PUBLIC_COST_CLOSURE=false / PRODUCTION_NO_GO**. 서버 탈퇴·복구 후보 f54977d를 별도 브랜치에 구현했다. 29 suites / 563시험 및 서버2패키지 검증 완료. 실제 운영 작업0.
 
 | 관문 | 이번 확인 | 남은 조건 |
