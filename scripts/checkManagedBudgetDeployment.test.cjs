@@ -29,6 +29,29 @@ test('bindings do not approve deployment or claim full policy/disk/native verifi
   assert.equal(status(result, 'FFMPEG_LINUX_SHA_AND_DECODE_VERIFIED'), 'UNKNOWN');
   assert.equal(status(result, 'PERSISTENT_DISK_ACTUALLY_MOUNTED'), 'UNKNOWN');
 });
+
+test('explicit optional alert binding matches the runtime schema without approving deployment', () => {
+  const env = fixture(), config = JSON.parse(env.VERORY_MANAGED_AI_BUDGET_JSON);
+  config.capLinkedAlertId = 'synthetic-full-cap-alert'; env.VERORY_MANAGED_AI_BUDGET_JSON = JSON.stringify(config);
+  const result = inspect(env);
+  assert.equal(status(result, 'BUDGET_CONFIG_FIELDS'), 'VERIFIED');
+  assert.equal(status(result, 'CAP_LINKED_ALERT_OPTION'), 'VERIFIED');
+  assert.equal(result.configuration, 'BINDINGS_PRESENT'); assert.equal(result.deployment, 'NOT_APPROVED');
+  assert.equal(status(result, 'FULL_RUNTIME_CONFIG_VALIDATION'), 'UNKNOWN');
+  assert.ok(!JSON.stringify(result).includes(config.capLinkedAlertId));
+});
+
+test('malformed optional alert IDs and unrelated alert policies fail closed', () => {
+  for (const capLinkedAlertId of [null, 1, '', 'a'.repeat(129), '../other', 'id?query', 'id\nheader']) {
+    const env = fixture(), config = JSON.parse(env.VERORY_MANAGED_AI_BUDGET_JSON);
+    env.VERORY_MANAGED_AI_BUDGET_JSON = JSON.stringify({...config, capLinkedAlertId});
+    assert.equal(status(inspect(env), 'CAP_LINKED_ALERT_OPTION'), 'FAILED');
+    assert.equal(inspect(env).deployment, 'NOT_APPROVED');
+  }
+  const env = fixture(), config = JSON.parse(env.VERORY_MANAGED_AI_BUDGET_JSON);
+  env.VERORY_MANAGED_AI_BUDGET_JSON = JSON.stringify({...config, capLinkedAlertId:'synthetic-alert', alertRecipients:['other@example.invalid']});
+  assert.equal(status(inspect(env), 'BUDGET_CONFIG_FIELDS'), 'FAILED');
+});
 test('owner hash mismatch and multiple admins fail without revealing identifiers', () => {
   for (const list of [[], ['d'.repeat(64)], [owner, 'd'.repeat(64)]]) {
     const result = inspect({...fixture(), VERORY_OPERATIONS_ADMIN_IDENTITIES_SHA256_JSON: JSON.stringify(list)});

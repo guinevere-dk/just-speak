@@ -4,7 +4,8 @@ import {closeSync,constants,lstatSync,openSync,realpathSync} from 'fs';
 import {dirname,resolve} from 'path';
 import {kstFreeAllowancePeriod} from '../../commerce/billing/kstFreeAllowancePolicy';
 import {PRODUCT_AI_MODELS} from '../../config/aiModels';
-import type {AdminBudgetSnapshot,AdminBudgetAlertCode} from '../../config/adminMonitor';
+import {captureAdminDiskObservation} from '../../config/adminMonitor';
+import type {AdminBudgetSnapshot,AdminBudgetAlertCode,AdminDiskObservation} from '../../config/adminMonitor';
 import type {BetaOperation} from '../betaStore';
 import {AccountCostError} from './accountCostAuthority';
 import type {CostMeasurement} from './accountCostAuthority';
@@ -17,7 +18,7 @@ type FundingBuckets={paidRealAvailable:number;paidRealReserved:number;paidTestAv
 export type BudgetLiability={asOfMs:number;accounts:number;freeAvailable:number;freeReserved:number;paidAvailable:number;paidReserved:number;refundDebt:number;nextRenewalAtMs:number|null}&Partial<FundingBuckets>;
 export type ManagedFunding={trialMonthlyBudgetKrw:number};
 export type ManagedPolicy={freeMonthlyBudgetKrw:number;safetyBufferBps:number;dailyLimitMicros:number;maxConcurrent:number};
-export type InfrastructureReceipt={monthlyEstimateMicros:number;observedAtMs:number;expiresAtMs:number};
+export type InfrastructureReceipt={monthlyEstimateMicros:number;observedAtMs:number;expiresAtMs:number}&Partial<AdminDiskObservation>;
 type Control={generation:string;revision:number;held:number;reason:string;changed:number;last_ms:number;policy:string;project_limit:number|null;project_at:number|null;project_month:string|null;desired_limit:number;server_at:number|null};
 export type CostContext={accountId:string;jobId:string;pool:'free'|'paid';operation:BetaOperation;origin?:'real'|'test'|'unknown'};
 export type CostReservationLookup=(accountId:string,jobId:string)=>{pool:'free'|'paid';reserved:boolean;origin?:'real'|'test'|'unknown'}|null;
@@ -223,6 +224,8 @@ export class ManagedAiBudget {
  pendingAlerts(){return this.tx(()=>{this.readControl();return this.db.prepare("SELECT id,code,at_ms FROM alerts WHERE delivery='pending' ORDER BY at_ms LIMIT 20").all() as {id:string;code:AdminBudgetAlertCode;at_ms:number}[];});}
  finishAlert(id:string,sent:boolean){this.tx(()=>{this.readControl();this.db.prepare("UPDATE alerts SET delivery=? WHERE id=? AND delivery='pending'").run(sent?'sent':'failed',id);});}
  snapshot():AdminBudgetSnapshot{return this.tx(()=>{const c=this.readControl(),v=this.calculate(c),n=this.now(),infra=this.infrastructure(),fresh=!!infra&&infra.observedAtMs<=n&&infra.expiresAtMs>n,currentTariff=this.tariffCurrent();
+  let disk:AdminDiskObservation={diskCapacityGb:null,diskUsedGb:null,diskAlert:'unknown'};
+  if(fresh)try{disk=captureAdminDiskObservation(infra,true);}catch{/* Optional display metrics do not authorize spending. */}
   const count=(op:string)=>Number((this.db.prepare('SELECT COUNT(*) n FROM attempts WHERE kst_period=? AND operation=?').get(v.u.period.key,op) as any).n);
   const paidUsed=Number((this.db.prepare("SELECT COUNT(*) n FROM (SELECT DISTINCT account_id,job_id FROM attempts WHERE kst_period=? AND pool='paid' AND operation='answer_generation' AND state='success')").get(v.u.period.key) as any).n);
   const freeUsed=Number((this.db.prepare("SELECT COUNT(*) n FROM (SELECT DISTINCT account_id,job_id FROM attempts WHERE kst_period=? AND pool='free' AND operation='answer_generation' AND state='success')").get(v.u.period.key) as any).n);
@@ -230,7 +233,7 @@ export class ManagedAiBudget {
   return {policy:{revision:c.revision,freeMonthlyBudgetKrw:v.p.freeMonthlyBudgetKrw,safetyBufferBps:v.p.safetyBufferBps},periodStartMs:v.u.period.start,periodEndMs:v.u.period.end,observedAtMs:n,
    limits:{expectedRevenueMicros:null,freeBudgetMicros:currentTariff?v.freeCap:null,infrastructureMicros:infra?.monthlyEstimateMicros??null,safetyReserveMicros:currentTariff?v.buffer:null,effectiveLimitMicros:currentTariff?v.target:null,appliedServerLimitMicros:c.project_limit,appliedProjectLimitMicros:c.project_limit,serverAppliedAtMs:c.server_at,projectAppliedAtMs:c.project_at,projectStatus:currentTariff&&c.project_at!==null&&c.project_at<=n&&n-c.project_at<=900000&&c.project_month===v.u.month&&c.project_limit!==null&&c.project_limit>=v.target?'applied':'pending'},
    usage:{asrAttempts:count('transcription'),generationAttempts:count('answer_generation'),free:{used:freeUsed,remaining:v.l.freeAvailable,reserved:v.l.freeReserved},paid:{used:paidUsed,remaining:v.l.paidAvailable,reserved:v.l.paidReserved}},
-   costs:{estimatedMicros:v.u.monthly,reservedMicros:v.u.pending,paidLiabilityMicros:currentTariff?v.paidLiability:null,fxKrwPerUsdMicros:currentTariff?this.tariff.fxKrwPerUsdMicros:null,testPurchaseProjectedMicros:currentTariff?v.testPurchaseProjectedMicros:null},infrastructure:{status:!infra?'unavailable':fresh?'fresh':'stale',monthlyEstimateMicros:infra?.monthlyEstimateMicros??null,observedAtMs:infra?.observedAtMs??null,expiresAtMs:infra?.expiresAtMs??null},
+   costs:{estimatedMicros:v.u.monthly,reservedMicros:v.u.pending,paidLiabilityMicros:currentTariff?v.paidLiability:null,fxKrwPerUsdMicros:currentTariff?this.tariff.fxKrwPerUsdMicros:null,testPurchaseProjectedMicros:currentTariff?v.testPurchaseProjectedMicros:null},infrastructure:{status:!infra?'unavailable':fresh?'fresh':'stale',monthlyEstimateMicros:infra?.monthlyEstimateMicros??null,observedAtMs:infra?.observedAtMs??null,expiresAtMs:infra?.expiresAtMs??null,...disk},
    control:{state:ready?'running':c.reason==='manual_stop'?'stopped':'held',reason:ready?'none':c.reason==='manual_stop'?'manual_stop':!currentTariff?'reconciliation_required':!fresh?'infrastructure_stale':c.reason==='none'?'provider_unavailable':c.reason as AdminBudgetSnapshot['control']['reason'],changedAtMs:c.changed},
    alerts:(this.db.prepare('SELECT code,delivery,at_ms FROM alerts ORDER BY at_ms DESC LIMIT 20').all() as any[]).map(a=>({code:a.code,delivery:a.delivery,occurredAtMs:a.at_ms}))};
  });}

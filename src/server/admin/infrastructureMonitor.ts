@@ -138,7 +138,9 @@ export function createRenderInfrastructureMonitor(config:RenderInfrastructureCon
     }return result;
   }
   function read():InfrastructureReceipt|null{
-    const s=snapshot();return s.status==='fresh'?{monthlyEstimateMicros:s.monthlyEstimateMicros!,observedAtMs:s.observedAtMs!,expiresAtMs:s.expiresAtMs!}:null;
+    const s=snapshot();return s.status==='fresh'?{monthlyEstimateMicros:s.monthlyEstimateMicros!,observedAtMs:s.observedAtMs!,expiresAtMs:s.expiresAtMs!,
+      diskCapacityGb:s.diskCapacityGb,diskUsedGb:s.diskUsedGb,
+      diskAlert:s.diskUsedGb===null?'unknown':s.alerts.includes('disk_90_percent')?'disk_90_percent':'none'}:null;
   }
   function refresh():Promise<InfrastructureSnapshot>{
     if(running)return running;

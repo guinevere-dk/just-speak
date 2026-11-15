@@ -21,6 +21,12 @@ test('delayed financial response is rejected after vault logout and raw financia
 test('malformed or foreign provider-shaped response never masquerades as a valid operations view',async()=>{
  fetcher.mockResolvedValueOnce(new Response('{"amount":{"currency":"usd","value":1234}}'));await expect(client.operationsStatus()).rejects.toThrow('OPERATIONS_RESPONSE_INVALID');
 });
+test('v2 carries only aggregate disk observations and rejects a false normal alert',async()=>{
+ const status=adminMonitorV2Fixture();Object.assign(status.budget.infrastructure,{diskCapacityGb:10,diskUsedGb:9.25,diskAlert:'disk_90_percent',mountPath:'synthetic-private-path'});
+ fetcher.mockResolvedValueOnce(new Response(JSON.stringify(status)));const view=await client.operationsStatusV2();
+ expect(view.budget.infrastructure).toMatchObject({diskCapacityGb:10,diskUsedGb:9.25,diskAlert:'disk_90_percent'});expect(JSON.stringify(view)).not.toContain('synthetic-private-path');
+ status.budget.infrastructure.diskAlert='none';fetcher.mockResolvedValueOnce(new Response(JSON.stringify(status)));await expect(client.operationsStatusV2()).rejects.toThrow('OPERATIONS_RESPONSE_INVALID');
+});
 test('v2 is explicitly requested and policy updates use PATCH with a unique change id and no automatic replay',async()=>{
  fetcher.mockResolvedValue(new Response(JSON.stringify(adminMonitorV2Fixture())));
  expect((await client.operationsStatusV2()).version).toBe(2);expect(fetcher.mock.calls.at(-1)![0]).toContain('/operations/status?version=2');

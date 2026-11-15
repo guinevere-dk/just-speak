@@ -74,6 +74,18 @@ test('observed inactive response and test projection cannot masquerade as an app
  expect(find('operations-provider-observation').props.children.join('')).toContain('응답 상태 unknown');
  expect(find('operations-test-purchase-projection').props.children.join('')).toContain('확인 불가');
 });
+
+test('disk display shows aggregate capacity and a local warning, clearing unknown and stale metrics without commands',async()=>{
+ const status=adminMonitorV2Fixture();Object.assign(status.budget.infrastructure,{diskCapacityGb:10,diskUsedGb:9.25,diskAlert:'disk_90_percent'});
+ client.operationsStatusV2=jest.fn(async()=>status);client.operationsControl=jest.fn();client.operationsUpdatePolicy=jest.fn();await openOwner();
+ expect(find('operations-disk-usage').props.children.join('')).toBe('사용량 9.25 GB / 용량 10 GB');expect(find('operations-disk-alert').props.children).toContain('90% 이상');
+ expect(JSON.stringify(tree)).toContain('DB 파일만의 크기는 아닙니다');expect(JSON.stringify(tree)).toContain('메일 발송 여부를 뜻하지 않습니다');
+ status.budget.infrastructure.diskUsedGb=0;status.budget.infrastructure.diskAlert='none';button('새로고침').props.onPress();await settle();expect(find('operations-disk-usage').props.children.join('')).toContain('사용량 0 GB');expect(find('operations-disk-alert').props.children).toContain('90% 미만');
+ status.budget.infrastructure.diskUsedGb=null;status.budget.infrastructure.diskAlert='unknown';button('새로고침').props.onPress();await settle();expect(find('operations-disk-usage').props.children.join('')).toBe('사용량 확인 불가 / 용량 10 GB');expect(find('operations-disk-alert').props.children).toBe('디스크 사용 상태 확인 불가');
+ status.budget.infrastructure.status='stale';button('새로고침').props.onPress();await settle();expect(find('operations-disk-usage').props.children.join('')).toBe('사용량 확인 불가 / 용량 확인 불가');
+ status.budget.infrastructure.status='fresh';delete status.budget.infrastructure.diskUsedGb;delete status.budget.infrastructure.diskCapacityGb;delete status.budget.infrastructure.diskAlert;button('새로고침').props.onPress();await settle();expect(find('operations-disk-alert').props.children).toBe('디스크 사용 상태 확인 불가');
+ expect(client.operationsControl).not.toHaveBeenCalled();expect(client.operationsUpdatePolicy).not.toHaveBeenCalled();
+});
 test('background refresh cannot cancel a valid confirmation and a double confirmation sends only once',async()=>{
  jest.useFakeTimers();require('react-native').AppState.currentState='active';client.operationsControl=jest.fn(async()=>adminMonitorV2Fixture());await openOwner();button('AI 중단').props.onPress();const accept=require('react-native').Alert.alert.mock.calls.at(-1)[2][1].onPress;
  jest.advanceTimersByTime(30000);await settle();expect(client.operationsStatusV2).toHaveBeenCalledTimes(2);accept();accept();await settle();expect(client.operationsControl).toHaveBeenCalledTimes(1);expect(client.operationsControl).toHaveBeenCalledWith({expectedRevision:3,action:'stop'});

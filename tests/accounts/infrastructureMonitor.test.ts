@@ -29,7 +29,8 @@ test('only pinned read-only routes produce a fresh cost/capacity receipt and san
   expect(monitor.read()).toBeNull();const result=await monitor.refresh();
   expect(result).toMatchObject({status:'fresh',monthlyEstimateMicros:10_500_000,serviceComputeMicros:7_000_000,
     storageMicros:2_500_000,diskCapacityGb:10,diskUsedGb:9,cpuUtilizationBps:null,errorRateBps:null,alerts:['disk_90_percent']});
-  expect(monitor.read()).toEqual({monthlyEstimateMicros:10_500_000,observedAtMs:at,expiresAtMs:at+300_000});
+  expect(monitor.read()).toEqual({monthlyEstimateMicros:10_500_000,observedAtMs:at,expiresAtMs:at+300_000,diskCapacityGb:10,diskUsedGb:9,diskAlert:'disk_90_percent'});
+  expect(JSON.stringify(monitor.read())).not.toMatch(/synthetic-token|private|never expose|srv-|dsk-|cpu|errorRate/);
   expect(transport).toHaveBeenCalledTimes(3);
   for(const [url,init] of transport.mock.calls){expect(String(url)).toMatch(/^https:\/\/api\.render\.com\/v1\//);
     expect(init).toMatchObject({method:'GET',redirect:'error'});expect(String(url)).not.toMatch(/env|secret|connections/);}
@@ -66,7 +67,8 @@ test('stale observations and expired tariffs stop readiness without hiding old o
 test('missing usage metrics remain unknown rather than inventing zero disk use or CPU/error rates',async()=>{
   const {config,transport}=fixture();const normal=transport.getMockImplementation()!;
   transport.mockImplementation((url,init)=>String(url).includes('/metrics/')?Promise.resolve(response('[]',url)):normal(url,init));
-  const result=await createRenderInfrastructureMonitor(config).refresh();expect(result).toMatchObject({status:'fresh',diskUsedGb:null,cpuUtilizationBps:null,errorRateBps:null,alerts:[]});
+  const monitor=createRenderInfrastructureMonitor(config),result=await monitor.refresh();expect(result).toMatchObject({status:'fresh',diskUsedGb:null,cpuUtilizationBps:null,errorRateBps:null,alerts:[]});
+  expect(monitor.read()).toMatchObject({diskCapacityGb:10,diskUsedGb:null,diskAlert:'unknown'});
 });
 test('timeout aborts requests and cannot queue more requests behind an uncooperative transport',async()=>{
   const {config,transport}=fixture();let release!:(r:Response)=>void;

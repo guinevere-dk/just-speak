@@ -26,7 +26,7 @@ test('unchanged cap makes no POST; non-cent amount and insufficient organization
  await expect(provider(fetcher).synchronize(2000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(fetcher).toHaveBeenCalledTimes(2);
 });
 
-test('an inactive project baseline permits one authorized update, but only an enforcing readback succeeds',async()=>{
+test('configured project baseline permits one update and an exact hard-limit GET supplies the receipt',async()=>{
  const fetcher=jest.fn().mockResolvedValueOnce(response(receipt('organization',1000)))
   .mockResolvedValueOnce(response(receipt('project',100,{enforcement:{status:'inactive'}}),projectUrl))
   .mockResolvedValueOnce(response(receipt('project',200,{enforcement:{status:'inactive'}}),projectUrl))
@@ -38,33 +38,69 @@ test('an inactive project baseline permits one authorized update, but only an en
  const copy=cap.observation();copy.enforcement='unknown';expect(cap.observation().enforcement).toBe('enforcing');
 });
 
-test('inactive final state is a safe observation, never an applied receipt or permission to resume',async()=>{
+test('inactive hard-limit readback can apply configuration without automatically resuming the server',async()=>{
  const f=fixture(),fetcher=jest.fn().mockResolvedValueOnce(response(receipt('organization',1000)))
   .mockResolvedValueOnce(response(receipt('project',99,{enforcement:{status:'inactive'}}),projectUrl))
   .mockResolvedValueOnce(response(receipt('project',100,{enforcement:{status:'inactive'},private:'synthetic-never-return'}),projectUrl))
   .mockResolvedValueOnce(response(receipt('project',100,{enforcement:{status:'inactive'},private:'synthetic-never-return'}),projectUrl));
  const cap=provider(fetcher),controller=new ManagedBudgetController({...f,project:cap,ownerIdentitySha256:f.actor.identitySha256});
- await expect(controller.control({expectedRevision:3,changeId:'synthetic-inactive-00001',action:'resume'},f.actor)).rejects.toThrow('OPERATIONS_UNAVAILABLE');
+ await controller.sync(f.actor);
  expect(fetcher.mock.calls.map(([,init])=>init.method)).toEqual(['GET','GET','POST','GET']);
- expect(f.budget.applyProjectReceipt).not.toHaveBeenCalled();expect(f.budget.setRunning).not.toHaveBeenCalled();expect(f.budget.failProvider).toHaveBeenCalledTimes(1);
+ expect(f.budget.applyProjectReceipt).toHaveBeenCalledTimes(1);expect(f.budget.setRunning).not.toHaveBeenCalled();expect(f.budget.failProvider).not.toHaveBeenCalled();
  expect(controller.snapshot().provider).toEqual({observedAtMs:expect.any(Number),thresholdMicros:1000000,enforcement:'inactive'});
  expect(JSON.stringify(controller.snapshot().provider)).not.toMatch(/synthetic-never-return|sk-admin|proj_synthetic/);
  expect(f.budget.snapshot().provider).toBeUndefined();
 });
 
-test('unchanged inactive cap remains held without rewriting the provider setting',async()=>{
+test('unchanged inactive configured cap is re-read without rewriting the provider setting',async()=>{
  const fetcher=jest.fn(async(url:string)=>response(receipt(url===organizationUrl?'organization':'project',100,{enforcement:{status:url===organizationUrl?'enforcing':'inactive'}}),url)),cap=provider(fetcher);
- await expect(cap.synchronize(1000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');
+ expect(await cap.synchronize(1000000)).toBe(1000000);
  expect(fetcher.mock.calls.map((call:any)=>call[1].method)).toEqual(['GET','GET','GET']);
  expect(cap.observation().enforcement).toBe('inactive');
 });
 
-test('inactive organization preserves project diagnostics but blocks all writes and accepted receipts',async()=>{
+test('inactive organization is a configured ceiling rather than a requirement that traffic is currently blocked',async()=>{
  const fetcher=jest.fn().mockResolvedValueOnce(response(receipt('organization',1000,{enforcement:{status:'inactive'}})))
+  .mockResolvedValueOnce(response(receipt('project',100,{enforcement:{status:'inactive'}}),projectUrl))
   .mockResolvedValueOnce(response(receipt('project',100,{enforcement:{status:'inactive'}}),projectUrl)),cap=provider(fetcher);
- await expect(cap.synchronize(2000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');
- expect(fetcher.mock.calls.map(([,init])=>init.method)).toEqual(['GET','GET']);
+ expect(await cap.synchronize(1000000)).toBe(1000000);
+ expect(fetcher.mock.calls.map(([,init])=>init.method)).toEqual(['GET','GET','GET']);
  expect(cap.observation()).toEqual({observedAtMs:expect.any(Number),thresholdMicros:1000000,enforcement:'inactive'});
+});
+
+test.each([
+ {object:undefined},{object:'project.spend_alert'},{threshold_amount:0},{threshold_amount:1.5},
+ {currency:'EUR'},{interval:'day'},{project_id:'proj_other'},{enforcement:{status:'unknown'}},{enforcement:undefined},
+])('an inactive state cannot replace strict configured-hard-limit evidence: %p',async change=>{
+ const fetcher=jest.fn().mockResolvedValueOnce(response(receipt('organization',1000,{enforcement:{status:'inactive'}})))
+  .mockResolvedValueOnce(response(receipt('project',100,{enforcement:{status:'inactive'},...change}),projectUrl));
+ await expect(provider(fetcher).synchronize(1000000)).rejects.toThrow(/^OPERATIONS_UNAVAILABLE$/);expect(fetcher.mock.calls.every(([,init])=>init.method==='GET')).toBe(true);
+});
+
+test('only HTTP200 from the fixed hard-limit GET may supply configured authority',async()=>{
+ const fetcher=jest.fn(async()=>withUrl(new Response(JSON.stringify(receipt('organization',1000,{enforcement:{status:'inactive'}})),{status:201}),organizationUrl));
+ await expect(provider(fetcher).synchronize(1000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(fetcher).toHaveBeenCalledTimes(1);
+});
+
+test('inactive organization still blocks targets above its amount, but permits reducing an oversized project cap',async()=>{
+ const blocked=jest.fn().mockResolvedValueOnce(response(receipt('organization',1500,{enforcement:{status:'inactive'}})))
+  .mockResolvedValueOnce(response(receipt('project',2000,{enforcement:{status:'inactive'}}),projectUrl));
+ await expect(provider(blocked).synchronize(20000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(blocked.mock.calls.every(([,init])=>init.method==='GET')).toBe(true);
+ const lower=jest.fn().mockResolvedValueOnce(response(receipt('organization',1500,{enforcement:{status:'inactive'}})))
+  .mockResolvedValueOnce(response(receipt('project',2000,{enforcement:{status:'inactive'}}),projectUrl))
+  .mockResolvedValueOnce(response(receipt('project',1000,{enforcement:{status:'inactive'}}),projectUrl))
+  .mockResolvedValueOnce(response(receipt('project',1000,{enforcement:{status:'inactive'}}),projectUrl));
+ expect(await provider(lower).synchronize(10000000)).toBe(10000000);expect(lower.mock.calls.filter(([,init])=>init.method==='POST')).toHaveLength(1);
+});
+
+test.each(['stale','backwards','month_rollover'])('configured readback freshness rejects %s before granting authority',async kind=>{
+ let time=kind==='month_rollover'?Date.UTC(2026,10,30,23,59,59,999):Date.UTC(2026,10,15),projectReads=0;
+ const fetcher=jest.fn(async(url:string)=>{
+  if(url===projectUrl&&++projectReads===2)time+=kind==='stale'?8000:kind==='backwards'?-1:1;
+  return response(receipt(url===projectUrl?'project':'organization',100,{enforcement:{status:'inactive'}}),url);
+ });
+ const cap=new OpenAiProjectSpendCap({key:'sk-admin-synthetic-never-real',projectId:'proj_synthetic',fetch:fetcher as unknown as typeof fetch,now:()=>time});
+ await expect(cap.synchronize(1000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(fetcher.mock.calls.every((call:any)=>call[1].method==='GET')).toBe(true);expect(cap.observation().enforcement).toBe('unknown');
 });
 
 test.each([404,401,403,500,503])('organization HTTP %s cannot be assumed to mean an optional cap and exposes no provider body',async status=>{
@@ -87,6 +123,115 @@ test('project readback and enforcement must be exact; vendor errors and oversize
  const pending=jest.fn(async()=>response(receipt('organization',1000,{enforcement:{status:'pending'}})));await expect(provider(pending).synchronize(1000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');
  const oversized=jest.fn(async()=>withUrl(new Response('x'.repeat(65537)),organizationUrl));await expect(provider(oversized).synchronize(1000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');
  const secret=jest.fn(async()=>{throw Error('private-provider-body');});await expect(provider(secret).synchronize(1000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(secret).toHaveBeenCalledTimes(1);
+});
+
+const linkedAlertId='synthetic-full-cap-alert';
+const linkedListUrl='https://api.openai.com/v1/organization/projects/proj_synthetic/spend_alerts?limit=100';
+const linkedAlertUrl='https://api.openai.com/v1/organization/projects/proj_synthetic/spend_alerts/'+linkedAlertId;
+function linkedFixture(){
+ let cap=200,alert=200,channel:any={type:'email',recipients:['owner@example.invalid'],subject_prefix:'PRIVATE_SUBJECT'},enforcement='enforcing',hasMore=false;
+ const alertReceipt=()=>({id:linkedAlertId,object:'project.spend_alert',currency:'USD',interval:'month',threshold_amount:alert,notification_channel:channel});
+ const fetcher=jest.fn(async(url:string,init:any)=>{
+  if(url===organizationUrl)return response(receipt('organization',1000),url);
+  if(url===projectUrl){
+   if(init.method==='POST'){const amount=JSON.parse(init.body).threshold_amount;if(amount<alert)return withUrl(new Response('PRIVATE_PROVIDER_BODY',{status:400}),url);cap=amount;}
+   return response(receipt('project',cap,{enforcement:{status:enforcement}}),url);
+  }
+  if(url===linkedListUrl)return response({object:'list',has_more:hasMore,data:[alertReceipt()]},url);
+  if(url===linkedAlertUrl&&init.method==='POST'){const body=JSON.parse(init.body);if(body.threshold_amount>cap)return withUrl(new Response('PRIVATE_PROVIDER_BODY',{status:400}),url);alert=body.threshold_amount;channel=body.notification_channel;return response(alertReceipt(),url);}
+  throw Error('UNEXPECTED_TEST_ENDPOINT');
+ });
+ const project=new OpenAiProjectSpendCap({key:'sk-admin-synthetic-never-real',projectId:'proj_synthetic',fetch:fetcher as unknown as typeof fetch,capLinkedAlertId:linkedAlertId});
+ return {fetcher,project,state:()=>({cap,alert,channel}),setCap:(value:number)=>{cap=value;},setAlert:(value:number)=>{alert=value;},setChannel:(value:any)=>{channel=value;},setEnforcement:(value:string)=>{enforcement=value;},setHasMore:(value:boolean)=>{hasMore=value;}};
+}
+
+test.each([100,300])('explicit cap-linked alert preserves recipients and orders a target of %s cents',async target=>{
+ const f=linkedFixture(),channel=structuredClone(f.state().channel);
+ expect(await f.project.synchronize(target*10000)).toBe(target*10000);
+ expect(f.fetcher.mock.calls.filter(([,init])=>init.method==='POST').map(([url,init])=>[url,JSON.parse(init.body).threshold_amount]))
+  .toEqual(target<200?[[linkedAlertUrl,target],[projectUrl,target]]:[[projectUrl,target],[linkedAlertUrl,target]]);
+ expect(f.state()).toEqual({cap:target,alert:target,channel});
+ expect(JSON.stringify(f.project.observation())).not.toMatch(/PRIVATE_SUBJECT|owner@|sk-admin/);
+});
+
+test('linked unchanged cap validates the exact alert inventory without writing',async()=>{
+ const f=linkedFixture();expect(await f.project.synchronize(2000000)).toBe(2000000);expect(f.fetcher.mock.calls.every(([,init])=>init.method==='GET')).toBe(true);
+});
+
+test.each(['different_threshold','zero_baseline','more_pages','different_identity','unknown_channel_field'])('linked policy ambiguity %s stops before any write',async mode=>{
+ const f=linkedFixture(),original=f.fetcher.getMockImplementation()!;
+ if(mode==='different_threshold')f.setAlert(100);
+ if(mode==='zero_baseline'){f.setCap(0);f.setAlert(0);}
+ if(mode==='more_pages')f.setHasMore(true);
+ if(mode==='unknown_channel_field')f.setChannel({...f.state().channel,private_field:'PRIVATE_VALUE'});
+ if(mode==='different_identity')f.fetcher.mockImplementation(async(url,init)=>url===linkedListUrl?response({object:'list',has_more:false,data:[{id:'other',object:'project.spend_alert',currency:'USD',interval:'month',threshold_amount:200,notification_channel:f.state().channel}]},url):original(url,init));
+ await expect(f.project.synchronize(1000000)).rejects.toThrow(/^OPERATIONS_UNAVAILABLE$/);expect(f.fetcher.mock.calls.every(([,init])=>init.method==='GET')).toBe(true);
+});
+
+test('cap-only default does not auto-discover alerts or turn a floor rejection into success',async()=>{
+ const f=linkedFixture(),cap=provider(f.fetcher);await expect(cap.synchronize(1000000)).rejects.toThrow(/^OPERATIONS_UNAVAILABLE$/);
+ expect(f.fetcher.mock.calls.some(([url])=>url.includes('/spend_alerts'))).toBe(false);expect(f.state().cap).toBe(200);expect(f.state().alert).toBe(200);
+});
+
+test('known cap400 after alert decrease restores the alert and remains failed',async()=>{
+ const f=linkedFixture(),original=f.fetcher.getMockImplementation()!;
+ f.fetcher.mockImplementation(async(url,init)=>url===projectUrl&&init.method==='POST'?withUrl(new Response('PRIVATE_ERROR',{status:400}),url):original(url,init));
+ await expect(f.project.synchronize(1000000)).rejects.toThrow(/^OPERATIONS_UNAVAILABLE$/);
+ expect(f.fetcher.mock.calls.filter(([,init])=>init.method==='POST').map(([url,init])=>[url,JSON.parse(init.body).threshold_amount]))
+  .toEqual([[linkedAlertUrl,100],[projectUrl,100],[linkedAlertUrl,200]]);
+ expect(f.state().cap).toBe(200);expect(f.state().alert).toBe(200);
+});
+
+test('known alert400 after cap increase restores the cap without raising beyond baseline',async()=>{
+ const f=linkedFixture(),original=f.fetcher.getMockImplementation()!;
+ f.fetcher.mockImplementation(async(url,init)=>url===linkedAlertUrl&&init.method==='POST'?withUrl(new Response('PRIVATE_ERROR',{status:400}),url):original(url,init));
+ await expect(f.project.synchronize(3000000)).rejects.toThrow(/^OPERATIONS_UNAVAILABLE$/);
+ expect(f.fetcher.mock.calls.filter(([,init])=>init.method==='POST').map(([url,init])=>[url,JSON.parse(init.body).threshold_amount]))
+  .toEqual([[projectUrl,300],[linkedAlertUrl,300],[projectUrl,200]]);expect(f.state().cap).toBe(200);expect(f.state().alert).toBe(200);
+});
+
+test('failed alert rollback stays held and permanently fences further automatic writes',async()=>{
+ const f=linkedFixture(),original=f.fetcher.getMockImplementation()!;
+ f.fetcher.mockImplementation(async(url,init)=>{
+  if(url===projectUrl&&init.method==='POST')return withUrl(new Response('PRIVATE_REJECTION',{status:400}),url);
+  if(url===linkedAlertUrl&&init.method==='POST'&&JSON.parse(init.body).threshold_amount===200)return withUrl(new Response('PRIVATE_ROLLBACK_ERROR',{status:503}),url);
+  return original(url,init);
+ });
+ await expect(f.project.synchronize(1000000)).rejects.toThrow(/^OPERATIONS_UNAVAILABLE$/);expect(f.state().cap).toBe(200);expect(f.state().alert).toBe(100);
+ const calls=f.fetcher.mock.calls.length;await expect(f.project.synchronize(1000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(f.fetcher).toHaveBeenCalledTimes(calls);
+});
+
+test.each([503,'transport','malformed'])('uncertain cap lower %s never restores an alert over a possible late cap write',async failure=>{
+ const f=linkedFixture(),original=f.fetcher.getMockImplementation()!;
+ f.fetcher.mockImplementation(async(url,init)=>{if(url===projectUrl&&init.method==='POST'){if(failure==='transport')throw Error('PRIVATE_NATIVE');return withUrl(new Response('PRIVATE_BODY',{status:failure===503?503:200}),url);}return original(url,init);});
+ await expect(f.project.synchronize(1000000)).rejects.toThrow(/^OPERATIONS_UNAVAILABLE$/);expect(f.state().alert).toBe(100);expect(f.state().cap).toBe(200);
+ const calls=f.fetcher.mock.calls.length;await expect(f.project.synchronize(1000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(f.fetcher).toHaveBeenCalledTimes(calls);
+ expect(f.fetcher.mock.calls.filter(([url,init])=>url===linkedAlertUrl&&init.method==='POST')).toHaveLength(1);
+});
+
+test.each(['cap','channel'])('concurrent %s change is retained without a rollback overwrite',async kind=>{
+ const f=linkedFixture(),original=f.fetcher.getMockImplementation()!;let changed=false;
+ f.fetcher.mockImplementation(async(url,init)=>{const r=await original(url,init);if(!changed&&url===linkedAlertUrl&&init.method==='POST'){changed=true;if(kind==='cap')f.setCap(250);else f.setChannel({type:'email',recipients:['new-owner@example.invalid']});}return r;});
+ await expect(f.project.synchronize(1000000)).rejects.toThrow(/^OPERATIONS_UNAVAILABLE$/);
+ expect(f.fetcher.mock.calls.filter(([,init])=>init.method==='POST')).toHaveLength(1);if(kind==='cap')expect(f.state().cap).toBe(250);else expect(f.state().channel.recipients).toEqual(['new-owner@example.invalid']);
+});
+
+test('inactive configured linked cap succeeds without confusing blocking status with a missing hard limit',async()=>{
+ const f=linkedFixture();f.setEnforcement('inactive');expect(await f.project.synchronize(1000000)).toBe(1000000);
+ expect(f.fetcher.mock.calls.filter(([,init])=>init.method==='POST').map(([url,init])=>[url,JSON.parse(init.body).threshold_amount]))
+  .toEqual([[linkedAlertUrl,100],[projectUrl,100]]);
+ expect(f.state().cap).toBe(100);expect(f.state().alert).toBe(100);expect(f.project.observation()).toMatchObject({thresholdMicros:1000000,enforcement:'inactive'});
+});
+
+test('deadline after linked alert dispatch fences late work without continuing the cap mutation',async()=>{
+ jest.useFakeTimers();try{
+  const f=linkedFixture(),original=f.fetcher.getMockImplementation()!;let finish!:(r:Response)=>void;
+  f.fetcher.mockImplementation(async(url,init)=>url===linkedAlertUrl&&init.method==='POST'?new Promise<Response>(resolve=>{finish=resolve;}):original(url,init));
+  const pending=expect(f.project.synchronize(1000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');await jest.advanceTimersByTimeAsync(0);expect(finish).toBeDefined();
+  await jest.advanceTimersByTimeAsync(7000);await pending;
+  finish(response({id:linkedAlertId,object:'project.spend_alert',currency:'USD',interval:'month',threshold_amount:100,notification_channel:f.state().channel},linkedAlertUrl));await jest.advanceTimersByTimeAsync(0);
+  const count=f.fetcher.mock.calls.length;await expect(f.project.synchronize(1000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(f.fetcher).toHaveBeenCalledTimes(count);expect(f.fetcher.mock.calls.some(([url,init])=>url===projectUrl&&init.method==='POST')).toBe(false);
+ }finally{jest.useRealTimers();}
 });
 test('Gmail sends one fixed-recipient template and never exposes arbitrary fields or retries',async()=>{
  const fetcher=jest.fn(async()=>response({id:'synthetic-mail'},mailUrl)),token=jest.fn(async()=>'synthetic-oauth-token');

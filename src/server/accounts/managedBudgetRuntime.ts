@@ -9,7 +9,7 @@ import type {SqliteCreditPackLedger} from '../billing/creditPackLedger';
 import type {AccountCostGate} from './accountCostAuthority';
 import {captureKstFreeAllowancePolicy} from '../../commerce/billing/kstFreeAllowancePolicy';
 
-export type ManagedBudgetConfiguration={policy:ManagedPolicy;tariff:ManagedTariff;cutoverAtMs:number;trialMonthlyBudgetKrw:number;ffmpeg:{executablePath:string;executableSha256:string}};
+export type ManagedBudgetConfiguration={policy:ManagedPolicy;tariff:ManagedTariff;cutoverAtMs:number;trialMonthlyBudgetKrw:number;ffmpeg:{executablePath:string;executableSha256:string};capLinkedAlertId?:string};
 /** Parsing only. This function opens no file/socket and never enables a deployment. */
 export function managedBudgetConfiguration(env:Readonly<Record<string,string|undefined>>):ManagedBudgetConfiguration|null{
  if(env.VERORY_MANAGED_AI_BUDGET_ENABLED===undefined||env.VERORY_MANAGED_AI_BUDGET_ENABLED==='0')return null;
@@ -17,7 +17,10 @@ export function managedBudgetConfiguration(env:Readonly<Record<string,string|und
  try{
   const raw=env.VERORY_MANAGED_AI_BUDGET_JSON;if(!raw||raw.length>8192)throw Error();
   const v=JSON.parse(raw) as ManagedBudgetConfiguration;
-  if(Object.keys(v).sort().join(',')!=='cutoverAtMs,ffmpeg,policy,tariff,trialMonthlyBudgetKrw'||!v.ffmpeg||Object.keys(v.ffmpeg).sort().join(',')!=='executablePath,executableSha256'||typeof v.ffmpeg.executablePath!=='string'||v.ffmpeg.executablePath.length>1024||!/^[a-f0-9]{64}$/.test(v.ffmpeg.executableSha256)||!Number.isSafeInteger(v.trialMonthlyBudgetKrw)||v.trialMonthlyBudgetKrw<0||v.trialMonthlyBudgetKrw>v.policy.freeMonthlyBudgetKrw)throw Error();
+  if(Object.keys(v).filter(key=>key!=='capLinkedAlertId').sort().join(',')!=='cutoverAtMs,ffmpeg,policy,tariff,trialMonthlyBudgetKrw'||!v.ffmpeg||Object.keys(v.ffmpeg).sort().join(',')!=='executablePath,executableSha256'||typeof v.ffmpeg.executablePath!=='string'||v.ffmpeg.executablePath.length>1024||!/^[a-f0-9]{64}$/.test(v.ffmpeg.executableSha256)||!Number.isSafeInteger(v.trialMonthlyBudgetKrw)||v.trialMonthlyBudgetKrw<0||v.trialMonthlyBudgetKrw>v.policy.freeMonthlyBudgetKrw)throw Error();
+  // Optional explicit binding to one existing full-cap alert. This parser never
+  // discovers alerts or enables the runtime; its default remains absent/off.
+  if(v.capLinkedAlertId!==undefined&&(typeof v.capLinkedAlertId!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(v.capLinkedAlertId)))throw Error();
   validateManagedPolicy(v.policy);captureKstFreeAllowancePolicy({kind:'kst-calendar-v1',cutoverAtMs:v.cutoverAtMs});
   if(!v.tariff||Object.keys(v.tariff).sort().join(',')!=='asrMicrosPerMinute,fxKrwPerUsdMicros,inputMicrosPerMillion,outputMicrosPerMillion,validFromMs,validUntilMs'||!Object.values(v.tariff).every(n=>Number.isSafeInteger(n)&&n>0)||v.tariff.validUntilMs<=v.tariff.validFromMs)throw Error();
   return structuredClone(v);
@@ -39,7 +42,7 @@ export function openManagedBudgetRuntime(options:{root:string;config:ManagedBudg
  projectId:string;adminKey:string;inferenceKey:string;ownerIdentitySha256:string;fetchImpl:typeof fetch;
  infrastructure:{read():InfrastructureReceipt|null;refresh():Promise<unknown>};gmailToken:()=>Promise<string>;now?:()=>number}){
  if(!/^[a-f0-9]{64}$/.test(options.ownerIdentitySha256))throw Error('MANAGED_BUDGET_OWNER_REQUIRED');
- const now=options.now??Date.now,project=new OpenAiProjectSpendCap({key:options.adminKey,projectId:options.projectId,fetch:options.fetchImpl,now});
+ const now=options.now??Date.now,project=new OpenAiProjectSpendCap({key:options.adminKey,projectId:options.projectId,fetch:options.fetchImpl,now,capLinkedAlertId:options.config.capLinkedAlertId});
  const counter=new VerifiedInputTokenCounter({credential:options.inferenceKey,projectId:options.projectId,fetchImpl:options.fetchImpl});
  const parser=createVerifiedFfmpegDecoder(options.config.ffmpeg);
  const budget=new ManagedAiBudget(join(options.root,'managed-ai-budget.sqlite'),options.root,options.config.tariff,options.config.policy,

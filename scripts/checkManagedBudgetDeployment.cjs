@@ -42,7 +42,9 @@ function inspectManagedBudgetDeployment(env, options = {}) {
     && ['clientId', 'clientSecret', 'refreshToken'].every(k => typeof gmail[k] === 'string'
       && gmail[k].length >= 8 && gmail[k].length <= 4096 && !/[\s\x00-\x1f]/.test(gmail[k])));
   const budget = parse(env.VERORY_MANAGED_AI_BUDGET_JSON, 8192);
-  add('BUDGET_CONFIG_FIELDS', !!budget && Object.keys(budget).sort().join(',') === 'cutoverAtMs,ffmpeg,policy,tariff,trialMonthlyBudgetKrw');
+  add('BUDGET_CONFIG_FIELDS', !!budget && Object.keys(budget).filter(key => key !== 'capLinkedAlertId').sort().join(',') === 'cutoverAtMs,ffmpeg,policy,tariff,trialMonthlyBudgetKrw');
+  add('CAP_LINKED_ALERT_OPTION', !!budget && (budget.capLinkedAlertId === undefined
+    || typeof budget.capLinkedAlertId === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(budget.capLinkedAlertId)));
   add('CURRENT_TARIFF_WINDOW', !!budget?.tariff && Number.isSafeInteger(budget.tariff.validFromMs)
     && Number.isSafeInteger(budget.tariff.validUntilMs) && budget.tariff.validFromMs <= now && budget.tariff.validUntilMs > now);
   add('FFMPEG_PUBLIC_BINARY_BINDING', !!budget?.ffmpeg && typeof budget.ffmpeg.executablePath === 'string'
