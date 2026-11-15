@@ -2,6 +2,7 @@ import React from 'react';
 import {AdminMonitorSection} from '../../src/features/settings/AdminMonitorSection';
 import {SettingsMenuRow} from '../../src/features/settings/SettingsMenu';
 import {adminMonitorV2Fixture} from '../helpers/adminBudget';
+import {AdminOperationsError} from '../../src/config/adminMonitor';
 let slots:any[]=[],cursor=0,effects:(()=>void)[]=[],cleanups:Record<number,()=>void>={},tree:any;
 jest.mock('react',()=>({...jest.requireActual('react'),useState:(v:any)=>{const i=cursor++;if(!(i in slots))slots[i]=v;return [slots[i],(x:any)=>{slots[i]=typeof x==='function'?x(slots[i]):x;}];},useRef:(v:any)=>{const i=cursor++;return slots[i]??(slots[i]={current:v});},useEffect:(fn:()=>any,deps:any[]=[])=>{const i=cursor++,old=slots[i];if(!old||deps.some((x,j)=>!Object.is(x,old[j]))){slots[i]=deps;effects.push(()=>{cleanups[i]?.();const off=fn();if(off)cleanups[i]=off;});}}}));
 jest.mock('react-native',()=>({Text:'Text',TextInput:'TextInput',View:'View',Modal:'Modal',ActivityIndicator:'Spinner',TouchableOpacity:'TouchableOpacity',StyleSheet:{create:(v:any)=>v},AppState:{currentState:'active',addEventListener:jest.fn(()=>({remove:jest.fn()}))},Alert:{alert:jest.fn()}}));
@@ -9,12 +10,15 @@ jest.mock('react-native-safe-area-context',()=>({SafeAreaProvider:'SafeAreaProvi
 jest.mock('../../src/ui/primitives',()=>({ActionButton:'ActionButton',Icon:'Icon',PageScroll:'PageScroll',Screen:'Screen',ScreenHeader:'ScreenHeader',SafeWindow:'SafeWindow',ui:{}}));
 const nodes=(v:any):any[]=>!v||typeof v!=='object'?[]:Array.isArray(v)?v.flatMap(nodes):[v,...(v.type==='Modal'&&!v.props.visible?[]:nodes(v.props?.children))];
 const find=(id:string)=>nodes(tree).find(n=>n.props?.testID===id),row=()=>nodes(tree).find(n=>n.type===SettingsMenuRow);
-const draw=()=>{cursor=0;tree=AdminMonitorSection({experience});effects.splice(0).forEach(fn=>fn());};
+const button=(label:string)=>nodes(tree).find(n=>n.props?.label===label);
+const confirm=()=>require('react-native').Alert.alert.mock.calls.at(-1)[2][1].onPress();
+const draw=()=>{cursor=0;tree=AdminMonitorSection({experience,accountAccess});effects.splice(0).forEach(fn=>fn());};
 const settle=async()=>{for(let i=0;i<12;i++){await Promise.resolve();draw();}};
-let experience:any,client:any;
+let experience:any,client:any,accountAccess:any;
 const now=Date.UTC(2026,9,19,12),sample={version:1,generatedAtMs:now,collectionStartedAtMs:now,operationsUpdatedAtMs:null,operationsDegraded:false,days:[],costs:{status:'available',currency:'usd',periodStartMs:Date.UTC(2026,9,1),periodEndMs:now,syncedAtMs:now,total:1.2345,days:[]}};
-beforeEach(()=>{slots=[];cursor=0;effects=[];cleanups={};jest.clearAllMocks();client={operationsAccess:jest.fn(async()=>true),operationsStatus:jest.fn(async()=>sample)};experience={controller:client,state:{phase:'ready'}};});
+beforeEach(()=>{slots=[];cursor=0;effects=[];cleanups={};jest.clearAllMocks();accountAccess=undefined;client={operationsAccess:jest.fn(async()=>true),operationsStatus:jest.fn(async()=>sample)};experience={controller:client,state:{phase:'ready'}};});
 afterEach(()=>{Object.values(cleanups).forEach(fn=>fn());jest.useRealTimers();});
+const openOwner=async()=>{client.operationsCapabilities=jest.fn(async()=>({admin:true,budgetAdmin:true}));client.operationsStatusV2??=jest.fn(async()=>adminMonitorV2Fixture());draw();await settle();row().props.onPress();await settle();};
 test('no normal-account menu or financial fetch; server capability required before showing admin entry',async()=>{
  client.operationsAccess.mockResolvedValue(false);draw();expect(row()).toBeUndefined();await settle();expect(row()).toBeUndefined();expect(client.operationsStatus).not.toHaveBeenCalled();
 });
@@ -48,4 +52,41 @@ test('stop requires confirmation and a confirmation from a closed account view c
  draw();await settle();row().props.onPress();await settle();nodes(tree).find(n=>n.props?.label==='AI 중단').props.onPress();expect(client.operationsControl).not.toHaveBeenCalled();
  const confirm=native.Alert.alert.mock.calls.at(-1)[2][1].onPress;nodes(tree).find(n=>n.type==='ScreenHeader').props.onBack();draw();confirm();await settle();expect(client.operationsControl).not.toHaveBeenCalled();
  row().props.onPress();await settle();nodes(tree).find(n=>n.props?.label==='AI 중단').props.onPress();native.Alert.alert.mock.calls.at(-1)[2][1].onPress();await settle();expect(client.operationsControl).toHaveBeenCalledWith({expectedRevision:3,action:'stop'});
+});
+test('required budget is distinct from server-applied limit, pending provider confirmation and unknown amounts',async()=>{
+ const status=adminMonitorV2Fixture();status.budget.limits.effectiveLimitMicros=200000000;status.budget.limits.appliedServerLimitMicros=150000000;status.budget.limits.projectStatus='pending';status.budget.control={state:'held',reason:'policy_pending',changedAtMs:Date.now()};client.operationsStatusV2=jest.fn(async()=>status);
+ await openOwner();expect(find('operations-applied-limit').props.children).toBe('240,000원 · $150.00');expect(find('operations-effective-limit').props.children.join('')).toBe('자동 계산 필요 예산 320,000원 · $200.00');expect(find('operations-project-limit').props.children).toContain('적용 대기');expect(find('operations-project-limit').props.children).toContain('확인 불가');expect(find('operations-control-state').props.children).toBe('보호를 위해 대기');expect(find('operations-next-step').props.children).toContain('정책은 저장됐지만');
+ status.budget.limits.appliedServerLimitMicros=null;button('새로고침').props.onPress();await settle();expect(find('operations-applied-limit').props.children).toBe('확인 불가');
+});
+test('background refresh cannot cancel a valid confirmation and a double confirmation sends only once',async()=>{
+ jest.useFakeTimers();require('react-native').AppState.currentState='active';client.operationsControl=jest.fn(async()=>adminMonitorV2Fixture());await openOwner();button('AI 중단').props.onPress();const accept=require('react-native').Alert.alert.mock.calls.at(-1)[2][1].onPress;
+ jest.advanceTimersByTime(30000);await settle();expect(client.operationsStatusV2).toHaveBeenCalledTimes(2);accept();accept();await settle();expect(client.operationsControl).toHaveBeenCalledTimes(1);expect(client.operationsControl).toHaveBeenCalledWith({expectedRevision:3,action:'stop'});
+});
+test('confirmation during an in-flight poll wins over its stale response and preserves the write lock',async()=>{
+ jest.useFakeTimers();require('react-native').AppState.currentState='active';let finishRead!:(v:any)=>void,finishWrite!:(v:any)=>void;client.operationsControl=jest.fn(()=>new Promise(r=>finishWrite=r));await openOwner();button('AI 중단').props.onPress();client.operationsStatusV2.mockImplementationOnce(()=>new Promise(r=>finishRead=r));jest.advanceTimersByTime(30000);draw();confirm();draw();expect(client.operationsControl).toHaveBeenCalledTimes(1);
+ finishRead(adminMonitorV2Fixture());await settle();expect(button('새로고침').props.busy).toBe(true);const stopped=adminMonitorV2Fixture();stopped.budget.control={state:'stopped',reason:'manual_stop',changedAtMs:Date.now()};finishWrite(stopped);await settle();expect(find('operations-control-state').props.children).toBe('중단');expect(button('새로고침').props.busy).toBe(false);
+});
+test('a changed server revision is submitted as captured and rejected without replay or optimistic state',async()=>{
+ jest.useFakeTimers();require('react-native').AppState.currentState='active';client.operationsControl=jest.fn(async()=>{throw new AdminOperationsError('OPERATIONS_CONFLICT');});await openOwner();button('AI 중단').props.onPress();const changed=adminMonitorV2Fixture();changed.budget.policy.revision=4;client.operationsStatusV2.mockResolvedValue(changed);jest.advanceTimersByTime(30000);await settle();confirm();await settle();expect(client.operationsControl).toHaveBeenCalledWith({expectedRevision:3,action:'stop'});expect(find('operations-control-state').props.children).toBe('운영 중');expect(JSON.stringify(tree)).toContain('다른 변경이 반영');jest.advanceTimersByTime(30000);await settle();expect(client.operationsControl).toHaveBeenCalledTimes(1);expect(JSON.stringify(tree)).toContain('다른 변경이 반영');
+});
+test('policy validates inputs then captures revision and amounts until explicit server readback',async()=>{
+ let finish!:(v:any)=>void;client.operationsUpdatePolicy=jest.fn(()=>new Promise(r=>finish=r));await openOwner();button('예산 정책 편집').props.onPress();draw();find('operations-budget-cap-input').props.onChangeText('-1');draw();button('예산 변경 저장').props.onPress();draw();expect(require('react-native').Alert.alert).not.toHaveBeenCalled();expect(client.operationsUpdatePolicy).not.toHaveBeenCalled();
+ find('operations-budget-cap-input').props.onChangeText('250000');find('operations-budget-buffer-input').props.onChangeText('30.25');draw();button('예산 변경 저장').props.onPress();confirm();draw();expect(client.operationsUpdatePolicy).toHaveBeenCalledWith({expectedRevision:3,freeMonthlyBudgetKrw:250000,safetyBufferBps:3025});expect(find('operations-applied-limit').props.children).toBe('304,000원 · $190.00');const result=adminMonitorV2Fixture();result.budget.policy.revision=4;result.budget.policy.freeMonthlyBudgetKrw=250000;result.budget.policy.safetyBufferBps=3025;result.budget.limits.effectiveLimitMicros=220000000;result.budget.control={state:'held',reason:'policy_pending',changedAtMs:Date.now()};finish(result);await settle();expect(find('operations-applied-limit').props.children).toBe('304,000원 · $190.00');expect(find('operations-effective-limit').props.children.join('')).toContain('$220.00');expect(find('operations-control-state').props.children).toBe('보호를 위해 대기');
+});
+test('an account switch invalidates an outstanding confirmation and removes financial details',async()=>{
+ client.operationsControl=jest.fn(async()=>adminMonitorV2Fixture());await openOwner();const previous=client;button('AI 중단').props.onPress();experience={controller:{operationsCapabilities:async()=>({admin:false,budgetAdmin:false})},state:{phase:'ready'}};draw();confirm();await settle();expect(previous.operationsControl).not.toHaveBeenCalled();expect(row()).toBeUndefined();expect(find('operations-applied-limit')).toBeUndefined();
+});
+const requireReauthentication=async(providers:string[])=>{
+ const state={phase:'ready',configured:true,generation:7,account:{issuer:'synthetic',subject:'synthetic-owner',providers}};
+ accountAccess={state,controller:{snapshot:jest.fn(()=>state),signInGoogle:jest.fn(async()=>{}),reauthenticateEmail:jest.fn(async()=>{})}};
+ client.operationsControl=jest.fn(async()=>{throw new AdminOperationsError('OPERATIONS_REAUTH_REQUIRED');});await openOwner();button('AI 중단').props.onPress();confirm();await settle();
+};
+test('reauthentication stays actionable through polling and existing Google sign-in never replays a budget command',async()=>{
+ jest.useFakeTimers();require('react-native').AppState.currentState='active';await requireReauthentication(['google.com']);expect(find('operations-reauth')).toBeDefined();expect(button('AI 중단').props.disabled).toBe(true);jest.advanceTimersByTime(30000);await settle();expect(find('operations-reauth-google')).toBeDefined();expect(JSON.stringify(tree)).toContain('다시 로그인한 뒤');find('operations-reauth-google').props.onPress();await settle();expect(accountAccess.controller.signInGoogle).toHaveBeenCalledTimes(1);expect(client.operationsControl).toHaveBeenCalledTimes(1);expect(find('operations-dialog').props.visible).toBe(false);expect(find('operations-applied-limit')).toBeUndefined();
+});
+test('email reauthentication clears its secret on background and sends it only to the existing auth controller',async()=>{
+ await requireReauthentication(['password']);expect(find('operations-reauth-google')).toBeUndefined();expect(find('operations-reauth-password').props.secureTextEntry).toBe(true);find('operations-reauth-password').props.onChangeText('synthetic-password');draw();const change=require('react-native').AppState.addEventListener.mock.calls.at(-1)[1];change('background');draw();expect(find('operations-reauth-password').props.value).toBe('');expect(accountAccess.controller.reauthenticateEmail).not.toHaveBeenCalled();find('operations-reauth-password').props.onChangeText('synthetic-password');draw();find('operations-reauth-email').props.onPress();draw();expect(find('operations-reauth-password').props.value).toBe('');await settle();expect(accountAccess.controller.reauthenticateEmail).toHaveBeenCalledWith('synthetic-password');expect(client.operationsControl).toHaveBeenCalledTimes(1);expect(JSON.stringify(tree)).not.toContain('synthetic-password');
+});
+test('a stale account snapshot prevents reauthentication and provider errors never appear in the financial screen',async()=>{
+ await requireReauthentication(['google.com']);accountAccess.controller.snapshot.mockReturnValue({...accountAccess.state,generation:8});find('operations-reauth-google').props.onPress();await settle();expect(accountAccess.controller.signInGoogle).not.toHaveBeenCalled();accountAccess.controller.snapshot.mockReturnValue(accountAccess.state);accountAccess.controller.signInGoogle.mockRejectedValue(Error('synthetic-sensitive-provider-detail'));find('operations-reauth-google').props.onPress();await settle();expect(find('operations-reauth')).toBeDefined();expect(JSON.stringify(tree)).toContain('로그인을 확인하지 못했어요');expect(JSON.stringify(tree)).not.toContain('synthetic-sensitive-provider-detail');expect(client.operationsControl).toHaveBeenCalledTimes(1);
 });
