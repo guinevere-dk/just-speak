@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   runtime:
-    if: github.event_name == 'workflow_dispatch' && inputs.costs_zero_confirmed == true && github.run_number == 1 && github.run_attempt == 1
+    if: github.event_name == 'workflow_dispatch' && inputs.costs_zero_confirmed == true && github.run_number == 2 && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -24,7 +24,7 @@ jobs:
       - name: Prepare trusted source checkout only
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: a21dea13fd6f217661debe51190fd033c8a5029f
+          ref: 40ee0bb22ad94eedf7493196a018027250fc0c42
           fetch-depth: 0
           persist-credentials: false
       - name: Verify public inputs then run disconnected synthetic servers
@@ -32,10 +32,10 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_EVENT_NAME" = workflow_dispatch
-          test "$GITHUB_RUN_NUMBER" = 1
+          test "$GITHUB_RUN_NUMBER" = 2
           test "$GITHUB_RUN_ATTEMPT" = 1
           test "$GITHUB_REF" = refs/heads/p1-ai-quality-spike
-          test "$(git rev-parse HEAD)" = a21dea13fd6f217661debe51190fd033c8a5029f
+          test "$(git rev-parse HEAD)" = 40ee0bb22ad94eedf7493196a018027250fc0c42
           test "$(uname -m)" = x86_64
           bash -n scripts/recovery/runLegacyRuntimeLinux.sh
           umask 077
@@ -52,7 +52,7 @@ jobs:
           "$nodebin" -e 'const fs=require("fs"),c=require("crypto");if(c.createHash("sha512").update(fs.readFileSync(process.argv[1])).digest("base64")!=="y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==")throw Error("COMPILER_SRI");' "$work/typescript.tgz"
           mkdir "$work/compiler/typescript"
           tar -xzf "$work/typescript.tgz" --strip-components=1 -C "$work/compiler/typescript"
-          env -i PATH="$nodehome/bin:/usr/bin:/bin" HOME="$work/home" NODE_PATH="$work/compiler" "$nodebin" scripts/recovery/prepareLegacyRuntimeCi.cjs --repo "$PWD" --revision a21dea13fd6f217661debe51190fd033c8a5029f --output "$work/prepared"
+          env -i PATH="$nodehome/bin:/usr/bin:/bin" HOME="$work/home" NODE_PATH="$work/compiler" "$nodebin" scripts/recovery/prepareLegacyRuntimeCi.cjs --repo "$PWD" --revision 40ee0bb22ad94eedf7493196a018027250fc0c42 --output "$work/prepared"
           mkdir "$work/install"
           cp "$work/prepared/package.json" "$work/prepared/package-lock.json" "$work/install/"
           touch "$work/empty-user-npmrc" "$work/empty-global-npmrc"
