@@ -1,10 +1,10 @@
 # RELEASE-004 — 최신 출시 관문 (2026-11-15 KST)
 
-**영속 HOLD·cold health 후속 REVIEW / PARTIAL:** 후보 c63bee9c939fc23dddfec6bc6c09def443073023. 4 suites / 77 PASS / 0 FAIL / Linux native2 SKIPPED, TypeScript·workspace 통과. [보고](reports/RELEASE-004-ACCOUNT-RECOVERY-01-BOOTSTRAP-RESULT.md) · [증거](reports/RELEASE-004-ACCOUNT-RECOVERY-01-BOOTSTRAP-EVIDENCE.json).
+**고정 서버 패키지·실제 Linux 검증 REVIEW / PARTIAL:** 후보 88c61eef0d943239e56425fd484430baf0145bdd. Windows65 PASS·Linux native7 PASS. [보고](reports/RELEASE-004-ACCOUNT-RECOVERY-01-PACKAGE-LINUX-RESULT.md) · [증거](reports/RELEASE-004-ACCOUNT-RECOVERY-01-PACKAGE-LINUX-EVIDENCE.json).
 
-L5: 실제 journal 재시작→새boot/HOLD, legacy import 전 health, 같은 프로세스 request adapter, 미완료 작업 아래 cleanup 거부를 검증했다. 실제 metadata로 Account secrets 폴더를 보호 분류했으며 미분류3파일/2폴더는 보존한다. DB/키 내용·백업/복원0. 최우선은 **정확한 legacy launcher/동일 gate 패키징·Linux native 검증·운영자/instance 연결**이다. 후보를 그대로 배포하지 않는다.
+L5: Account/Gateway 고정 소스·동일 gate 패키지, 원래 시작/정지·HTTP 경계를 검증했다. 실제 Linux 공개 core probe1회 성공(run43721827665). 운영 서버/DB/키/백업/복원0. **다음 P0는 Node24 실제 runtime/native 의존성과 운영자/instance 제어 연결**이며 그대로 배포하지 않는다.
 
-BACKUP_READY=false / RESTORE_READY=false / PRODUCTION_NO_GO. 기존 signed v88 보존·새 빌드0, L1/L2/L3/L4/L6 판정 변경 없음. AI/구매 E2E는 사용자 예정 내부 테스트. 복구 완료 일정은 운영 연결·정비창·PC/키 보관 확정 전 미정. TASK026/028·Track B HOLD. [직전57시험](reports/RELEASE-004-ACCOUNT-RECOVERY-01-LEGACY-GATE-RESULT.md)·[이전56시험](reports/RELEASE-004-ACCOUNT-RECOVERY-01-PC-PREP-RESULT.md) 보존.
+BACKUP_READY=false / RESTORE_READY=false / PRODUCTION_NO_GO. 기존 signed v88 보존·새 빌드0, L1/L2/L3/L4/L6 변경 없음. AI/구매 E2E는 사용자 예정 내부 테스트. 실제복구 완료일은 운영 연결·정비창·PC/키 보관 확정 전 미정. TASK026/028·Track B HOLD. [직전bootstrap 보고](reports/RELEASE-004-ACCOUNT-RECOVERY-01-BOOTSTRAP-RESULT.md)와 과거 증거 보존.
 
 ## 직전 후보 검증 — 보존
 

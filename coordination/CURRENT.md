@@ -1,22 +1,22 @@
 # 매일 오픽 — 현재 작업 (2026-11-15 KST)
 
-## RELEASE-004-ACCOUNT-RECOVERY-01 — 영속 HOLD·시작 health 후속 REVIEW
+## RELEASE-004-ACCOUNT-RECOVERY-01 — 고정 서버 패키지·Linux 검증 REVIEW
 
 | 항목 | 현재 |
 |---|---|
-| 지시/선택 | 사용자 “좋아 다음 진행하자”. 이 PC 암호화 보관 선택, 준비 후보와 한정 metadata 확인 후속 |
+| 지시/선택 | Linux 검증 설명 후 사용자 “좋아. 다음 진행하자”. 이 PC 암호화 보관 선택 유지 |
 | 상태 | **REVIEW / PARTIAL / BACKUP_READY=false / RESTORE_READY=false** |
-| 후보 | codex/account-recovery-01, **c63bee9c939fc23dddfec6bc6c09def443073023**. c45c64a 위 영속 HOLD·cold health·지연 runtime adapter·보호 metadata 분류 |
-| 결과 | [후속 보고](reports/RELEASE-004-ACCOUNT-RECOVERY-01-BOOTSTRAP-RESULT.md) · [증거](reports/RELEASE-004-ACCOUNT-RECOVERY-01-BOOTSTRAP-EVIDENCE.json) |
-| 검증 | **4 suites / 77 PASS / 0 FAIL / Linux native2 SKIPPED**, TypeScript·구문·정본 workspace·diff 통과 |
-| 실제 관측 | 두 고정 Render배포에서 metadata 각1회. Account secrets 폴더를 보호 컨테이너로 분류(내부 미조회), 미분류3파일/2폴더 보존. regular-file unknown 합계4,890bytes |
-| 진전 | 실제 fsync journal 재시작→새bootId/HOLD, runtime import 전 health, 동일프로세스 request 전달, 미완료 작업 아래 DB cleanup 차단 |
-| 최우선 차단 | 정확한 legacy launcher/helper 같은 gate 결속·전체 패키징·native Linux검증과 실제 instance/운영자 진입점 미연결 |
-| 다음 최소 범위 | 고정 두 계보 loader/manifest + 공개 입력 Linux 합성 검증. 이후 전체 보존 목록·PC/별도키·정비/백업 실제 실행안 확정 |
-| 보존 | 실제 DB/키 본문·백업/복원·정비·배포·유료AI·실결제·Android/기기/Play·기존파일삭제0. 운영보호입력/증거/별도pilot파일 보존 |
-| 출시/보류 | PRODUCTION_NO_GO. L5 준비만 진전, L1/L2/L3/L4/L6 유지. 내부 테스트 예정 유지. TASK026/028·Track B HOLD. ChatGPT 검토 대기 |
+| 후보 | codex/account-recovery-01, **88c61eef0d943239e56425fd484430baf0145bdd** 일반 push·원격 일치 |
+| 결과 | [후속 보고](reports/RELEASE-004-ACCOUNT-RECOVERY-01-PACKAGE-LINUX-RESULT.md) · [증거](reports/RELEASE-004-ACCOUNT-RECOVERY-01-PACKAGE-LINUX-EVIDENCE.json) |
+| 검증 | Windows4 suites/65 PASS/0 FAIL, 실제 Linux7 native PASS. TypeScript·구문·정본 workspace 통과 |
+| 실제 실행 | [GitHub 수동1회/attempt1/7초](https://github.com/guinevere-dk/just-speak/actions/runs/43721827665), 공개4파일·운영입력0·추가 billable0 관측 |
+| 진전 | 고정 Account123/Gateway50모듈 소스 패키지·동일gate 결속, 시작/종료hook·Expect100/헤더경계 보존, 실제Linux파일권한/fsync/손상/timeout검증 |
+| 최우선 차단 | Node24 실제 runtime/native 의존성까지 포함한 두 후보 합성실행과 운영자/instance 제어 연결 미완료 |
+| 다음 최소 범위 | 새 서버 후보의 fake-provider/합성 SQLite smoke. 전체 보존 목록·PC ACL/별도키·정비/백업 실행안 확정 |
+| 보존 | 이번 운영 metadata/DB/키·백업/복원·정비·배포·AI·결제·Android/기기/Play·기존파일삭제0. 앱/runner/서버 frozen ref 불변 |
+| 출시/보류 | PRODUCTION_NO_GO. L5만 진전, L1/L2/L3/L4/L6 유지. 내부 테스트 예정·TASK026/028·Track B HOLD. ChatGPT 검토 대기 |
 
-[직전57시험/metadata 보고](reports/RELEASE-004-ACCOUNT-RECOVERY-01-LEGACY-GATE-RESULT.md) c45c64a와 [이전 PC 준비56시험](reports/RELEASE-004-ACCOUNT-RECOVERY-01-PC-PREP-RESULT.md) fe2f03f의 원본을 보존한다. 이번 원격Node/scan 각2회를 이전3호출/2scan에 중복 집계하지 않는다.
+[직전 bootstrap77시험](reports/RELEASE-004-ACCOUNT-RECOVERY-01-BOOTSTRAP-RESULT.md) c63bee9의 원본과 Linux2 SKIP 기록을 보존한다. 이번 native7은 별도실행이며 전체 서버패키지 Linux 통과로 확대하지 않는다.
 
 ## 직전 결과 — 보존
 

@@ -1,0 +1,394 @@
+{
+  "kind": "account-recovery-package-linux-evidence-v1",
+  "status": "REVIEW",
+  "result": "PARTIAL",
+  "candidateBranch": "codex/account-recovery-01",
+  "candidateSha": "88c61eef0d943239e56425fd484430baf0145bdd",
+  "candidateRemoteShaVerified": "88c61eef0d943239e56425fd484430baf0145bdd",
+  "coordinationBase": "cadd374c495d4db8113c2fd3ad200394fa122eba",
+  "commits": [
+    "e9926bea235b79eb3f34491c534cf27896c9b182",
+    "9f21735d3c85c369b3e0050a4f52df0a617bcc2f",
+    "88c61eef0d943239e56425fd484430baf0145bdd"
+  ],
+  "validation": {
+    "suites": 4,
+    "passed": 65,
+    "failed": 0,
+    "skipped": 0,
+    "typeScriptExit": 0,
+    "syntaxExit": 0,
+    "canonicalWorkspaceExit": 0,
+    "candidateWorkspaceExit": 1,
+    "candidateWorkspaceReason": "canonical path guard",
+    "workspaceVersion": "1.1.9",
+    "workspaceVersionCode": 88,
+    "release82Ancestor": true,
+    "rawTestSha256": "a90cbca0c2f312370a70a7f2e89afeef9ed20cee75489332edbfc0232a5721f6",
+    "nativeReceipt": {
+      "kind": "linux-hold-public-probe-result-v1",
+      "sourceSha": "c63bee9c939fc23dddfec6bc6c09def443073023",
+      "manifestSha256": "50f6598ac21f42fa947923d8b6ce6a2e0c4ba2c04daae30b9606c15d978adc92",
+      "status": "NATIVE_SYNTHETIC_PASS",
+      "actualPlatform": "linux",
+      "actualArch": "x64",
+      "nodeVersion": "22.23.4",
+      "actualUid": 1001,
+      "checks": [
+        {
+          "name": "private_modes_fsync_restart_hold",
+          "status": "PASS"
+        },
+        {
+          "name": "weak_directory_and_file_modes_rejected",
+          "status": "PASS"
+        },
+        {
+          "name": "kernel_nofollow_and_symlink_boundary",
+          "status": "PASS"
+        },
+        {
+          "name": "hardlink_boundary_rejected",
+          "status": "PASS"
+        },
+        {
+          "name": "partial_and_corrupt_files_preserved",
+          "status": "PASS"
+        },
+        {
+          "name": "exclusive_owner_and_no_automatic_resume",
+          "status": "PASS"
+        },
+        {
+          "name": "gate_timeout_cannot_issue_receipt_or_clear_actual_work",
+          "status": "PASS"
+        }
+      ],
+      "syncCalls": {
+        "regularFile": 17,
+        "directory": 22
+      },
+      "productionApproval": false,
+      "backupExecuted": false,
+      "realDbOrKeysAccessed": false,
+      "networkCallsByHarness": 0,
+      "fixtureDeletion": false,
+      "durationMs": 46
+    },
+    "oldJestLinuxTwoTestsExecuted": false
+  },
+  "packages": [
+    {
+      "role": "account",
+      "artifactId": "ddf3ed8ce417de12a4f5ec50a6fa506ff1fb842d15d19b663f69a16d331372f4",
+      "recoveryRevision": "88c61eef0d943239e56425fd484430baf0145bdd",
+      "productSourceSha": "6065f6f70f7ed2fc2fa522e65d90dfdcb5315044",
+      "sourceModules": 123,
+      "relativeEdges": 240,
+      "runtimeLockEntries": 192,
+      "dependencyEdges": 302,
+      "optionalMissing": [
+        {
+          "from": "node_modules/@firebase/database-compat",
+          "name": "@firebase/app",
+          "range": "0.x",
+          "kind": "peerDependencies"
+        },
+        {
+          "from": "node_modules/@firebase/database-compat",
+          "name": "@firebase/app-compat",
+          "range": "0.x",
+          "kind": "peerDependencies"
+        },
+        {
+          "from": "node_modules/node-fetch",
+          "name": "encoding",
+          "range": "^0.1.0",
+          "kind": "peerDependencies"
+        }
+      ],
+      "externalImports": [
+        "async_hooks",
+        "better-sqlite3",
+        "crypto",
+        "firebase-admin/app",
+        "firebase-admin/auth",
+        "fs",
+        "google-auth-library",
+        "http",
+        "path"
+      ],
+      "payloadFiles": 127,
+      "payloadBytes": 1307332,
+      "archiveBytes": 1467249,
+      "archiveSha256": "60c4889ac244fcd7eef31d99fead926e45ea3ca9b813fbe7ce308c1637d9d4d6",
+      "verification": {
+        "status": "SOURCE_PACKAGE_VERIFIED_NOT_DEPLOYED",
+        "files": 127,
+        "productionApproval": false,
+        "nativeDependenciesVerified": false
+      },
+      "helperSources": [
+        {
+          "path": "scripts/recovery/legacyMaintenanceGate.ts",
+          "revision": "88c61eef0d943239e56425fd484430baf0145bdd",
+          "sha256": "c9e25a943a89a845e935b40c0f5ce9002c88259c53e71f9d0b017e2c3ea305ca",
+          "workingSourceOverride": false
+        },
+        {
+          "path": "scripts/recovery/legacyMaintenanceBootstrap.ts",
+          "revision": "88c61eef0d943239e56425fd484430baf0145bdd",
+          "sha256": "ba54ebc54af27ed98d8fe42f1c32739bdc0d2fdae777784d5c06225f4b03a538",
+          "workingSourceOverride": false
+        },
+        {
+          "path": "scripts/recovery/legacyHoldStore.ts",
+          "revision": "88c61eef0d943239e56425fd484430baf0145bdd",
+          "sha256": "c8721d0a6fb74efc7433fec1394a7a05eb1b0f87199851319912c0d0dae3a29f",
+          "workingSourceOverride": false
+        }
+      ]
+    },
+    {
+      "role": "gateway",
+      "artifactId": "7003bd4daea8b80efcd188dade1da0e29988e5e60ab9d80b457d58cbf2c81b8c",
+      "recoveryRevision": "88c61eef0d943239e56425fd484430baf0145bdd",
+      "productSourceSha": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+      "sourceModules": 50,
+      "relativeEdges": 80,
+      "runtimeLockEntries": 2,
+      "dependencyEdges": 1,
+      "optionalMissing": [],
+      "externalImports": [
+        "async_hooks",
+        "better-sqlite3",
+        "crypto",
+        "fs",
+        "http",
+        "path"
+      ],
+      "payloadFiles": 54,
+      "payloadBytes": 379248,
+      "archiveBytes": 415775,
+      "archiveSha256": "f12e17947ef470985b555b1ea88fc192c6529177c1005706d715cce37ea54648",
+      "verification": {
+        "status": "SOURCE_PACKAGE_VERIFIED_NOT_DEPLOYED",
+        "files": 54,
+        "productionApproval": false,
+        "nativeDependenciesVerified": false
+      },
+      "helperSources": [
+        {
+          "path": "scripts/recovery/legacyMaintenanceGate.ts",
+          "revision": "88c61eef0d943239e56425fd484430baf0145bdd",
+          "sha256": "c9e25a943a89a845e935b40c0f5ce9002c88259c53e71f9d0b017e2c3ea305ca",
+          "workingSourceOverride": false
+        },
+        {
+          "path": "scripts/recovery/legacyMaintenanceBootstrap.ts",
+          "revision": "88c61eef0d943239e56425fd484430baf0145bdd",
+          "sha256": "ba54ebc54af27ed98d8fe42f1c32739bdc0d2fdae777784d5c06225f4b03a538",
+          "workingSourceOverride": false
+        },
+        {
+          "path": "scripts/recovery/legacyHoldStore.ts",
+          "revision": "88c61eef0d943239e56425fd484430baf0145bdd",
+          "sha256": "c8721d0a6fb74efc7433fec1394a7a05eb1b0f87199851319912c0d0dae3a29f",
+          "workingSourceOverride": false
+        }
+      ]
+    }
+  ],
+  "workflow": {
+    "path": ".github/workflows/account-recovery-linux-hold.yml",
+    "defaultBranch": "p1-ai-quality-spike",
+    "priorSha": "57a64b05c636222a940d8fb73232d7f834c55174",
+    "registeredSha": "a397bd81f61849743ff72e07938115d2373e4249",
+    "sha256": "8bdfe663420f5d213f5c4a36fc396e5e0dd89d32eec21bb8df894c99ea2cfada",
+    "bytes": 18640,
+    "runCharacters": 17283,
+    "onlyChangedPath": true,
+    "runId": 43721827665,
+    "jobId": 132835298627,
+    "url": "https://github.com/guinevere-dk/just-speak/actions/runs/43721827665",
+    "conclusion": "success",
+    "runNumber": 1,
+    "attempt": 1,
+    "dispatches": 1,
+    "probes": 1,
+    "jobStartedAt": "2026-11-15T13:59:00Z",
+    "jobCompletedAt": "2026-11-15T13:59:03Z",
+    "uiTotalSeconds": 7,
+    "timeoutMinutes": 5,
+    "rawJobLogBytes": 21873,
+    "rawJobLogSha256": "2e390a61a320d111b0ac5e89a446add1fd6a2eddf8c9bf641591084d06862609",
+    "runnerImage": "20261111.370.1",
+    "sourceCheckout": false,
+    "userSecretsPassed": false,
+    "explicitGithubTokenPassed": false,
+    "externalActions": false,
+    "dependencyInstalls": 0,
+    "artifactUploads": 0,
+    "isolatedProbeNetworkNamespace": true,
+    "cleanProbeEnvironment": true,
+    "privilegeRegainBlocked": true,
+    "fullVmFilesystemIsolationClaimed": false,
+    "vmNetworkBytes": "UNKNOWN",
+    "vmAllocatedDiskBytes": "UNKNOWN"
+  },
+  "costs": {
+    "includedMonthlyUsd": 12,
+    "beforeConsumedUsd": 0.49,
+    "beforeRemainingUsd": 11.51,
+    "paidActionsBudgetUsd": 0,
+    "paidActionsState": "Usage blocked",
+    "beforeBillableUsd": 0,
+    "afterBillableUsd": 0,
+    "afterDisplayedConsumedUsd": 0.49,
+    "aggregationDelayPossible": true,
+    "estimatedRoundedComputeUsd": 0.006,
+    "budgetSettingsChanged": false,
+    "storageDisplayedGb": 0,
+    "storageIncludedGb": 0.5
+  },
+  "storage": {
+    "scope": "Explicit current task evidence and public-package test directories only",
+    "items": [
+      {
+        "path": "artifacts/linux-hold-contract-2TlEfD",
+        "files": 2,
+        "logicalBytes": 23831,
+        "skippedLinks": 0
+      },
+      {
+        "path": "artifacts/linux-hold-contract-5tkxuH",
+        "files": 55,
+        "logicalBytes": 561573,
+        "skippedLinks": 0
+      },
+      {
+        "path": "artifacts/linux-hold-contract-xeOIac",
+        "files": 55,
+        "logicalBytes": 561573,
+        "skippedLinks": 0
+      },
+      {
+        "path": "artifacts/linux-hold-contract-yIT0PS",
+        "files": 55,
+        "logicalBytes": 561573,
+        "skippedLinks": 0
+      },
+      {
+        "path": "artifacts/linux-hold-contract-YOT9yv",
+        "files": 55,
+        "logicalBytes": 561573,
+        "skippedLinks": 0
+      },
+      {
+        "path": "artifacts/linux-hold-native-package-c63bee9",
+        "files": 4,
+        "logicalBytes": 41377,
+        "skippedLinks": 0
+      },
+      {
+        "path": "artifacts/linux-workflow-payload-Ju0NLY",
+        "files": 4,
+        "logicalBytes": 41377,
+        "skippedLinks": 0
+      },
+      {
+        "path": "artifacts/linux-workflow-payload-PAf8RW",
+        "files": 4,
+        "logicalBytes": 41377,
+        "skippedLinks": 0
+      },
+      {
+        "path": "artifacts/linux-workflow-payload-YTqplv",
+        "files": 4,
+        "logicalBytes": 41377,
+        "skippedLinks": 0
+      },
+      {
+        "path": "artifacts/recovery-package-linux-20261115",
+        "files": 12,
+        "logicalBytes": 2066134,
+        "skippedLinks": 0
+      }
+    ],
+    "totalLogicalBytes": 4501765,
+    "deletions": 0
+  },
+  "committedFiles": [
+    {
+      "path": "docs/ACCOUNT_RECOVERY_BOOTSTRAP_PLAN.md",
+      "bytes": 10452,
+      "sha256": "6c3b6a0de216f1b957bc77ed33356bc37b2b457f4977cef0845d2dbf27386933"
+    },
+    {
+      "path": "scripts/recovery/buildLinuxHoldWorkflow.cjs",
+      "bytes": 5668,
+      "sha256": "307043e080a52a704bc00fb020ccb5fb61041187b827399dbfcaa47811d10f33"
+    },
+    {
+      "path": "scripts/recovery/legacyMaintenanceBootstrap.ts",
+      "bytes": 13748,
+      "sha256": "ba54ebc54af27ed98d8fe42f1c32739bdc0d2fdae777784d5c06225f4b03a538"
+    },
+    {
+      "path": "scripts/recovery/legacyMaintenancePackage.cjs",
+      "bytes": 14660,
+      "sha256": "8524d655e445bfa9afe6d6cccfe8b3da0e96b46237b406cb45231ec657fe6c58"
+    },
+    {
+      "path": "scripts/recovery/runLinuxHoldProbe.cjs",
+      "bytes": 14364,
+      "sha256": "91b4b0c400388df14ec4324b33391416127e432a32f650e2a4f2f017d762809d"
+    },
+    {
+      "path": "tests/accounts/legacyMaintenancePackage.test.ts",
+      "bytes": 14863,
+      "sha256": "df485556c422673932d24073f524153994f9b540558a59ef01c20e65c967742d"
+    },
+    {
+      "path": "tests/accounts/linuxHoldProbe.test.ts",
+      "bytes": 6264,
+      "sha256": "451777527f6abe622da24c9f96d7cf2382fb39502adb1b64931444323b3bb14d"
+    },
+    {
+      "path": "tests/accounts/linuxHoldWorkflow.test.ts",
+      "bytes": 4499,
+      "sha256": "7c84660949456b4a7ab571b8e12954db10c6e111bfa04ae443666e9165249035"
+    }
+  ],
+  "protectedRefs": {
+    "app": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "runner": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+    "server": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf"
+  },
+  "productionCounts": {
+    "renderCalls": 0,
+    "metadataScans": 0,
+    "dbContents": 0,
+    "keyContents": 0,
+    "deployments": 0,
+    "maintenanceChanges": 0,
+    "backup": 0,
+    "restore": 0,
+    "aiCalls": 0,
+    "payments": 0,
+    "androidBuilds": 0,
+    "playChanges": 0,
+    "deviceChanges": 0,
+    "oldFileDeletions": 0
+  },
+  "remaining": [
+    "Node24 full runtime/native dependency and fake-provider package smoke validation",
+    "Real instance/operator entry wiring",
+    "Complete retained file inventory",
+    "PC destination ACL and separate decryption-key custody",
+    "Concrete maintenance/backup/restore execution authorization"
+  ],
+  "backupReady": false,
+  "restoreReady": false,
+  "productionNoGo": true
+}
