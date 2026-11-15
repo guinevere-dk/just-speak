@@ -6,6 +6,7 @@ source is hash-pinned and unchanged; the two identity inputs are process-local.
 import argparse,hashlib,importlib.util,json,xml.etree.ElementTree as ET
 from pathlib import Path
 from scripts.overnight_v89.prepare import APP,ROOT,read,require
+from scripts.overnight_v89.audit import load_completed_attempt
 
 VERIFIER='4f59cce61451f8f77cdf87aa43b6d0116ed1f16383afb8d9523e5b007a30bae8'
 
@@ -33,8 +34,8 @@ def manifest_checks(raw):
 
 def verify(args):
     canonical=Path(args.evidence_repo).resolve(strict=True)
-    contract=json.loads(read(ROOT/'control/launch-contract.json',args.contract_sha256))
-    require(contract['appSha']==APP and contract['versionCode']==89 and contract['versionName']=='1.1.10','VERIFY_CONTRACT')
+    attempt=getattr(args,'attempt','v89-r1')
+    load_completed_attempt(ROOT,args.contract_sha256,args.receipt_sha256,attempt)
     path=canonical/'scripts/launch_recovery03/verify_local87_aab.py';raw=verified_source(read(path))
     spec=importlib.util.spec_from_file_location('v89_readonly_previous_verifier',path)
     module=importlib.util.module_from_spec(spec)
@@ -49,11 +50,16 @@ def verify(args):
     args.aab=str(ROOT/'source/android/app/build/outputs/bundle/internalPlayRelease/app-internalPlayRelease.aab')
     args.prior_aab=str(canonical/'artifacts/notes-header-release-20261026/Maeil_OPIc_v87_notes_header.aab')
     args.policy=str(ROOT/'source/android/play-upload-signing-policy.json')
-    return module.verify(args)
+    result=module.verify(args)
+    load_completed_attempt(ROOT,args.contract_sha256,args.receipt_sha256,attempt)
+    print(json.dumps({'status':'V89_VERIFICATION_BINDING_CONFIRMED','attemptId':attempt,'contractSha256':args.contract_sha256,
+        'receiptSha256':args.receipt_sha256,'artifactVerificationExit':result,'privateInputsRead':0}))
+    return result
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--evidence-repo',required=True)
     parser.add_argument('--contract-sha256',required=True);parser.add_argument('--output-dir',required=True)
+    parser.add_argument('--receipt-sha256',required=True);parser.add_argument('--attempt',choices=('v89-r1','v89-r2'),default='v89-r1')
     parser.add_argument('--jdk',default='C:/Program Files/Eclipse Adoptium/jdk-21.0.11.10-hotspot')
     parser.add_argument('--cache-root',default='C:/opbuild/myopic-e091cb37/gradle-home/caches/modules-2/files-2.1')
     raise SystemExit(verify(parser.parse_args()))
