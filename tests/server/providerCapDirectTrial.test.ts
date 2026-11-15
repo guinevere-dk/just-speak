@@ -128,6 +128,10 @@ test.each([
  ['The minimum monthly project spend limit is 100 cents.','minimum_limit',100],
  ['threshold_amount must be at least 25 cents.','minimum_limit',25],
  ['The project spend limit amount must be at least $5.00.','minimum_limit',500],
+ ['Hard spend limit must be greater than or equal to every spend alert.','spend_alert_floor',null],
+ ['Hard spend limit must be greater than or equal to every spend alert','unknown',null],
+ ['Hard spend limit must be greater than or equal to every spend alert. 2000','unknown',null],
+ ['Hard spend limit must be greater than or equal to every spend alert.\n','unknown',null],
  ['The project spend limit cannot be below current usage.','below_current_usage',null],
  ["The project spend limit cannot exceed the organization's spend limit.",'above_organization_limit',null],
  ['The minimum spend limit is EUR 1.00.','unknown',null],
@@ -141,6 +145,10 @@ test.each([
 test('unknown error type/parameter and secret-bearing message stay redacted',async()=>{
  const f=fixture(),original=f.fetch.getMockImplementation()!;f.fetch.mockImplementation(async(url,init)=>url===capUrl&&init.method==='POST'?reply(url,{error:{type:'PRIVATE_TYPE',param:'PRIVATE_PARAM',message:'The minimum spend limit is USD 1.00. '+f.adminKey}},400):original(url,init));
  const r=await runProviderBlockTrial(f);expect(r.stageReceipts.find((s:any)=>s.stage==='lower')).toMatchObject({providerType:'other',providerParam:'other',messageClass:'unknown',minimumUsdCents:null});expect(JSON.stringify(r)).not.toMatch(/PRIVATE_|sk-admin|sk-proj/);
+});
+test('spend-alert floor with a secret suffix stays unknown and never infers an amount',async()=>{
+ const f=fixture(),original=f.fetch.getMockImplementation()!;f.fetch.mockImplementation(async(url,init)=>url===capUrl&&init.method==='POST'?reply(url,{error:{type:'invalid_request_error',param:'threshold_amount',message:'Hard spend limit must be greater than or equal to every spend alert. '+f.adminKey}},400):original(url,init));
+ const r=await runProviderBlockTrial(f);expect(r.stageReceipts.find((s:any)=>s.stage==='lower')).toMatchObject({messageClass:'unknown',minimumUsdCents:null});expect(JSON.stringify(r)).not.toContain(f.adminKey);expect(r).toMatchObject({result:'BLOCKED',restorationVerified:false,attempts:{blocked:0}});
 });
 test.each([
  [{object:'organization.spend_limit'}, {objectKind:'organization'}],

@@ -31,6 +31,7 @@ function errorDiagnostics(body,keys){
  // Other numbers, currencies, suffixes and arbitrary provider text stay private.
  const minimum=/^(?:(?:The )?minimum (?:monthly )?(?:project )?spend limit is|(?:The )?(?:monthly )?(?:project )?spend limit(?: amount)? must be (?:at least|greater than or equal to)|threshold_amount must be (?:at least|greater than or equal to)) (?:USD ([0-9]{1,6}(?:\.[0-9]{2})?)|\$([0-9]{1,6}(?:\.[0-9]{2})?)|([0-9]{1,8}) cents)\.?$/i.exec(message);
  if(minimum){result.messageClass='minimum_limit';result.minimumUsdCents=minimum[3]?Number(minimum[3]):Math.round(Number(minimum[1]??minimum[2])*100);}
+ else if(message==='Hard spend limit must be greater than or equal to every spend alert.')result.messageClass='spend_alert_floor';
  else if(/^(?:The )?(?:monthly )?(?:project )?spend limit(?: amount)? (?:cannot|must not) be (?:below|less than|lower than) (?:the )?current(?: monthly)? (?:tracked )?(?:spend|usage)\.?$/i.test(message))result.messageClass='below_current_usage';
  else if(/^(?:The )?(?:monthly )?project spend limit(?: amount)? (?:cannot|must not) (?:exceed|be (?:above|greater than|higher than)) (?:the )?organi[sz]ation(?:'s)?(?: monthly)? (?:spend )?limit\.?$/i.test(message))result.messageClass='above_organization_limit';
  return result;
