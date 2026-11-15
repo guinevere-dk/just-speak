@@ -76,7 +76,7 @@ function networkBoundary(){
  // Node also calls lookup for a numeric listen address. It is parsed locally;
  // every hostname and every non-loopback address remains forbidden.
  dns.lookup=function(host,...args){if(host!=='127.0.0.1')return deniedCall('dns');return originals.lookup.call(this,host,...args);};
- dns.resolve=()=>deniedCall('dns');global.fetch=()=>Promise.reject(Error('LEGACY_SMOKE_NETWORK_DENIED'));
+ dns.resolve=()=>deniedCall('dns');global.fetch=async()=>deniedCall('fetch');
  return{allowedPorts,deny:()=>deniedCall('fetch'),snapshot:()=>({attemptsDenied:denied,events:[...events],externalRequestsSent:0,
   enforcement:'APPLICATION_SOCKET_DNS_FETCH_GUARDS_NOT_OS_FIREWALL'}),restore(){net.Socket.prototype.connect=originals.connect;dns.lookup=originals.lookup;dns.resolve=originals.resolve;global.fetch=originals.fetch;}};
 }
@@ -272,7 +272,8 @@ async function runSmoke({accountPackage,accountArtifact,gatewayPackage,gatewayAr
   const dependencyRoot=audits[0].root;
   report.loadedRuntimeDependencyFiles=Object.keys(require.cache).filter(file=>beneath(dependencyRoot,file)).sort().map(file=>({path:path.relative(dependencyRoot,file).replace(/\\/g,'/'),sha256:sha(fs.readFileSync(file))}));
   report.dependencies=audits.map((audit,index)=>({role:packages[index].manifest.role,lockVersionAndResolutionMatch:true,entries:audit.entries}));
-  report.network=network.snapshot();report.status='SYNTHETIC_SMOKE_PASS';return report;
+  report.network=network.snapshot();check(report.network.attemptsDenied===1&&report.network.events[0]==='socket','UNEXPECTED_NETWORK_ATTEMPT');
+  report.status='SYNTHETIC_SMOKE_PASS';return report;
  }finally{restoreDependencies();network.restore();}
 }
 function parseArgs(args){const result={};for(let i=0;i<args.length;i+=2){check(/^--[a-z-]+$/.test(args[i])&&typeof args[i+1]==='string','CLI');check(!Object.hasOwn(result,args[i].slice(2)),'CLI_DUPLICATE');result[args[i].slice(2)]=args[i+1];}

@@ -3,7 +3,7 @@ import path from 'path';
 import crypto from 'crypto';
 import {spawnSync} from 'child_process';
 const {buildLegacyMaintenancePackage}=require('../../scripts/recovery/legacyMaintenancePackage.cjs');
-const {verifyPackage,auditDependencies,scopedFs,providerSeam,environmentFor,validatePublicEnvironment,parseArgs}=require('../../scripts/recovery/legacyRuntimeSmoke.cjs');
+const {verifyPackage,auditDependencies,scopedFs,networkBoundary,providerSeam,environmentFor,validatePublicEnvironment,parseArgs}=require('../../scripts/recovery/legacyRuntimeSmoke.cjs');
 const revision='88c61eef0d943239e56425fd484430baf0145bdd';
 const root=path.resolve('artifacts','legacy-runtime-smoke-'+Date.now()+'-'+process.pid);
 fs.mkdirSync(root,{mode:0o700});
@@ -66,6 +66,13 @@ test('unchanged Account billing-only public validator accepts synthetic Linux co
 test('CLI accepts only the exact offline contract',()=>{
  expect(()=>parseArgs(['--report','a','--report','b'])).toThrow('CLI_DUPLICATE');
  expect(()=>parseArgs(['--deploy','yes'])).toThrow('CLI_SET');
+});
+
+test('global fetch attempts are counted even when callers catch the rejected promise',async()=>{
+ const boundary=networkBoundary();
+ try{await expect(global.fetch('https://synthetic.invalid')).rejects.toThrow('NETWORK_DENIED');
+  expect(boundary.snapshot()).toMatchObject({attemptsDenied:1,events:['fetch'],externalRequestsSent:0});
+ }finally{boundary.restore();}
 });
 
 test('original refund sweep has an explicit fake token/page seam; all other requests and mutations remain denied',async()=>{
