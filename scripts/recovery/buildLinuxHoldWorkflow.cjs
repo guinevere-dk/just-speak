@@ -5,6 +5,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const zlib = require('node:zlib');
 const hash = b => crypto.createHash('sha256').update(b).digest('hex');
 const fail = code => { throw Error('LINUX_WORKFLOW_' + code); };
 
@@ -21,9 +22,13 @@ function buildLinuxHoldWorkflow({bundleDirectory, manifestName, candidateSha, ma
     if (!s.isFile() || s.isSymbolicLink() || s.nlink !== 1 || s.size > 160 * 1024) fail('FILE_BOUNDARY');
     const b = fs.readFileSync(p);
     if (/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\b(?:sk-proj-|sk-admin-|ghp_|github_pat_)[A-Za-z0-9_-]{16,}|C:[\\/]Users[\\/]/i.test(b.toString('utf8'))) fail('PRIVATE_INPUT');
-    return {name, sha256: hash(b), base64: b.toString('base64')};
+    if (!Buffer.from(b.toString('utf8'),'utf8').equals(b)) fail('UTF8_REQUIRED');
+    return {name, sha256: hash(b), text: b.toString('utf8')};
   });
   if (files.find(f => f.name === manifestName).sha256 !== manifestSha) fail('MANIFEST_HASH');
+  const payload = Buffer.from(JSON.stringify(files));
+  if (payload.length > 512 * 1024) fail('PAYLOAD_LIMIT');
+  const compressed = zlib.gzipSync(payload, {level: 9});
   const body = [
     'set -euo pipefail',
     'test "$GITHUB_EVENT_NAME" = workflow_dispatch',
@@ -40,9 +45,13 @@ function buildLinuxHoldWorkflow({bundleDirectory, manifestName, candidateSha, ma
     'work=$(mktemp -d "$RUNNER_TEMP/account-recovery-linux-XXXXXX")',
     'mkdir "$work/package" "$work/home"',
     'node - "$work/package" <<\'PUBLIC_INPUTS\'',
-    "const fs=require('node:fs'), crypto=require('node:crypto'), path=require('node:path');",
-    'const files=' + JSON.stringify(files) + ';',
-    "for(const f of files){const b=Buffer.from(f.base64,'base64');if(crypto.createHash('sha256').update(b).digest('hex')!==f.sha256)throw Error('PUBLIC_INPUT_HASH');fs.writeFileSync(path.join(process.argv[2],f.name),b,{flag:'wx',mode:0o600});}",
+    "const fs=require('node:fs'), crypto=require('node:crypto'), path=require('node:path'), zlib=require('node:zlib');",
+    "const compressed=Buffer.from('" + compressed.toString('base64') + "','base64');",
+    "if(crypto.createHash('sha256').update(compressed).digest('hex')!=='" + hash(compressed) + "')throw Error('COMPRESSED_HASH');",
+    "const payload=zlib.gunzipSync(compressed,{maxOutputLength:512*1024});",
+    "if(crypto.createHash('sha256').update(payload).digest('hex')!=='" + hash(payload) + "')throw Error('PAYLOAD_HASH');",
+    "const files=JSON.parse(payload.toString('utf8'));",
+    "for(const f of files){const b=Buffer.from(f.text,'utf8');if(crypto.createHash('sha256').update(b).digest('hex')!==f.sha256)throw Error('PUBLIC_INPUT_HASH');fs.writeFileSync(path.join(process.argv[2],f.name),b,{flag:'wx',mode:0o600});}",
     'PUBLIC_INPUTS',
     'uid=$(id -u)',
     'gid=$(id -g)',
@@ -51,7 +60,7 @@ function buildLinuxHoldWorkflow({bundleDirectory, manifestName, candidateSha, ma
     'out="/tmp/just-speak-hold-probe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"',
     'test ! -e "$out"',
     '# New network namespace only; host firewall/routes and production services are untouched.',
-    'timeout --signal=TERM --kill-after=5s 90s sudo -n unshare --net -- setpriv --reuid="$uid" --regid="$gid" --clear-groups env -i PATH=/usr/bin:/bin HOME="$work/home" LANG=C.UTF-8 /bin/bash -c \'',
+    'timeout --signal=TERM --kill-after=5s 90s sudo -n unshare --net -- setpriv --reuid="$uid" --regid="$gid" --clear-groups --no-new-privs --bounding-set=-all --inh-caps=-all --ambient-caps=-all env -i PATH=/usr/bin:/bin HOME="$work/home" LANG=C.UTF-8 /bin/bash -c \'',
     '  set -euo pipefail',
     '  test "$(id -u)" -ne 0',
     '  test "$(ip -o link show | wc -l)" -eq 1',
@@ -64,6 +73,7 @@ function buildLinuxHoldWorkflow({bundleDirectory, manifestName, candidateSha, ma
     '  exec "$2" --max-old-space-size=128 runLinuxHoldProbe.cjs run "$3" "$4"',
     '\' recovery-probe "$work/package" "$nodebin" "$out" ' + manifestSha,
   ];
+  if (body.join('\n').length > 21000) fail('GITHUB_RUN_LENGTH');
   return [
     'name: Account recovery Linux HOLD probe',
     'run-name: Account recovery native Linux synthetic validation',
