@@ -43,6 +43,13 @@ function inspectManagedBudgetDeployment(env, options = {}) {
       && gmail[k].length >= 8 && gmail[k].length <= 4096 && !/[\s\x00-\x1f]/.test(gmail[k])));
   const budget = parse(env.VERORY_MANAGED_AI_BUDGET_JSON, 8192);
   add('BUDGET_CONFIG_FIELDS', !!budget && Object.keys(budget).filter(key => key !== 'capLinkedAlertId').sort().join(',') === 'cutoverAtMs,ffmpeg,policy,tariff,trialMonthlyBudgetKrw');
+  add('MONTHLY_GLOBAL_CAP_BINDING', !!budget?.policy
+    && Number.isSafeInteger(budget.policy.totalMonthlyBudgetKrw) && budget.policy.totalMonthlyBudgetKrw > 0
+    && budget.policy.totalMonthlyBudgetKrw <= 1000000000
+    && Number.isSafeInteger(budget.policy.freeMonthlyBudgetKrw) && budget.policy.freeMonthlyBudgetKrw >= 0
+    && budget.policy.freeMonthlyBudgetKrw <= budget.policy.totalMonthlyBudgetKrw);
+  add('BOUNDED_TRIAL_POOL', !!budget?.policy && Number.isSafeInteger(budget.trialMonthlyBudgetKrw)
+    && budget.trialMonthlyBudgetKrw >= 0 && budget.trialMonthlyBudgetKrw <= budget.policy.totalMonthlyBudgetKrw);
   add('CAP_LINKED_ALERT_OPTION', !!budget && (budget.capLinkedAlertId === undefined
     || typeof budget.capLinkedAlertId === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(budget.capLinkedAlertId)));
   add('CURRENT_TARIFF_WINDOW', !!budget?.tariff && Number.isSafeInteger(budget.tariff.validFromMs)

@@ -2,14 +2,15 @@ import {createServer,Server} from 'http';
 import {createAccountRouteHandler} from '../../src/server/accounts/accountRoutes';
 import {AdminMonitor,AdminBudgetCommandError,adminIdentityHash,operationsConfiguration} from '../../src/server/admin/adminMonitor';
 import {OpenAiCosts} from '../../src/server/admin/openAiCosts';
-import {ADMIN_MONITOR_STATUS,ADMIN_MONITOR_STATUS_V2,ADMIN_BUDGET_POLICY,ADMIN_AI_CONTROL,captureAdminMonitorV2,captureAdminBudgetChange} from '../../src/config/adminMonitor';
+import {ADMIN_MONITOR_STATUS,ADMIN_MONITOR_STATUS_V2,ADMIN_BUDGET_POLICY,ADMIN_AI_CONTROL,ADMIN_BUDGET_TRIAL,captureAdminMonitorV2,captureAdminBudgetChange} from '../../src/config/adminMonitor';
 import {adminBudgetFixture,adminMonitorV2Fixture} from '../helpers/adminBudget';
 import {listenLocalHttp} from '../helpers/localHttp';
 let server:Server,base:string,authority:any,controller:any,monitor:AdminMonitor;
 const headers={Authorization:'Bearer synthetic-install','X-Verory-Account-Session':'synthetic-session','X-Verory-Firebase-Token':'synthetic-firebase','Content-Type':'application/json'};
 beforeEach(async()=>{
- authority={principal:{account:{identity:{provider:'firebase',issuer:'https://securetoken.google.com/verory',subject:'owner-fixture'}}},authenticatedAtMs:Date.now(),assertCurrent:jest.fn(),revalidate:jest.fn(async()=>true),dispose:jest.fn()};
+ authority={principal:{account:{identity:{provider:'firebase',issuer:'https://securetoken.google.com/verory',subject:'owner-fixture',accountId:'acct_synthetic_owner'}}},authenticatedAtMs:Date.now(),assertCurrent:jest.fn(),revalidate:jest.fn(async()=>true),dispose:jest.fn()};
  controller={snapshot:jest.fn(async()=>adminBudgetFixture()),updatePolicy:jest.fn(async(_c,a)=>{a.assertCurrent();return adminBudgetFixture();}),control:jest.fn(async(_c,a)=>{a.assertCurrent();return adminBudgetFixture();})};
+ controller.trial=jest.fn(async(_c,a)=>{a.assertCurrent();return adminBudgetFixture();});
  const hash=adminIdentityHash(authority.principal)!;
  monitor=new AdminMonitor([hash],{read:()=>({collectionStartedAtMs:Date.now()-1000,operationsUpdatedAtMs:null,operationsDegraded:false,days:[]})} as any,new OpenAiCosts(null),Date.now,controller,hash);
  const handler=createAccountRouteHandler({authenticate:jest.fn(async()=>authority)} as any,undefined,undefined,undefined,monitor);
@@ -30,10 +31,28 @@ test('mutations need recent server-verified authentication and exact payload, ne
  const response=await request(ADMIN_AI_CONTROL,'POST',change);expect(response.status).toBe(200);expect(controller.control).toHaveBeenCalledTimes(1);expect(controller.control.mock.calls[0][0]).toEqual(change);expect(controller.control.mock.calls[0][1].identitySha256).toBe(adminIdentityHash(authority.principal));expect(authority.revalidate).toHaveBeenCalledTimes(2);
 });
 test('revocation before mutation blocks publication; conflict is safe and preserves revision semantics',async()=>{
- const change={expectedRevision:3,changeId:'synthetic-change-00002',freeMonthlyBudgetKrw:200000,safetyBufferBps:2500};
+ const change={expectedRevision:3,changeId:'synthetic-change-00002',freeMonthlyBudgetKrw:200000,totalMonthlyBudgetKrw:400000,safetyBufferBps:2500};
  authority.revalidate.mockResolvedValue(false);expect((await request(ADMIN_BUDGET_POLICY,'PATCH',change)).status).toBe(401);expect(controller.updatePolicy).not.toHaveBeenCalled();
  authority.revalidate.mockResolvedValue(true);controller.updatePolicy.mockRejectedValue(new AdminBudgetCommandError('OPERATIONS_CONFLICT'));
  const response=await request(ADMIN_BUDGET_POLICY,'PATCH',change);expect(response.status).toBe(409);expect(await response.json()).toEqual({error_code:'OPERATIONS_CONFLICT'});
+});
+
+test('trial account identity is derived from the authenticated server principal, not a request claim',async()=>{
+ const change={expectedRevision:3,changeId:'synthetic-trial-start-01',action:'start',budgetKrw:100,durationMinutes:5};
+ for(const claims of [{accountId:'another-account'},{email:'support.dksoft@gmail.com'},{identitySha256:'a'.repeat(64)}])
+  expect((await request(ADMIN_BUDGET_TRIAL,'POST',{...change,...claims})).status).toBe(400);
+ expect(controller.trial).not.toHaveBeenCalled();
+ const response=await request(ADMIN_BUDGET_TRIAL,'POST',change);expect(response.status).toBe(200);
+ expect(controller.trial.mock.calls[0][0]).toEqual(change);
+ expect(controller.trial.mock.calls[0][1]).toMatchObject({accountId:'acct_synthetic_owner',identitySha256:adminIdentityHash(authority.principal)});
+});
+
+test('trial mutation rejects stale authorization, non-owner, wrong method and missing account identity',async()=>{
+ const change={expectedRevision:3,changeId:'synthetic-trial-stop-01',action:'stop'};
+ authority.authenticatedAtMs=Date.now()-300001;expect((await request(ADMIN_BUDGET_TRIAL,'POST',change)).status).toBe(403);
+ authority.authenticatedAtMs=Date.now();authority.principal.account.identity.subject='another-user';expect((await request(ADMIN_BUDGET_TRIAL,'POST',change)).status).toBe(403);
+ authority.principal.account.identity.subject='owner-fixture';expect((await request(ADMIN_BUDGET_TRIAL,'PATCH',change)).status).toBe(400);
+ delete authority.principal.account.identity.accountId;expect((await request(ADMIN_BUDGET_TRIAL,'POST',change)).status).toBe(503);expect(controller.trial).not.toHaveBeenCalled();
 });
 test('single-owner mode rejects extra administrator identities; legacy configuration remains valid',()=>{
  const hash=adminIdentityHash(authority.principal)!,env={VERORY_OPERATIONS_ENABLED:'1',VERORY_OPERATIONS_ADMIN_IDENTITIES_SHA256_JSON:JSON.stringify([hash]),VERORY_OPERATIONS_OWNER_IDENTITY_SHA256:hash};

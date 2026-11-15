@@ -11,7 +11,7 @@ import {SubscriptionClient,BillingStoreClient,SubscriptionClientState,Subscripti
 import {GatewayError} from '../ai/contracts/gatewayError';
 import {CreditPackClient,CreditPackClientState,CreditPackStoreClient} from '../commerce/billing/creditPackClient';
 import {CreditPackOffer,approvedCreditOffer,sameCreditOffer,CREDIT_PACK_TERMS_VERSION} from '../commerce/billing/creditPacks';
-import type {AdminBudgetPolicyChange,AdminAiControlChange} from '../config/adminMonitor';
+import type {AdminBudgetPolicyChange,AdminAiControlChange,AdminBudgetTrialChange} from '../config/adminMonitor';
 export interface CreditPurchaseReview {readonly kind:'credit_pack_purchase_review';}
 
 class PurchasePreflightError extends Error {}
@@ -153,6 +153,7 @@ export class AccountExperience {
   operationsStatusV2(){return this.#administrativeRead(()=>this.connection.client.operationsStatusV2());}
   operationsUpdatePolicy(change:Omit<AdminBudgetPolicyChange,'changeId'>){return this.#administrativeRead(()=>this.connection.client.operationsUpdatePolicy(change));}
   operationsControl(change:Omit<AdminAiControlChange,'changeId'>){return this.#administrativeRead(()=>this.connection.client.operationsControl(change));}
+  operationsTrial(change:Omit<AdminBudgetTrialChange,'changeId'>){return this.#administrativeRead(()=>this.connection.client.operationsTrial(change));}
   accept(version:number,age?:AccountAgeDeclaration){this.cancelPurchaseReview();return this.#run('accept',async()=>{await this.connection.accept(version,age);await this.#tryLoadBilling();});}
   updateAge(age:AccountAgeDeclaration){this.cancelPurchaseReview();return this.#run('age-update',async()=>{await this.connection.updateAge(age);await this.#tryLoadBilling();});}
   restore(){this.cancelPurchaseReview();return this.#run('restore',async()=>{

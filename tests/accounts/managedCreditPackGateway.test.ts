@@ -25,6 +25,7 @@ import type {IssuedServerAccountSession} from '../../src/server/accounts/contrac
 import {betaGenerationInput} from '../helpers/closedBeta';
 import {listenLocalHttp} from '../helpers/localHttp';
 import {GatewayError} from '../../src/ai/contracts/gatewayError';
+import {syntheticProviderCosts} from '../helpers/providerCosts';
 
 // Real managed authority, account settlement and temporary SQLite; only identity,
 // token-count transport and generation provider responses are synthetic. No cloud
@@ -35,9 +36,9 @@ let credits:SqliteCreditPackLedger,results:SqliteAccountAiResults,participation:
 let budget:ManagedAiBudget,issued:IssuedServerAccountSession,cost:AccountCostGate<ManagedAiBudget>;
 let upstream:jest.Mock,transport:jest.Mock,changes:number;
 const identity='synthetic-managed-account';
-const sync=()=>{const plan=budget.plan();budget.applyProjectReceipt(plan,plan.thresholdMicros,()=>{});};
+const sync=()=>{const plan=budget.plan();budget.beginProviderSync(plan);budget.applyProjectReceipt(plan,plan.thresholdMicros,()=>{});};
 const resume=()=>{sync();budget.setRunning(('resume-'+ ++changes).padEnd(20,'x'),budget.snapshot().policy.revision,true,()=>{});};
-const policy=(freeKrw:number)=>{budget.setPolicy(('policy-'+ ++changes).padEnd(20,'x'),budget.snapshot().policy.revision,freeKrw,2500,()=>{});resume();};
+const policy=(freeKrw:number)=>{budget.setPolicy(('policy-'+ ++changes).padEnd(20,'x'),budget.snapshot().policy.revision,freeKrw,2500,()=>{},400000);resume();};
 const generate=(job:string,h=headers)=>fetch(base+'/api/v1/generate-answer',{method:'POST',headers:h,body:JSON.stringify({...betaGenerationInput(),submissionId:job})});
 
 beforeEach(async()=>{
@@ -61,9 +62,9 @@ beforeEach(async()=>{
  credits.enroll(issued.principal);
  budget=new ManagedAiBudget(join(root,'budget.sqlite'),root,
   {validFromMs:now-1000,validUntilMs:now+86400000,fxKrwPerUsdMicros:1000000000,inputMicrosPerMillion:1000000,outputMicrosPerMillion:1000000,asrMicrosPerMinute:60000},
-  {freeMonthlyBudgetKrw:200000,safetyBufferBps:2500,dailyLimitMicros:100000000,maxConcurrent:2},
+  {freeMonthlyBudgetKrw:200000,totalMonthlyBudgetKrw:400000,safetyBufferBps:2500,dailyLimitMicros:100000000,maxConcurrent:2},
   ()=>credits.fundingSnapshot(),()=>({monthlyEstimateMicros:10000,observedAtMs:now,expiresAtMs:now+60000}),()=>now,
-  (account,job)=>credits.reservationForCost(account,job));
+  (account,job)=>credits.reservationForCost(account,job),undefined,undefined,()=>syntheticProviderCosts(now));
  transport=jest.fn(async(url,init)=>{
   expect(url).toBe(INPUT_TOKEN_ENDPOINT);expect(init.redirect).toBe('error');
   expect(init.headers['OpenAI-Project']).toBe('proj_synthetic_managed');

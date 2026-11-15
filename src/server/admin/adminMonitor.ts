@@ -1,14 +1,15 @@
 import {createHash} from 'crypto';
 import type {ServerAccountPrincipal} from '../accounts/contracts';
-import {captureAdminMonitor,captureAdminMonitorV2,captureAdminBudgetSnapshot,AdminBudgetSnapshot,AdminBudgetPolicyChange,AdminAiControlChange} from '../../config/adminMonitor';
+import {captureAdminMonitor,captureAdminMonitorV2,captureAdminBudgetSnapshot,AdminBudgetSnapshot,AdminBudgetPolicyChange,AdminAiControlChange,AdminBudgetTrialChange} from '../../config/adminMonitor';
 import {OpenAiCosts} from './openAiCosts';
 import {OperationsStore} from './operationsStore';
-export type AdminBudgetActor={identitySha256:string;authenticatedAtMs:number;signal:AbortSignal;assertCurrent():void};
+export type AdminBudgetActor={identitySha256:string;accountId?:string;authenticatedAtMs:number;signal:AbortSignal;assertCurrent():void};
 /** Mutations must call actor.assertCurrent immediately before their durable write. */
 export interface AdminBudgetController{
  snapshot():AdminBudgetSnapshot|Promise<AdminBudgetSnapshot>;
  updatePolicy(change:AdminBudgetPolicyChange,actor:AdminBudgetActor):AdminBudgetSnapshot|Promise<AdminBudgetSnapshot>;
  control(change:AdminAiControlChange,actor:AdminBudgetActor):AdminBudgetSnapshot|Promise<AdminBudgetSnapshot>;
+ trial?(change:AdminBudgetTrialChange,actor:AdminBudgetActor):AdminBudgetSnapshot|Promise<AdminBudgetSnapshot>;
 }
 export class AdminBudgetCommandError extends Error{
  constructor(readonly code:'OPERATIONS_CONFLICT'|'OPERATIONS_UNAVAILABLE'){super(code);}
@@ -30,6 +31,10 @@ export class AdminMonitor{
  async readV2(snapshot?:AdminBudgetSnapshot){if(!this.budget)throw new AdminBudgetCommandError('OPERATIONS_UNAVAILABLE');const [view,budget]=await Promise.all([this.read(),snapshot??this.budget.snapshot()]);return captureAdminMonitorV2({...view,version:2,generatedAtMs:this.now(),budget});}
  async updatePolicy(change:AdminBudgetPolicyChange,actor:AdminBudgetActor){if(!this.budget||actor.identitySha256!==this.ownerIdentitySha256)throw new AdminBudgetCommandError('OPERATIONS_UNAVAILABLE');actor.assertCurrent();return captureAdminBudgetSnapshot(await this.budget.updatePolicy(change,actor),this.now());}
  async control(change:AdminAiControlChange,actor:AdminBudgetActor){if(!this.budget||actor.identitySha256!==this.ownerIdentitySha256)throw new AdminBudgetCommandError('OPERATIONS_UNAVAILABLE');actor.assertCurrent();return captureAdminBudgetSnapshot(await this.budget.control(change,actor),this.now());}
+ async trial(change:AdminBudgetTrialChange,actor:AdminBudgetActor){
+  if(!this.budget?.trial||actor.identitySha256!==this.ownerIdentitySha256||typeof actor.accountId!=='string'||!/^[A-Za-z0-9_:-]{1,160}$/.test(actor.accountId))throw new AdminBudgetCommandError('OPERATIONS_UNAVAILABLE');
+  actor.assertCurrent();return captureAdminBudgetSnapshot(await this.budget.trial(change,actor),this.now());
+ }
 }
 export function operationsConfiguration(env:Readonly<Record<string,string|undefined>>){
  if(env.VERORY_OPERATIONS_ENABLED===undefined||env.VERORY_OPERATIONS_ENABLED==='0')return null;

@@ -4,7 +4,7 @@ import {assertPublicLiveBlocked} from '../publicLiveBoundary';
 import {isAdmissionRoute} from './accountAdmissionRoutes';
 import {accountAttemptBudget} from '../adaptiveAiLimits';
 import {APP_UPDATE_POLICY_PATH,AppUpdatePolicy} from '../../config/appUpdate';
-import {ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS,ADMIN_MONITOR_STATUS_V2,ADMIN_BUDGET_POLICY,ADMIN_AI_CONTROL} from '../../config/adminMonitor';
+import {ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS,ADMIN_MONITOR_STATUS_V2,ADMIN_BUDGET_POLICY,ADMIN_AI_CONTROL,ADMIN_BUDGET_TRIAL} from '../../config/adminMonitor';
 import type {AdminMonitor} from '../admin/adminMonitor';
 import type {SubscriptionSales} from '../billing/subscriptionSales';
 import type {SqliteAiReports} from './aiReports';
@@ -109,7 +109,7 @@ export function createAccountVerificationServer(deps:VerificationDependencies){
   server.on(event,(req:IncomingMessage,res:ServerResponse)=>{
    const path=req.url??'',aiPath=path==='/api/v1/transcribe'||path==='/api/v1/generate-answer';
    const operationsMethod=deps.phase!=='bootstrap'&&deps.authority?.operations
-    ?[ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS,ADMIN_MONITOR_STATUS_V2].includes(path)?'GET':path===ADMIN_BUDGET_POLICY?'PATCH':path===ADMIN_AI_CONTROL?'POST':undefined:undefined;
+    ?[ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS,ADMIN_MONITOR_STATUS_V2].includes(path)?'GET':path===ADMIN_BUDGET_POLICY?'PATCH':[ADMIN_AI_CONTROL,ADMIN_BUDGET_TRIAL].includes(path)?'POST':undefined:undefined;
    const method=(deps.serviceAdmission&&isAdmissionRoute(path)?(path==='/internal/operations/admission-policy'&&req.method==='PATCH'?'PATCH':path==='/api/v1/billing/checkout-intent'?'POST':'GET'):undefined)??operationsMethod??(Object.prototype.hasOwnProperty.call(publicRoutes,path)?publicRoutes[path]:undefined)??(deps.phase!=='bootstrap'&&Object.prototype.hasOwnProperty.call(accountRoutes,path)?accountRoutes[path]:undefined)??(deps.phase==='ai-approved'&&(aiPath||path==='/api/v1/account/ai-result')?'POST':undefined);
    const deniedAi=(aiPath||path==='/api/v1/account/ai-result')&&(!req.headers['x-verory-account-session']||!req.headers['x-verory-firebase-token']||req.headers['x-verory-ai-workflow']!=='answer_generation');
    // Expiry stops new provider dispatch; account/report reads and encrypted result recovery remain available.

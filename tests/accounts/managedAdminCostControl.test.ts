@@ -21,7 +21,7 @@ import {ManagedBudgetController,OpenAiProjectSpendCap} from '../../src/server/ad
 import {AdminMonitor,adminIdentityHash} from '../../src/server/admin/adminMonitor';
 import {OperationsStore} from '../../src/server/admin/operationsStore';
 import {OpenAiCosts} from '../../src/server/admin/openAiCosts';
-import {ADMIN_AI_CONTROL,ADMIN_BUDGET_POLICY,ADMIN_MONITOR_STATUS_V2,captureAdminMonitorV2} from '../../src/config/adminMonitor';
+import {ADMIN_AI_CONTROL,ADMIN_BUDGET_POLICY,ADMIN_BUDGET_TRIAL,ADMIN_MONITOR_STATUS_V2,captureAdminMonitorV2} from '../../src/config/adminMonitor';
 import {nextKstMonthStart} from '../../src/commerce/billing/kstFreeAllowancePolicy';
 import {PLAY_PACKAGE_NAME,PLAY_APP_SIGNING_SHA256} from '../../src/server/playIntegrity';
 import {ACCOUNT_SERVICE_VERSION} from '../../src/config/accountService';
@@ -29,6 +29,7 @@ import {CREDIT_PACKS} from '../../src/commerce/billing/creditPacks';
 import type {IssuedServerAccountSession} from '../../src/server/accounts/contracts';
 import {betaGenerationInput} from '../helpers/closedBeta';
 import {listenLocalHttp} from '../helpers/localHttp';
+import {syntheticProviderCosts} from '../helpers/providerCosts';
 
 /** LOCAL SIMULATION ONLY: real HTTP routes, session authorization, SQLite credit
  * settlement, controller and budget writer. Identity verification, Publisher and
@@ -54,6 +55,7 @@ let projectCents:number,projectWrites:number[],providerError:boolean;
 let generationReceived:number,tokenCountsReceived:number,providerReservations:number[];
 let waitForGeneration:(()=>void)|undefined,releaseGeneration:(()=>void)|undefined;
 let blockGeneration:Promise<void>|undefined;
+let testPurchase:boolean;
 
 async function closeServer(s:Server|undefined){
  if(!s)return;s.closeAllConnections();await new Promise<void>(done=>s.close(()=>done()));
@@ -61,9 +63,10 @@ async function closeServer(s:Server|undefined){
 function makeBudget(){
  return new ManagedAiBudget(join(root,'budget.sqlite'),root,
   {validFromMs:now-1000,validUntilMs:now+86400000,fxKrwPerUsdMicros:1000000000,inputMicrosPerMillion:1000000,outputMicrosPerMillion:1000000,asrMicrosPerMinute:60000},
-  {freeMonthlyBudgetKrw:200000,safetyBufferBps:2500,dailyLimitMicros:100000000,maxConcurrent:2},
+  {freeMonthlyBudgetKrw:200000,totalMonthlyBudgetKrw:400000,safetyBufferBps:2500,dailyLimitMicros:100000000,maxConcurrent:2},
   ()=>credits.fundingSnapshot(),()=>({monthlyEstimateMicros:10000,observedAtMs:now,expiresAtMs:now+60000}),()=>now,
-  (account,job)=>credits.reservationForCost(account,job));
+  (account,job)=>credits.reservationForCost(account,job),{trialMonthlyBudgetKrw:1000},
+  account=>credits.fundingSnapshot(new Set([account])),()=>syntheticProviderCosts(now));
 }
 /** Explicit injection maps only these synthetic provider contracts to loopback.
  * The production adapters still validate their fixed URLs and response schema;
@@ -91,11 +94,12 @@ async function startGateway(){
    return {accountId,jobId,pool:hold.pool,operation,...(hold.pool==='paid'?{origin:hold.origin}:{})};
   }};
  const publisher={getProductPurchase:jest.fn(async()=>({kind:'androidpublisher#productPurchaseV2',obfuscatedExternalAccountId:owner.principal.obfuscatedAccountId,
+  ...(testPurchase?{testPurchaseContext:{fopType:'TEST'}}:{}),
   purchaseStateContext:{purchaseState:'PURCHASED'},acknowledgementState:'ACKNOWLEDGEMENT_STATE_PENDING',orderId:'GPA.1234-5678-9012-34567',
   purchaseCompletionTime:new Date(now).toISOString(),productLineItem:[{productId:CREDIT_PACKS[0].productId,productOfferDetails:{purchaseOptionId:'buy',quantity:1,consumptionState:'CONSUMPTION_STATE_YET_TO_BE_CONSUMED'}}]})),
   consumeProduct:jest.fn(async()=>{}),listVoidedPurchases:jest.fn(async()=>({voidedPurchases:[]}))};
  const deps={cost,accounts:service,allowances,participation,results,candidatePolicyId:CREDIT_PACK_ACCOUNT_POLICY_ID,
-  creditPacks:{ledger:credits,publisher,salesEnabled:true,allowTestPurchases:false,now:()=>now},now:()=>now};
+  creditPacks:{ledger:credits,publisher,salesEnabled:true,allowTestPurchases:true,now:()=>now},now:()=>now};
  const original=process.env.NODE_ENV;let parts:ReturnType<typeof createAccountGatewayComposition>;
  try{process.env.NODE_ENV='production';parts=createAccountGatewayComposition(deps);}finally{process.env.NODE_ENV=original;}
  expect(parts.accountManagedCost).toBe(true);expect(parts.accountCostCandidate).toBeUndefined();
@@ -126,12 +130,12 @@ async function control(action:'stop'|'resume',h=headers){
 }
 async function setFreeBudget(freeMonthlyBudgetKrw:number){
  const current=await view();return fetch(base+ADMIN_BUDGET_POLICY,{method:'PATCH',headers,
-  body:JSON.stringify({expectedRevision:current.budget.policy.revision,changeId:('admin-policy-'+ ++changes).padEnd(24,'x'),freeMonthlyBudgetKrw,safetyBufferBps:2500})});
+  body:JSON.stringify({expectedRevision:current.budget.policy.revision,changeId:('admin-policy-'+ ++changes).padEnd(24,'x'),freeMonthlyBudgetKrw,totalMonthlyBudgetKrw:400000,safetyBufferBps:2500})});
 }
 async function purchase(){return fetch(base+'/api/v1/billing/verify',{method:'POST',headers,body:JSON.stringify({purchaseToken:'synthetic-purchased-five-credits'})});}
 
 beforeEach(async()=>{
- root=mkdtempSync(join(tmpdir(),'admin-cost-control-'));now=Date.now()-100;changes=0;
+ root=mkdtempSync(join(tmpdir(),'admin-cost-control-'));now=Date.now()-100;changes=0;testPurchase=false;
  projectCents=1;projectWrites=[];generationReceived=0;tokenCountsReceived=0;providerReservations=[];providerError=false;
  waitForGeneration=undefined;releaseGeneration=undefined;blockGeneration=undefined;
  beta=new BetaStore(join(root,'gateway.sqlite'),()=>new Date(now));
@@ -275,4 +279,25 @@ test('verified synthetic purchase raises backing limit once; free then paid cons
  expect(credits.status(owner.principal)).toMatchObject({freeRemaining:0,purchasedRemaining:4,reserved:0});
  expect(generationReceived).toBe(4);expect(providerReservations).toEqual(Array(4).fill(GENERATION_MICROS));
  expect(final.costs).toMatchObject({status:'unconfigured',total:null});
+});
+
+test('owner trial purchase changes the same provider lane within its trial cap and stopping recalculates without deleting credits',async()=>{
+ testPurchase=true;expect((await control('resume')).status).toBe(200);const initialCap=projectCents;
+ const sendTrial=async(action:'start'|'stop')=>{
+  const current=await view();return fetch(base+ADMIN_BUDGET_TRIAL,{method:'POST',headers,
+   body:JSON.stringify({expectedRevision:current.budget.policy.revision,changeId:('admin-trial-'+ ++changes).padEnd(24,'x'),action,...(action==='start'?{budgetKrw:500,durationMinutes:5}:{})})});
+ };
+ expect((await sendTrial('start')).status).toBe(200);expect(projectCents).toBe(initialCap);
+ expect((await purchase()).status).toBe(200);await controller.sync();
+ const purchased=(await view()).budget;
+ expect(credits.fundingSnapshot()).toMatchObject({paidRealAvailable:0,paidTestAvailable:5});
+ expect(purchased.automation?.trial.state).toBe('active');
+ expect(purchased.automation?.trial.projectedMicros).toBeGreaterThan(0);
+ expect(purchased.automation?.trial.projectedMicros).toBeLessThanOrEqual(500000);
+ expect(projectCents).toBeGreaterThan(initialCap);const raised=projectCents,writes=projectWrites.length;
+ expect((await purchase()).status).toBe(200);await controller.sync();expect(projectCents).toBe(raised);expect(projectWrites.length).toBe(writes);
+ expect((await sendTrial('stop')).status).toBe(200);expect(projectCents).toBe(initialCap);
+ expect((await view()).budget.automation?.trial.state).toBe('stopped');
+ expect(credits.status(owner.principal)).toMatchObject({purchasedRemaining:5,reserved:0});
+ expect(generationReceived).toBe(0);expect(tokenCountsReceived).toBe(0);
 });

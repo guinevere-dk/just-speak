@@ -1,4 +1,4 @@
-import type {AdminBudgetAlertCode,AdminBudgetSnapshot,AdminBudgetPolicyChange,AdminAiControlChange} from '../../config/adminMonitor';
+import type {AdminBudgetAlertCode,AdminBudgetSnapshot,AdminBudgetPolicyChange,AdminAiControlChange,AdminBudgetTrialChange} from '../../config/adminMonitor';
 import {AdminBudgetCommandError} from './adminMonitor';
 import type {AdminBudgetActor,AdminBudgetController} from './adminMonitor';
 import type {ManagedAiBudget} from '../accounts/managedAiBudget';
@@ -140,8 +140,9 @@ export class OpenAiProjectSpendCap{
    throw error;
   }
  }
- async synchronize(thresholdMicros:number,signal?:AbortSignal):Promise<number>{
-  if(!integer(thresholdMicros)||thresholdMicros<10000||thresholdMicros%10000!==0)throw unavailable();
+ async synchronize(thresholdMicros:number,signal?:AbortSignal,expectedBaselineMicros?:number|null):Promise<number>{
+  if(!integer(thresholdMicros)||thresholdMicros<10000||thresholdMicros%10000!==0
+   ||expectedBaselineMicros!==undefined&&expectedBaselineMicros!==null&&(!integer(expectedBaselineMicros)||expectedBaselineMicros<10000||expectedBaselineMicros%10000!==0))throw unavailable();
   return this.transport.run(async boundedSignal=>{
   this.observed={observedAtMs:null,thresholdMicros:null,enforcement:'unknown'};
   const started=this.clock(),cents=thresholdMicros/10000,headers={Authorization:'Bearer '+this.config.key};
@@ -152,6 +153,9 @@ export class OpenAiProjectSpendCap{
   const url=this.origin+'/projects/'+this.config.projectId+'/spend_limit';
   const current=await this.configuredLimit('project',headers,boundedSignal);
   assertLive(boundedSignal);this.observe(current);
+  // A Console/operator change is not permission to overwrite the observed value.
+  // This is a comparison guard, not an atomic conditional-write API guarantee.
+  if(expectedBaselineMicros!==undefined&&expectedBaselineMicros!==null&&current.amountCents*10000!==expectedBaselineMicros)throw unavailable();
   // Keep project diagnostics visible even when the configured organization
   // ceiling blocks a write. Neither raw status nor a POST grants authority.
   this.acceptConfiguration(current,organization,current.amountCents,started,cents);
@@ -188,44 +192,100 @@ export class GmailBudgetAlerts{
   },signal);
  }
 }
-type BudgetStore=Pick<ManagedAiBudget,'snapshot'|'setPolicy'|'setRunning'|'plan'|'applyProjectReceipt'|'failProvider'|'diagnose'|'pendingAlerts'|'finishAlert'>;
+type BudgetStore=Pick<ManagedAiBudget,'snapshot'|'changeApplied'|'setPolicy'|'setRunning'|'setTrial'|'plan'|'beginProviderSync'|'failProviderSync'|'applyProjectReceipt'|'failProvider'|'diagnose'|'pendingAlerts'|'finishAlert'>;
 /** Runtime schedules sync explicitly. Construction and snapshots never invoke a provider. */
 export class ManagedBudgetController implements AdminBudgetController{
- private lane:Promise<void>=Promise.resolve();private closed=false;private readonly abort=new AbortController();
+ private lane:Promise<unknown>=Promise.resolve();private closed=false;private armed=false;
+ private activeSync:AbortController|undefined;private readonly abort=new AbortController();
  constructor(private readonly config:{budget:BudgetStore;project:Pick<OpenAiProjectSpendCap,'synchronize'>&Partial<Pick<OpenAiProjectSpendCap,'observation'>>;alerts?:Pick<GmailBudgetAlerts,'send'>;refreshInputs:()=>Promise<void>;ownerIdentitySha256?:string}){if(config.ownerIdentitySha256!==undefined&&!/^[a-f0-9]{64}$/.test(config.ownerIdentitySha256))throw unavailable();}
  snapshot():AdminBudgetSnapshot{if(this.closed)throw unavailable();const snapshot=this.config.budget.snapshot();return this.config.project.observation?{...snapshot,provider:this.config.project.observation()}:snapshot;}
  private assert(actor?:AdminBudgetActor){if(this.closed||this.abort.signal.aborted||actor?.signal.aborted||actor&&this.config.ownerIdentitySha256!==undefined&&actor.identitySha256!==this.config.ownerIdentitySha256)throw unavailable();actor?.assertCurrent();}
- private async deliver(){
+ private enqueue<T>(action:()=>Promise<T>):Promise<T>{const work=this.lane.then(action);this.lane=work.catch(()=>{});return work;}
+ private async deliver(actor?:AdminBudgetActor){
   if(!this.config.alerts)return;
-  for(const alert of this.config.budget.pendingAlerts()){
-   this.assert();let sent=false;try{await this.config.alerts.send(alert,this.abort.signal);sent=true;}catch{/* One bounded attempt; no automatic retry. */}
-   this.config.budget.finishAlert(alert.id,sent);
+  let pending:ReturnType<BudgetStore['pendingAlerts']>;
+  try{this.assert(actor);pending=this.config.budget.pendingAlerts();}catch{return;}
+  for(const alert of pending){
+   // Mail is secondary to an already durable budget transition. An expired
+   // command must not dispatch another message or undo that transition.
+   try{this.assert(actor);}catch{return;}
+   const linked=new AbortController();let rejectCancelled!:(error:Error)=>void;
+   const cancelled=new Promise<never>((_resolve,reject)=>{rejectCancelled=reject;});
+   const stop=()=>{linked.abort();rejectCancelled(unavailable());};
+   this.abort.signal.addEventListener('abort',stop,{once:true});actor?.signal.addEventListener('abort',stop,{once:true});
+   let sent=false;
+   try{await Promise.race([this.config.alerts.send(alert,linked.signal),cancelled]);sent=!linked.signal.aborted;}
+   catch{/* One bounded attempt; no automatic retry. */}
+   finally{this.abort.signal.removeEventListener('abort',stop);actor?.signal.removeEventListener('abort',stop);}
+   try{this.config.budget.finishAlert(alert.id,sent);}catch{return;}
   }
  }
- sync(actor?:AdminBudgetActor):Promise<void>{
-  const work=this.lane.then(async()=>{
-   this.assert(actor);
-   let plan:ReturnType<BudgetStore['plan']>|undefined,refreshing=true;
-   try{
-    await this.config.refreshInputs();refreshing=false;this.assert(actor);
-    plan=this.config.budget.plan();
-    const stop=()=>linked.abort(),linked=new AbortController();this.abort.signal.addEventListener('abort',stop,{once:true});actor?.signal.addEventListener('abort',stop,{once:true});
-    try{const actual=await this.config.project.synchronize(plan.thresholdMicros,linked.signal);this.assert(actor);this.config.budget.applyProjectReceipt(plan,actual,()=>this.assert(actor));}
-    finally{this.abort.signal.removeEventListener('abort',stop);actor?.signal.removeEventListener('abort',stop);}
-   }catch{try{if(refreshing)this.config.budget.diagnose('infrastructure_stale');else this.config.budget.failProvider(plan?.revision);}finally{await this.deliver();}throw unavailable();}
-   await this.deliver();
-  });this.lane=work.catch(()=>{});return work;
+ /** A scheduled tick cannot arm automation, write a cap, or send mail after
+  * construction/restart. Only successful, owner-authorized resume can arm it. */
+ sync(actor?:AdminBudgetActor):Promise<void>{return this.enqueue(async()=>{
+  this.assert(actor);if(!actor&&!this.armed)return;await this.synchronize(actor);
+ });}
+ private async synchronize(actor?:AdminBudgetActor,afterReceipt?:()=>void):Promise<void>{
+  this.assert(actor);
+  let plan:ReturnType<BudgetStore['plan']>|undefined,refreshing=true,begun=false;
+  const linked=new AbortController(),stop=()=>linked.abort();this.activeSync=linked;
+  this.abort.signal.addEventListener('abort',stop,{once:true});actor?.signal.addEventListener('abort',stop,{once:true});
+  const current=()=>{this.assert(actor);assertLive(linked.signal);};
+  try{
+   await this.config.refreshInputs();refreshing=false;current();
+   plan=this.config.budget.plan();this.config.budget.beginProviderSync(plan);begun=true;
+   const actual=await this.config.project.synchronize(plan.thresholdMicros,linked.signal,plan.appliedThresholdMicros);
+   current();this.config.budget.applyProjectReceipt(plan,actual,current);afterReceipt?.();
+  }catch{
+   this.armed=false;
+   try{if(begun&&plan)this.config.budget.failProviderSync(plan);else if(refreshing)this.config.budget.diagnose('infrastructure_stale');else this.config.budget.failProvider(plan?.revision);}
+   finally{if(actor)await this.deliver(actor);}
+   throw unavailable();
+  }finally{
+   if(this.activeSync===linked)this.activeSync=undefined;
+   this.abort.signal.removeEventListener('abort',stop);actor?.signal.removeEventListener('abort',stop);
+  }
+  await this.deliver(actor);
  }
  private command(work:()=>void,revision:number){try{work();}catch{let current:number|undefined;try{current=this.config.budget.snapshot().policy.revision;}catch{}throw new AdminBudgetCommandError(current!==undefined&&current!==revision?'OPERATIONS_CONFLICT':'OPERATIONS_UNAVAILABLE');}}
+ private applied(change:{changeId:string;expectedRevision:number},payload:unknown){
+  let applied=false;this.command(()=>{applied=this.config.budget.changeApplied(change.changeId,payload);},change.expectedRevision);return applied;
+ }
  async updatePolicy(change:AdminBudgetPolicyChange,actor:AdminBudgetActor){
-  this.assert(actor);this.command(()=>this.config.budget.setPolicy(change.changeId,change.expectedRevision,change.freeMonthlyBudgetKrw,change.safetyBufferBps,()=>this.assert(actor)),change.expectedRevision);
-  await this.sync(actor);this.assert(actor);return this.snapshot();
+  return this.enqueue(async()=>{
+   this.assert(actor);if(this.applied(change,[change.freeMonthlyBudgetKrw,change.safetyBufferBps,change.totalMonthlyBudgetKrw]))return this.snapshot();
+   this.command(()=>this.config.budget.setPolicy(change.changeId,change.expectedRevision,change.freeMonthlyBudgetKrw,change.safetyBufferBps,()=>this.assert(actor),change.totalMonthlyBudgetKrw),change.expectedRevision);
+   this.armed=false;
+   await this.synchronize(actor);this.assert(actor);return this.snapshot();
+  });
  }
  async control(change:AdminAiControlChange,actor:AdminBudgetActor){
   this.assert(actor);
-  if(change.action==='resume')await this.sync(actor);
-  this.assert(actor);this.command(()=>this.config.budget.setRunning(change.changeId,change.expectedRevision,change.action==='resume',()=>this.assert(actor)),change.expectedRevision);
-  return this.snapshot();
+  if(change.action==='stop'){
+   if(this.applied(change,[false]))return this.snapshot();
+   // Emergency stop precedes a possibly slow provider call. The revision check
+   // and abort prevent that older call from publishing or resuming afterwards.
+   this.command(()=>this.config.budget.setRunning(change.changeId,change.expectedRevision,false,()=>this.assert(actor)),change.expectedRevision);
+   this.armed=false;this.activeSync?.abort();return this.snapshot();
+  }
+  return this.enqueue(async()=>{
+   this.assert(actor);if(this.applied(change,[true]))return this.snapshot();
+   if(this.config.budget.snapshot().policy.revision!==change.expectedRevision)throw new AdminBudgetCommandError('OPERATIONS_CONFLICT');
+   await this.synchronize(actor);this.assert(actor);
+   this.command(()=>this.config.budget.setRunning(change.changeId,change.expectedRevision,true,()=>this.assert(actor)),change.expectedRevision);
+   this.armed=true;return this.snapshot();
+  });
  }
- close(){this.closed=true;this.abort.abort();}
+ async trial(change:AdminBudgetTrialChange,actor:AdminBudgetActor){
+  return this.enqueue(async()=>{
+   this.assert(actor);if(typeof actor.accountId!=='string'||!/^[A-Za-z0-9_:-]{1,160}$/.test(actor.accountId))throw unavailable();
+   if(this.applied(change,[change.action,change.action==='start'?change.budgetKrw:null,change.action==='start'?change.durationMinutes:null,actor.accountId]))return this.snapshot();
+   const wasArmed=this.armed;
+   this.command(()=>this.config.budget.setTrial(change,actor.accountId!,()=>this.assert(actor)),change.expectedRevision);
+   this.armed=false;
+   await this.synchronize(actor,()=>{this.armed=wasArmed&&this.snapshot().control.state==='running';});
+   this.assert(actor);return this.snapshot();
+  });
+ }
+ close(){this.closed=true;this.armed=false;this.activeSync?.abort();this.abort.abort();}
 }

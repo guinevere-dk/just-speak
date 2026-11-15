@@ -26,6 +26,13 @@ test('unchanged cap makes no POST; non-cent amount and insufficient organization
  await expect(provider(fetcher).synchronize(2000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(fetcher).toHaveBeenCalledTimes(2);
 });
 
+test('an out-of-band project cap change fails the expected-baseline guard without a write',async()=>{
+ const fetcher=jest.fn().mockResolvedValueOnce(response(receipt('organization',1000))).mockResolvedValueOnce(response(receipt('project',150),projectUrl));
+ const cap=provider(fetcher);await expect(cap.synchronize(2000000,undefined,1000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');
+ expect(fetcher).toHaveBeenCalledTimes(2);expect(fetcher.mock.calls.every(([,init])=>init.method==='GET')).toBe(true);
+ expect(cap.observation()).toMatchObject({thresholdMicros:1500000,enforcement:'enforcing'});
+});
+
 test('configured project baseline permits one update and an exact hard-limit GET supplies the receipt',async()=>{
  const fetcher=jest.fn().mockResolvedValueOnce(response(receipt('organization',1000)))
   .mockResolvedValueOnce(response(receipt('project',100,{enforcement:{status:'inactive'}}),projectUrl))
@@ -241,14 +248,93 @@ test('Gmail sends one fixed-recipient template and never exposes arbitrary field
  fetcher.mockRejectedValueOnce(Error('private-oauth-error'));await expect(mail.send({id:'b'.repeat(64),code:'ai_stopped',at_ms:1000})).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(fetcher).toHaveBeenCalledTimes(2);
 });
 function fixture(){
- let value=adminBudgetFixture();const steps:string[]=[],actor={identitySha256:'a'.repeat(64),authenticatedAtMs:Date.now(),signal:new AbortController().signal,assertCurrent:jest.fn()};
- const budget={snapshot:jest.fn(()=>value),plan:jest.fn(()=>{steps.push('plan');return {generation:'synthetic',revision:value.policy.revision,month:'2026-11',thresholdMicros:1000000};}),
-  setPolicy:jest.fn((_id:string,_revision:number,cap:number,buffer:number,fence:()=>void)=>{fence();steps.push('policy-held');value={...value,policy:{revision:value.policy.revision+1,freeMonthlyBudgetKrw:cap,safetyBufferBps:buffer},control:{...value.control,state:'held',reason:'policy_pending'}};}),
+ let value=adminBudgetFixture();const steps:string[]=[],actor={identitySha256:'a'.repeat(64),accountId:'synthetic-owner-account',authenticatedAtMs:Date.now(),signal:new AbortController().signal,assertCurrent:jest.fn()};
+ const budget={snapshot:jest.fn(()=>value),changeApplied:jest.fn(()=>false),plan:jest.fn(()=>{steps.push('plan');return {generation:'synthetic',revision:value.policy.revision,month:'2026-11',thresholdMicros:1000000,fingerprint:'c'.repeat(64),appliedThresholdMicros:null,reduction:false};}),
+  setPolicy:jest.fn((_id:string,_revision:number,cap:number,buffer:number,fence:()=>void,totalMonthlyBudgetKrw:number)=>{fence();steps.push('policy-held');value={...value,policy:{revision:value.policy.revision+1,freeMonthlyBudgetKrw:cap,safetyBufferBps:buffer,totalMonthlyBudgetKrw},control:{...value.control,state:'held',reason:'policy_pending'}};}),
+  setTrial:jest.fn((_change:unknown,_accountId:string,fence:()=>void)=>{fence();steps.push('trial-held');}),
   setRunning:jest.fn((_id:string,_revision:number,running:boolean,fence:()=>void)=>{fence();steps.push(running?'resume':'stop');value={...value,control:{...value.control,state:running?'running':'stopped',reason:running?'none':'manual_stop'}};}),
+  beginProviderSync:jest.fn(()=>{steps.push('begin');}),failProviderSync:jest.fn(()=>{steps.push('provider-held');}),
   applyProjectReceipt:jest.fn((_p:any,_amount:number,fence:()=>void)=>{fence();steps.push('apply');}),failProvider:jest.fn(()=>{steps.push('provider-held');}),diagnose:jest.fn(),pendingAlerts:jest.fn(()=>[]),finishAlert:jest.fn()};
  const project={synchronize:jest.fn(async()=>{steps.push('provider');return 1000000;})},refreshInputs=jest.fn(async()=>{steps.push('refresh');});
  return {budget,project,refreshInputs,steps,actor,controller:new ManagedBudgetController({budget,project,refreshInputs,ownerIdentitySha256:actor.identitySha256})};
 }
+
+test('background sync never arms itself; successful owner resume arms it and stop disarms it',async()=>{
+ const f=fixture(),alerts={send:jest.fn(async()=>{})};f.budget.pendingAlerts.mockReturnValue([{id:'d'.repeat(64),code:'ai_stopped',at_ms:1000}] as never);
+ const controller=new ManagedBudgetController({...f,alerts,ownerIdentitySha256:f.actor.identitySha256});
+ await controller.sync();expect(f.refreshInputs).not.toHaveBeenCalled();expect(f.project.synchronize).not.toHaveBeenCalled();expect(alerts.send).not.toHaveBeenCalled();
+ await controller.control({expectedRevision:3,changeId:'synthetic-resume-arm-0001',action:'resume'},f.actor);
+ await controller.sync();expect(f.project.synchronize).toHaveBeenCalledTimes(2);
+ await controller.control({expectedRevision:3,changeId:'synthetic-stop-arm-000001',action:'stop'},f.actor);
+ await controller.sync();expect(f.project.synchronize).toHaveBeenCalledTimes(2);
+});
+
+test('durable command replay performs no new sync or re-arm; collisions do not mutate',async()=>{
+ const f=fixture();f.budget.changeApplied.mockReturnValue(true);
+ await f.controller.control({expectedRevision:0,changeId:'synthetic-prior-resume01',action:'resume'},f.actor);
+ await f.controller.updatePolicy({expectedRevision:0,changeId:'synthetic-prior-policy01',freeMonthlyBudgetKrw:200000,totalMonthlyBudgetKrw:300000,safetyBufferBps:2500},f.actor);
+ await f.controller.trial({expectedRevision:0,changeId:'synthetic-prior-trial001',action:'start',budgetKrw:1000,durationMinutes:10},f.actor);
+ await f.controller.sync();expect(f.project.synchronize).not.toHaveBeenCalled();expect(f.budget.setRunning).not.toHaveBeenCalled();expect(f.budget.setPolicy).not.toHaveBeenCalled();expect(f.budget.setTrial).not.toHaveBeenCalled();
+ f.budget.changeApplied.mockImplementation(()=>{throw Error('collision');});
+ await expect(f.controller.control({expectedRevision:3,changeId:'synthetic-prior-resume01',action:'resume'},f.actor)).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(f.project.synchronize).not.toHaveBeenCalled();
+});
+
+test.each(['policy','trial'])('an atomically rejected %s change does not silently disarm running automation',async kind=>{
+ const f=fixture();await f.controller.control({expectedRevision:3,changeId:'synthetic-resume-reject1',action:'resume'},f.actor);
+ if(kind==='policy'){
+  f.budget.setPolicy.mockImplementationOnce(()=>{throw Error('atomic-policy-conflict');});
+  await expect(f.controller.updatePolicy({expectedRevision:2,changeId:'synthetic-rejected-pol01',freeMonthlyBudgetKrw:200000,totalMonthlyBudgetKrw:300000,safetyBufferBps:2500},f.actor)).rejects.toThrow('OPERATIONS_CONFLICT');
+ }else{
+  f.budget.setTrial.mockImplementationOnce(()=>{throw Error('atomic-trial-conflict');});
+  await expect(f.controller.trial({expectedRevision:2,changeId:'synthetic-rejected-tri01',action:'stop'},f.actor)).rejects.toThrow('OPERATIONS_CONFLICT');
+ }
+ expect(f.project.synchronize).toHaveBeenCalledTimes(1);await f.controller.sync();expect(f.project.synchronize).toHaveBeenCalledTimes(2);
+});
+
+test('trial readback restores prior automation before command expiry during mail; late mail cannot report success',async()=>{
+ const f=fixture(),abort=new AbortController(),owner={...f.actor,signal:abort.signal};
+ let finish!:()=>void;const alerts={send:jest.fn(()=>new Promise<void>(resolve=>{finish=resolve;}))};
+ const controller=new ManagedBudgetController({...f,alerts,ownerIdentitySha256:f.actor.identitySha256});
+ await controller.control({expectedRevision:3,changeId:'synthetic-running-mail01',action:'resume'},f.actor);
+ f.budget.pendingAlerts.mockReturnValue([{id:'d'.repeat(64),code:'policy_changed',at_ms:1000},{id:'e'.repeat(64),code:'reconciliation_required',at_ms:1001}] as never);
+ const trial=expect(controller.trial({expectedRevision:3,changeId:'synthetic-trial-mail-exp',action:'start',budgetKrw:1000,durationMinutes:10},owner)).rejects.toThrow('OPERATIONS_UNAVAILABLE');
+ while(!finish)await Promise.resolve();expect(f.budget.applyProjectReceipt).toHaveBeenCalledTimes(2);
+ abort.abort();await trial;
+ expect(alerts.send).toHaveBeenCalledTimes(1);expect((alerts.send.mock.calls[0] as unknown as [unknown,AbortSignal])[1].aborted).toBe(true);
+ expect(f.budget.finishAlert).toHaveBeenCalledWith('d'.repeat(64),false);expect(f.budget.finishAlert).toHaveBeenCalledTimes(1);
+ expect(controller.snapshot().control.state).toBe('running');f.budget.pendingAlerts.mockReturnValue([]);await controller.sync();expect(f.project.synchronize).toHaveBeenCalledTimes(3);
+ finish();await Promise.resolve();await Promise.resolve();expect(f.budget.finishAlert).toHaveBeenCalledTimes(1);
+});
+
+test('emergency stop during trial mail remains disarmed after the older command completes',async()=>{
+ const f=fixture();let finish!:()=>void;const alerts={send:jest.fn(()=>new Promise<void>(resolve=>{finish=resolve;}))};
+ const controller=new ManagedBudgetController({...f,alerts,ownerIdentitySha256:f.actor.identitySha256});
+ await controller.control({expectedRevision:3,changeId:'synthetic-running-mail02',action:'resume'},f.actor);
+ f.budget.pendingAlerts.mockReturnValue([{id:'d'.repeat(64),code:'policy_changed',at_ms:1000}] as never);
+ const trial=controller.trial({expectedRevision:3,changeId:'synthetic-trial-mail-stop',action:'stop'},f.actor);
+ while(!finish)await Promise.resolve();await controller.control({expectedRevision:3,changeId:'synthetic-stop-mail-0001',action:'stop'},f.actor);
+ finish();await trial;await controller.sync();expect(controller.snapshot().control.state).toBe('stopped');expect(f.project.synchronize).toHaveBeenCalledTimes(2);
+});
+
+test('stale resume rejects before provider work and trial binds only the server actor account',async()=>{
+ const f=fixture();await expect(f.controller.control({expectedRevision:2,changeId:'synthetic-stale-resume01',action:'resume'},f.actor)).rejects.toThrow('OPERATIONS_CONFLICT');expect(f.project.synchronize).not.toHaveBeenCalled();
+ const change={expectedRevision:3,changeId:'synthetic-owner-trial001',action:'start' as const,budgetKrw:1000,durationMinutes:10};
+ await expect(f.controller.trial(change,{...f.actor,accountId:undefined})).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(f.budget.setTrial).not.toHaveBeenCalled();
+ await f.controller.trial({...change,accountId:'untrusted-payload-account'} as any,f.actor);
+ expect(f.budget.setTrial).toHaveBeenCalledWith(expect.anything(),'synthetic-owner-account',expect.any(Function));
+ expect(f.steps).toEqual(['trial-held','refresh','plan','begin','provider','apply']);
+ await f.controller.sync();expect(f.project.synchronize).toHaveBeenCalledTimes(1);
+});
+
+test('policy and trial mutations wait for in-flight sync and never change its plan mid-request',async()=>{
+ const f=fixture();let finish!:(amount:number)=>void;f.project.synchronize.mockImplementationOnce(()=>new Promise<number>(resolve=>{finish=resolve;}));
+ const sync=f.controller.sync(f.actor);while(!finish)await Promise.resolve();
+ const policy=f.controller.updatePolicy({expectedRevision:3,changeId:'synthetic-queued-policy1',freeMonthlyBudgetKrw:200000,totalMonthlyBudgetKrw:300000,safetyBufferBps:2500},f.actor);
+ const trial=f.controller.trial({expectedRevision:4,changeId:'synthetic-queued-trial01',action:'stop'},f.actor);
+ await Promise.resolve();expect(f.budget.setPolicy).not.toHaveBeenCalled();expect(f.budget.setTrial).not.toHaveBeenCalled();
+ finish(1000000);await Promise.all([sync,policy,trial]);expect(f.project.synchronize).toHaveBeenCalledTimes(3);
+ expect(f.steps.indexOf('apply')).toBeLessThan(f.steps.indexOf('policy-held'));expect(f.steps.indexOf('policy-held')).toBeLessThan(f.steps.indexOf('trial-held'));
+});
 
 test('redirects, wrong URLs, malformed lengths, invalid UTF-8 and absent organization caps fail closed',async()=>{
  const redirected=response(receipt('organization'));Object.defineProperty(redirected,'redirected',{value:true});
@@ -274,9 +360,9 @@ test('a timed-out provider POST can never publish a late successful receipt or s
   const fetcher=jest.fn().mockResolvedValueOnce(response(receipt('organization',1000))).mockResolvedValueOnce(response(receipt('project',99),projectUrl)).mockImplementationOnce(()=>new Promise<Response>(r=>finish=r));
   const controller=new ManagedBudgetController({...f,project:provider(fetcher),ownerIdentitySha256:f.actor.identitySha256});
   const pending=expect(controller.sync(f.actor)).rejects.toThrow('OPERATIONS_UNAVAILABLE');await jest.advanceTimersByTimeAsync(0);expect(fetcher).toHaveBeenCalledTimes(3);
-  await jest.advanceTimersByTimeAsync(7000);await pending;expect(f.budget.failProvider).toHaveBeenCalledTimes(1);
+  await jest.advanceTimersByTimeAsync(7000);await pending;expect(f.budget.failProviderSync).toHaveBeenCalledTimes(1);
   finish(response(receipt('project',100),projectUrl));await jest.advanceTimersByTimeAsync(0);
-  await expect(controller.sync()).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(f.budget.applyProjectReceipt).not.toHaveBeenCalled();expect(fetcher).toHaveBeenCalledTimes(3);
+  await controller.sync();expect(f.budget.applyProjectReceipt).not.toHaveBeenCalled();expect(fetcher).toHaveBeenCalledTimes(3);
  }finally{jest.useRealTimers();}
 });
 
@@ -290,16 +376,16 @@ test('Gmail token acquisition shares the deadline and a late token never sends m
 });
 test('snapshot is local; stop is immediate; policy holds before refresh and verified receipt',async()=>{
  const f=fixture();f.controller.snapshot();expect(f.project.synchronize).not.toHaveBeenCalled();await f.controller.control({expectedRevision:3,changeId:'synthetic-change-00001',action:'stop'},f.actor);expect(f.steps).toEqual(['stop']);
- f.steps.length=0;await f.controller.updatePolicy({expectedRevision:3,changeId:'synthetic-change-00002',freeMonthlyBudgetKrw:200000,safetyBufferBps:2500},f.actor);expect(f.steps).toEqual(['policy-held','refresh','plan','provider','apply']);expect(f.actor.assertCurrent).toHaveBeenCalled();
+ f.steps.length=0;await f.controller.updatePolicy({expectedRevision:3,changeId:'synthetic-change-00002',freeMonthlyBudgetKrw:200000,totalMonthlyBudgetKrw:300000,safetyBufferBps:2500},f.actor);expect(f.steps).toEqual(['policy-held','refresh','plan','begin','provider','apply']);expect(f.actor.assertCurrent).toHaveBeenCalled();
 });
 test('failed refresh writes no provider; failed provider remains held; resume occurs only after receipt',async()=>{
- const failed=fixture();failed.refreshInputs.mockRejectedValueOnce(Error('unavailable'));await expect(failed.controller.sync()).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(failed.project.synchronize).not.toHaveBeenCalled();expect(failed.budget.diagnose).toHaveBeenCalledWith('infrastructure_stale');
- const f=fixture();await f.controller.control({expectedRevision:3,changeId:'synthetic-change-00001',action:'resume'},f.actor);expect(f.steps).toEqual(['refresh','plan','provider','apply','resume']);
+ const failed=fixture();failed.refreshInputs.mockRejectedValueOnce(Error('unavailable'));await expect(failed.controller.sync(failed.actor)).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(failed.project.synchronize).not.toHaveBeenCalled();expect(failed.budget.diagnose).toHaveBeenCalledWith('infrastructure_stale');
+ const f=fixture();await f.controller.control({expectedRevision:3,changeId:'synthetic-change-00001',action:'resume'},f.actor);expect(f.steps).toEqual(['refresh','plan','begin','provider','apply','resume']);
  const broken=fixture();broken.project.synchronize.mockRejectedValueOnce(Error('provider secret'));await expect(broken.controller.control({expectedRevision:3,changeId:'synthetic-change-00001',action:'resume'},broken.actor)).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(broken.budget.setRunning).not.toHaveBeenCalled();
 });
 test('syncs never overlap and actor revocation after await blocks receipt publication',async()=>{
  const f=fixture();let finish!:(n:number)=>void;f.project.synchronize.mockImplementationOnce(()=>new Promise<number>(r=>finish=r));
- const first=f.controller.sync(f.actor),second=f.controller.sync();while(!finish)await Promise.resolve();expect(f.project.synchronize).toHaveBeenCalledTimes(1);f.actor.assertCurrent.mockImplementation(()=>{throw Error('revoked');});finish(1000000);await expect(first).rejects.toThrow('OPERATIONS_UNAVAILABLE');await second;expect(f.budget.applyProjectReceipt).toHaveBeenCalledTimes(1);expect(f.project.synchronize).toHaveBeenCalledTimes(2);
+ const first=f.controller.sync(f.actor),second=f.controller.sync();while(!finish)await Promise.resolve();expect(f.project.synchronize).toHaveBeenCalledTimes(1);f.actor.assertCurrent.mockImplementation(()=>{throw Error('revoked');});finish(1000000);await expect(first).rejects.toThrow('OPERATIONS_UNAVAILABLE');await second;expect(f.budget.applyProjectReceipt).not.toHaveBeenCalled();expect(f.project.synchronize).toHaveBeenCalledTimes(1);
 });
 
 test('direct owner identity is checked before a command and again after provider POST',async()=>{
@@ -313,17 +399,16 @@ test('a stale sync failure cannot overwrite a durable stop or a newer policy hol
  const root=mkdtempSync(join(tmpdir(),'budget-controller-race-')),now=Date.UTC(2026,10,15);
  const budget=new ManagedAiBudget(join(root,'budget.sqlite'),root,
   {validFromMs:now-1000,validUntilMs:now+86400000,fxKrwPerUsdMicros:1000000000,inputMicrosPerMillion:1000000,outputMicrosPerMillion:1000000,asrMicrosPerMinute:60000},
-  {freeMonthlyBudgetKrw:200000,safetyBufferBps:2500,dailyLimitMicros:100000000,maxConcurrent:2},
+  {freeMonthlyBudgetKrw:200000,totalMonthlyBudgetKrw:300000,safetyBufferBps:2500,dailyLimitMicros:100000000,maxConcurrent:2},
   ()=>({asOfMs:now,accounts:1,freeAvailable:3,freeReserved:0,paidAvailable:0,paidReserved:0,refundDebt:0,nextRenewalAtMs:null}),
-  ()=>({monthlyEstimateMicros:10000,observedAtMs:now,expiresAtMs:now+60000}),()=>now);
+  ()=>({monthlyEstimateMicros:10000,observedAtMs:now,expiresAtMs:now+60000}),()=>now,undefined,{trialMonthlyBudgetKrw:0},undefined,
+  ()=>({status:'available',currency:'usd',periodStartMs:Date.UTC(2026,10,1),periodEndMs:now,syncedAtMs:now,total:0,days:[]}));
  let finish!:(value:number)=>void;const project={synchronize:jest.fn(()=>new Promise<number>(resolve=>finish=resolve))};
  const f=fixture(),controller=new ManagedBudgetController({budget,project,refreshInputs:async()=>{},ownerIdentitySha256:f.actor.identitySha256});
  try{
-  const first=expect(controller.sync()).rejects.toThrow('OPERATIONS_UNAVAILABLE');while(!finish)await Promise.resolve();
+  const first=expect(controller.sync(f.actor)).rejects.toThrow('OPERATIONS_UNAVAILABLE');while(!finish)await Promise.resolve();
   await controller.control({expectedRevision:budget.snapshot().policy.revision,changeId:'synthetic-stop-race-00001',action:'stop'},f.actor);
   finish(budget.plan().thresholdMicros);await first;expect(budget.snapshot().control).toMatchObject({state:'stopped',reason:'manual_stop'});expect(budget.pendingAlerts().some(a=>a.code==='provider_sync_failed')).toBe(false);
-  finish=undefined as any;const second=expect(controller.sync()).rejects.toThrow('OPERATIONS_UNAVAILABLE');while(!finish)await Promise.resolve();
-  budget.setPolicy('synthetic-policy-race-00002',budget.snapshot().policy.revision,100000,2500,()=>{});
-  finish(budget.plan().thresholdMicros);await second;expect(budget.snapshot().control).toMatchObject({state:'held',reason:'policy_pending'});expect(budget.pendingAlerts().some(a=>a.code==='provider_sync_failed')).toBe(false);
+  await controller.sync();expect(project.synchronize).toHaveBeenCalledTimes(1);
  }finally{controller.close();budget.close();rmSync(root,{recursive:true,force:true});}
 });

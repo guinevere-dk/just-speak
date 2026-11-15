@@ -25,7 +25,7 @@ test('existing mocked monitor feeds sanitized disk observations through the budg
  const monitor=createRenderInfrastructureMonitor({token:'synthetic-token',serviceIds:[service],disks:[{id:disk,serviceId:service}],now:()=>now,fetch:transport,
   tariff:{observedAtMs:at-1,expiresAtMs:at+86400000,servicePlans:{starter:7000000},postgresPlans:{},diskMicrosPerGbMonth:250000,postgresDiskMicrosPerGbMonth:0,additionalMonthlyMicros:0}});
  budget=new ManagedAiBudget(join(root,'budget.sqlite'),root,{validFromMs:at-1,validUntilMs:at+86400000,fxKrwPerUsdMicros:1000000000,inputMicrosPerMillion:1000000,outputMicrosPerMillion:1000000,asrMicrosPerMinute:60000},
-  {freeMonthlyBudgetKrw:200000,safetyBufferBps:2500,dailyLimitMicros:100000000,maxConcurrent:2},
+  {freeMonthlyBudgetKrw:200000,totalMonthlyBudgetKrw:400000,safetyBufferBps:2500,dailyLimitMicros:100000000,maxConcurrent:2},
   ()=>({asOfMs:now,accounts:1,freeAvailable:3,freeReserved:0,paidAvailable:0,paidReserved:0,refundDebt:0,nextRenewalAtMs:null}),monitor.read,()=>now);
  const snapshot=()=>captureAdminBudgetSnapshot(budget!.snapshot(),now),unknown={diskCapacityGb:null,diskUsedGb:null,diskAlert:'unknown'};
  expect(snapshot().infrastructure).toMatchObject({status:'unavailable',...unknown});expect(transport).not.toHaveBeenCalled();

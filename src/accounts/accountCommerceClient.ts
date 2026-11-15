@@ -1,5 +1,5 @@
 import {captureSubscriptionReceipts} from '../config/subscriptionReceipts';
-import {ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS,ADMIN_MONITOR_STATUS_V2,ADMIN_BUDGET_POLICY,ADMIN_AI_CONTROL,captureAdminMonitor,captureAdminMonitorV2,captureAdminBudgetChange,AdminBudgetPolicyChange,AdminAiControlChange,AdminOperationsError} from '../config/adminMonitor';
+import {ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS,ADMIN_MONITOR_STATUS_V2,ADMIN_BUDGET_POLICY,ADMIN_AI_CONTROL,ADMIN_BUDGET_TRIAL,captureAdminMonitor,captureAdminMonitorV2,captureAdminBudgetChange,AdminBudgetPolicyChange,AdminAiControlChange,AdminBudgetTrialChange,AdminOperationsError} from '../config/adminMonitor';
 import {AI_REPORT_PATH,AiReportRequest,AiReportReceipt,captureAiReport,validAiReportReceipt} from '../config/aiSafety';
 import {eligibleAgeDeclaration,validAgeReceipt,AccountAgeDeclaration} from '../config/accountAge';
 import type { VaultSession } from './localVaultCoordinator';
@@ -61,6 +61,7 @@ export class AccountCommerceClient implements BillingAccountClient {
   async operationsStatusV2(){return captureAdminMonitorV2(await this.json(ADMIN_MONITOR_STATUS_V2));}
   async operationsUpdatePolicy(change:Omit<AdminBudgetPolicyChange,'changeId'>){const body=captureAdminBudgetChange({...change,changeId:this.deps.newRequestId()},'policy');return captureAdminMonitorV2(await this.json(ADMIN_BUDGET_POLICY,body,'PATCH'));}
   async operationsControl(change:Omit<AdminAiControlChange,'changeId'>){const body=captureAdminBudgetChange({...change,changeId:this.deps.newRequestId()},'control');return captureAdminMonitorV2(await this.json(ADMIN_AI_CONTROL,body,'POST'));}
+  async operationsTrial(change:Omit<AdminBudgetTrialChange,'changeId'>){const body=captureAdminBudgetChange({...change,changeId:this.deps.newRequestId()},'trial');return captureAdminMonitorV2(await this.json(ADMIN_BUDGET_TRIAL,body,'POST'));}
   async serviceStatus(){return this.serviceView(await this.json<AccountServiceView>('/api/v1/account/service/status'));}
   async updateAge(version:number,expectedRecordedAtMs:number,age:AccountAgeDeclaration){if(version!==ACCOUNT_SERVICE_VERSION||!Number.isSafeInteger(expectedRecordedAtMs)||expectedRecordedAtMs<0||!eligibleAgeDeclaration(age))throw Error('ACCOUNT_AGE_REQUIRED');return this.serviceView(await this.json<AccountServiceView>('/api/v1/account/service/age',{terms_version:version,expected_recorded_at_ms:expectedRecordedAtMs,confirmed:true,age_declaration:{...age}}));}
   async acceptService(version:number,age?:AccountAgeDeclaration){if(!eligibleAgeDeclaration(age))throw Error('ACCOUNT_AGE_REQUIRED');if(version!==ACCOUNT_SERVICE_VERSION)throw Error('ACCOUNT_SERVICE_VERSION_CHANGED');return this.serviceView(await this.json<AccountServiceView>('/api/v1/account/service/consent',{terms_version:version,accepted:true,age_declaration:{...age}}));}

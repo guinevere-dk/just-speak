@@ -70,6 +70,7 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
   const store=new BetaStore(config.safety.storePath);opened.push(store);
   let authority:VerificationDependencies['authority'],ai:VerificationDependencies['ai'];
   let managed:ReturnType<typeof openManagedBudgetRuntime>|undefined;
+  let providerCosts:OpenAiCosts|undefined;
   if(config.phase!=='bootstrap'){
    const verifier=firebaseTokenVerifierFromEnv(env);if(!verifier)throw Error('VERIFICATION_AUTH_REQUIRED');
    const accounts=new SqliteAccountStore(join(config.root,'accounts.sqlite'),config.root);opened.push(accounts);
@@ -99,7 +100,9 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
      const infrastructure=createRenderInfrastructureMonitor({...infrastructureConfig,token:env.RENDER_READONLY_API_TOKEN!,fetch:fetch});
      managed=openManagedBudgetRuntime({root:config.root,config:managedConfig,ledger:creditPacks!.ledger,
       projectId:operationsConfig!.costs!.projectId,adminKey:operationsConfig!.costs!.key,inferenceKey:env.OPENAI_API_KEY!,ownerIdentitySha256:operationsConfig!.ownerIdentitySha256!,
-      fetchImpl:fetch,infrastructure,gmailToken:gmailSendToken(env.VERORY_BUDGET_GMAIL_OAUTH_JSON!)});opened.push(managed);
+      fetchImpl:fetch,infrastructure,gmailToken:gmailSendToken(env.VERORY_BUDGET_GMAIL_OAUTH_JSON!),providerCosts:async()=>{
+       if(!providerCosts)throw Error('MANAGED_COSTS_READER_UNAVAILABLE');return providerCosts.read();
+      }});opened.push(managed);
     }
    }
   }
@@ -107,6 +110,7 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
   if(operationsConfig&&authority){
    operations=new OperationsStore(join(config.root,'operations.sqlite'),config.root);opened.push(operations);const ledger=operations;
    const costs=new OpenAiCosts(operationsConfig.costs?{...operationsConfig.costs,load:()=>ledger.loadCosts(),save:v=>ledger.saveCosts(v)}:null);
+   providerCosts=costs;
    authority.operations=new AdminMonitor(operationsConfig.identities,ledger,costs,Date.now,managed?.controller,operationsConfig.ownerIdentitySha256);
   }
   const onLog=operations?(line:string)=>{operations!.observe(line);console.log(line);}:undefined;

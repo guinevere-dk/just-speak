@@ -4,10 +4,11 @@ import {tmpdir} from 'os';
 import {ManagedAiBudget} from '../../src/server/accounts/managedAiBudget';
 import {ManagedBudgetController} from '../../src/server/admin/budgetConnections';
 import {captureAdminBudgetSnapshot} from '../../src/config/adminMonitor';
+import {syntheticProviderCosts} from '../helpers/providerCosts';
 
 let root:string,now:number,expires:number,staleInfrastructure:boolean,budget:ManagedAiBudget,change:number;
 const id=()=>('diagnostic-change-'+ ++change).padEnd(25,'x');
-const sync=()=>{const plan=budget.plan();budget.applyProjectReceipt(plan,plan.thresholdMicros,()=>{});};
+const sync=()=>{const plan=budget.plan();budget.beginProviderSync(plan);budget.applyProjectReceipt(plan,plan.thresholdMicros,()=>{});};
 const start=()=>{sync();budget.setRunning(id(),budget.snapshot().policy.revision,true,()=>{});};
 const reserve=(job:string,amount:number,pool:'free'|'paid'='paid')=>{const ref=budget.reference('account',job,'answer_generation');budget.reserve(ref,'a'.repeat(64),amount,{accountId:'account',jobId:job,pool,operation:'answer_generation'});return ref;};
 const finishAlerts=()=>budget.pendingAlerts().forEach(a=>budget.finishAlert(a.id,true));
@@ -15,9 +16,9 @@ beforeEach(()=>{
  root=mkdtempSync(join(tmpdir(),'budget-diagnostics-'));now=Date.UTC(2026,10,15);expires=now+3600000;staleInfrastructure=false;change=0;
  budget=new ManagedAiBudget(join(root,'budget.sqlite'),root,
   {validFromMs:now-1000,validUntilMs:expires,fxKrwPerUsdMicros:1000000000,inputMicrosPerMillion:1000000,outputMicrosPerMillion:1000000,asrMicrosPerMinute:60000},
-  {freeMonthlyBudgetKrw:1,safetyBufferBps:2500,dailyLimitMicros:100000000,maxConcurrent:2},
+  {freeMonthlyBudgetKrw:1,totalMonthlyBudgetKrw:400000,safetyBufferBps:2500,dailyLimitMicros:100000000,maxConcurrent:2},
   ()=>({asOfMs:now,accounts:1,freeAvailable:3,freeReserved:0,paidAvailable:5,paidReserved:0,refundDebt:0,nextRenewalAtMs:null}),
-  ()=>({monthlyEstimateMicros:10000,observedAtMs:now-1000,expiresAtMs:staleInfrastructure?now-1:now+60000}),()=>now);
+  ()=>({monthlyEstimateMicros:10000,observedAtMs:now-1000,expiresAtMs:staleInfrastructure?now-1:now+60000}),()=>now,undefined,undefined,undefined,()=>syntheticProviderCosts(now));
 });
 afterEach(()=>{budget.close();rmSync(root,{recursive:true,force:true});});
 
@@ -63,7 +64,8 @@ test('scheduled refresh failure while stopped records infrastructure and failed-
  start();finishAlerts();budget.setRunning(id(),budget.snapshot().policy.revision,false,()=>{});
  const send=jest.fn(async()=>{throw Error('synthetic-mail-failure');}),project={synchronize:jest.fn()};
  const controller=new ManagedBudgetController({budget,project,refreshInputs:async()=>{throw Error('synthetic-infrastructure-failure');},alerts:{send}});
- try{await expect(controller.sync()).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(project.synchronize).not.toHaveBeenCalled();expect(send).toHaveBeenCalledTimes(2);
+ const actor={identitySha256:'a'.repeat(64),authenticatedAtMs:now,signal:new AbortController().signal,assertCurrent:()=>{}};
+ try{await controller.sync();expect(send).not.toHaveBeenCalled();await expect(controller.sync(actor)).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(project.synchronize).not.toHaveBeenCalled();expect(send).toHaveBeenCalledTimes(2);
   const view=controller.snapshot();expect(view.control).toMatchObject({state:'stopped',reason:'manual_stop'});expect(view.alerts).toEqual(expect.arrayContaining([{code:'ai_stopped',delivery:'failed',occurredAtMs:now},{code:'infrastructure_stale',delivery:'failed',occurredAtMs:now}]));
  }finally{controller.close();}
 });

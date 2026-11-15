@@ -1,7 +1,7 @@
 import React from 'react';
 import {AdminMonitorSection} from '../../src/features/settings/AdminMonitorSection';
 import {SettingsMenuRow} from '../../src/features/settings/SettingsMenu';
-import {adminMonitorV2Fixture} from '../helpers/adminBudget';
+import {adminMonitorV2Fixture,adminAutomationBudgetFixture} from '../helpers/adminBudget';
 import {AdminOperationsError} from '../../src/config/adminMonitor';
 let slots:any[]=[],cursor=0,effects:(()=>void)[]=[],cleanups:Record<number,()=>void>={},tree:any;
 jest.mock('react',()=>({...jest.requireActual('react'),useState:(v:any)=>{const i=cursor++;if(!(i in slots))slots[i]=v;return [slots[i],(x:any)=>{slots[i]=typeof x==='function'?x(slots[i]):x;}];},useRef:(v:any)=>{const i=cursor++;return slots[i]??(slots[i]={current:v});},useEffect:(fn:()=>any,deps:any[]=[])=>{const i=cursor++,old=slots[i];if(!old||deps.some((x,j)=>!Object.is(x,old[j]))){slots[i]=deps;effects.push(()=>{cleanups[i]?.();const off=fn();if(off)cleanups[i]=off;});}}}));
@@ -18,7 +18,7 @@ let experience:any,client:any,accountAccess:any;
 const now=Date.UTC(2026,9,19,12),sample={version:1,generatedAtMs:now,collectionStartedAtMs:now,operationsUpdatedAtMs:null,operationsDegraded:false,days:[],costs:{status:'available',currency:'usd',periodStartMs:Date.UTC(2026,9,1),periodEndMs:now,syncedAtMs:now,total:1.2345,days:[]}};
 beforeEach(()=>{slots=[];cursor=0;effects=[];cleanups={};jest.clearAllMocks();accountAccess=undefined;client={operationsAccess:jest.fn(async()=>true),operationsStatus:jest.fn(async()=>sample)};experience={controller:client,state:{phase:'ready'}};});
 afterEach(()=>{Object.values(cleanups).forEach(fn=>fn());jest.useRealTimers();});
-const openOwner=async()=>{client.operationsCapabilities=jest.fn(async()=>({admin:true,budgetAdmin:true}));client.operationsStatusV2??=jest.fn(async()=>adminMonitorV2Fixture());draw();await settle();row().props.onPress();await settle();};
+const openOwner=async()=>{client.operationsCapabilities=jest.fn(async()=>({admin:true,budgetAdmin:true}));client.operationsStatusV2??=jest.fn(async()=>adminAutomationBudgetFixture());draw();await settle();row().props.onPress();await settle();};
 test('no normal-account menu or financial fetch; server capability required before showing admin entry',async()=>{
  client.operationsAccess.mockResolvedValue(false);draw();expect(row()).toBeUndefined();await settle();expect(row()).toBeUndefined();expect(client.operationsStatus).not.toHaveBeenCalled();
 });
@@ -99,7 +99,7 @@ test('a changed server revision is submitted as captured and rejected without re
 });
 test('policy validates inputs then captures revision and amounts until explicit server readback',async()=>{
  let finish!:(v:any)=>void;client.operationsUpdatePolicy=jest.fn(()=>new Promise(r=>finish=r));await openOwner();button('예산 정책 편집').props.onPress();draw();find('operations-budget-cap-input').props.onChangeText('-1');draw();button('예산 변경 저장').props.onPress();draw();expect(require('react-native').Alert.alert).not.toHaveBeenCalled();expect(client.operationsUpdatePolicy).not.toHaveBeenCalled();
- find('operations-budget-cap-input').props.onChangeText('250000');find('operations-budget-buffer-input').props.onChangeText('30.25');draw();button('예산 변경 저장').props.onPress();confirm();draw();expect(client.operationsUpdatePolicy).toHaveBeenCalledWith({expectedRevision:3,freeMonthlyBudgetKrw:250000,safetyBufferBps:3025});expect(find('operations-applied-limit').props.children).toBe('304,000원 · $190.00');const result=adminMonitorV2Fixture();result.budget.policy.revision=4;result.budget.policy.freeMonthlyBudgetKrw=250000;result.budget.policy.safetyBufferBps=3025;result.budget.limits.effectiveLimitMicros=220000000;result.budget.control={state:'held',reason:'policy_pending',changedAtMs:Date.now()};finish(result);await settle();expect(find('operations-applied-limit').props.children).toBe('304,000원 · $190.00');expect(find('operations-effective-limit').props.children.join('')).toContain('$220.00');expect(find('operations-control-state').props.children).toBe('보호를 위해 대기');
+ find('operations-budget-cap-input').props.onChangeText('250000');find('operations-budget-buffer-input').props.onChangeText('30.25');draw();button('예산 변경 저장').props.onPress();confirm();draw();expect(client.operationsUpdatePolicy).toHaveBeenCalledWith({expectedRevision:3,freeMonthlyBudgetKrw:250000,safetyBufferBps:3025,totalMonthlyBudgetKrw:400000});expect(find('operations-applied-limit').props.children).toBe('304,000원 · $190.00');const result=adminMonitorV2Fixture();result.budget.policy.revision=4;result.budget.policy.freeMonthlyBudgetKrw=250000;result.budget.policy.safetyBufferBps=3025;result.budget.limits.effectiveLimitMicros=220000000;result.budget.control={state:'held',reason:'policy_pending',changedAtMs:Date.now()};finish(result);await settle();expect(find('operations-applied-limit').props.children).toBe('304,000원 · $190.00');expect(find('operations-effective-limit').props.children.join('')).toContain('$220.00');expect(find('operations-control-state').props.children).toBe('보호를 위해 대기');
 });
 test('an account switch invalidates an outstanding confirmation and removes financial details',async()=>{
  client.operationsControl=jest.fn(async()=>adminMonitorV2Fixture());await openOwner();const previous=client;button('AI 중단').props.onPress();experience={controller:{operationsCapabilities:async()=>({admin:false,budgetAdmin:false})},state:{phase:'ready'}};draw();confirm();await settle();expect(previous.operationsControl).not.toHaveBeenCalled();expect(row()).toBeUndefined();expect(find('operations-applied-limit')).toBeUndefined();
@@ -117,4 +117,73 @@ test('email reauthentication clears its secret on background and sends it only t
 });
 test('a stale account snapshot prevents reauthentication and provider errors never appear in the financial screen',async()=>{
  await requireReauthentication(['google.com']);accountAccess.controller.snapshot.mockReturnValue({...accountAccess.state,generation:8});find('operations-reauth-google').props.onPress();await settle();expect(accountAccess.controller.signInGoogle).not.toHaveBeenCalled();accountAccess.controller.snapshot.mockReturnValue(accountAccess.state);accountAccess.controller.signInGoogle.mockRejectedValue(Error('synthetic-sensitive-provider-detail'));find('operations-reauth-google').props.onPress();await settle();expect(find('operations-reauth')).toBeDefined();expect(JSON.stringify(tree)).toContain('로그인을 확인하지 못했어요');expect(JSON.stringify(tree)).not.toContain('synthetic-sensitive-provider-detail');expect(client.operationsControl).toHaveBeenCalledTimes(1);
+});
+
+test('legacy budget never assumes a total ceiling and cannot enable new financial changes',async()=>{
+ client.operationsStatusV2=jest.fn(async()=>adminMonitorV2Fixture());client.operationsUpdatePolicy=jest.fn();client.operationsControl=jest.fn();client.operationsTrial=jest.fn();await openOwner();
+ expect(find('operations-monthly-maximum').props.children).toContain('확인 불가');expect(find('operations-upgrade-required')).toBeDefined();
+ expect(button('예산 정책 편집').props.disabled).toBe(true);expect(button('AI 재개').props.disabled).toBe(true);expect(find('operations-trial-start')).toBeUndefined();
+ button('예산 정책 편집').props.onPress();button('AI 재개').props.onPress();draw();expect(find('operations-budget-maximum-input')).toBeUndefined();
+ expect(require('react-native').Alert.alert).not.toHaveBeenCalled();expect(button('AI 중단').props.disabled).toBe(false);
+ expect(find('operations-real-paid-balance').props.children.join('')).toContain('확인 불가');expect(find('operations-test-paid-balance').props.children.join('')).toContain('확인 불가');
+});
+
+test('real and trial balances, clipped target and shortage remain separate without treating trial as revenue',async()=>{
+ const status=adminAutomationBudgetFixture();status.budget.automation!.requiredMicros=300000000;status.budget.automation!.shortfallMicros=50000000;status.budget.limits.effectiveLimitMicros=250000000;client.operationsStatusV2=jest.fn(async()=>status);await openOwner();
+ expect(find('operations-monthly-maximum').props.children.join('')).toBe('관리자 월 최대액 400,000원');
+ expect(find('operations-effective-limit').props.children.join('')).toContain('$300.00');expect(find('operations-target-limit').props.children.join('')).toContain('$250.00');
+ expect(find('operations-budget-shortfall').props.children.join('')).toContain('80,000원 · $50.00');
+ expect(find('operations-real-paid-balance').props.children.join('')).toBe('실구매 남음 20회 · 예약 1회');expect(find('operations-test-paid-balance').props.children.join('')).toBe('테스트 구매 남음 10회 · 예약 0회');
+ expect(JSON.stringify(tree)).toContain('테스트 구매는 실제 매출이 아닙니다');expect(JSON.stringify(tree)).toContain('남은 이용권은 보존');
+ expect(find('operations-trial-contribution').props.children.join('')).toContain('시험 반영 요청액 (월 최대액 적용 전)');
+});
+
+test('confirmed policy application explicitly asks for resume instead of falsely claiming an unfinished sync',async()=>{
+ const status=adminAutomationBudgetFixture();status.budget.control={state:'held',reason:'policy_pending',changedAtMs:Date.now()};status.budget.limits.projectStatus='applied';client.operationsStatusV2=jest.fn(async()=>status);await openOwner();
+ expect(find('operations-control-state').props.children).toBe('보호를 위해 대기');expect(find('operations-next-step').props.children).toContain('AI 재개를 눌러 주세요');expect(button('AI 재개').props.disabled).toBe(false);
+});
+
+test('global maximum is explicit and free allocation cannot exceed it',async()=>{
+ client.operationsUpdatePolicy=jest.fn(async()=>adminAutomationBudgetFixture());await openOwner();button('예산 정책 편집').props.onPress();draw();
+ expect(find('operations-budget-maximum-input').props.value).toBe('400000');
+ for(const maximum of ['0','-1','1.5','1000000001','199999']){
+  find('operations-budget-maximum-input').props.onChangeText(maximum);draw();button('예산 변경 저장').props.onPress();draw();
+ }
+ expect(require('react-native').Alert.alert).not.toHaveBeenCalled();expect(client.operationsUpdatePolicy).not.toHaveBeenCalled();
+ find('operations-budget-maximum-input').props.onChangeText('500000');draw();button('예산 변경 저장').props.onPress();confirm();await settle();
+ expect(client.operationsUpdatePolicy).toHaveBeenCalledWith({expectedRevision:3,freeMonthlyBudgetKrw:200000,safetyBufferBps:2500,totalMonthlyBudgetKrw:500000});
+});
+
+test('bounded trial starts only after confirmation and ends with a separate command without selecting another account',async()=>{
+ const status=adminAutomationBudgetFixture();client.operationsStatusV2=jest.fn(async()=>status);
+ const active=adminAutomationBudgetFixture();active.budget.policy.revision=4;active.budget.automation!.trial={state:'active',budgetMicros:1000000,remainingMicros:1000000,expiresAtMs:Date.now()+900000,projectedMicros:500000};
+ client.operationsTrial=jest.fn(async()=>active);await openOwner();find('operations-trial-budget-input').props.onChangeText('1600');draw();find('operations-trial-start').props.onPress();
+ expect(client.operationsTrial).not.toHaveBeenCalled();expect(require('react-native').Alert.alert.mock.calls.at(-1)[1]).toContain('실제 OpenAI 한도가 바뀔 수');
+ const accept=require('react-native').Alert.alert.mock.calls.at(-1)[2][1].onPress;accept();accept();await settle();
+ expect(client.operationsTrial).toHaveBeenCalledTimes(1);expect(client.operationsTrial).toHaveBeenCalledWith({expectedRevision:3,action:'start',budgetKrw:1600,durationMinutes:15});
+ expect(find('operations-trial-start')).toBeUndefined();expect(find('operations-trial-state').props.children.join('')).toContain('시험 진행 중');expect(find('operations-trial-contribution').props.children.join('')).toContain('$0.50');
+ find('operations-trial-stop').props.onPress();confirm();await settle();expect(client.operationsTrial).toHaveBeenLastCalledWith({expectedRevision:4,action:'stop'});expect(client.operationsTrial).toHaveBeenCalledTimes(2);
+});
+
+test.each([['0','15'],['400001','15'],['1600','0'],['1600','61'],['1.5','15'],['1600','1.5']])('trial rejects invalid amount/time %s/%s before confirmation',async(amount,minutes)=>{
+ client.operationsTrial=jest.fn();await openOwner();find('operations-trial-budget-input').props.onChangeText(amount);find('operations-trial-minutes-input').props.onChangeText(minutes);draw();find('operations-trial-start').props.onPress();draw();
+ expect(require('react-native').Alert.alert).not.toHaveBeenCalled();expect(client.operationsTrial).not.toHaveBeenCalled();expect(JSON.stringify(tree)).toContain('시험 예산은 월 최대액 이내');
+});
+
+test.each(['syncing','uncertain'] as const)('pending or uncertain provider state disables trial and policy commands (%s)',async(state)=>{
+ const status=adminAutomationBudgetFixture();status.budget.automation!.syncState=state;client.operationsStatusV2=jest.fn(async()=>status);client.operationsTrial=jest.fn();await openOwner();
+ expect(find('operations-trial-start').props.disabled).toBe(true);expect(button('예산 정책 편집').props.disabled).toBe(true);expect(button('AI 재개').props.disabled).toBe(true);expect(button('AI 중단').props.disabled).toBe(false);
+ find('operations-trial-start').props.onPress();button('AI 재개').props.onPress();expect(require('react-native').Alert.alert).not.toHaveBeenCalled();expect(client.operationsTrial).not.toHaveBeenCalled();
+});
+
+test('closing a trial confirmation clears its settings and never replays it in a later account',async()=>{
+ client.operationsTrial=jest.fn();await openOwner();find('operations-trial-budget-input').props.onChangeText('1600');draw();find('operations-trial-start').props.onPress();const accept=require('react-native').Alert.alert.mock.calls.at(-1)[2][1].onPress;
+ nodes(tree).find(n=>n.type==='ScreenHeader').props.onBack();draw();accept();await settle();expect(client.operationsTrial).not.toHaveBeenCalled();row().props.onPress();await settle();expect(find('operations-trial-budget-input').props.value).toBe('');
+});
+
+test('trial conflict shows no optimistic increase and expired trial is distinguished from active trial',async()=>{
+ client.operationsTrial=jest.fn(async()=>{throw new AdminOperationsError('OPERATIONS_CONFLICT');});await openOwner();find('operations-trial-budget-input').props.onChangeText('1600');draw();find('operations-trial-start').props.onPress();confirm();await settle();
+ expect(find('operations-trial-state').props.children.join('')).toContain('진행 중인 시험 없음');expect(find('operations-trial-contribution').props.children.join('')).toContain('$0.00');expect(JSON.stringify(tree)).toContain('다른 변경이 반영');expect(client.operationsTrial).toHaveBeenCalledTimes(1);
+ const expired=adminAutomationBudgetFixture();expired.budget.automation!.trial={state:'expired',budgetMicros:1000000,remainingMicros:0,expiresAtMs:Date.now()-1000,projectedMicros:0};client.operationsStatusV2.mockResolvedValue(expired);button('새로고침').props.onPress();await settle();
+ expect(find('operations-trial-state').props.children.join('')).toContain('시험 시간 만료');expect(find('operations-trial-stop')).toBeUndefined();expect(client.operationsTrial).toHaveBeenCalledTimes(1);
 });

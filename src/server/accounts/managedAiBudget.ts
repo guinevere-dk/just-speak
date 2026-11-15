@@ -5,7 +5,7 @@ import {dirname,resolve} from 'path';
 import {kstFreeAllowancePeriod} from '../../commerce/billing/kstFreeAllowancePolicy';
 import {PRODUCT_AI_MODELS} from '../../config/aiModels';
 import {captureAdminDiskObservation} from '../../config/adminMonitor';
-import type {AdminBudgetSnapshot,AdminBudgetAlertCode,AdminDiskObservation} from '../../config/adminMonitor';
+import type {AdminBudgetSnapshot,AdminBudgetAlertCode,AdminDiskObservation,AdminBudgetTrialChange,ProviderCosts} from '../../config/adminMonitor';
 import type {BetaOperation} from '../betaStore';
 import {AccountCostError} from './accountCostAuthority';
 import type {CostMeasurement} from './accountCostAuthority';
@@ -17,7 +17,7 @@ export type ManagedTariff={validFromMs:number;validUntilMs:number;fxKrwPerUsdMic
 type FundingBuckets={paidRealAvailable:number;paidRealReserved:number;paidTestAvailable:number;paidTestReserved:number;paidUnknownAvailable:number;paidUnknownReserved:number};
 export type BudgetLiability={asOfMs:number;accounts:number;freeAvailable:number;freeReserved:number;paidAvailable:number;paidReserved:number;refundDebt:number;nextRenewalAtMs:number|null}&Partial<FundingBuckets>;
 export type ManagedFunding={trialMonthlyBudgetKrw:number};
-export type ManagedPolicy={freeMonthlyBudgetKrw:number;safetyBufferBps:number;dailyLimitMicros:number;maxConcurrent:number};
+export type ManagedPolicy={totalMonthlyBudgetKrw:number;freeMonthlyBudgetKrw:number;safetyBufferBps:number;dailyLimitMicros:number;maxConcurrent:number};
 export type InfrastructureReceipt={monthlyEstimateMicros:number;observedAtMs:number;expiresAtMs:number}&Partial<AdminDiskObservation>;
 type Control={generation:string;revision:number;held:number;reason:string;changed:number;last_ms:number;policy:string;project_limit:number|null;project_at:number|null;project_month:string|null;desired_limit:number;server_at:number|null};
 export type CostContext={accountId:string;jobId:string;pool:'free'|'paid';operation:BetaOperation;origin?:'real'|'test'|'unknown'};
@@ -31,14 +31,20 @@ const safe=(n:bigint)=>{if(n<0n||n>BigInt(Number.MAX_SAFE_INTEGER))throw new Acc
 const ceil=(a:number,b:number,d:number)=>{if(!integer(a)||!integer(b)||!integer(d)||d===0)throw new AccountCostError();return safe((BigInt(a)*BigInt(b)+BigInt(d)-1n)/BigInt(d));};
 export const krwToMicros=(krw:number,fx:number)=>ceil(krw,1e12,fx);
 function fail():never{throw new AccountCostError();}
+export class ManagedBudgetMigrationRequiredError extends Error {readonly code='MANAGED_BUDGET_MIGRATION_REQUIRED';constructor(){super('MANAGED_BUDGET_MIGRATION_REQUIRED');}}
+type TrialRow={id:string;account_id:string;started:number;expires:number;utc_month:string;budget_krw:number;state:'active'|'stopped'};
+type SyncRow={state:'idle'|'syncing'|'uncertain';plan_sha:string|null;started:number|null};
+
 const SQL={
  control:'CREATE TABLE control(id INTEGER PRIMARY KEY CHECK(id=1),generation TEXT NOT NULL,revision INTEGER NOT NULL,held INTEGER NOT NULL,reason TEXT NOT NULL,changed INTEGER NOT NULL,last_ms INTEGER NOT NULL,policy TEXT NOT NULL,project_limit INTEGER,project_at INTEGER,project_month TEXT,desired_limit INTEGER NOT NULL,server_at INTEGER)',
  attempts:"CREATE TABLE attempts(ref TEXT PRIMARY KEY,fingerprint TEXT NOT NULL,amount INTEGER NOT NULL,at_ms INTEGER NOT NULL,kst_period TEXT NOT NULL,utc_month TEXT NOT NULL,utc_day TEXT NOT NULL,state TEXT NOT NULL,account_id TEXT NOT NULL,job_id TEXT NOT NULL,pool TEXT NOT NULL,operation TEXT NOT NULL,funding TEXT NOT NULL)",
  audit:'CREATE TABLE audit(change_id TEXT PRIMARY KEY,payload TEXT NOT NULL,revision INTEGER NOT NULL)',
  alerts:'CREATE TABLE alerts(id TEXT PRIMARY KEY,code TEXT NOT NULL,at_ms INTEGER NOT NULL,delivery TEXT NOT NULL)',
+ sync_journal:"CREATE TABLE sync_journal(id INTEGER PRIMARY KEY CHECK(id=1),state TEXT NOT NULL,plan_sha TEXT,started INTEGER)",
+ trial_sessions:"CREATE TABLE trial_sessions(id TEXT PRIMARY KEY,account_id TEXT NOT NULL,started INTEGER NOT NULL,expires INTEGER NOT NULL,utc_month TEXT NOT NULL,budget_krw INTEGER NOT NULL,state TEXT NOT NULL)",
 };
 export function validateManagedPolicy(p:ManagedPolicy){
- if(!p||!Object.values(p).every(integer)||Object.keys(p).sort().join(',')!=='dailyLimitMicros,freeMonthlyBudgetKrw,maxConcurrent,safetyBufferBps'||p.freeMonthlyBudgetKrw>1e9||p.safetyBufferBps>10000||p.maxConcurrent<1||p.maxConcurrent>16||p.dailyLimitMicros<1)fail();return {...p};
+ if(!p||!Object.values(p).every(integer)||Object.keys(p).sort().join(',')!=='dailyLimitMicros,freeMonthlyBudgetKrw,maxConcurrent,safetyBufferBps,totalMonthlyBudgetKrw'||p.totalMonthlyBudgetKrw<1||p.totalMonthlyBudgetKrw>1e9||p.freeMonthlyBudgetKrw>p.totalMonthlyBudgetKrw||p.safetyBufferBps>10000||p.maxConcurrent<1||p.maxConcurrent>16||p.dailyLimitMicros<1)fail();return {...p};
 }
 /** One durable writer shared by every AI route. No env default, in-memory fallback,
  * automatic resume or inference of cloud settings. All money is integer USD micros.
@@ -53,9 +59,10 @@ export class ManagedAiBudget {
  private poisoned=false;
  constructor(private readonly path:string,root:string,tariff:ManagedTariff,initial:ManagedPolicy,
   private readonly liability:()=>BudgetLiability,private readonly infrastructure:()=>InfrastructureReceipt|null,
-  private readonly now=Date.now,private readonly reservationForCost?:CostReservationLookup,funding:ManagedFunding={trialMonthlyBudgetKrw:0}){
+  private readonly now=Date.now,private readonly reservationForCost?:CostReservationLookup,funding:ManagedFunding={trialMonthlyBudgetKrw:0},
+  private readonly trialLiability?:(accountId:string)=>BudgetLiability,private readonly providerCosts?:()=>ProviderCosts|null){
   validateManagedPolicy(initial);
-  if(!funding||Object.keys(funding).join(',')!=='trialMonthlyBudgetKrw'||!integer(funding.trialMonthlyBudgetKrw)||funding.trialMonthlyBudgetKrw>initial.freeMonthlyBudgetKrw)fail();
+  if(!funding||Object.keys(funding).join(',')!=='trialMonthlyBudgetKrw'||!integer(funding.trialMonthlyBudgetKrw)||funding.trialMonthlyBudgetKrw>initial.totalMonthlyBudgetKrw)fail();
   this.funding=Object.freeze({...funding});
   if(!tariff||!Object.values(tariff).every(n=>integer(n)&&n>0)||Object.keys(tariff).sort().join(',')!=='asrMicrosPerMinute,fxKrwPerUsdMicros,inputMicrosPerMillion,outputMicrosPerMillion,validFromMs,validUntilMs'||tariff.validUntilMs<=tariff.validFromMs)fail();
   this.tariff=Object.freeze({...tariff});
@@ -64,22 +71,26 @@ export class ManagedAiBudget {
   this.db=new Database(path,{fileMustExist:true,timeout:250});
   try{this.db.pragma('synchronous=FULL');this.db.transaction(()=>{
    const rows=this.db.prepare("SELECT name,type,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'").all() as {name:string;type:string;sql:string}[];
+   if(this.db.pragma('application_id',{simple:true})===1447252790&&this.db.pragma('user_version',{simple:true})===1)throw new ManagedBudgetMigrationRequiredError();
    if(!rows.length&&this.db.pragma('application_id',{simple:true})===0&&this.db.pragma('user_version',{simple:true})===0){
-    Object.values(SQL).forEach(sql=>this.db.exec(sql));this.db.exec('PRAGMA application_id=1447252790;PRAGMA user_version=1;');
+    Object.values(SQL).forEach(sql=>this.db.exec(sql));this.db.exec('PRAGMA application_id=1447252790;PRAGMA user_version=2;');
     this.db.prepare("INSERT INTO control VALUES(1,?,0,1,'reconciliation_required',?,?,?,NULL,NULL,NULL,0,NULL)").run(this.generation,this.now(),this.now(),JSON.stringify(initial));
-   }else if(this.db.pragma('application_id',{simple:true})!==1447252790||this.db.pragma('user_version',{simple:true})!==1||rows.length!==Object.keys(SQL).length
+    this.db.prepare("INSERT INTO sync_journal VALUES(1,'idle',NULL,NULL)").run();
+   }else if(this.db.pragma('application_id',{simple:true})!==1447252790||this.db.pragma('user_version',{simple:true})!==2||rows.length!==Object.keys(SQL).length
     ||rows.some(r=>r.type!=='table'||!Object.hasOwn(SQL,r.name)||r.sql!==(SQL as Record<string,string>)[r.name]))fail();
    if(this.db.pragma('integrity_check',{simple:true})!=='ok')fail();
    // Reopening a restored or restarted DB always invalidates any applied receipt.
    this.db.prepare("UPDATE control SET generation=?,held=1,reason='reconciliation_required',revision=revision+1,project_at=NULL,project_month=NULL,changed=? WHERE id=1").run(this.generation,this.now());
-   this.readControl();this.alert('reconciliation_required');
-  }).immediate();}catch{this.db.close();fail();}
+   this.db.prepare("UPDATE sync_journal SET state='uncertain' WHERE state='syncing'").run();
+   this.db.prepare("UPDATE trial_sessions SET state='stopped' WHERE state='active'").run();
+   this.readControl();this.syncState();this.alert('reconciliation_required');
+  }).immediate();}catch(error){this.db.close();if(error instanceof ManagedBudgetMigrationRequiredError)throw error;fail();}
  }
  private files(required=true){for(const suffix of ['','-wal','-shm','-journal']){const s=lstatSync(this.path+suffix,{throwIfNoEntry:false});if(required&&!suffix&&!s||s&&(!s.isFile()||s.isSymbolicLink()||s.nlink!==1))fail();}}
  private readControl(){
   if(this.poisoned)fail();this.files();const c=this.db.prepare('SELECT * FROM control WHERE id=1').get() as Control,n=this.now();
   if(!c||c.generation!==this.generation||!integer(c.revision)||![0,1].includes(c.held)||!integer(n)||!integer(c.last_ms)||n<c.last_ms){this.poisoned=true;fail();}
-  const policy=validateManagedPolicy(JSON.parse(c.policy));if(policy.freeMonthlyBudgetKrw<this.funding.trialMonthlyBudgetKrw)fail();return c;
+  const policy=validateManagedPolicy(JSON.parse(c.policy));if(policy.totalMonthlyBudgetKrw<this.funding.trialMonthlyBudgetKrw)fail();return c;
  }
  private tx<T>(fn:()=>T){try{return this.db.transaction(fn).immediate();}catch(e){if(!(e instanceof AccountCostError))this.poisoned=true;throw new AccountCostError();}}
  private tariffCurrent(){const n=this.now();return n>=this.tariff.validFromMs&&n<this.tariff.validUntilMs;}
@@ -103,23 +114,25 @@ export class ManagedAiBudget {
  private period(n:number){const p=kstFreeAllowancePeriod(n);return {key:String(p.startsAtMs),start:p.startsAtMs,end:p.expiresAtMs};}
  private usage(){const n=this.now(),period=this.period(n),iso=new Date(n).toISOString();
   const sum=(where:string,...args:any[])=>{const n=Number((this.db.prepare('SELECT COALESCE(SUM(amount),0) n FROM attempts WHERE '+where).get(...args) as {n:number}).n);if(!integer(n))fail();return n;};
-  return {period,month:iso.slice(0,7),day:iso.slice(0,10),monthly:sum('utc_month=?',iso.slice(0,7)),daily:sum('utc_day=?',iso.slice(0,10)),free:sum("kst_period=? AND pool='free'",period.key),trial:sum("kst_period=? AND funding='test'",period.key),pending:sum("state='pending'"),unsettled:Number((this.db.prepare("SELECT COUNT(*) n FROM attempts WHERE state!='success'").get() as {n:number}).n)};
+  return {period,month:iso.slice(0,7),day:iso.slice(0,10),monthly:sum('utc_month=?',iso.slice(0,7)),carry:sum("utc_month!=? AND state!='success'",iso.slice(0,7)),daily:sum('utc_day=?',iso.slice(0,10)),free:sum("kst_period=? AND pool='free'",period.key),trial:sum("utc_month=? AND funding='test'",iso.slice(0,7)),pending:sum("state='pending'"),unsettled:Number((this.db.prepare("SELECT COUNT(*) n FROM attempts WHERE state!='success'").get() as {n:number}).n)};
  }
- private inputs(){const l=this.liability(),n=this.now();if(!l||!integer(l.asOfMs)||l.asOfMs>n||n-l.asOfMs>5000||[l.accounts,l.freeAvailable,l.freeReserved,l.paidAvailable,l.paidReserved,l.refundDebt].some(v=>!integer(v))||l.nextRenewalAtMs!==null&&(!integer(l.nextRenewalAtMs)||l.nextRenewalAtMs<=l.asOfMs))fail();
+ private validateInputs(l:BudgetLiability){const n=this.now();if(!l||!integer(l.asOfMs)||l.asOfMs>n||n-l.asOfMs>5000||[l.accounts,l.freeAvailable,l.freeReserved,l.paidAvailable,l.paidReserved,l.refundDebt].some(v=>!integer(v))||l.nextRenewalAtMs!==null&&(!integer(l.nextRenewalAtMs)||l.nextRenewalAtMs<=l.asOfMs))fail();
   if(hasFunding(l)&&(FUNDING_FIELDS.some(key=>!integer(l[key]))
    ||BigInt(l.paidRealAvailable)+BigInt(l.paidTestAvailable)+BigInt(l.paidUnknownAvailable)!==BigInt(l.paidAvailable)
    ||BigInt(l.paidRealReserved)+BigInt(l.paidTestReserved)+BigInt(l.paidUnknownReserved)!==BigInt(l.paidReserved)))fail();return l;}
+ private inputs(){return this.validateInputs(this.liability());}
  // Terra cache writes may cost 1.25x uncached input. Do not assume a cache discount.
  workflowMaximum(){return safe(BigInt(ceil(185,this.tariff.asrMicrosPerMinute,60))+BigInt(ceil(32768,this.tariff.inputMicrosPerMillion,800000))+BigInt(ceil(1200,this.tariff.outputMicrosPerMillion,1e6)));}
  /** A matching live customer hold is the only evidence that a charged stage is
   * already part of its remaining workflow estimate. The charge itself never moves
   * or disappears from attempts, including failures and previous UTC months. */
- private coveredReservations(unit:number,l:BudgetLiability){
+ private coveredReservations(unit:number,l:BudgetLiability,accountFilter?:string){
   const covered={free:0n,real:0n,test:0n};
   if(!this.reservationForCost)return covered;
   const jobs=new Map<string,{account:string;job:string;pool:'free'|'paid';funding:'free'|'real'|'test';amount:bigint}>();
   const rows=this.db.prepare('SELECT account_id,job_id,pool,operation,state,amount,funding FROM attempts').all() as {account_id:string;job_id:string;pool:'free'|'paid';operation:string;state:string;amount:number;funding:'free'|'real'|'test'}[];
   for(const row of rows){
+   if(accountFilter!==undefined&&row.account_id!==accountFilter)continue;
    if(!boundedId(row.account_id)||!boundedId(row.job_id)||!['free','paid'].includes(row.pool)||!['transcription','answer_generation'].includes(row.operation)||!['pending','success','unknown'].includes(row.state)||!integer(row.amount)||row.amount<1||!['free','real','test'].includes(row.funding)||(row.pool==='free')!==(row.funding==='free'))fail();
    const key=JSON.stringify([row.account_id,row.job_id,row.pool,row.funding]),job=jobs.get(key)??{account:row.account_id,job:row.job_id,pool:row.pool,funding:row.funding,amount:0n};
    job.amount+=BigInt(row.amount);jobs.set(key,job);
@@ -138,51 +151,106 @@ export class ManagedAiBudget {
   const freeCap=BigInt(l.freeReserved)*BigInt(unit),paidCap=BigInt(hasFunding(l)?l.paidRealReserved:l.paidReserved)*BigInt(unit),testCap=BigInt(hasFunding(l)?l.paidTestReserved:0)*BigInt(unit);
   return {free:covered.free>freeCap?freeCap:covered.free,real:covered.real>paidCap?paidCap:covered.real,test:covered.test>testCap?testCap:covered.test};
  }
+ private syncState(){const row=this.db.prepare('SELECT state,plan_sha,started FROM sync_journal WHERE id=1').get() as SyncRow;
+  if(!row||!['idle','syncing','uncertain'].includes(row.state)||row.state!=='idle'&&(!SHA.test(row.plan_sha??'')||!integer(row.started)))fail();return row;}
+ private trial(){const rows=this.db.prepare("SELECT * FROM trial_sessions WHERE state='active' ORDER BY started DESC").all() as TrialRow[];
+  if(rows.length>1)fail();const row=rows[0]??this.db.prepare('SELECT * FROM trial_sessions ORDER BY started DESC,rowid DESC LIMIT 1').get() as TrialRow|undefined;
+  if(row&&(!boundedId(row.account_id)||!/^[A-Za-z0-9_-]{16,128}$/.test(row.id)||!integer(row.started)||!integer(row.expires)||row.expires<=row.started||row.expires-row.started>3600000||!integer(row.budget_krw)||row.budget_krw<1||!['active','stopped'].includes(row.state)||!/^\d{4}-\d{2}$/.test(row.utc_month)))fail();
+  const active=!!row&&row.state==='active'&&row.started<=this.now()&&this.now()<row.expires&&row.utc_month===new Date(this.now()).toISOString().slice(0,7);
+  return {row,active,state:!row?'inactive' as const:row.state==='stopped'?'stopped' as const:active?'active' as const:'expired' as const};}
+ private costsObservation(month:string,monthly:number){
+  let v:ProviderCosts|null|undefined;try{v=this.providerCosts?.();}catch{return {fresh:false,unreconciled:false};}
+  const start=Date.parse(month+'-01T00:00:00.000Z'),n=this.now();
+  if(!v||v.status!=='available'||v.currency!=='usd'||v.periodStartMs!==start||!integer(v.periodEndMs)||v.periodEndMs<start||v.periodEndMs>n||!integer(v.syncedAtMs)||v.syncedAtMs<v.periodEndMs||v.syncedAtMs>n||n-v.syncedAtMs>900000||typeof v.total!=='number'||!Number.isFinite(v.total)||v.total<0||v.total>Number.MAX_SAFE_INTEGER/1e6)return {fresh:false,unreconciled:false};
+  const total=Math.ceil(v.total*1e6);return {fresh:true,unreconciled:total>monthly};
+ }
  private calculate(c:Control){const p=validateManagedPolicy(JSON.parse(c.policy)),u=this.usage(),l=this.inputs(),unit=this.workflowMaximum();
-  const freeCap=krwToMicros(p.freeMonthlyBudgetKrw,this.tariff.fxKrwPerUsdMicros),companyBase=safe(BigInt(freeCap)*10000n/BigInt(10000+p.safetyBufferBps));
-  const trialCap=krwToMicros(this.funding.trialMonthlyBudgetKrw,this.tariff.fxKrwPerUsdMicros),trialBase=safe(BigInt(trialCap)*10000n/BigInt(10000+p.safetyBufferBps)),freeBase=companyBase-trialBase;
+  const toCap=(krw:number)=>safe(BigInt(krw)*1000000000000n/BigInt(this.tariff.fxKrwPerUsdMicros));
+  const maximum=toCap(p.totalMonthlyBudgetKrw),freeCap=toCap(p.freeMonthlyBudgetKrw),freeBase=safe(BigInt(freeCap)*10000n/BigInt(10000+p.safetyBufferBps));
+  const trialMonthlyCap=toCap(this.funding.trialMonthlyBudgetKrw),trialMonthlyBase=safe(BigInt(trialMonthlyCap)*10000n/BigInt(10000+p.safetyBufferBps));
   const covered=this.coveredReservations(unit,l);
   const freeLiability=safe((BigInt(l.freeAvailable)+BigInt(l.freeReserved))*BigInt(unit)-covered.free),paidLiability=safe((hasFunding(l)?BigInt(l.paidRealAvailable)+BigInt(l.paidRealReserved):BigInt(l.paidAvailable)+BigInt(l.paidReserved))*BigInt(unit)-covered.real);
   const freeRemaining=Math.max(0,Math.min(freeLiability,freeBase-u.free));
-  const trialRemaining=Math.max(0,trialBase-u.trial);
-  const companyRemaining=Math.max(0,Math.min(freeRemaining+trialRemaining,companyBase-u.free-u.trial));
-  const future=ceil(safe(BigInt(companyRemaining)+BigInt(paidLiability)),10000+p.safetyBufferBps,10000);
-  const required=safe(BigInt(u.monthly)+BigInt(future));
-  const target=Math.max(u.monthly,required,c.project_month===u.month?c.desired_limit:0);
-  // Display-only estimate: unknown origins never become test funding, and test
-  // entitlements never contribute to the live provider/server target above.
+  const t=this.trial();let trialCap=0,trialBase=0,trialSpent=0,trialRemaining=0,trialLiability=0;
+  if(t.row){trialCap=toCap(t.row.budget_krw);trialBase=safe(BigInt(trialCap)*10000n/BigInt(10000+p.safetyBufferBps));
+   trialSpent=Number((this.db.prepare("SELECT COALESCE(SUM(amount),0) n FROM attempts WHERE funding='test' AND account_id=? AND at_ms>=?").get(t.row.account_id,t.row.started) as {n:number}).n);if(!integer(trialSpent))fail();}
+  if(t.active){
+   if(!this.trialLiability||!t.row||t.row.budget_krw>this.funding.trialMonthlyBudgetKrw)fail();
+   const own=this.validateInputs(this.trialLiability(t.row.account_id));if(!hasFunding(own))fail();
+   const ownCovered=this.coveredReservations(unit,own,t.row.account_id);
+   trialLiability=safe((BigInt(own.paidTestAvailable)+BigInt(own.paidTestReserved))*BigInt(unit)-ownCovered.test);
+   trialRemaining=Math.max(0,Math.min(trialLiability,trialBase-trialSpent,trialMonthlyBase-u.trial));
+  }
+  const floor=safe(BigInt(u.monthly)+BigInt(u.carry));
+  const future=ceil(safe(BigInt(freeRemaining)+BigInt(trialRemaining)+BigInt(paidLiability)),10000+p.safetyBufferBps,10000);
+  const required=safe(BigInt(floor)+BigInt(future)),ceiling=Math.floor(maximum/10000)*10000;
+  let target=Math.min(ceiling,Math.max(10000,ceil(required,1,10000)*10000));
+  const observation=this.costsObservation(u.month,u.monthly);
+  const reduction=c.project_limit!==null&&target<c.project_limit;
+  const reductionBlocked=reduction&&!observation.fresh;
+  if(reductionBlocked&&c.project_limit!==null&&c.project_limit<=ceiling)target=c.project_limit;
   const projected=hasFunding(l)?(((BigInt(l.paidTestAvailable)+BigInt(l.paidTestReserved))*BigInt(unit)-covered.test)*BigInt(10000+p.safetyBufferBps)+9999n)/10000n:null;
   const testPurchaseProjectedMicros=projected!==null&&projected<=BigInt(Number.MAX_SAFE_INTEGER)?Number(projected):null;
-  return {p,u,l,unit,freeCap,freeBase,companyBase,trialBase,paidLiability,freeLiability,target,testPurchaseProjectedMicros,buffer:future-companyRemaining-paidLiability};
+  return {p,u,l,unit,freeCap,freeBase,trialCap,trialBase,trialMonthlyBase,trialSpent,trialRemaining,trialLiability,t,paidLiability,freeLiability,target,required,maximum,ceiling,floor,observation,reductionBlocked,testPurchaseProjectedMicros,buffer:future-freeRemaining-trialRemaining-paidLiability};
  }
- /** Planning does not mutate a provider. Receiver must synchronize + read back. */
- plan(){return this.activeTariff(()=>this.tx(()=>{const c=this.readControl(),v=this.calculate(c);return {generation:c.generation,revision:c.revision,month:v.u.month,thresholdMicros:Math.max(10000,safe(BigInt(ceil(v.target,1,10000))*10000n))};}));}
- applyProjectReceipt(plan:ReturnType<ManagedAiBudget['plan']>,actualMicros:number,assertCurrent:()=>void){this.activeTariff(()=>this.tx(()=>{const c=this.readControl(),fresh=this.plan();if(plan.generation!==c.generation||plan.revision!==c.revision||plan.month!==fresh.month||actualMicros!==plan.thresholdMicros||fresh.thresholdMicros>actualMicros)fail();assertCurrent();this.db.prepare('UPDATE control SET project_limit=?,project_at=?,project_month=?,desired_limit=?,server_at=? WHERE id=1').run(actualMicros,this.now(),fresh.month,actualMicros,this.now());}));}
+ /** Plans retain cost floors; they never authorize a provider write by themselves. */
+ plan(){return this.activeTariff(()=>this.tx(()=>{const c=this.readControl(),v=this.calculate(c);
+  if(v.ceiling<10000||v.floor>v.ceiling||v.observation.unreconciled||v.reductionBlocked&&c.project_limit!>v.ceiling||c.project_month!==v.u.month&&!v.observation.fresh)fail();
+  const {asOfMs,...balances}=v.l;
+  const fingerprint=hash([v.u.month,v.p,balances,v.u.monthly,v.u.carry,v.required,v.target,v.t.row??null,v.t.active,v.trialRemaining]);
+  return {generation:c.generation,revision:c.revision,month:v.u.month,thresholdMicros:v.target,fingerprint,appliedThresholdMicros:c.project_limit,reduction:c.project_limit!==null&&v.target<c.project_limit};
+ }));}
+ beginProviderSync(plan:ReturnType<ManagedAiBudget['plan']>){this.tx(()=>{const fresh=this.plan(),state=this.syncState();
+  if(state.state!=='idle'||hash(plan)!==hash(fresh))fail();
+  this.db.prepare("UPDATE sync_journal SET state='syncing',plan_sha=?,started=? WHERE id=1").run(hash(plan),this.now());
+ });}
+ failProviderSync(plan:ReturnType<ManagedAiBudget['plan']>){this.tx(()=>{const c=this.readControl(),state=this.syncState();
+  if(state.state==='syncing'&&state.plan_sha===hash(plan))this.db.prepare("UPDATE sync_journal SET state='uncertain' WHERE id=1").run();
+  if(c.reason!=='manual_stop')this.db.prepare("UPDATE control SET held=1,reason='provider_unavailable',project_at=NULL,changed=? WHERE id=1").run(this.now());
+  if(c.reason!=='manual_stop')this.alert('provider_sync_failed');
+ });}
+ applyProjectReceipt(plan:ReturnType<ManagedAiBudget['plan']>,actualMicros:number,assertCurrent:()=>void){this.activeTariff(()=>this.tx(()=>{const c=this.readControl(),fresh=this.plan(),state=this.syncState();
+  if(state.state!=='syncing'||state.plan_sha!==hash(plan)||hash(plan)!==hash(fresh)||actualMicros!==plan.thresholdMicros)fail();
+  assertCurrent();this.db.prepare('UPDATE control SET project_limit=?,project_at=?,project_month=?,desired_limit=?,server_at=? WHERE id=1').run(actualMicros,this.now(),fresh.month,actualMicros,this.now());
+  this.db.prepare("UPDATE sync_journal SET state='idle',plan_sha=NULL,started=NULL WHERE id=1").run();
+ }));}
  private alert(code:AdminBudgetAlertCode,incident?:string){const id=hash([code,this.period(this.now()).key,...(incident?[incident]:[])]);this.db.prepare("INSERT OR IGNORE INTO alerts VALUES(?,?,?,'pending')").run(id,code,this.now());}
  failProvider(expectedRevision?:number){this.diagnose('provider_sync_failed',expectedRevision);}
+ changeApplied(changeId:string,payload:unknown){return this.tx(()=>{this.readControl();if(!/^[A-Za-z0-9_-]{16,128}$/.test(changeId))fail();const row=this.db.prepare('SELECT payload FROM audit WHERE change_id=?').get(changeId) as {payload:string}|undefined;if(!row)return false;if(row.payload!==hash([this.generation,payload]))fail();return true;});}
  change(changeId:string,expectedRevision:number,payload:unknown,assertCurrent:()=>void,patch:()=>void){return this.tx(()=>{const c=this.readControl(),digest=hash([this.generation,payload]),prior=this.db.prepare('SELECT * FROM audit WHERE change_id=?').get(changeId) as any;
   if(!/^[A-Za-z0-9_-]{16,128}$/.test(changeId)||!integer(expectedRevision))fail();
   if(prior){if(prior.payload!==digest)fail();return;}
   if(c.revision!==expectedRevision)fail();assertCurrent();patch();this.db.prepare('UPDATE control SET revision=revision+1,changed=?,last_ms=? WHERE id=1').run(this.now(),this.now());this.db.prepare('INSERT INTO audit VALUES(?,?,?)').run(changeId,digest,c.revision+1);
  });}
- setPolicy(changeId:string,revision:number,freeMonthlyBudgetKrw:number,safetyBufferBps:number,assertCurrent:()=>void){
-  this.change(changeId,revision,[freeMonthlyBudgetKrw,safetyBufferBps],assertCurrent,()=>{
-   const control=this.readControl();
-   const previous=validateManagedPolicy(JSON.parse(control.policy));
-   const policy=validateManagedPolicy({...previous,freeMonthlyBudgetKrw,safetyBufferBps});
-   if(policy.freeMonthlyBudgetKrw<this.funding.trialMonthlyBudgetKrw)fail();
-   // An explicit policy reduction can lower the provider cap. The planner still
-   // includes month-to-date charges, in-flight reservations and funded balances.
-   const reducesPolicy=policy.freeMonthlyBudgetKrw<previous.freeMonthlyBudgetKrw||
-    policy.safetyBufferBps<previous.safetyBufferBps;
-   this.db.prepare("UPDATE control SET policy=?,held=1,reason='policy_pending',project_at=NULL,desired_limit=? WHERE id=1")
-    .run(JSON.stringify(policy),reducesPolicy?0:control.desired_limit);
-   this.alert('policy_changed');
+ setPolicy(changeId:string,revision:number,freeMonthlyBudgetKrw:number,safetyBufferBps:number,assertCurrent:()=>void,totalMonthlyBudgetKrw:number){
+  this.change(changeId,revision,[freeMonthlyBudgetKrw,safetyBufferBps,totalMonthlyBudgetKrw],assertCurrent,()=>{
+   const control=this.readControl(),previous=validateManagedPolicy(JSON.parse(control.policy));
+   const policy=validateManagedPolicy({...previous,freeMonthlyBudgetKrw,safetyBufferBps,totalMonthlyBudgetKrw});
+   if(policy.totalMonthlyBudgetKrw<this.funding.trialMonthlyBudgetKrw)fail();
+   const maximum=safe(BigInt(totalMonthlyBudgetKrw)*1000000000000n/BigInt(this.tariff.fxKrwPerUsdMicros)),u=this.usage();
+   if(u.monthly+u.carry>Math.floor(maximum/10000)*10000)fail();
+   this.db.prepare("UPDATE control SET policy=?,held=1,reason='policy_pending',project_at=NULL,desired_limit=0 WHERE id=1").run(JSON.stringify(policy));this.alert('policy_changed');
+  });
+ }
+ setTrial(change:AdminBudgetTrialChange,accountId:string,assertCurrent:()=>void){
+  if(!boundedId(accountId)||!change||!['start','stop'].includes(change.action))fail();
+  this.change(change.changeId,change.expectedRevision,[change.action,change.action==='start'?change.budgetKrw:null,change.action==='start'?change.durationMinutes:null,accountId],assertCurrent,()=>{
+   const c=this.readControl(),p=validateManagedPolicy(JSON.parse(c.policy)),t=this.trial();
+   if(change.action==='stop'){
+    if(t.row&&t.row.account_id!==accountId)fail();
+    this.db.prepare("UPDATE trial_sessions SET state='stopped' WHERE state='active'").run();
+   }else{
+    if(t.active||!integer(change.budgetKrw)||change.budgetKrw<1||change.budgetKrw>this.funding.trialMonthlyBudgetKrw||change.budgetKrw>p.totalMonthlyBudgetKrw||!integer(change.durationMinutes)||change.durationMinutes<1||change.durationMinutes>60||!this.trialLiability)fail();
+    const own=this.validateInputs(this.trialLiability(accountId));if(!hasFunding(own))fail();
+    this.db.prepare("UPDATE trial_sessions SET state='stopped' WHERE state='active'").run();
+    this.db.prepare("INSERT INTO trial_sessions VALUES(?,?,?,?,?,?,'active')").run(change.changeId,accountId,this.now(),Math.min(this.now()+change.durationMinutes*60000,Date.UTC(new Date(this.now()).getUTCFullYear(),new Date(this.now()).getUTCMonth()+1,1)),new Date(this.now()).toISOString().slice(0,7),change.budgetKrw);
+   }
+   this.db.prepare('UPDATE control SET project_at=NULL WHERE id=1').run();
   });
  }
  setRunning(changeId:string,revision:number,running:boolean,assertCurrent:()=>void){const change=()=>this.change(changeId,revision,[running],assertCurrent,()=>{const c=this.readControl();if(running)this.ready(c,true);this.db.prepare('UPDATE control SET held=?,reason=? WHERE id=1').run(running?0:1,running?'none':'manual_stop');if(!running)this.alert('ai_stopped');});if(running)this.activeTariff(change);else change();}
  private ready(c:Control,resuming=false){const v=this.calculate(c),infra=this.infrastructure();
-  if(!this.tariffCurrent()||!resuming&&c.held||c.project_month!==v.u.month||c.project_limit===null||c.project_at===null||this.now()-c.project_at>900000||c.project_at>this.now()||v.target>c.project_limit||!infra||![infra.monthlyEstimateMicros,infra.observedAtMs,infra.expiresAtMs].every(integer)||infra.observedAtMs>this.now()||infra.expiresAtMs<=this.now()||resuming&&v.u.unsettled>0||this.db.prepare("SELECT 1 FROM attempts WHERE state='unknown' LIMIT 1").get())fail();return v;
+  if(this.syncState().state!=='idle'||!this.tariffCurrent()||v.observation.unreconciled||resuming&&!v.observation.fresh||v.floor>v.ceiling||!resuming&&c.held||c.project_month!==v.u.month||c.project_limit===null||c.project_at===null||this.now()-c.project_at>900000||c.project_at>this.now()||c.project_limit>v.ceiling||!infra||![infra.monthlyEstimateMicros,infra.observedAtMs,infra.expiresAtMs].every(integer)||infra.observedAtMs>this.now()||infra.expiresAtMs<=this.now()||resuming&&v.u.unsettled>0||this.db.prepare("SELECT 1 FROM attempts WHERE state='unknown' LIMIT 1").get())fail();return v;
  }
  quote(operation:BetaOperation,m:CostMeasurement|undefined){return this.activeTariff(()=>{this.readControl();if(!m||!m.complete)fail();let amount:number;
   if(operation==='transcription'){if(!isVerifiedDecodedAsrMeasurement(m)||m.model!==PRODUCT_AI_MODELS.transcription||m.audioSeconds<=0||m.audioSeconds>185||m.inputTokens!==0||m.outputTokens!==0)fail();amount=ceil(185,this.tariff.asrMicrosPerMinute,60);}
@@ -209,9 +277,10 @@ export class ManagedAiBudget {
    }
   }
   if(this.db.prepare('SELECT 1 FROM attempts WHERE ref=?').get(ref)||v.u.unsettled>=v.p.maxConcurrent)fail();
-  if(v.u.daily+amount>v.p.dailyLimitMicros||v.u.monthly+amount>c.project_limit!
-   ||funding==='free'&&v.u.free+amount>v.freeBase||funding==='test'&&v.u.trial+amount>v.trialBase
-   ||funding!=='real'&&v.u.free+v.u.trial+amount>v.companyBase){this.alert('budget_100_percent');return false;}
+  const realProtection=Math.min(v.paidLiability,Math.max(0,v.ceiling-v.floor));
+  if(v.u.daily+amount>v.p.dailyLimitMicros||v.floor+amount>Math.min(c.project_limit!,v.ceiling)
+   ||funding!=='real'&&v.floor+amount+realProtection>Math.min(c.project_limit!,v.ceiling)
+   ||funding==='free'&&v.u.free+amount>v.freeBase||funding==='test'&&(!v.t.active||v.t.row?.account_id!==context.accountId||v.trialSpent+amount>v.trialBase||v.u.trial+amount>v.trialMonthlyBase)){this.alert('budget_100_percent');return false;}
   if(context.pool==='free'&&!this.db.prepare("SELECT 1 FROM attempts WHERE account_id=? AND pool='free' LIMIT 1").get(context.accountId)){
    const newAccounts=(this.db.prepare("SELECT COUNT(*) n FROM (SELECT account_id,MIN(at_ms) first_ms FROM attempts WHERE pool='free' GROUP BY account_id HAVING first_ms>? AND first_ms<=?)").get(n-3600000,n) as {n:number}).n;
    if(!integer(newAccounts)||newAccounts>=20)fail();
@@ -230,9 +299,11 @@ export class ManagedAiBudget {
   const paidUsed=Number((this.db.prepare("SELECT COUNT(*) n FROM (SELECT DISTINCT account_id,job_id FROM attempts WHERE kst_period=? AND pool='paid' AND operation='answer_generation' AND state='success')").get(v.u.period.key) as any).n);
   const freeUsed=Number((this.db.prepare("SELECT COUNT(*) n FROM (SELECT DISTINCT account_id,job_id FROM attempts WHERE kst_period=? AND pool='free' AND operation='answer_generation' AND state='success')").get(v.u.period.key) as any).n);
   let ready=false;try{this.ready(c);ready=true;}catch{}
-  return {policy:{revision:c.revision,freeMonthlyBudgetKrw:v.p.freeMonthlyBudgetKrw,safetyBufferBps:v.p.safetyBufferBps},periodStartMs:v.u.period.start,periodEndMs:v.u.period.end,observedAtMs:n,
+  return {policy:{revision:c.revision,totalMonthlyBudgetKrw:v.p.totalMonthlyBudgetKrw,freeMonthlyBudgetKrw:v.p.freeMonthlyBudgetKrw,safetyBufferBps:v.p.safetyBufferBps},periodStartMs:v.u.period.start,periodEndMs:v.u.period.end,observedAtMs:n,
    limits:{expectedRevenueMicros:null,freeBudgetMicros:currentTariff?v.freeCap:null,infrastructureMicros:infra?.monthlyEstimateMicros??null,safetyReserveMicros:currentTariff?v.buffer:null,effectiveLimitMicros:currentTariff?v.target:null,appliedServerLimitMicros:c.project_limit,appliedProjectLimitMicros:c.project_limit,serverAppliedAtMs:c.server_at,projectAppliedAtMs:c.project_at,projectStatus:currentTariff&&c.project_at!==null&&c.project_at<=n&&n-c.project_at<=900000&&c.project_month===v.u.month&&c.project_limit!==null&&c.project_limit>=v.target?'applied':'pending'},
-   usage:{asrAttempts:count('transcription'),generationAttempts:count('answer_generation'),free:{used:freeUsed,remaining:v.l.freeAvailable,reserved:v.l.freeReserved},paid:{used:paidUsed,remaining:v.l.paidAvailable,reserved:v.l.paidReserved}},
+   usage:{asrAttempts:count('transcription'),generationAttempts:count('answer_generation'),free:{used:freeUsed,remaining:v.l.freeAvailable,reserved:v.l.freeReserved},paid:{used:paidUsed,remaining:v.l.paidAvailable,reserved:v.l.paidReserved},...(hasFunding(v.l)?{paidReal:{used:null,remaining:v.l.paidRealAvailable+v.l.paidRealReserved,reserved:v.l.paidRealReserved},paidTest:{used:null,remaining:v.l.paidTestAvailable+v.l.paidTestReserved,reserved:v.l.paidTestReserved},paidUnknown:{used:null,remaining:v.l.paidUnknownAvailable+v.l.paidUnknownReserved,reserved:v.l.paidUnknownReserved}}:{})},
+   automation:{monthlyMaximumMicros:currentTariff?v.ceiling:null,requiredMicros:currentTariff?v.required:null,shortfallMicros:currentTariff?Math.max(0,v.required-v.ceiling):null,syncState:this.syncState().state,
+    trial:{state:v.t.state,budgetMicros:currentTariff?v.trialCap:null,remainingMicros:currentTariff&&v.t.active?ceil(Math.max(0,Math.min(v.trialBase-v.trialSpent,v.trialMonthlyBase-v.u.trial)),10000+v.p.safetyBufferBps,10000):currentTariff?0:null,expiresAtMs:v.t.row?.expires??null,projectedMicros:currentTariff?ceil(v.trialRemaining,10000+v.p.safetyBufferBps,10000):null}},
    costs:{estimatedMicros:v.u.monthly,reservedMicros:v.u.pending,paidLiabilityMicros:currentTariff?v.paidLiability:null,fxKrwPerUsdMicros:currentTariff?this.tariff.fxKrwPerUsdMicros:null,testPurchaseProjectedMicros:currentTariff?v.testPurchaseProjectedMicros:null},infrastructure:{status:!infra?'unavailable':fresh?'fresh':'stale',monthlyEstimateMicros:infra?.monthlyEstimateMicros??null,observedAtMs:infra?.observedAtMs??null,expiresAtMs:infra?.expiresAtMs??null,...disk},
    control:{state:ready?'running':c.reason==='manual_stop'?'stopped':'held',reason:ready?'none':c.reason==='manual_stop'?'manual_stop':!currentTariff?'reconciliation_required':!fresh?'infrastructure_stale':c.reason==='none'?'provider_unavailable':c.reason as AdminBudgetSnapshot['control']['reason'],changedAtMs:c.changed},
    alerts:(this.db.prepare('SELECT code,delivery,at_ms FROM alerts ORDER BY at_ms DESC LIMIT 20').all() as any[]).map(a=>({code:a.code,delivery:a.delivery,occurredAtMs:a.at_ms}))};

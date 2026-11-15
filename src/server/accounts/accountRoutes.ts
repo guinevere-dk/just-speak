@@ -1,5 +1,5 @@
 import {trackMaintenanceWork} from './maintenanceWork';
-import {ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS,ADMIN_MONITOR_STATUS_V2,ADMIN_BUDGET_POLICY,ADMIN_AI_CONTROL,captureAdminBudgetChange} from '../../config/adminMonitor';
+import {ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS,ADMIN_MONITOR_STATUS_V2,ADMIN_BUDGET_POLICY,ADMIN_AI_CONTROL,ADMIN_BUDGET_TRIAL,captureAdminBudgetChange} from '../../config/adminMonitor';
 import {AdminBudgetCommandError,adminIdentityHash} from '../admin/adminMonitor';
 import type {AdminMonitor,AdminBudgetActor} from '../admin/adminMonitor';
 import type {AdminBudgetSnapshot} from '../../config/adminMonitor';
@@ -12,7 +12,7 @@ import { AccountSessionService } from './accountSessionService';
 import type {SqliteAccountServiceParticipation} from './accountServiceParticipation';
 
 import type {SqliteAccountDeletionRequests} from './accountDeletionRequests';
-export const ACCOUNT_ROUTE_PATHS = [ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS,ADMIN_MONITOR_STATUS_V2,ADMIN_BUDGET_POLICY,ADMIN_AI_CONTROL,AI_REPORT_PATH, '/api/v1/account/challenge', '/api/v1/account/session', '/api/v1/account/status', '/api/v1/account/logout','/api/v1/account/service/status','/api/v1/account/service/consent','/api/v1/account/service/age','/api/v1/account/deletion/request','/api/v1/account/deletion/status'] as const;
+export const ACCOUNT_ROUTE_PATHS = [ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS,ADMIN_MONITOR_STATUS_V2,ADMIN_BUDGET_POLICY,ADMIN_AI_CONTROL,ADMIN_BUDGET_TRIAL,AI_REPORT_PATH, '/api/v1/account/challenge', '/api/v1/account/session', '/api/v1/account/status', '/api/v1/account/logout','/api/v1/account/service/status','/api/v1/account/service/consent','/api/v1/account/service/age','/api/v1/account/deletion/request','/api/v1/account/deletion/status'] as const;
 export function isAccountRoute(path: string): boolean { return (ACCOUNT_ROUTE_PATHS as readonly string[]).includes(path); }
 /** Gateway enforces existing readiness, install authentication, rate and
  * concurrency admission before invoking this optional mounted handler. */
@@ -30,10 +30,10 @@ export function createAccountRouteHandler(service: AccountSessionService,partici
     let timer: ReturnType<typeof setTimeout> | undefined;
     let timeoutReject: ((error: GatewayError) => void) | undefined;
     try {
-      if([ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS,ADMIN_MONITOR_STATUS_V2,ADMIN_BUDGET_POLICY,ADMIN_AI_CONTROL].includes(req.url??'')){
+      if([ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS,ADMIN_MONITOR_STATUS_V2,ADMIN_BUDGET_POLICY,ADMIN_AI_CONTROL,ADMIN_BUDGET_TRIAL].includes(req.url??'')){
         if(!monitor)throw new GatewayError('SERVICE_NOT_READY');
-         const mutation=req.url===ADMIN_BUDGET_POLICY||req.url===ADMIN_AI_CONTROL;
-         if(req.method!==(req.url===ADMIN_BUDGET_POLICY?'PATCH':req.url===ADMIN_AI_CONTROL?'POST':'GET')||req.headers['content-encoding']||(!mutation&&(Number(req.headers['content-length']??0)!==0||req.headers['transfer-encoding']))||mutation&&(!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']||'')||Number(req.headers['content-length']??0)>1024))throw new GatewayError('INVALID_REQUEST');
+         const mutation=req.url===ADMIN_BUDGET_POLICY||req.url===ADMIN_AI_CONTROL||req.url===ADMIN_BUDGET_TRIAL;
+         if(req.method!==(req.url===ADMIN_BUDGET_POLICY?'PATCH':mutation?'POST':'GET')||req.headers['content-encoding']||(!mutation&&(Number(req.headers['content-length']??0)!==0||req.headers['transfer-encoding']))||mutation&&(!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']||'')||Number(req.headers['content-length']??0)>1024))throw new GatewayError('INVALID_REQUEST');
         const session=req.headers['x-verory-account-session'],token=req.headers['x-verory-firebase-token'];
         if(typeof session!=='string'||typeof token!=='string'||token.length>8192)throw new GatewayError('AUTH_REQUIRED');
         const timeout=new Promise<never>((_,reject)=>{timeoutReject=reject;});
@@ -54,13 +54,13 @@ export function createAccountRouteHandler(service: AccountSessionService,partici
              if(req.headers.expect?.toLowerCase()==='100-continue')res.writeContinue();
              const bytes=await Promise.race([trackMaintenanceWork(()=>readBoundedBody(req,1024,10000)),timeout]);
              let body:unknown;try{body=JSON.parse(bytes.toString('utf8'));}catch{throw new GatewayError('INVALID_REQUEST');}
-             let command;try{command=req.url===ADMIN_BUDGET_POLICY?captureAdminBudgetChange(body,'policy'):captureAdminBudgetChange(body,'control');}catch{throw new GatewayError('INVALID_REQUEST');}
+             let command;try{command=req.url===ADMIN_BUDGET_POLICY?captureAdminBudgetChange(body,'policy'):req.url===ADMIN_BUDGET_TRIAL?captureAdminBudgetChange(body,'trial'):captureAdminBudgetChange(body,'control');}catch{throw new GatewayError('INVALID_REQUEST');}
              if(!await Promise.race([trackMaintenanceWork(()=>authority.revalidate()),timeout]))throw new GatewayError('AUTH_INVALID');
              if(!recent()){send(403,{error_code:'OPERATIONS_REAUTH_REQUIRED'});return;}
-             const actor:AdminBudgetActor={identitySha256:adminIdentityHash(authority.principal)!,authenticatedAtMs:authority.authenticatedAtMs!,signal:controller.signal,
+             const actor:AdminBudgetActor={identitySha256:adminIdentityHash(authority.principal)!,accountId:authority.principal.account.identity.accountId,authenticatedAtMs:authority.authenticatedAtMs!,signal:controller.signal,
                assertCurrent:()=>{authority.assertCurrent();if(controller.signal.aborted||!recent()||!monitor.isOwner(authority.principal))throw new GatewayError('AUTH_INVALID');}};
              actor.assertCurrent();
-             changed=await Promise.race([trackMaintenanceWork(()=>req.url===ADMIN_BUDGET_POLICY?monitor.updatePolicy(command as import('../../config/adminMonitor').AdminBudgetPolicyChange,actor):monitor.control(command as import('../../config/adminMonitor').AdminAiControlChange,actor)),timeout]);
+             changed=await Promise.race([trackMaintenanceWork(()=>req.url===ADMIN_BUDGET_POLICY?monitor.updatePolicy(command as import('../../config/adminMonitor').AdminBudgetPolicyChange,actor):req.url===ADMIN_BUDGET_TRIAL?monitor.trial(command as import('../../config/adminMonitor').AdminBudgetTrialChange,actor):monitor.control(command as import('../../config/adminMonitor').AdminAiControlChange,actor)),timeout]);
            }
            const view=await Promise.race([trackMaintenanceWork(async()=>v2?await monitor.readV2(changed):await monitor.read()),timeout]);
           if(!await Promise.race([trackMaintenanceWork(()=>authority.revalidate()),timeout]))throw new GatewayError('AUTH_INVALID');

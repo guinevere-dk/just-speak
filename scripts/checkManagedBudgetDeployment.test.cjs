@@ -16,7 +16,7 @@ function fixture() {
     GOOGLE_APPLICATION_CREDENTIALS: '/etc/secrets/synthetic-auth', VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE: '/etc/secrets/synthetic-publisher',
     VERORY_SUBSCRIPTION_KEY_FILE: '/etc/secrets/synthetic-key', VERORY_AI_RESULT_KEY_FILE: '/etc/secrets/synthetic-result',
     VERORY_BUDGET_GMAIL_OAUTH_JSON: JSON.stringify({clientId: 'synthetic-client', clientSecret: 'synthetic-secret', refreshToken: 'synthetic-refresh', scope: 'https://www.googleapis.com/auth/gmail.send'}),
-    VERORY_MANAGED_AI_BUDGET_JSON: JSON.stringify({policy: {}, tariff: {validFromMs: now - 1, validUntilMs: now + 1000}, cutoverAtMs: 0, trialMonthlyBudgetKrw: 0, ffmpeg: {executablePath: '/opt/render/project/src/tools/ffmpeg/ffmpeg', executableSha256: 'a'.repeat(64)}}),
+    VERORY_MANAGED_AI_BUDGET_JSON: JSON.stringify({policy: {freeMonthlyBudgetKrw:200000,totalMonthlyBudgetKrw:300000}, tariff: {validFromMs: now - 1, validUntilMs: now + 1000}, cutoverAtMs: 0, trialMonthlyBudgetKrw: 0, ffmpeg: {executablePath: '/opt/render/project/src/tools/ffmpeg/ffmpeg', executableSha256: 'a'.repeat(64)}}),
     VERORY_MANAGED_INFRASTRUCTURE_JSON: JSON.stringify({serviceIds: ['srv-synthetic12345'], postgresIds: [], disks: [], tariff: {observedAtMs: now - 1, expiresAtMs: now + 1000}}),
   };
 }
@@ -28,6 +28,15 @@ test('bindings do not approve deployment or claim full policy/disk/native verifi
   assert.equal(status(result, 'FULL_RUNTIME_CONFIG_VALIDATION'), 'UNKNOWN');
   assert.equal(status(result, 'FFMPEG_LINUX_SHA_AND_DECODE_VERIFIED'), 'UNKNOWN');
   assert.equal(status(result, 'PERSISTENT_DISK_ACTUALLY_MOUNTED'), 'UNKNOWN');
+});
+
+test('missing or invalid global cap and oversized trial pool fail before deployment', () => {
+  for(const policy of [{freeMonthlyBudgetKrw:200000},{freeMonthlyBudgetKrw:200000,totalMonthlyBudgetKrw:199999},{freeMonthlyBudgetKrw:0,totalMonthlyBudgetKrw:0},{freeMonthlyBudgetKrw:0,totalMonthlyBudgetKrw:1e9+1}]) {
+    const env=fixture(),config=JSON.parse(env.VERORY_MANAGED_AI_BUDGET_JSON);config.policy=policy;env.VERORY_MANAGED_AI_BUDGET_JSON=JSON.stringify(config);
+    assert.equal(status(inspect(env),'MONTHLY_GLOBAL_CAP_BINDING'),'FAILED');assert.equal(inspect(env).deployment,'NOT_APPROVED');
+  }
+  const env=fixture(),config=JSON.parse(env.VERORY_MANAGED_AI_BUDGET_JSON);config.trialMonthlyBudgetKrw=300001;env.VERORY_MANAGED_AI_BUDGET_JSON=JSON.stringify(config);
+  assert.equal(status(inspect(env),'BOUNDED_TRIAL_POOL'),'FAILED');
 });
 
 test('explicit optional alert binding matches the runtime schema without approving deployment', () => {
