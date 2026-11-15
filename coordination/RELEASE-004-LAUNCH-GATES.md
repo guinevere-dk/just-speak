@@ -1,19 +1,19 @@
 # RELEASE-004 — 최신 출시 관문 (2026-11-15 KST)
 
-**REVIEW / PUBLIC_COST_CLOSURE=false / PRODUCTION_NO_GO**. 공급자 직접 정상 요청1회 성공. 승인된 프로젝트 감액 POST1회는 검증 중단, 후속 API·화면에서 현재 $20 확인. 실제 운영 코드 배포는 없다.
+**REVIEW / PUBLIC_COST_CLOSURE=false / PRODUCTION_NO_GO**. 이전 공급자 정상 요청1회 보존. 후속 감액 POST1회는 HTTP400/threshold_amount로 거부됐고 최종 API에서 현재 $20 확인. v88 호환·이용권 복구 후보137시험 및 서버2패키지 검증 완료, 실제 운영 코드 배포는 없다.
 
 | 관문 | 현재 확인 | 이번 범위/다음 조건 |
 |---|---|---|
 | L1 배포 후보 | 기존 v88 서명 AAB 해시·크기 불변 | 재빌드하지 않음. 기존 후보 유지 |
 | L2 동일 v88 실사용 | 사용자 예정 내부 테스트로 이관, 이번 검증 제외 | 통과로 간주하지 않음. 이번 비용 통제 선행 범위의 차단 항목에서 제외 |
 | L3 결제·이용권 E2E | 사용자 예정 내부 테스트로 이관 | 후보에서 KST 무료3·영구 이용권/시험 출처/예산 연결 합성 검증. 실제 구매·RTDN 실증과 구분 |
-| L4 AI 비용 방어 | **후보 REVIEW, 직접 시험기33회귀 통과. 정상 모델 HTTP200·사용 집계$0.02, 실제 거부 미검증** | 감액 POST1회는 LOWER_WRITE_UNCERTAIN, 원래 HTTP 원인 미보존. 차단 요청0, 최종 한도$20. 진단 기록 보완 후보는 실재실행하지 않음. [최신 보고](reports/RELEASE-004-AI-BUDGET-AUTO-01-DIRECT-TRIAL-RESULT.md) |
-| L5 운영 연결/복구 | **절차·패키지 준비, 실증 미완료** | Linux FFmpeg·관리자 UID·전체 원장 일관 백업/격리 복원·단일 writer/Gateway 차단·알림을 검토 후 연결. 실제 배포 없음 |
+| L4 AI 비용 방어 | **후보 REVIEW, 관련137시험 통과. 신규 모델0, 실제 공급자 차단 미검증** | 후속 감액 HTTP400 invalid_request_error/threshold_amount, 정확한 금액 제약 UNKNOWN. 최종$20, 차단 요청0. 추가 재시도는 자동 승인 검토가 거절해 미실행. [최신 보고](reports/RELEASE-004-AI-BUDGET-AUTO-01-DIRECT-TRIAL-CONTINUATION-RESULT.md) |
+| L5 운영 연결/복구 | **v88 호환·이용권 복구 합성 PASS, 서버2패키지 준비, 운영 실증 미완료** | 정확한 거부만 이용권 예약 해제·중복 방지. 선행ASR 비용·unknown 예약·HOLD 보존. Linux FFmpeg·관리자 UID·전체 원장 복구·단일 writer·알림·비용 대사 후 수동 재개를 검토 후 연결. 실제 배포 없음 |
 | L6 Play 출시 자격 | **사용자 해결 확인** | 이번 범위에서 재조사하지 않음. Play 게시 실행 승인과는 별개 |
 
-최우선 P0 하나: **전용 예산 권한을 실제 프로젝트·서버·영속 저장에 연결하고 중단·복구를 확인하는 운영 증거 부재**.
+현재 시험의 최우선 P0 하나: **공급자의 $0.01 감액 거부 제약을 확인하지 못해 실제 지출 한도429를 입증할 수 없음**. 이 증명 뒤에도 단일 예산 권한·영속 저장·중단/복구의 실제 운영 연결은 L5 후속 관문으로 남는다.
 
-최신 진단 수정 `dd91f8ce540f814f04fe862193e78881b6878365`, [직접 시험 결과](reports/RELEASE-004-AI-BUDGET-AUTO-01-DIRECT-TRIAL-RESULT.md). 실제 실행본은 `0e01773895729ded4eb2c45cd34c554e3b83a5a8`이며 사후 수정33개 시험은 합성 결과다. 이전219개·546개와 백업 하니스7개 실행 불가 기록은 기존 보고서에 보존한다. 정상 공급자 호출을 차단·앱 이용권·계정·메일·배포 검증으로 오인하지 않는다. 새 출시일 또는 공개 GO를 확정하지 않는다. TASK026/028·Track B HOLD, 다음 TASK 자동 발행 없음.
+최신 후보 `9e1102e725f5d319ab5656c625bd904f72272585` 원격 일치. [후속 결과](reports/RELEASE-004-AI-BUDGET-AUTO-01-DIRECT-TRIAL-CONTINUATION-RESULT.md)와 [이전 직접 시험](reports/RELEASE-004-AI-BUDGET-AUTO-01-DIRECT-TRIAL-RESULT.md)을 함께 보존한다. 실제 후속 실행 모듈과 최종 비식별화 후보를 구분하며 최종 후보 추가 cap POST0. 이전219개·546개·33개와 백업 하니스7개 실행 불가 기록은 기존 보고서에 보존한다. 합성 통과를 실제 공급자 차단·앱 이용권·운영 복구 증명으로 오인하지 않는다. 관문 해제0, 새 출시일 또는 공개 GO를 확정하지 않는다. TASK026/028·Track B HOLD, 다음 TASK 자동 발행 없음.
 
 ---
 

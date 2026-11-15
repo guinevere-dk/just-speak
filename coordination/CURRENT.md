@@ -6,19 +6,19 @@
 |---|---|
 | 지시/승인 | 사용자 직접 승인한 AI 예산·관리자 공간 계획 및 “Implement the proposed plan.”. [범위 기록](reports/RELEASE-004-AI-BUDGET-AUTO-01-RESULT.md). 신규 다음 TASK 발행 아님 |
 | 모델 | 현재 세션 모델 사용, 작업 중 모델 전환 주장 없음 |
-| 상태 | **REVIEW / 공급자 정상 AI 1회 성공 / 감액 검증 중단 / 실제 강제 차단 미검증**. Codex PASS 처리 없음 |
+| 상태 | **REVIEW / 공급자 감액 HTTP400 원인 필드 확인 / v88 호환·이용권 복구 후보 검증 / 실제 강제 차단 미검증**. Codex PASS 처리 없음 |
 | 후보 브랜치 | `codex/ai-budget-auto-01` |
 | 구현 커밋 | `39c197abc9b399f69cb9fe96c0010791b2a33437` |
-| 후속 구현 | 실제 직접 시험 `0e01773895729ded4eb2c45cd34c554e3b83a5a8`; 사후 진단 수정 **`dd91f8ce540f814f04fe862193e78881b6878365`** 원격 일치. 사후 수정본 실재실행0. 이전 `6eae105`·관리자·감액 후보 보존 |
-| 후속 보고 | [최신 직접 시험](reports/RELEASE-004-AI-BUDGET-AUTO-01-DIRECT-TRIAL-RESULT.md) · [실제 증거](reports/RELEASE-004-AI-BUDGET-AUTO-01-DIRECT-TRIAL-EVIDENCE.json). 이전 [구현·운영 조회](reports/RELEASE-004-AI-BUDGET-AUTO-01-CLOSURE-RESULT.md) 및 [설정 왕복 시험](reports/RELEASE-004-AI-BUDGET-AUTO-01-ADMIN-TEST-RESULT.md) 보존 |
+| 후속 구현 | **`9e1102e725f5d319ab5656c625bd904f72272585`** 원격 일치. 진단 보완·정확한 429 분류·동결 v88 wire 호환·이용권 복구 후보13파일. 운영 배포0. 이전 `dd91f8c`·`0e01773`·`6eae105` 및 관리자/감액 후보 보존 |
+| 후속 보고 | [최신 후속 시험](reports/RELEASE-004-AI-BUDGET-AUTO-01-DIRECT-TRIAL-CONTINUATION-RESULT.md) · [상세 증거](reports/RELEASE-004-AI-BUDGET-AUTO-01-DIRECT-TRIAL-CONTINUATION-EVIDENCE.json). [이전 직접 시험](reports/RELEASE-004-AI-BUDGET-AUTO-01-DIRECT-TRIAL-RESULT.md), [구현·운영 조회](reports/RELEASE-004-AI-BUDGET-AUTO-01-CLOSURE-RESULT.md), [설정 왕복](reports/RELEASE-004-AI-BUDGET-AUTO-01-ADMIN-TEST-RESULT.md) 보존 |
 | 결과보고서 | [RELEASE-004-AI-BUDGET-AUTO-01-RESULT.md](reports/RELEASE-004-AI-BUDGET-AUTO-01-RESULT.md) · [검증 집계](reports/RELEASE-004-AI-BUDGET-AUTO-01-EVIDENCE.json) |
 | 구현 | KST 월초 무료3회·기존 잔여 bridge, 영구 이용권·출처별 비용 부채, 공통 AI 지출 제한, 전용 UID 관리자, 공급자 한도/알림/Render 읽기 연결, UI180초·실제185초 원본 허용 |
-| 검증 | 이번 직접 시험기 회귀 최종 **33/33**, 구문/diff/canonical workspace PASS. 실행 전27개와 중복 합산 안 함. 이전219개·TypeScript/서버2패키지 결과 보존. 전체 저장소 PASS 주장 없음 |
+| 검증 | 최종 **7 suites / 137 PASS / 0 FAIL**, TypeScript·구문·diff·canonical workspace PASS. localhost 권한 오류 102통과/35실패 원본 보존 후 loopback 허용 실행. 서버2패키지 SHA/입력 검증 완료, 배포0. 기존·중간 시험과 중복 합산/전체 저장소 PASS 주장 없음 |
 | 기존 v88 | 서명 AAB 크기/해시 불변, 재빌드0. 새 관리자 UI는 후속 앱 후보. 동결 원본3개 보존 |
 | 출시 관문 | Play 자격은 사용자 해결 확인. v88 실사용·결제 E2E는 사용자 예정 내부 테스트로 이관. 비용·운영 연결은 미검증이며 PUBLIC_COST_CLOSURE=false / PRODUCTION_NO_GO 유지 |
-| 실제 조회 | 정상 Responses HTTP200·입력6038/출력5토큰. 대시보드 사용$0.02. 감액 POST1회가 LOWER_WRITE_UNCERTAIN으로 중단(원래 HTTP 원인 미보존). 06:28:19 UTC 독립 GET200 **현재$20/inactive**, 화면도$20/Limit enforced. Costs API429는 rate_limit_exceeded이며 실제 모델 차단 증거가 아님 |
-| 최우선 P0 | 감액 오류 HTTP/request ID를 보존해 원인을 확정하고 실제 공급자 거부 증명. 앱은 upstream 세부 오류가 일반502로 숨겨져 별도 관측/이용권 시험 필요. 단일 운영 writer·전체 원장 복구도 미실증 |
-| 실행 제한 | 이번 정상AI1·차단AI0·감액POST시도1·복원POST0·GET6. 현재$20 재확인과 감액/원복 왕복 성공은 구분. 총$1 시험 예산 유지, 반복 호출0. 앱 요청·기기·DB·메일·실결제·Play/Firebase 변경·Render 배포·Android 빌드0. TASK026/028·Track B HOLD |
+| 실제 조회 | 후속 감액1회 **HTTP400 / invalid_request_error / threshold_amount**. 정확한 제약 UNKNOWN. 07:02:20 UTC 독립 GET200 **현재$20/inactive**, 화면$20/Limit enforced. 신규 모델0. 이전 정상 Responses1회·화면 사용$0.02 유지. 실제 지출 한도429 미관측 |
+| 최우선 P0 | 감액 금액 거부의 정확한 제약 확인 및 실제 공급자 차단 입증. 추가 감액/조건부 차단 요청은 자동 승인 검토가 명시적 추가 재시도 승인 부족으로 거절해 미실행. 후보는 v88 자동 재시도·이용권 중복 반환을 합성 방지하지만 운영 연결·unknown 비용 대사·전역 HOLD 복구는 미실증 |
+| 실행 제한 | 이번 모델0·감액POST시도1(400)·복원POST0·capGET5; 누적 정상AI1·차단AI0·감액시도2. 최종$20 확인과 감액/복원 성공 구분. 총$1 유지. 앱·기기·실제DB·메일·실결제·Play/Firebase 변경·Render 배포·Android 빌드0. TASK026/028·Track B HOLD |
 | ChatGPT 검토 | **검토 대기**. 다음 TASK 자동 시작하지 않음 |
 
 ---

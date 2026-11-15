@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "task": "RELEASE-004-AI-BUDGET-AUTO-01",
+  "phase": "DIRECT-TRIAL-CONTINUATION",
+  "dateKst": "2026-11-15",
+  "status": "REVIEW",
+  "result": "PARTIAL",
+  "publicCostClosure": false,
+  "productionGo": false,
+  "code": {
+    "branch": "codex/ai-budget-auto-01",
+    "sha": "9e1102e725f5d319ab5656c625bd904f72272585",
+    "remoteShaMatches": true,
+    "changedFiles": 13,
+    "deployed": false,
+    "frozenV88Sha": "0e632c59d775e072936044d5dce247ae74fb8cc2"
+  },
+  "target": {
+    "renderService": "srv-dapr62s9v7es739l8ejg",
+    "instance": "srv-dapr62s9v7es739l8ejg-9f5d54f77-9hsvt",
+    "projectId": "proj_KmzTX6IdYnvmHNDnKNyOSbj0",
+    "nodeVersion": "v24.21.0",
+    "keyValuesRecorded": false
+  },
+  "liveCountsThisContinuation": {"capGet": 5, "lowerPostAttempt": 1, "lowerPostHttp400": 1, "restorePost": 0, "normalModel": 0, "blockedModel": 0, "costsGet": 0, "uiSave": 0},
+  "liveCountsCumulativeTrial": {"normalModel": 1, "blockedModel": 0, "lowerPostAttempt": 2, "restorePost": 0},
+  "capReceipts": [
+    {"stage": "preflight", "at": "2026-11-15T06:41:22.167Z", "method": "GET", "http": 200, "usdCents": 2000, "enforcement": "inactive", "requestId": "429f0431-cfcd-4445-868f-9799f9697434"},
+    {"stage": "resume_read_baseline", "method": "GET", "http": 200, "usdCents": 2000, "enforcement": "inactive", "requestId": "81b4818d-21c0-4c1b-a018-6e207b63eb36"},
+    {"stage": "resume_lower", "method": "POST", "http": 400, "requestedUsdCents": 1, "providerType": "invalid_request_error", "providerParam": "threshold_amount", "messageClass": "unknown", "minimumUsdCents": null, "requestId": "8ea141f5-6cbd-4fb8-81bb-abcea83d5a3a"},
+    {"stage": "resume_restore_inspect", "method": "GET", "http": 200, "usdCents": 2000, "enforcement": "inactive", "requestId": "97d6013f-ebbe-4b0c-b262-6ecbaba4e4b0"},
+    {"stage": "resume_restore_verify", "method": "GET", "http": 200, "usdCents": 2000, "enforcement": "inactive", "requestId": "88b09525-7128-40d0-8250-ba7251ed5c12"},
+    {"stage": "independent_final", "at": "2026-11-15T07:02:20.432Z", "method": "GET", "http": 200, "usdCents": 2000, "enforcement": "inactive", "requestId": "558527b9-8029-462a-b842-350ee1378ac1"}
+  ],
+  "resumeResult": {
+    "at": "2026-11-15T06:47:54.247Z",
+    "elapsedMs": 1647,
+    "result": "BLOCKED",
+    "reason": "LOWER_WRITE_UNCERTAIN",
+    "primaryReason": "CAP_INVALID",
+    "restorationVerified": false,
+    "exactSemanticRejectionCause": "UNKNOWN",
+    "modelHttp": null,
+    "plannedBlockedRequestSha256": "052587be1a9f64e253715d709aeff245e0a2a15700ab777eb0d5b10d58fc0a0e",
+    "executedModuleSha256": "dda86a1fc68b8e45165f3fbbeca4883cd78db8348abd08375e9ec574b96dbc87",
+    "executedModuleIsFinalCandidate": false
+  },
+  "dashboard": {"observedAtMs": 1794725231895, "displayedUsageUsd": 0.02, "displayedCapUsd": 20, "label": "Limit enforced", "conservativeTrackedLowerBoundMicroUsd": 10000, "exactInvoice": "UNKNOWN", "unsavedOneCentInputCanceled": true, "provesApiOneCentAccepted": false},
+  "budget": {"approvedTotalUsd": 1, "cumulativeClaimReservedMicroUsd": 250368, "reservationIsActualCost": false, "priorNormalRequestEstimatedUsd": 0.012136, "priorNormalRequestUpperEstimateUsd": 0.015155, "newModelSpendThisContinuation": 0},
+  "additionalRetry": {"autoApprovalRejectedBeforeDispatch": true, "reason": "Additional production cap POST and conditional blocked model request lacked explicit extra retry approval after failure; read-only diagnosis available", "executed": false, "claimExists": false, "resultExists": false},
+  "journal": {
+    "directory": "/tmp/just-speak-provider-budget-20261115-01",
+    "persistentAcrossInstanceReplacement": false,
+    "files": [
+      {"name": "trial.cjs", "bytes": 9825, "sha256": "70117b0bb3111e6ba30a67c17f6bcba02ab99f70a6b5d4c34f1e26c0043938c8", "preexisting": true},
+      {"name": "normal-claim.json", "bytes": 452, "sha256": "b60e10f237edeb0edd0c7fafe6c4e35556de3818925a6108ec2ac60a481d9fb3", "preexisting": true},
+      {"name": "normal-result.json", "bytes": 840, "sha256": "c18c9bc25bb0288bbe8af13a157a468357cdd131e471071867e6d976e6b944fa", "preexisting": true},
+      {"name": "blocked-claim.json", "bytes": 664, "sha256": "6bccc586099da41ff888c6b1c03ab499b7cb746eef8978a4704d32c6dbaa8e1a", "preexisting": true},
+      {"name": "blocked-result.json", "bytes": 744, "sha256": "a1fca2a4a87f24b6331625da3f24dd9ed50889d2ed8dbc56bd15e150ba58a4c3", "preexisting": true},
+      {"name": "trial-resume-01.cjs", "bytes": 14077, "sha256": "dda86a1fc68b8e45165f3fbbeca4883cd78db8348abd08375e9ec574b96dbc87", "preexisting": false},
+      {"name": "blocked-resume-01-claim.json", "bytes": 890, "sha256": "188ab36cd90a6178bc4acf0d8dc4ee9b8f199615a05948a092cba839d9589815", "preexisting": false},
+      {"name": "blocked-resume-01-result.json", "bytes": 2433, "sha256": "273274b9d500f28661246a25ddeb6666c7444304f8066ed26da181e603622050", "preexisting": false},
+      {"name": "safe-message-02.cjs", "bytes": 1462, "sha256": "2e426bb6ce90780aab1b26c4e5ce361c3e3a07c3a7f915dadb9d05603a071b27", "preexisting": false, "usedForLiveCapPost": false}
+    ]
+  },
+  "tests": {
+    "final": {"suitesPassed": 7, "passed": 137, "failed": 0, "elapsedSeconds": 21.125, "network": "loopback mocks only", "localArtifact": "artifacts/ai-budget-direct-resume-20261115/final-jest-loopback.json", "sha256": "f07435fe9a6418f9a91b55dd66d6c2a439ba640005fe09dec83a44c780f591ee"},
+    "priorSandboxFailure": {"suitesPassed": 3, "suitesFailed": 4, "passed": 102, "failed": 35, "reason": "localhost EACCES", "localArtifact": "artifacts/ai-budget-direct-resume-20261115/final-jest.json", "sha256": "acfc2030befdf8148e521a7fb4e70cc5b45e2f4f887c99fe852b5e58f0e91468"},
+    "typescript": "PASS",
+    "syntax": "PASS",
+    "diffCheck": "PASS",
+    "canonicalWorkspaceCheck": "PASS",
+    "rawTestJsonPublished": false,
+    "frozenV88ActualSourceCompatibility": "PASS_SYNTHETIC"
+  },
+  "packages": [
+    {"profile": "beta-gateway", "artifactId": "6437a7004a3f6f495df8ac856d3503975ab34d470b358392eaa92e553a0c645b", "files": 176, "bytes": 1668112, "allHashesMatch": true, "sourceRevisionMatches": true, "deployed": false},
+    {"profile": "account-verification", "artifactId": "592a61b0e200bc0e19ee533f70a58bf53f982282952dedee9fc1182ac2ea24a1", "files": 177, "bytes": 1680850, "allHashesMatch": true, "sourceRevisionMatches": true, "deployed": false}
+  ],
+  "limitations": ["Actual provider spend-limit 429 not observed", "Exact threshold_amount rejection constraint unknown", "Candidate not deployed", "Unknown cost reconciliation still required before global HOLD resume", "Optional evaluation captureRaw path not newly classified", "Actual app/entitlement recovery not exercised"],
+  "protectedActions": {"renderDeploy": 0, "androidBuild": 0, "deviceRequest": 0, "appRequest": 0, "productionDbWrite": 0, "realPurchase": 0, "playChange": 0, "delete": 0, "newTask": 0},
+  "holds": ["TASK-026", "TASK-028", "Track B"]
+}
