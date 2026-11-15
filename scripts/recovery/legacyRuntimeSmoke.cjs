@@ -82,16 +82,25 @@ function networkBoundary(){
 }
 function dependencyBoundary(audit){
  const original=Module._load,resolve=Module._resolveFilename;
- const allowed=new Set([...audit.packages.values()].map(value=>value.dir));
+ const allowed=[...audit.packages.values()].map(value=>value.dir).sort((a,b)=>b.length-a.length);
  Module._load=function(request,parent,isMain){
   if(parent?.filename&&beneath(audit.root,parent.filename)&&!Module.isBuiltin(request)){
    const selected=resolve.call(Module,request,parent,isMain);check(typeof selected==='string'&&beneath(audit.root,selected),'MODULE_FALLBACK');
-   let at=path.dirname(selected);while(!fs.existsSync(path.join(at,'package.json'))){at=path.dirname(at);check(beneath(audit.root,at),'MODULE_PACKAGE');}
-   check(allowed.has(at)&&fs.realpathSync(selected)===selected,'MODULE_NOT_LOCKED');
+   assertLockedDependencyFile(audit.root,allowed,selected);
   }
   return original.apply(this,arguments);
  };
  return()=>{Module._load=original;};
+}
+function assertLockedDependencyFile(root,allowed,selected){
+ check(typeof selected==='string'&&path.isAbsolute(selected)&&beneath(root,selected),'MODULE_FALLBACK');
+ // A package can contain type-only package.json files (for example lru-cache's
+ // dist/commonjs/package.json). Those are module-format scopes, not separately
+ // installed dependencies. Attribute files to the deepest audited install root.
+ const owner=allowed.filter(dir=>beneath(dir,selected)).sort((a,b)=>b.length-a.length)[0];
+ check(owner&&!path.relative(owner,selected).split(path.sep).some(part=>(process.platform==='win32'?part.toLowerCase():part)==='node_modules')
+  &&fs.realpathSync(selected)===selected,'MODULE_NOT_LOCKED');
+ return owner;
 }
 function providerSeam(role,network){
  const counts={syntheticAccessTokens:0,syntheticVoidedPages:0};
@@ -291,4 +300,4 @@ if(require.main===module){
   })().catch(error=>{console.log(JSON.stringify({status:'BLOCKED',stage:lastStage,reason:/^LEGACY_[A-Z_]+$/.test(error.message)?error.message:'LEGACY_SMOKE_RUNTIME_ERROR',code:typeof error.code==='string'&&/^[A-Z_]+$/.test(error.code)?error.code:undefined}));process.exitCode=1;});
  }
 }
-module.exports={verifyPackage,auditDependencies,scopedFs,networkBoundary,providerSeam,environmentFor,validatePublicEnvironment,runSmoke,parseArgs};
+module.exports={verifyPackage,auditDependencies,scopedFs,networkBoundary,dependencyBoundary,assertLockedDependencyFile,providerSeam,environmentFor,validatePublicEnvironment,runSmoke,parseArgs};

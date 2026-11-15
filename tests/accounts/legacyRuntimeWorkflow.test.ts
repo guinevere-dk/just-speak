@@ -30,6 +30,13 @@ test('public compiler and Node pins precede execution and npm has no scripts or 
 test.each(['main','a'.repeat(39),'A'.repeat(40),'a'.repeat(40)+';echo unsafe'])('unbound revision rejected: %s',sha=>{
   expect(()=>buildLegacyRuntimeWorkflow({candidateSha:sha})).toThrow('RUNTIME_WORKFLOW_SHA');
 });
+test('a diagnosed correction uses exactly run 2 and never an automated attempt',()=>{
+ const d=yaml.load(buildLegacyRuntimeWorkflow({candidateSha,runNumber:2}));
+ expect(d.jobs.runtime.if).toContain('github.run_number == 2');
+ expect(d.jobs.runtime.if).toContain('github.run_attempt == 1');
+ expect(d.jobs.runtime.steps[1].run).toContain('test "$GITHUB_RUN_NUMBER" = 2');
+ for(const runNumber of [0,3,'2',1.5])expect(()=>buildLegacyRuntimeWorkflow({candidateSha,runNumber})).toThrow('RUN_NUMBER');
+});
 test('Linux launcher only accepts a fresh hosted fixture and unshares network/mount/PID',()=>{
   const shell=fs.readFileSync(path.join(__dirname,'../../scripts/recovery/runLegacyRuntimeLinux.sh'),'utf8');
   expect(shell).toContain('test ! -e "$root"');

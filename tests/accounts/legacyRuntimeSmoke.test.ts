@@ -3,7 +3,7 @@ import path from 'path';
 import crypto from 'crypto';
 import {spawnSync} from 'child_process';
 const {buildLegacyMaintenancePackage}=require('../../scripts/recovery/legacyMaintenancePackage.cjs');
-const {verifyPackage,auditDependencies,scopedFs,networkBoundary,providerSeam,environmentFor,validatePublicEnvironment,parseArgs}=require('../../scripts/recovery/legacyRuntimeSmoke.cjs');
+const {verifyPackage,auditDependencies,scopedFs,networkBoundary,assertLockedDependencyFile,providerSeam,environmentFor,validatePublicEnvironment,parseArgs}=require('../../scripts/recovery/legacyRuntimeSmoke.cjs');
 const revision='88c61eef0d943239e56425fd484430baf0145bdd';
 const root=path.resolve('artifacts','legacy-runtime-smoke-'+Date.now()+'-'+process.pid);
 fs.mkdirSync(root,{mode:0o700});
@@ -52,6 +52,54 @@ test('dependency resolution cannot substitute an unpinned nested package',()=>{
   manifest:{dependencyEdges:[{from:'node_modules/a',to:'node_modules/b',name:'b'}]}};
  expect(()=>auditDependencies(pkg,deps)).toThrow('DEPENDENCY_RESOLUTION');
 });
+
+test('type-only package metadata remains inside the deepest audited install root',()=>{
+ const deps=path.join(root,'scope-positive','node_modules'),outer=path.join(deps,'outer'),inner=path.join(outer,'node_modules','inner');
+ const module=path.join(inner,'dist','commonjs','index.js');fs.mkdirSync(path.dirname(module),{recursive:true});
+ fs.writeFileSync(path.join(inner,'package.json'),JSON.stringify({name:'inner',version:'1.0.0'}));
+ fs.writeFileSync(path.join(inner,'dist','commonjs','package.json'),'{"type":"commonjs"}');fs.writeFileSync(module,'module.exports=1;');
+ expect(assertLockedDependencyFile(deps,[outer,inner],module)).toBe(inner);
+ // Being inside an approved outer package does not approve its nested packages.
+ expect(()=>assertLockedDependencyFile(deps,[outer],module)).toThrow('MODULE_NOT_LOCKED');
+});
+
+test('unlisted nested/scoped package and dependency-root escape remain rejected',()=>{
+ const deps=path.join(root,'scope-negative','node_modules'),outer=path.join(deps,'outer');
+ for(const relative of ['node_modules/unlisted/index.js','node_modules/@synthetic/unlisted/index.js','lib/node_modules/hidden/index.js',...(process.platform==='win32'?['NODE_MODULES/case-variant/index.js']:[])]){
+  const file=path.join(outer,relative);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,'module.exports=1;');
+  expect(()=>assertLockedDependencyFile(deps,[outer],file)).toThrow('MODULE_NOT_LOCKED');
+ }
+ expect(()=>assertLockedDependencyFile(deps,[outer],path.join(root,'outside.js'))).toThrow('MODULE_FALLBACK');
+});
+
+test('symlink or junction target cannot masquerade as an audited package file',()=>{
+ const deps=path.join(root,'scope-link','node_modules'),outer=path.join(deps,'outer'),outside=path.join(root,'link-target');
+ fs.mkdirSync(outer,{recursive:true});fs.mkdirSync(outside);fs.writeFileSync(path.join(outside,'index.js'),'module.exports=1;');
+ const link=path.join(outer,'alias');fs.symlinkSync(outside,link,'junction');
+ expect(()=>assertLockedDependencyFile(deps,[outer],path.join(link,'index.js'))).toThrow('MODULE_NOT_LOCKED');
+});
+
+test('actual pinned Firebase SDK synthetic certificate initialization crosses internal CommonJS scopes without network',()=>{
+ const packageFile=path.join(root,'sdk-public-package.json');fs.writeFileSync(packageFile,JSON.stringify(packages.account),{flag:'wx'});
+ const script=`const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+ const h=require(process.argv[1]),pkg=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+ const deps=h.auditDependencies(pkg,process.argv[3]),network=h.networkBoundary(),restore=h.dependencyBoundary(deps);
+ (async()=>{try{const sdk=deps.require('firebase-admin/app'),auth=deps.require('firebase-admin/auth');
+ const {privateKey}=crypto.generateKeyPairSync('rsa',{modulusLength:2048,privateKeyEncoding:{type:'pkcs8',format:'pem'},publicKeyEncoding:{type:'spki',format:'pem'}});
+ const app=sdk.initializeApp({projectId:'synthetic-offline',credential:sdk.cert({projectId:'synthetic-offline',clientEmail:'synthetic@synthetic.iam.gserviceaccount.com',privateKey})},'synthetic-sdk-scope-regression');
+ try{if(typeof auth.getAuth(app).verifyIdToken!=='function')throw Error('SDK_INTERFACE');}finally{await sdk.deleteApp(app);}
+ const scopes=['lru-memoizer','jwks-rsa'].map(name=>name+'/node_modules/lru-cache/dist/commonjs/node/index.min.js');
+ if(scopes.some(relative=>!require.cache[path.join(deps.root,relative)]))throw Error('REGRESSION_PATH_NOT_LOADED');
+ console.log(JSON.stringify({status:'SDK_SYNTHETIC_INIT_PASS',network:network.snapshot(),metadataScopes:scopes,node:process.version}));
+ }catch(error){console.log(JSON.stringify({status:'FAILED',code:/^[A-Z_]+$/.test(error.message)?error.message:'REDACTED'}));process.exitCode=1;}finally{restore();network.restore();}})();`;
+ const env:NodeJS.ProcessEnv={NODE_ENV:'test'};for(const name of ['SystemRoot','WINDIR','ComSpec'])if(process.env[name])env[name]=process.env[name];
+ const deps=path.dirname(path.dirname(require.resolve('better-sqlite3/package.json')));
+ const result=spawnSync(process.execPath,['-e',script,path.resolve('scripts/recovery/legacyRuntimeSmoke.cjs'),packageFile,deps],{env,encoding:'utf8',timeout:30000,maxBuffer:65536});
+ expect({status:result.status,stderr:result.stderr}).toEqual({status:0,stderr:''});
+ const evidence=JSON.parse(result.stdout);expect(evidence.status).toBe('SDK_SYNTHETIC_INIT_PASS');
+ expect(evidence.network).toMatchObject({attemptsDenied:0,externalRequestsSent:0});expect(evidence.node).toBe('v24.15.0');
+ fs.writeFileSync(path.join(root,'sdk-scope-result.json'),JSON.stringify(evidence,null,2)+'\n',{flag:'wx'});
+},35000);
 
 test('runtime environment contains no live AI key, no inherited environment, and no sales activation',()=>{
  const gateway=environmentFor('gateway',root),account=environmentFor('account','/var/data',true);

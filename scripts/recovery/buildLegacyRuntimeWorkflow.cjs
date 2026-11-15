@@ -1,11 +1,12 @@
 'use strict';
 const NODE_SHA = '472655581fb851559730c48763e0c9d3bc25975c59d518003fc0849d3e4ba0f6';
 const TS_SRI = 'y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==';
-function buildLegacyRuntimeWorkflow({candidateSha}) {
+function buildLegacyRuntimeWorkflow({candidateSha, runNumber=1}) {
   if (!/^[a-f0-9]{40}$/.test(candidateSha)) throw Error('RUNTIME_WORKFLOW_SHA');
+  if(![1,2].includes(runNumber))throw Error('RUNTIME_WORKFLOW_RUN_NUMBER');
   const run = `set -euo pipefail
 test "$GITHUB_EVENT_NAME" = workflow_dispatch
-test "$GITHUB_RUN_NUMBER" = 1
+test "$GITHUB_RUN_NUMBER" = ${runNumber}
 test "$GITHUB_RUN_ATTEMPT" = 1
 test "$GITHUB_REF" = refs/heads/p1-ai-quality-spike
 test "$(git rev-parse HEAD)" = ${candidateSha}
@@ -75,7 +76,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   runtime:
-    if: github.event_name == 'workflow_dispatch' && inputs.costs_zero_confirmed == true && github.run_number == 1 && github.run_attempt == 1
+    if: github.event_name == 'workflow_dispatch' && inputs.costs_zero_confirmed == true && github.run_number == ${runNumber} && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
