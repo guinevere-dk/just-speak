@@ -104,6 +104,9 @@ function build(profile = 'gateway') {
     const name = 'deploy/account-verification/README.md';
     payload['README.md'] = fs.readFileSync(path.join(root, name), 'utf8').replace(/\r\n/g, '\n');
     sources[name] = sha(fs.readFileSync(path.join(root, name)));
+    const preflight = 'scripts/checkManagedBudgetDeployment.cjs';
+    payload['checkManagedBudgetDeployment.cjs'] = fs.readFileSync(path.join(root, preflight), 'utf8').replace(/\r\n/g, '\n');
+    sources[preflight] = sha(fs.readFileSync(path.join(root, preflight)));
   }
   for (const [name,data] of Object.entries(payload)) {
     if (path.isAbsolute(name) || name.includes('..') || /C:[\\/]|C:\\Users\\|Guiny/i.test(data)) throw new Error('Non-portable deployment content: ' + name);

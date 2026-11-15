@@ -1,10 +1,8 @@
 import {SubscriptionSales} from '../billing/subscriptionSales';
-import {assertPublicLiveBlocked} from '../publicLiveBoundary';
-import {appUpdatePolicy} from '../appUpdatePolicy';
-import {AdminMonitor,operationsConfiguration} from '../admin/adminMonitor';
+import {AdminMonitor} from '../admin/adminMonitor';
 import {OperationsStore} from '../admin/operationsStore';
 import {OpenAiCosts} from '../admin/openAiCosts';
-import {managedBudgetConfiguration,openManagedBudgetRuntime,gmailSendToken} from './managedBudgetRuntime';
+import {openManagedBudgetRuntime,gmailSendToken} from './managedBudgetRuntime';
 import {createRenderInfrastructureMonitor} from '../admin/infrastructureMonitor';
 import {stageManagedVerificationSecrets} from './accountVerificationSecrets';
 import {accountRecoveryInventory} from './accountRecoveryInventory';
@@ -25,7 +23,7 @@ import {SqliteAccountAiResults} from './accountAiResults';
 import {GooglePlayPublisher} from '../billing/playPublisher';
 import {GooglePubSubPushAuthenticator} from '../billing/billingLifecycle';
 import {SqliteAiReports} from './aiReports';
-import {readAccountVerificationConfig} from './accountVerificationConfig';
+import {readAccountVerificationPreparation} from './accountVerificationPreparation';
 import {createAccountVerificationServer,VerificationDependencies} from './accountVerificationServer';
 import {prepareAccountTestStoreDirectory} from './freeOnlyStagingRuntime';
 export type TrustedLocalBudgetBinding=Readonly<{generation:string;revision:number;projectId:string;ownerIdentitySha256:string;utcMonth:string}>;
@@ -45,12 +43,7 @@ const key=(path:string)=>{const raw=privateBytes(path,128);try{const hex=raw.toS
  * Uses explicitly supplied existing credentials; never creates credentials or
  * auto-enables any API/IAM/resource. runGateway and LIVE config are unchanged. */
 export function openAccountVerificationRuntime(env:Readonly<Record<string,string|undefined>>){
- assertPublicLiveBlocked(env);
- const config=readAccountVerificationConfig(env),operationsConfig=operationsConfiguration(env),updatePolicy=appUpdatePolicy(env),managedConfig=managedBudgetConfiguration(env);
- if(managedConfig&&(config.phase!=='ai-approved'||env.VERORY_BILLING_MODEL!=='credit-packs'||!operationsConfig?.ownerIdentitySha256||!operationsConfig.costs||!env.OPENAI_API_KEY||!env.VERORY_BUDGET_GMAIL_OAUTH_JSON||!env.VERORY_MANAGED_INFRASTRUCTURE_JSON||!env.RENDER_READONLY_API_TOKEN))throw Error('MANAGED_BUDGET_BINDING_REQUIRED');
- if(env.VERORY_BILLING_MODEL!==undefined&&!['subscription','credit-packs'].includes(env.VERORY_BILLING_MODEL))throw Error('BILLING_CONFIGURATION_INVALID');
- if(env.VERORY_CREDIT_PACK_SALES_ENABLED!==undefined&&!['0','1'].includes(env.VERORY_CREDIT_PACK_SALES_ENABLED))throw Error('BILLING_CONFIGURATION_INVALID');
- if(operationsConfig&&config.phase==='bootstrap')throw Error('OPERATIONS_CONFIG_INVALID');
+ const {config,operationsConfig,updatePolicy,managedConfig}=readAccountVerificationPreparation(env);
  if(process.platform==='win32')throw Error('VERIFICATION_PLATFORM_UNSUPPORTED');
  if(env.VERORY_BILLING_MODEL!=='credit-packs'&&existsSync(join(config.root,'credit-packs.sqlite')))throw Error('BILLING_MODEL_ROLLBACK_REVIEW_REQUIRED');
  const opened:{close():void}[]=[],keys:Buffer[]=[];let closed=false;

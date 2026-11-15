@@ -1,3 +1,4 @@
+import {captureManagedPolicy} from './accountVerificationPreparation';
 import Database from 'better-sqlite3';
 import {createHash,randomUUID} from 'crypto';
 import {closeSync,constants,lstatSync,openSync,realpathSync} from 'fs';
@@ -76,9 +77,7 @@ const ERASURE_SQL={
 };
 const SQL={...V2_SQL,...ERASURE_SQL};
 export type ManagedBudgetErasureReceipt={sourceDigest:string;receiptSha256:string;removedRows:number;archivedMicros:number};
-export function validateManagedPolicy(p:ManagedPolicy){
- if(!p||!Object.values(p).every(integer)||Object.keys(p).sort().join(',')!=='dailyLimitMicros,freeMonthlyBudgetKrw,maxConcurrent,safetyBufferBps,totalMonthlyBudgetKrw'||p.totalMonthlyBudgetKrw<1||p.totalMonthlyBudgetKrw>1e9||p.freeMonthlyBudgetKrw>p.totalMonthlyBudgetKrw||p.safetyBufferBps>10000||p.maxConcurrent<1||p.maxConcurrent>16||p.dailyLimitMicros<1)fail();return {...p};
-}
+export function validateManagedPolicy(p:ManagedPolicy){try{return captureManagedPolicy(p);}catch{return fail();}}
 /** One durable writer shared by every AI route. No env default, in-memory fallback,
  * automatic resume or inference of cloud settings. All money is integer USD micros.
  * Completed/failed attempts retain their full upper-bound estimate, never a refund.

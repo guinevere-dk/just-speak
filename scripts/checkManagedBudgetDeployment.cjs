@@ -1,7 +1,8 @@
 'use strict';
 
-// Read-only binding inventory. No runtime imports, files, sockets, subprocesses,
-// DB opens or credential values in output. This is NOT a deployment approval.
+// Read-only binding inventory. Optional reviewed compiled pure-config module;
+// no runtime factory, files/DB opened, sockets, subprocesses or values in output.
+// Reading the public JS modules themselves is not a protected-input inspection.
 const ROOT = '/var/data/verory-account-verification';
 const HEX = /^[a-f0-9]{64}$/;
 const nonempty = value => typeof value === 'string' && value.trim().length > 0;
@@ -62,18 +63,44 @@ function inspectManagedBudgetDeployment(env, options = {}) {
   add('ACCOUNT_SERVICE_IN_INVENTORY', Array.isArray(infra?.serviceIds) && infra.serviceIds.includes(env.RENDER_SERVICE_ID));
   add('CURRENT_INFRASTRUCTURE_TARIFF', Number.isSafeInteger(infra?.tariff?.observedAtMs)
     && Number.isSafeInteger(infra?.tariff?.expiresAtMs) && infra.tariff.observedAtMs <= now && infra.tariff.expiresAtMs > now);
+  let pureConfiguration = {status:'UNKNOWN',code:'RUNTIME_CONFIG_TOOL_NOT_SELECTED'};
+  if (options.runtimeConfigurationInspector !== undefined) {
+    try {
+      const value = options.runtimeConfigurationInspector(env);
+      if(value&&typeof value.then==='function'){void Promise.resolve(value).catch(()=>{});throw Error();}
+      const codes = ['ACCOUNT_MANAGED_PURE_CONFIG_VALIDATED','PUBLIC_LIVE_NOT_READY','VERIFICATION_CONFIGURATION_INVALID',
+        'OPERATIONS_CONFIG_INVALID','UPDATE_POLICY_CONFIGURATION_INVALID','MANAGED_BUDGET_CONFIG_INVALID',
+        'MANAGED_BUDGET_BINDING_REQUIRED','BILLING_CONFIGURATION_INVALID','PURE_CONFIG_REJECTED'];
+      if (!value || !['VERIFIED','FAILED'].includes(value.status) || !codes.includes(value.code)
+        || (value.status === 'VERIFIED') !== (value.code === 'ACCOUNT_MANAGED_PURE_CONFIG_VALIDATED')) throw Error();
+      pureConfiguration = {status:value.status,code:value.code};
+    } catch { pureConfiguration = {status:'FAILED',code:'PURE_CONFIG_REJECTED'}; }
+  }
+  checks.push({code:'PURE_RUNTIME_CONFIGURATION',status:pureConfiguration.status});
   for (const code of ['FULL_RUNTIME_CONFIG_VALIDATION', 'OWNER_UID_EMAIL_VERIFIED', 'KEY_PROJECT_AND_PERMISSION_VERIFIED',
     'FFMPEG_LINUX_SHA_AND_DECODE_VERIFIED', 'PERSISTENT_DISK_ACTUALLY_MOUNTED', 'SINGLE_WRITER_AND_GATEWAY_DISABLED',
     'BALANCE_PRESERVING_MIGRATION_VERIFIED', 'COHERENT_BACKUP_AND_ISOLATED_RESTORE_VERIFIED',
     'STARTUP_HOLD_AND_PROVIDER_SYNC_REVIEWED', 'ALERT_DELIVERY_VERIFIED']) checks.push({code, status: 'UNKNOWN'});
   return {version: 1, scope: 'READ_ONLY_CONFIGURATION_BINDINGS',
     configuration: checks.some(c => c.status === 'FAILED') ? 'INCOMPLETE' : 'BINDINGS_PRESENT',
-    deployment: 'NOT_APPROVED', checks};
+    deployment: 'NOT_APPROVED', pureConfiguration, checks};
 }
 module.exports = {inspectManagedBudgetDeployment};
 if (require.main === module) {
-  const result = inspectManagedBudgetDeployment(process.env);
+  const args=process.argv.slice(2);let runtimeConfigurationInspector;
+  if(args.length){
+    if(args.length!==1||args[0]!=='--validate-runtime-config'){
+      process.stdout.write(JSON.stringify({deployment:'NOT_APPROVED',code:'PREFLIGHT_ARGUMENTS_INVALID'})+'\n');process.exitCode=2;
+    }else{
+      try{runtimeConfigurationInspector=require('./app/src/server/accounts/accountVerificationPreparation.js').inspectAccountVerificationPreparation;
+        if(typeof runtimeConfigurationInspector!=='function')throw Error();
+      }catch{runtimeConfigurationInspector=()=>({status:'FAILED',code:'PURE_CONFIG_REJECTED'});}
+    }
+  }
+  if(process.exitCode!==2){
+  const result = inspectManagedBudgetDeployment(process.env,{runtimeConfigurationInspector});
   process.stdout.write(JSON.stringify(result) + '\n');
   // Presence can never prove the remaining runtime/operator evidence.
   process.exitCode = 2;
+  }
 }

@@ -1,19 +1,21 @@
 import {join} from 'path';
 import {createHash,randomUUID} from 'crypto';
 import {OAuth2Client} from 'google-auth-library';
-import {ManagedAiBudget,validateManagedPolicy,managedBaselineApprovalDigest,managedProviderCostsDigest} from './managedAiBudget';
-import type {ManagedPolicy,ManagedTariff,InfrastructureReceipt,ManagedBaselineApproval,ManagedBaselineActor} from './managedAiBudget';
+import {ManagedAiBudget,managedBaselineApprovalDigest,managedProviderCostsDigest} from './managedAiBudget';
+import type {InfrastructureReceipt,ManagedBaselineApproval,ManagedBaselineActor} from './managedAiBudget';
 import {VerifiedInputTokenCounter} from './accountInputTokenCounter';
 import {createVerifiedFfmpegDecoder} from './verifiedFfmpegDecoder';
 import {GmailBudgetAlerts,ManagedBudgetController,OpenAiProjectSpendCap} from '../admin/budgetConnections';
 import type {SqliteCreditPackLedger} from '../billing/creditPackLedger';
 import type {AccountCostGate} from './accountCostAuthority';
-import {captureKstFreeAllowancePolicy} from '../../commerce/billing/kstFreeAllowancePolicy';
 import type {ProviderCosts} from '../../config/adminMonitor';
 import type {LocalMaintenanceQuiescence} from './maintenanceQuiescence';
 import {runMaintenanceAsync} from './maintenanceWork';
 
-export type ManagedBudgetConfiguration={policy:ManagedPolicy;tariff:ManagedTariff;cutoverAtMs:number;trialMonthlyBudgetKrw:number;ffmpeg:{executablePath:string;executableSha256:string};capLinkedAlertId?:string};
+import {managedBudgetConfiguration} from './accountVerificationPreparation';
+export {managedBudgetConfiguration} from './accountVerificationPreparation';
+export type {ManagedBudgetConfiguration} from './accountVerificationPreparation';
+import type {ManagedBudgetConfiguration} from './accountVerificationPreparation';
 export type ManagedBaselinePrepareRequest={version:1;requestId:string;projectId:string;ownerIdentitySha256:string;
  generation:string;expectedRevision:number;requestedAtMs:number;expiresAtMs:number};
 export type ManagedBaselinePreparation=Readonly<{version:1;receiptId:string;projectId:string;ownerIdentitySha256:string;
@@ -25,22 +27,6 @@ export function managedBaselinePrepareDigest(value:ManagedBaselinePrepareRequest
 const preparationDigest=(value:ManagedBaselinePreparation)=>createHash('sha256').update(JSON.stringify([
  value.version,value.receiptId,value.projectId,value.ownerIdentitySha256,value.generation,value.expectedRevision,value.utcMonth,
  value.expectedMonthlyMicros,value.minimumMonthlyMicros,value.providerObservationSha256,value.preparedAtMs,value.expiresAtMs])).digest('hex');
-/** Parsing only. This function opens no file/socket and never enables a deployment. */
-export function managedBudgetConfiguration(env:Readonly<Record<string,string|undefined>>):ManagedBudgetConfiguration|null{
- if(env.VERORY_MANAGED_AI_BUDGET_ENABLED===undefined||env.VERORY_MANAGED_AI_BUDGET_ENABLED==='0')return null;
- if(env.VERORY_MANAGED_AI_BUDGET_ENABLED!=='1')throw Error('MANAGED_BUDGET_CONFIG_INVALID');
- try{
-  const raw=env.VERORY_MANAGED_AI_BUDGET_JSON;if(!raw||raw.length>8192)throw Error();
-  const v=JSON.parse(raw) as ManagedBudgetConfiguration;
-  if(Object.keys(v).filter(key=>key!=='capLinkedAlertId').sort().join(',')!=='cutoverAtMs,ffmpeg,policy,tariff,trialMonthlyBudgetKrw'||!v.ffmpeg||Object.keys(v.ffmpeg).sort().join(',')!=='executablePath,executableSha256'||typeof v.ffmpeg.executablePath!=='string'||v.ffmpeg.executablePath.length>1024||!/^[a-f0-9]{64}$/.test(v.ffmpeg.executableSha256)||!Number.isSafeInteger(v.trialMonthlyBudgetKrw)||v.trialMonthlyBudgetKrw<0||v.trialMonthlyBudgetKrw>v.policy.totalMonthlyBudgetKrw)throw Error();
-  // Optional explicit binding to one existing full-cap alert. This parser never
-  // discovers alerts or enables the runtime; its default remains absent/off.
-  if(v.capLinkedAlertId!==undefined&&(typeof v.capLinkedAlertId!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(v.capLinkedAlertId)))throw Error();
-  validateManagedPolicy(v.policy);captureKstFreeAllowancePolicy({kind:'kst-calendar-v1',cutoverAtMs:v.cutoverAtMs});
-  if(!v.tariff||Object.keys(v.tariff).sort().join(',')!=='asrMicrosPerMinute,fxKrwPerUsdMicros,inputMicrosPerMillion,outputMicrosPerMillion,validFromMs,validUntilMs'||!Object.values(v.tariff).every(n=>Number.isSafeInteger(n)&&n>0)||v.tariff.validUntilMs<=v.tariff.validFromMs)throw Error();
-  return structuredClone(v);
- }catch{throw Error('MANAGED_BUDGET_CONFIG_INVALID');}
-}
 export function gmailSendToken(serialized:string){
  try{
   if(serialized.length>16384)throw Error();const v=JSON.parse(serialized);

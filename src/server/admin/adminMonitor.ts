@@ -36,14 +36,4 @@ export class AdminMonitor{
   actor.assertCurrent();return captureAdminBudgetSnapshot(await this.budget.trial(change,actor),this.now());
  }
 }
-export function operationsConfiguration(env:Readonly<Record<string,string|undefined>>){
- if(env.VERORY_OPERATIONS_ENABLED===undefined||env.VERORY_OPERATIONS_ENABLED==='0')return null;
- if(env.VERORY_OPERATIONS_ENABLED!=='1')throw Error('OPERATIONS_CONFIG_INVALID');
- let identities:unknown;try{identities=JSON.parse(env.VERORY_OPERATIONS_ADMIN_IDENTITIES_SHA256_JSON??'[]');}catch{throw Error('OPERATIONS_CONFIG_INVALID');}
- if(!Array.isArray(identities)||identities.length<1||identities.length>4||new Set(identities).size!==identities.length||identities.some(v=>typeof v!=='string'||!/^[a-f0-9]{64}$/.test(v)))throw Error('OPERATIONS_CONFIG_INVALID');
- const ownerIdentitySha256=env.VERORY_OPERATIONS_OWNER_IDENTITY_SHA256;
- if(ownerIdentitySha256!==undefined&&(!/^[a-f0-9]{64}$/.test(ownerIdentitySha256)||identities.length!==1||identities[0]!==ownerIdentitySha256))throw Error('OPERATIONS_CONFIG_INVALID');
- const key=env.OPENAI_COSTS_ADMIN_KEY,projectId=env.OPENAI_COSTS_PROJECT_ID;
- if(!!key!==!!projectId||key&&(!/^sk-admin-[A-Za-z0-9_-]{8,512}$/.test(key)||!/^proj_[A-Za-z0-9_-]{1,128}$/.test(projectId!)))throw Error('OPERATIONS_CONFIG_INVALID');
- return {identities:identities as string[],costs:key?{key,projectId:projectId!}:null,...(ownerIdentitySha256?{ownerIdentitySha256}:{})};
-}
+export {operationsConfiguration} from '../accounts/accountVerificationPreparation';

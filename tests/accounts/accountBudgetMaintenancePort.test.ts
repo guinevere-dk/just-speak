@@ -51,6 +51,9 @@ function fixture(enabled=true){
   './accountAiResults':{SqliteAccountAiResults:EmptyStore},'../billing/playPublisher':{GooglePlayPublisher:EmptyStore},
   '../billing/billingLifecycle':{GooglePubSubPushAuthenticator:EmptyStore},'./aiReports':{SqliteAiReports:EmptyStore},
   './accountVerificationConfig':{readAccountVerificationConfig:()=>({phase:'ai-approved',reports:false,stagedSecrets:false,root,host:'127.0.0.1',port:0,safety:{storePath:join(root,'not-opened.sqlite')}})},
+  './accountVerificationPreparation':{readAccountVerificationPreparation:()=>({
+   config:{phase:'ai-approved',reports:false,stagedSecrets:false,root,host:'127.0.0.1',port:0,safety:{storePath:join(root,'not-opened.sqlite')}},
+   operationsConfig:{identities:[owner],ownerIdentitySha256:owner,costs:{projectId:project,key:'sk-admin-synthetic-only'}},updatePolicy:undefined,managedConfig:enabled?config:null})},
   './accountVerificationServer':{createAccountVerificationServer:(input:unknown)=>{serverInput=input;return server;}},
   './freeOnlyStagingRuntime':{prepareAccountTestStoreDirectory:()=>{}},
  };
