@@ -114,3 +114,9 @@
 **배포 가능한 완제품은 아니다.** 실제 인스턴스 신원과 운영자 인증, durable HOLD 저장 포트, 초기 HOLD 전용 health listener/bootstrap, 외부 writer 확인, 전체 사본·암호화 전송 연결은 아직 없다. 기본 boot HOLD는 원래 listener 시작도 보류하므로 이 후보를 그대로 배포하면 Render health를 충족하지 못할 수 있다. 전이 import의 초기화 부작용까지 운영 원본 전체에서 입증하지 않았다. 로컬 process receipt는 전체 DB 세대나 외부 결제·AI 정산 완료의 증명이 아니다.
 
 다음 최소 묶음은 미분류 항목을 내용 조회 없이 분류할 좁은 metadata 허용 목록을 검토하고, 실제 운영 계보용 bootstrap·영속 HOLD·인스턴스/운영자 결속을 합성 검증하는 것이다. 이 연결과 파일 집합을 확인한 후에만 DB/키 접근·정비창·암호화 백업 실행안을 확정한다. `BACKUP_READY=false`, `RESTORE_READY=false`, 운영 변경0을 유지한다.
+
+## 9. 후속 영속 HOLD·시작 health 후보 — 2026-11-15
+
+위8절 다음 준비 범위를 진행했다. Account `secrets` 폴더는 공개 소스 근거로 보호 컨테이너임을 확인했으며 내부는 읽지 않았다. 미분류는 Account2파일/1폴더(regular-file합계4,546bytes), Gateway1파일/1폴더(344bytes)로 남았다. 알려진34파일 bytes는 이전과 같고 전체 백업 범위는 여전히 미확정이다.
+
+실제 fsync journal과 부팅 HOLD health listener/지연 runtime adapter를 구현하고 77시험 PASS, Linux 전용2 SKIPPED로 검증했다. 재시작은 새 bootId/HOLD이며 수동 승인 없이는 runtime import도 하지 않는다. timeout 뒤 실제 작업이 남으면 종료 시 DB cleanup도 거부한다. 운영자 진입점·정확한 legacy launcher/package·Linux native 검증은 아직 필요하다. [현재 연결 계약과 다음 실행 조건](ACCOUNT_RECOVERY_BOOTSTRAP_PLAN.md)을 따른다. 이전8절 기록은 그 시점의 한계로 보존하고 운영 적용 완료로 소급 변경하지 않는다.
