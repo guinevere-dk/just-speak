@@ -100,3 +100,26 @@ test('one successful propagation poll permits the sole blocked request',async()=
  f.fetch.mockImplementation(async(url,init)=>{if(url===capUrl&&init.method==='GET'&&f.getCap()===1&&lowReads++===0)return reply(url,{...receipt(1),enforcement:{status:'inactive'}});return original(url,init);});
  const r=await runProviderBlockTrial({...f,wait});expect(r).toMatchObject({result:'PROVIDER_CAP_BLOCK_VERIFIED',restorationVerified:true,attempts:{blocked:1}});expect(wait).toHaveBeenCalledTimes(1);
 });
+
+test.each([400,401,403,429])('lower HTTP%s receipt survives cleanup without relaxing the uncertainty guard',async status=>{
+ const f=fixture(),original=f.fetch.getMockImplementation()!;f.fetch.mockImplementation(async(url,init)=>url===capUrl&&init.method==='POST'&&JSON.parse(init.body).threshold_amount===1?reply(url,{error:{code:status===429?'rate_limit_exceeded':'permission_denied',message:'PRIVATE_BODY '+f.adminKey}},status):original(url,init));
+ const r=await runProviderBlockTrial(f);expect(r).toMatchObject({result:'BLOCKED',reason:'LOWER_WRITE_UNCERTAIN',primaryReason:'CAP_INVALID',finalUsdCents:2000,restorationVerified:false,attempts:{blocked:0,restoreWrites:0}});
+ expect(r.stageReceipts.find((s:any)=>s.stage==='lower')).toEqual({stage:'lower',method:'POST',httpStatus:status,requestId:'req_synthetic',providerError:status===429?'rate_limit_exceeded':'permission_denied',httpDisposition:'client_rejection',outcome:'response_received',reason:null});
+ expect(r.stageReceipts.map((s:any)=>s.stage)).toEqual(['baseline','lower','restore_inspect','restore_verify']);expect(JSON.stringify(r)).not.toMatch(/PRIVATE_BODY|sk-admin|sk-proj/);
+});
+test('lower transport failure and invalid response retain different primary reasons and safe receipts',async()=>{
+ for(const mode of ['transport','json']){
+  const f=fixture(),original=f.fetch.getMockImplementation()!;f.fetch.mockImplementation(async(url,init)=>{
+   if(url!==capUrl||init.method!=='POST'||JSON.parse(init.body).threshold_amount!==1)return original(url,init);
+   if(mode==='transport')throw Error('PRIVATE_NATIVE '+f.adminKey);
+   const r=new Response('{PRIVATE_MALFORMED',{status:503,headers:{'x-request-id':'req_synthetic'}});Object.defineProperty(r,'url',{value:url});return r;
+  });
+  const r=await runProviderBlockTrial(f);expect(r.reason).toBe('LOWER_WRITE_UNCERTAIN');expect(r.primaryReason).toBe(mode==='transport'?'REQUEST_FAILED':'RESPONSE_INVALID');
+  expect(r.stageReceipts.find((s:any)=>s.stage==='lower')).toMatchObject({httpStatus:mode==='transport'?null:503,httpDisposition:mode==='transport'?'unknown':'server_error',outcome:mode==='transport'?'no_trusted_response':'response_incomplete',reason:r.primaryReason});expect(JSON.stringify(r)).not.toMatch(/PRIVATE_|sk-admin|sk-proj/);
+ }
+});
+test('restoration failure retains primary block observation separately from cleanup failure',async()=>{
+ const f=fixture(),original=f.fetch.getMockImplementation()!;f.fetch.mockImplementation(async(url,init)=>url===capUrl&&init.method==='POST'&&JSON.parse(init.body).threshold_amount===2000?reply(url,{error:{code:'PRIVATE_OTHER'}},503):original(url,init));
+ const r=await runProviderBlockTrial(f);expect(r).toMatchObject({result:'BLOCKED',reason:'RESTORE_NOT_VERIFIED',primaryReason:'PROVIDER_BLOCK_OBSERVED',restorationVerified:false});
+ expect(r.stageReceipts.find((s:any)=>s.stage==='restore')).toMatchObject({method:'POST',httpStatus:503,httpDisposition:'server_error',providerError:'other'});expect(JSON.stringify(r)).not.toContain('PRIVATE_OTHER');
+});
