@@ -80,6 +80,23 @@ test('same UTC month project high-water cannot shrink when paid liability disapp
  now=Date.UTC(2026,1,1);expect(sync().thresholdMicros).toBeLessThan(original);
 });
 
+test('an explicit reduction keeps booked and pending charges in the current month cap',()=>{
+ balances={paidAvailable:0};
+ start();
+ writer.finish(reserve('already-charged',140000,'free'),'success');
+ reserve('still-pending',120000,'free');
+ const previous=writer.plan().thresholdMicros;
+
+ writer.setPolicy(changeId(),writer.snapshot().policy.revision,0,2500,()=>{});
+ const reduced=sync();
+ expect(reduced.thresholdMicros).toBe(260000);
+ expect(reduced.thresholdMicros).toBeLessThan(previous);
+ expect(writer.snapshot()).toMatchObject({
+  control:{state:'held'},
+  costs:{estimatedMicros:260000,reservedMicros:120000},
+ });
+});
+
 test('clock rollback poisons the writer even after wall clock catches up',()=>{
  start();const current=now;now--;expect(()=>writer.plan()).toThrow();now=current;expect(()=>writer.plan()).toThrow();
 });

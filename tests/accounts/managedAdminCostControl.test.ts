@@ -204,6 +204,32 @@ test('owner HTTP low-cap change blocks generation on the shared writer before pr
  expect((await view()).budget).toMatchObject({costs:{estimatedMicros:GENERATION_MICROS,reservedMicros:0},usage:{free:{used:1},generationAttempts:1}});
 });
 
+test('owner policy raises then restores the project cap and the dashboard reads back both applied values',async()=>{
+ expect((await setFreeBudget(500)).status).toBe(200);
+ const baseline=(await view()).budget.limits;
+ const before=projectCents;
+ const writeCount=projectWrites.length;
+ expect(baseline.appliedProjectLimitMicros).toBe(before*10000);
+
+ expect((await setFreeBudget(200000)).status).toBe(200);
+ const raised=(await view()).budget.limits;
+ const higher=projectCents;
+ expect(higher).toBeGreaterThan(before);
+ expect(raised.appliedProjectLimitMicros).toBe(higher*10000);
+ expect(raised.appliedServerLimitMicros).toBe(raised.effectiveLimitMicros);
+
+ expect((await setFreeBudget(500)).status).toBe(200);
+ const restored=(await view()).budget.limits;
+ expect(projectWrites.slice(writeCount)).toEqual([higher,before]);
+ expect(restored).toMatchObject({
+  appliedProjectLimitMicros:baseline.appliedProjectLimitMicros,
+  appliedServerLimitMicros:baseline.appliedServerLimitMicros,
+  projectStatus:'applied',
+ });
+ expect(generationReceived).toBe(0);
+ expect(tokenCountsReceived).toBe(0);
+});
+
 test('mid-flight owner stop refuses a new dispatch, retains in-flight reservation and never charges duplicate replay',async()=>{
  expect((await control('resume')).status).toBe(200);
  blockGeneration=new Promise<void>(done=>{releaseGeneration=done;});

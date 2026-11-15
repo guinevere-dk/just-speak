@@ -159,7 +159,21 @@ export class ManagedAiBudget {
   if(prior){if(prior.payload!==digest)fail();return;}
   if(c.revision!==expectedRevision)fail();assertCurrent();patch();this.db.prepare('UPDATE control SET revision=revision+1,changed=?,last_ms=? WHERE id=1').run(this.now(),this.now());this.db.prepare('INSERT INTO audit VALUES(?,?,?)').run(changeId,digest,c.revision+1);
  });}
- setPolicy(changeId:string,revision:number,freeMonthlyBudgetKrw:number,safetyBufferBps:number,assertCurrent:()=>void){this.change(changeId,revision,[freeMonthlyBudgetKrw,safetyBufferBps],assertCurrent,()=>{const c=this.readControl(),p=validateManagedPolicy({...JSON.parse(c.policy),freeMonthlyBudgetKrw,safetyBufferBps});if(p.freeMonthlyBudgetKrw<this.funding.trialMonthlyBudgetKrw)fail();this.db.prepare("UPDATE control SET policy=?,held=1,reason='policy_pending',project_at=NULL WHERE id=1").run(JSON.stringify(p));this.alert('policy_changed');});}
+ setPolicy(changeId:string,revision:number,freeMonthlyBudgetKrw:number,safetyBufferBps:number,assertCurrent:()=>void){
+  this.change(changeId,revision,[freeMonthlyBudgetKrw,safetyBufferBps],assertCurrent,()=>{
+   const control=this.readControl();
+   const previous=validateManagedPolicy(JSON.parse(control.policy));
+   const policy=validateManagedPolicy({...previous,freeMonthlyBudgetKrw,safetyBufferBps});
+   if(policy.freeMonthlyBudgetKrw<this.funding.trialMonthlyBudgetKrw)fail();
+   // An explicit policy reduction can lower the provider cap. The planner still
+   // includes month-to-date charges, in-flight reservations and funded balances.
+   const reducesPolicy=policy.freeMonthlyBudgetKrw<previous.freeMonthlyBudgetKrw||
+    policy.safetyBufferBps<previous.safetyBufferBps;
+   this.db.prepare("UPDATE control SET policy=?,held=1,reason='policy_pending',project_at=NULL,desired_limit=? WHERE id=1")
+    .run(JSON.stringify(policy),reducesPolicy?0:control.desired_limit);
+   this.alert('policy_changed');
+  });
+ }
  setRunning(changeId:string,revision:number,running:boolean,assertCurrent:()=>void){const change=()=>this.change(changeId,revision,[running],assertCurrent,()=>{const c=this.readControl();if(running)this.ready(c,true);this.db.prepare('UPDATE control SET held=?,reason=? WHERE id=1').run(running?0:1,running?'none':'manual_stop');if(!running)this.alert('ai_stopped');});if(running)this.activeTariff(change);else change();}
  private ready(c:Control,resuming=false){const v=this.calculate(c),infra=this.infrastructure();
   if(!this.tariffCurrent()||!resuming&&c.held||c.project_month!==v.u.month||c.project_limit===null||c.project_at===null||this.now()-c.project_at>900000||c.project_at>this.now()||v.target>c.project_limit||!infra||![infra.monthlyEstimateMicros,infra.observedAtMs,infra.expiresAtMs].every(integer)||infra.observedAtMs>this.now()||infra.expiresAtMs<=this.now()||resuming&&v.u.unsettled>0||this.db.prepare("SELECT 1 FROM attempts WHERE state='unknown' LIMIT 1").get())fail();return v;
