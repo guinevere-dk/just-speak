@@ -1,3 +1,13 @@
+# RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
+
+**Node24 실제 합성 runtime REVIEW / PARTIAL.** 실행 코드40ee0bb, PC 실행안 포함 최종 후보753e4bf. 로컬56 PASS·실제 Linux Account13/Gateway11항목 및 SQLite9파일 integrity 통과. 첫 CI 실패를 보존하고 검사기 수정 후 수동 두 번째 실행 성공. [보고](reports/RELEASE-004-ACCOUNT-RECOVERY-01-NODE24-RUNTIME-RESULT.md) · [증거](reports/RELEASE-004-ACCOUNT-RECOVERY-01-NODE24-RUNTIME-EVIDENCE.json).
+
+L5의 Node24/native 합성 검증 공백을 좁혔다. **다음 P0는 운영자/instance에 결속한 백업 연결 어댑터**이며 전체 보존 목록·writer/SQLite 사본·메모리 키 봉투/안전한 PC 전송 helper가 미완료다. 사용자 PC/기존 비밀번호 관리자 선택은 확정됐지만 실제 키 생성·보관·정비·백업·복원0이다. 승인만 남은 상태로 보지 않는다.
+
+BACKUP_READY=false / RESTORE_READY=false / PRODUCTION_NO_GO. Account billing-only/Gateway mock 성공을 AI-approved·실제 provider·운영 복구 성공으로 확대하지 않는다. L1/L2/L3/L4/L6 유지, AI/구매 E2E는 예정 내부 테스트. TASK026/028·Track B HOLD, 다음 TASK 시작0.
+
+## 직전 검증 — 원문 보존
+
 # RELEASE-004 — 최신 출시 관문 (2026-11-15 KST)
 
 **고정 서버 패키지·실제 Linux 검증 REVIEW / PARTIAL:** 후보 88c61eef0d943239e56425fd484430baf0145bdd. Windows65 PASS·Linux native7 PASS. [보고](reports/RELEASE-004-ACCOUNT-RECOVERY-01-PACKAGE-LINUX-RESULT.md) · [증거](reports/RELEASE-004-ACCOUNT-RECOVERY-01-PACKAGE-LINUX-EVIDENCE.json).

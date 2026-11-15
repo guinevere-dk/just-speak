@@ -1,3 +1,23 @@
+# 매일 오픽 — 현재 작업 (2026-11-16 KST)
+
+## RELEASE-004-ACCOUNT-RECOVERY-01 — Node24 합성 runtime REVIEW
+
+| 항목 | 현재 |
+|---|---|
+| 지시/선택 | 사용자 “다음 진행해라”. 이 PC 암호문 보관·기존 비밀번호 관리자 별도 키 보관 선택 확정, 실제 키 생성/저장0 |
+| 상태 | **REVIEW / PARTIAL / BACKUP_READY=false / RESTORE_READY=false** |
+| 실행 코드 | codex/account-recovery-01 **40ee0bb22ad94eedf7493196a018027250fc0c42** |
+| 최종 후보 | **753e4bf80ebe4db99e2e0b5e23b48afb050e6bee**. 성공 후 PC 실행안 문서만 반영 |
+| 결과 | [Node24 결과](reports/RELEASE-004-ACCOUNT-RECOVERY-01-NODE24-RUNTIME-RESULT.md) · [증거](reports/RELEASE-004-ACCOUNT-RECOVERY-01-NODE24-RUNTIME-EVIDENCE.json) |
+| 검증 | 로컬4 suites/56 PASS, TypeScript·정본 workspace PASS. Linux 실제 Account13/Gateway11합성 항목·SQLite9파일 integrity 통과 |
+| 실제 실행 | 수동 CI2회/각attempt1: 첫 SDK 모듈 경계 오인 실패→수정 후 [27초 성공](https://github.com/guinevere-dk/just-speak/actions/runs/43727215159). 자동 재시도0, 관측 추가 billable0 |
+| 검증 한계 | Account billing-only/Gateway mock, 실제 공급자0. AI-approved·운영자 인증·운영 백업/복구 PASS 아님 |
+| 다음 최우선 | **운영자/instance에 결속한 백업 연결 어댑터**. 전체 보존 목록·writer/SQLite 사본·키 봉투/안전 전송 helper 미완료. 승인만 남은 상태 아님 |
+| 보존 | 운영 metadata/DB/키·정비/배포·실제 백업/복원·AI/결제·Android/기기/Play·기존파일삭제0. 동결 원본·미커밋 사용자 자료·이전 실패 보존 |
+| 출시/보류 | PRODUCTION_NO_GO. L5만 진전, 다른 관문 유지. AI/구매는 예정 내부 테스트, TASK026/028·Track B HOLD. ChatGPT 검토 대기 |
+
+## 직전 패키지 검증 — 원문 보존
+
 # 매일 오픽 — 현재 작업 (2026-11-15 KST)
 
 ## RELEASE-004-ACCOUNT-RECOVERY-01 — 고정 서버 패키지·Linux 검증 REVIEW

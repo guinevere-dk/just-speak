@@ -1,0 +1,329 @@
+{
+  "task": "RELEASE-004-ACCOUNT-RECOVERY-01",
+  "phase": "NODE24_SYNTHETIC_RUNTIME",
+  "status": "REVIEW",
+  "assessment": "PARTIAL",
+  "dateKst": "2026-11-16",
+  "candidateCodeSha": "40ee0bb22ad94eedf7493196a018027250fc0c42",
+  "candidateFinalDocumentationSha": "753e4bf80ebe4db99e2e0b5e23b48afb050e6bee",
+  "helperSha": "88c61eef0d943239e56425fd484430baf0145bdd",
+  "coordinationBaseSha": "77ab088be2216fb3b42cb8ca3ce594350eb22698",
+  "localTests": {
+    "suites": 4,
+    "passed": 56,
+    "failed": 0,
+    "skipped": 0,
+    "files": [
+      [
+        "legacyRuntimeSmoke.test.ts",
+        16
+      ],
+      [
+        "legacyRuntimeCiPreparation.test.ts",
+        27
+      ],
+      [
+        "legacyRuntimeWorkflow.test.ts",
+        9
+      ],
+      [
+        "legacyNativeArchive.test.ts",
+        4
+      ]
+    ],
+    "jsonSha256": "d7ced615dc3775250a8b3f7521b2666e856109c7b3533e509bc161ff8ceddc9f",
+    "typescript": "PASS",
+    "canonicalWorkspace": "PASS",
+    "candidateWorkspace": "EXPECTED_CANONICAL_PATH_GUARD_EXIT_1"
+  },
+  "runs": [
+    {
+      "id": 43726098201,
+      "runNumber": 1,
+      "attempt": 1,
+      "url": "https://github.com/guinevere-dk/just-speak/actions/runs/43726098201",
+      "workflowSha": "2ec12db2549df2d7dfe1b79271905ba5263714ee",
+      "candidateSha": "a21dea13fd6f217661debe51190fd033c8a5029f",
+      "status": "failure",
+      "durationSeconds": 20,
+      "reason": "LEGACY_SMOKE_MODULE_NOT_LOCKED",
+      "stage": "account_synthetic_sdk_initialize",
+      "localLogSha256": "9786d26feeb3ceaff3b790a6e082452ad007730105b7a79fddaf716cbbf62856"
+    },
+    {
+      "id": 43727215159,
+      "runNumber": 2,
+      "attempt": 1,
+      "url": "https://github.com/guinevere-dk/just-speak/actions/runs/43727215159",
+      "workflowSha": "58098685e0e4899632bfa7d5ba485d1b03c65575",
+      "candidateSha": "40ee0bb22ad94eedf7493196a018027250fc0c42",
+      "status": "success",
+      "durationSeconds": 27,
+      "jobSeconds": 23,
+      "executionExit": 0,
+      "receiptSha256": "2e8d131a2c1ae2975daeea93724a296ad2bd09143798a7550d8a8ba52110d164",
+      "localLogSha256": "48f8a8fee899893952775e8101171502b5c5dd0fe7bfcdf7bf2a1f0d72859a63"
+    }
+  ],
+  "runtime": {
+    "node": "v24.15.0",
+    "abi": "137",
+    "platform": "linux",
+    "arch": "x64",
+    "image": "ubuntu24/20261111.127.1",
+    "status": "SYNTHETIC_SMOKE_PASS",
+    "scope": "PINNED_RUNTIME_BILLING_ONLY_AND_GATEWAY_SYNTHETIC_ONLY",
+    "roles": [
+      {
+        "role": "account",
+        "artifactId": "ddf3ed8ce417de12a4f5ec50a6fa506ff1fb842d15d19b663f69a16d331372f4",
+        "sourceSha": "6065f6f70f7ed2fc2fa522e65d90dfdcb5315044",
+        "phase": "billing-only",
+        "checks": [
+          "cold_hold_without_import",
+          "wrong_owner_denied",
+          "actual_firebase_synthetic_certificate_init_no_provider_call",
+          "one_front_listener_actual_factory",
+          "actual_health_readiness",
+          "unauthenticated_or_unavailable_route_denied",
+          "actual_sqlite_challenge_write",
+          "original_refund_sweep_with_explicit_fake_provider",
+          "drain_waits_actual_work_then_writer_zero",
+          "resume_once_and_quiescent_store_close",
+          "real_sqlite_integrity_and_preserved_rows",
+          "restart_hold_without_import",
+          "old_receipt_rejected"
+        ],
+        "sqlite": {
+          "version": "3.53.4",
+          "applicationId": 1246577223,
+          "preservedSyntheticRows": 1
+        },
+        "databaseSha256": "4aac205b70bbdf917ba1fafd8c96efcca79a396fa16022c46ef29f49a6bc6143",
+        "closedDatabaseFiles": [
+          {
+            "file": "verory-account-verification/gateway.sqlite",
+            "sha256": "4aac205b70bbdf917ba1fafd8c96efcca79a396fa16022c46ef29f49a6bc6143",
+            "integrity": "ok"
+          },
+          {
+            "file": "verory-account-verification/accounts.sqlite",
+            "sha256": "4b0ab7ca1ce1489f498f5bd2ebf6675ecaa0a7f7a8dae682f447101977e5ac0e",
+            "integrity": "ok"
+          },
+          {
+            "file": "verory-account-verification/account-deletions.sqlite",
+            "sha256": "d291c708f93a73aba833f1d6124776965c173524ee8a24d24d5a87b0603677d2",
+            "integrity": "ok"
+          },
+          {
+            "file": "verory-account-verification/account-service.sqlite",
+            "sha256": "13b1d49dabddbb1e4cb179fe125f98507055b13eddd1cf229d5b0d7e38451c9c",
+            "integrity": "ok"
+          },
+          {
+            "file": "verory-account-verification/allowances.sqlite",
+            "sha256": "2b2feee15ecd116c409d03c2a18d666ebba68c1d22828b23b792d4536ce9efe8",
+            "integrity": "ok"
+          },
+          {
+            "file": "verory-account-verification/subscriptions.sqlite",
+            "sha256": "8ada4f0ea6c9a06ffcc666ab6195b3c3e17924704d5a8f5486cfa940638728ed",
+            "integrity": "ok"
+          },
+          {
+            "file": "verory-account-verification/credit-packs.sqlite",
+            "sha256": "d468ae8bd117f5e75d4ae6ad612f0dbd2421d0dbede76d0b9f7dd8c89662b8ff",
+            "integrity": "ok"
+          },
+          {
+            "file": "verory-account-verification/ai-reports.sqlite",
+            "sha256": "86e33edd16d7cd2f8c902de7249d16ea0901dadd2a7ee2ff7bcad75623056c06",
+            "integrity": "ok"
+          }
+        ],
+        "status": "SYNTHETIC_RUNTIME_PASS",
+        "sdkActualRequireCount": 2,
+        "fakeProviderCalls": {
+          "syntheticAccessTokens": 1,
+          "syntheticVoidedPages": 1
+        },
+        "restartBootCount": 2,
+        "loadedPublicModuleCount": 124
+      },
+      {
+        "role": "gateway",
+        "artifactId": "7003bd4daea8b80efcd188dade1da0e29988e5e60ab9d80b457d58cbf2c81b8c",
+        "sourceSha": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+        "phase": "mock",
+        "checks": [
+          "cold_hold_without_import",
+          "wrong_owner_denied",
+          "one_front_listener_actual_factory",
+          "actual_health_readiness",
+          "unauthenticated_or_unavailable_route_denied",
+          "actual_sqlite_token_auth",
+          "drain_waits_actual_work_then_writer_zero",
+          "resume_once_and_quiescent_store_close",
+          "real_sqlite_integrity_and_preserved_rows",
+          "restart_hold_without_import",
+          "old_receipt_rejected"
+        ],
+        "sqlite": {
+          "version": "3.53.4",
+          "applicationId": 1246577223,
+          "preservedSyntheticRows": 1
+        },
+        "databaseSha256": "520215f271c795232f52b48d7883198d5e0bf97e0fbc1942916993e14aec834c",
+        "closedDatabaseFiles": [
+          {
+            "file": "gateway-data/gateway.sqlite",
+            "sha256": "520215f271c795232f52b48d7883198d5e0bf97e0fbc1942916993e14aec834c",
+            "integrity": "ok"
+          }
+        ],
+        "status": "SYNTHETIC_RUNTIME_PASS",
+        "sdkActualRequireCount": 0,
+        "fakeProviderCalls": {
+          "syntheticAccessTokens": 0,
+          "syntheticVoidedPages": 0
+        },
+        "restartBootCount": 2,
+        "loadedPublicModuleCount": 51
+      }
+    ],
+    "loadedRuntimeDependencyFileCount": 227,
+    "dependencies": [
+      {
+        "role": "account",
+        "entries": 192,
+        "lockVersionAndResolutionMatch": true,
+        "independentArchives": "npm ci enforces existing lock SRI; runtime does not independently redownload all archives"
+      },
+      {
+        "role": "gateway",
+        "entries": 2,
+        "lockVersionAndResolutionMatch": true,
+        "independentArchives": "npm ci enforces existing lock SRI; runtime does not independently redownload all archives"
+      }
+    ],
+    "nativeArchive": {
+      "name": "better-sqlite3",
+      "version": "13.0.3",
+      "source": "https://registry.npmjs.org/better-sqlite3/-/better-sqlite3-13.0.3.tgz",
+      "archiveBytes": 11402131,
+      "archiveSha256": "77e0513dc1a469fb3bceec4c7fb5ad3f403109787eda05be047ec17fd56868cb",
+      "lockIntegrity": "sha512-RbOBxmLBG8uvFUc15X9+9SFemKcQ0WBuISBVkpuiaUB2qblC8UWlHEjdWVoZ8AdhSwmoEgsiXKfopX0CQxaACQ==",
+      "nativeBytes": 2226168,
+      "nativeSha256": "6fd4292c6c5f352436cd85c9e1cb286978efa43c20ae350973f83414ced9991d",
+      "archiveSRI": true,
+      "installedBinaryMatchesArchive": true
+    },
+    "network": {
+      "attemptsDenied": 1,
+      "events": [
+        "socket"
+      ],
+      "externalRequestsSent": 0,
+      "enforcement": "APPLICATION_SOCKET_DNS_FETCH_GUARDS_NOT_OS_FIREWALL"
+    },
+    "limitations": [
+      "Account AI-approved factory and real provider authentication not exercised",
+      "GoogleAuth access token and Play voided-purchase page are explicit synthetic seams; original request parsing/lifecycle retained",
+      "No production identity/operator authorization",
+      "Application-level guards are not OS sandboxing"
+    ]
+  },
+  "publicInput": {
+    "fileCount": 6,
+    "logicalBytes": 2044108,
+    "manifestSha256": "82b4d8a72475f05e1dbfa89c1985a493f98eebc27f7202da5f170c05bae57ef5",
+    "sourcePackagesUnchanged": true
+  },
+  "isolation": {
+    "preflight": "PASS",
+    "runtimeNetwork": "NEW_NET_NAMESPACE_LOOPBACK_ONLY_NO_IPV4_IPV6_ROUTES",
+    "runtimeFilesystem": "NEW_CHROOT_TMPFS_READONLY_PUBLIC_INPUTS_AND_DEPS_NO_REPO_NO_HOST_HOME",
+    "runtimeCredentials": "env -i; no production secrets; checkout token not forwarded",
+    "runtimeUid": "NONROOT",
+    "capabilities": "DROPPED_NO_NEW_PRIVS",
+    "timeoutSeconds": 180,
+    "tmpfsBytes": 268435456,
+    "wholeHostedVmSandboxClaim": false,
+    "preparationCheckout": true,
+    "githubPermissions": {
+      "contents": "read"
+    },
+    "persistCredentials": false,
+    "artifactUploadCount": 0
+  },
+  "resources": {
+    "perRunNodeArchiveBytes": 31164460,
+    "perRunCompilerArchiveBytes": 4515854,
+    "perRunBetterSqliteArchiveBytes": 11402131,
+    "totalNetworkBytes": "UNKNOWN",
+    "run2InstalledLogicalBytes": 104163787,
+    "run2NpmCacheLogicalBytes": 24024045,
+    "postInstallWorkDirectoryLimitBytes": 1073741824,
+    "localMeasuredDirectories": 14,
+    "localMeasuredFiles": 219,
+    "localMeasuredLogicalBytes": 36278856,
+    "localLinksSkipped": 3,
+    "priorSameScopeMeasurement": "NOT_AVAILABLE",
+    "deletedBytes": 0
+  },
+  "costs": {
+    "beforeRun1IncludedUsedUsd": 0.49,
+    "beforeRun2IncludedUsedUsd": 0.5,
+    "afterRun2IncludedUsedUsd": 0.5,
+    "includedUsd": 12,
+    "observedBillableUsd": 0,
+    "paidActionsBudgetUsd": 0,
+    "paidActionsStatus": "Usage blocked",
+    "storageGb": 0,
+    "storageIncludedGb": 0.5,
+    "finalInvoice": "NOT_CONFIRMED_BILLING_LAG_POSSIBLE"
+  },
+  "pcBackup": {
+    "ciphertextLocation": "THIS_PC_SELECTED",
+    "proposedRoot": "C:\\MyOPIcBackups\\server",
+    "decryptionKeyCustody": "EXISTING_PASSWORD_MANAGER_USER_SELECTED",
+    "keyCreatedCount": 0,
+    "vaultWriteCount": 0,
+    "folderCreatedCount": 0,
+    "aclChangedCount": 0,
+    "readOnlyVolumeFreeBytes": 22514970624,
+    "volumeObservationKst": "2026-11-15T23:18:47+09:00"
+  },
+  "remainingP0": [
+    "OPERATOR_AND_INSTANCE_BOUND_CONTROL_ADAPTER",
+    "COMPLETE_PRESERVATION_INVENTORY",
+    "ALL_WRITER_FENCE_AND_SQLITE_CAPTURE_PORT",
+    "KEY_ENVELOPE_SECRET_HANDOFF_AND_AUTHENTICATED_PC_TRANSFER",
+    "PRECISE_MAINTENANCE_AND_BACKUP_EXECUTION_AUTHORIZATION"
+  ],
+  "protection": {
+    "productionMetadataReads": 0,
+    "productionDbReads": 0,
+    "productionKeyReads": 0,
+    "productionBackups": 0,
+    "productionRestores": 0,
+    "deploys": 0,
+    "paidAi": 0,
+    "payments": 0,
+    "androidBuilds": 0,
+    "deviceChanges": 0,
+    "playChanges": 0,
+    "existingFileDeletes": 0,
+    "newTaskStarted": 0,
+    "syntheticPlaintextOnlyInsideDisposableRuntime": true
+  },
+  "gates": {
+    "BACKUP_READY": false,
+    "RESTORE_READY": false,
+    "PRODUCTION_NO_GO": true,
+    "TASK026": "HOLD",
+    "TASK028": "HOLD",
+    "TrackB": "HOLD"
+  }
+}
