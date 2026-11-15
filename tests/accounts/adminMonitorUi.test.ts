@@ -58,6 +58,22 @@ test('required budget is distinct from server-applied limit, pending provider co
  await openOwner();expect(find('operations-applied-limit').props.children).toBe('240,000원 · $150.00');expect(find('operations-effective-limit').props.children.join('')).toBe('자동 계산 필요 예산 320,000원 · $200.00');expect(find('operations-project-limit').props.children).toContain('적용 대기');expect(find('operations-project-limit').props.children).toContain('확인 불가');expect(find('operations-control-state').props.children).toBe('보호를 위해 대기');expect(find('operations-next-step').props.children).toContain('정책은 저장됐지만');
  status.budget.limits.appliedServerLimitMicros=null;button('새로고침').props.onPress();await settle();expect(find('operations-applied-limit').props.children).toBe('확인 불가');
 });
+
+test('observed inactive response and test projection cannot masquerade as an applied operating cap',async()=>{
+ const status=adminMonitorV2Fixture();status.budget.provider={observedAtMs:status.generatedAtMs,thresholdMicros:20000000,enforcement:'inactive'};status.budget.costs.testPurchaseProjectedMicros=1000000;client.operationsStatusV2=jest.fn(async()=>status);
+ await openOwner();expect(find('operations-provider-observation').props.children.join('')).toContain('$20.00 · 응답 상태 inactive');
+ expect(find('operations-test-purchase-projection').props.children.join('')).toContain('1,600원 · $1.00');
+ expect(find('operations-project-limit').props.children).not.toContain('적용 확인');
+ expect(find('operations-applied-limit').props.children).toBe('304,000원 · $190.00');
+ expect(JSON.stringify(tree)).toContain('운영 한도를 자동 증액하지 않습니다');
+ expect(JSON.stringify(tree)).toContain('실제 요청 차단 여부는 별도로');
+ status.budget.provider.observedAtMs=status.generatedAtMs-900001;status.budget.costs.testPurchaseProjectedMicros=0;button('새로고침').props.onPress();await settle();
+ expect(JSON.stringify(tree)).toContain('공급자 응답 갱신이 필요');
+ expect(find('operations-test-purchase-projection').props.children.join('')).toContain('$0.00');
+ delete status.budget.provider;delete status.budget.costs.testPurchaseProjectedMicros;button('새로고침').props.onPress();await settle();
+ expect(find('operations-provider-observation').props.children.join('')).toContain('응답 상태 unknown');
+ expect(find('operations-test-purchase-projection').props.children.join('')).toContain('확인 불가');
+});
 test('background refresh cannot cancel a valid confirmation and a double confirmation sends only once',async()=>{
  jest.useFakeTimers();require('react-native').AppState.currentState='active';client.operationsControl=jest.fn(async()=>adminMonitorV2Fixture());await openOwner();button('AI 중단').props.onPress();const accept=require('react-native').Alert.alert.mock.calls.at(-1)[2][1].onPress;
  jest.advanceTimersByTime(30000);await settle();expect(client.operationsStatusV2).toHaveBeenCalledTimes(2);accept();accept();await settle();expect(client.operationsControl).toHaveBeenCalledTimes(1);expect(client.operationsControl).toHaveBeenCalledWith({expectedRevision:3,action:'stop'});

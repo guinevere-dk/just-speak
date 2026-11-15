@@ -200,6 +200,35 @@ test('test and unclassified purchases never expand the real-paid liability or th
  expect(writer.snapshot().costs.paidLiabilityMicros).toBe(writer.workflowMaximum());
 });
 
+test('test purchase projection rises and falls independently of real liability and the live cap',()=>{
+ balances={freeAvailable:0,...funded(2,0,7)};writer=open();start();
+ const target=writer.plan().thresholdMicros,realLiability=2*writer.workflowMaximum();
+ expect(writer.snapshot().costs.testPurchaseProjectedMicros).toBe(0);
+ for(const remaining of [30,29,0]){
+  balances={freeAvailable:0,...funded(2,remaining,700)};
+  expect(writer.snapshot().costs).toMatchObject({paidLiabilityMicros:realLiability,testPurchaseProjectedMicros:Math.ceil(remaining*writer.workflowMaximum()*1.25)});
+  expect(writer.plan().thresholdMicros).toBe(target);
+ }
+});
+
+test('test projection deducts an already charged stage only while the matching test hold remains',()=>{
+ funding={trialMonthlyBudgetKrw:100};balances={freeAvailable:0,...funded(0,1),paidReserved:1,paidTestReserved:1};
+ let held=true;reservationLookup=()=>({pool:'paid',reserved:held,origin:'test'});writer=open();start();
+ const unit=writer.workflowMaximum();writer.finish(stage('transcription',10000),'success');
+ expect(writer.snapshot().costs).toMatchObject({estimatedMicros:10000,paidLiabilityMicros:0,testPurchaseProjectedMicros:Math.ceil((2*unit-10000)*1.25)});
+ held=false;balances={freeAvailable:0,...funded(0,2)};
+ expect(writer.snapshot().costs.testPurchaseProjectedMicros).toBe(Math.ceil(2*unit*1.25));
+});
+
+test('unclassified legacy, expired tariff and unrepresentable test projections stay unknown',()=>{
+ expect(writer.snapshot().costs.testPurchaseProjectedMicros).toBeNull();
+ balances={freeAvailable:0,...funded(0,Number.MAX_SAFE_INTEGER)};writer=open();
+ expect(writer.plan().thresholdMicros).toBe(10000);
+ expect(writer.snapshot().costs.testPurchaseProjectedMicros).toBeNull();
+ balances={...funded(0,1)};now=tariff.validUntilMs;
+ expect(writer.snapshot().costs.testPurchaseProjectedMicros).toBeNull();
+});
+
 test('trial use spends its fixed slice while free grants keep their own slice inside the buffered company ceiling',()=>{
  funding={trialMonthlyBudgetKrw:4};balances={freeAvailable:100,...funded(0,1)};
  reservationLookup=(_account,job)=>job.startsWith('free')?{pool:'free',reserved:true}:{pool:'paid',reserved:true,origin:'test'};writer=open();start();

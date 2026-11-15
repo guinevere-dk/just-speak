@@ -39,7 +39,7 @@ export function openManagedBudgetRuntime(options:{root:string;config:ManagedBudg
  projectId:string;adminKey:string;inferenceKey:string;ownerIdentitySha256:string;fetchImpl:typeof fetch;
  infrastructure:{read():InfrastructureReceipt|null;refresh():Promise<unknown>};gmailToken:()=>Promise<string>;now?:()=>number}){
  if(!/^[a-f0-9]{64}$/.test(options.ownerIdentitySha256))throw Error('MANAGED_BUDGET_OWNER_REQUIRED');
- const now=options.now??Date.now,project=new OpenAiProjectSpendCap({key:options.adminKey,projectId:options.projectId,fetch:options.fetchImpl});
+ const now=options.now??Date.now,project=new OpenAiProjectSpendCap({key:options.adminKey,projectId:options.projectId,fetch:options.fetchImpl,now});
  const counter=new VerifiedInputTokenCounter({credential:options.inferenceKey,projectId:options.projectId,fetchImpl:options.fetchImpl});
  const parser=createVerifiedFfmpegDecoder(options.config.ffmpeg);
  const budget=new ManagedAiBudget(join(options.root,'managed-ai-budget.sqlite'),options.root,options.config.tariff,options.config.policy,

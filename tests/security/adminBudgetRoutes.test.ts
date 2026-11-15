@@ -48,3 +48,18 @@ test('DTO strips unknown fields and rejects negative, stale-fresh and malformed 
  expect(()=>captureAdminMonitorV2({...sample,budget:{...sample.budget,infrastructure:{...sample.budget.infrastructure,expiresAtMs:sample.generatedAtMs}}})).toThrow();
  expect(()=>captureAdminBudgetChange({expectedRevision:3,changeId:'synthetic-change-00001',action:'ignore'},'control')).toThrow();
 });
+
+test('optional observed provider state and test projection are sanitized without asserting applied status',()=>{
+ const sample=adminMonitorV2Fixture();
+ expect(captureAdminMonitorV2(sample).budget.provider).toBeUndefined();
+ expect(captureAdminMonitorV2(sample).budget.costs.testPurchaseProjectedMicros).toBeUndefined();
+ const provider={observedAtMs:sample.generatedAtMs,thresholdMicros:20000000,enforcement:'inactive' as const};
+ const parsed=captureAdminMonitorV2({...sample,budget:{...sample.budget,provider:{...provider,token:'synthetic-secret'},costs:{...sample.budget.costs,testPurchaseProjectedMicros:500000,owner:'synthetic-secret'}}}).budget;
+ expect(parsed.provider).toEqual(provider);expect(parsed.costs.testPurchaseProjectedMicros).toBe(500000);
+ expect(parsed.limits.projectStatus).toBe('unavailable');expect(parsed.limits.appliedProjectLimitMicros).toBeNull();
+ expect(JSON.stringify(parsed)).not.toContain('synthetic-secret');
+ for(const invalid of [{...provider,observedAtMs:sample.generatedAtMs+1},{...provider,thresholdMicros:-1},{...provider,enforcement:'synthetic-secret'},{...provider,observedAtMs:null},{...provider,thresholdMicros:null}]){
+  expect(()=>captureAdminMonitorV2({...sample,budget:{...sample.budget,provider:invalid}})).toThrow();
+ }
+ for(const value of [-1,Number.MAX_SAFE_INTEGER+1,'synthetic-secret',undefined])expect(()=>captureAdminMonitorV2({...sample,budget:{...sample.budget,costs:{...sample.budget.costs,testPurchaseProjectedMicros:value}}})).toThrow();
+});

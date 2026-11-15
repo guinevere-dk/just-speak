@@ -80,7 +80,7 @@ const simulatedProviderFetch:typeof fetch=async(input,init)=>{
 async function startGateway(){
  const ownerHash=adminIdentityHash(owner.principal)!;
  controller=new ManagedBudgetController({budget,ownerIdentitySha256:ownerHash,refreshInputs:async()=>{},
-  project:new OpenAiProjectSpendCap({key:'sk-admin-synthetic-local-only',projectId:PROJECT,fetch:simulatedProviderFetch})});
+  project:new OpenAiProjectSpendCap({key:'sk-admin-synthetic-local-only',projectId:PROJECT,fetch:simulatedProviderFetch,now:()=>now})});
  const monitor=new AdminMonitor([ownerHash],operations,new OpenAiCosts(null,()=>now),()=>now,controller,ownerHash);
  const counter=new VerifiedInputTokenCounter({credential:'sk-synthetic-local-only',projectId:PROJECT,fetchImpl:simulatedProviderFetch});
  const cost:AccountCostGate<ManagedAiBudget>={authority:budget,
@@ -184,6 +184,7 @@ test('real session owner alone reads and changes the shared budget through HTTP;
  const response=await control('resume');expect(response.status).toBe(200);
  const resumed=captureAdminMonitorV2(await response.json());expect(resumed.budget.control).toMatchObject({state:'running',reason:'none'});
  expect(resumed.budget.limits.appliedProjectLimitMicros).toBe(projectCents*10000);
+ expect(resumed.budget.provider).toEqual({observedAtMs:now,thresholdMicros:projectCents*10000,enforcement:'enforcing'});
  expect(resumed.budget).toEqual((await view()).budget);expect(projectWrites).toHaveLength(1);
  const serialized=JSON.stringify(resumed);
  for(const privateValue of [OWNER,MEMBER,owner.sessionToken,member.sessionToken,root,'sk-admin-synthetic-local-only'])expect(serialized).not.toContain(privateValue);

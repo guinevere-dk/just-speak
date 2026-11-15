@@ -89,3 +89,78 @@ Render는 지정한 service·disk·Postgres ID의 공식 GET API만 읽는다. �
 - [Render service 조회](https://api-docs.render.com/reference/retrieve-service), [disk 조회](https://api-docs.render.com/reference/retrieve-disk)
 
 API 존재·후보 합성 테스트와 실제 계정 권한·운영 설정 확인은 구분한다.
+
+## 2026-11-15 차단 시험 준비 상태
+
+Render Shell에서 실제 Gateway 키의 프로젝트 귀속은 API 키 마스킹 정보의 유일 일치와, 프로젝트 헤더를 보내지 않은 `GET /v1/models` 응답의 프로젝트 헤더로 확인했다. 키 원문은 출력·저장하지 않았다. 프로젝트 한도 $20, 조직 한도 $15의 API 관측 상태는 모두 `inactive`다. 이 문자열을 비활성 설정 또는 실제 차단 성공으로 단정하지 않는다.
+
+최초 당월 비용 조회는 HTTP 200과 $0 집계를 반환했지만, 05:52:47 UTC의 엄격한 후속 조회는 HTTP 429였다. 최신 비용은 UNKNOWN이며 이 429는 모델 호출이 아니라 비용 조회 응답이다. 자동 재시도, 한도 감액, 유료 요청을 실행하지 않았다.
+
+`scripts/projectCapBlockTrial.cjs`는 실행 어댑터를 주입하는 시험기이며 단독 실행 명령이나 실제 앱 연결이 아니다. 신선한 공식 비용 1센트 이상, 검증된 앱 경로·시험 계정 권리·비개인 입력 증거가 있어야 감액한다. 앱 요청은 최대 1회, 정확한 `429 / project_spend_limit_exceeded`와 $20 원복 재조회가 모두 확인돼야 시험 성공이다. 원격 쓰기의 결과가 불확실하면 복구를 시도하더라도 성공 처리하지 않는다. 읽기 어댑터의 `project_id`는 검증된 고정 요청 URL에 바인딩한 값이어야 하며 다른 프로젝트 응답에 임의로 붙여서는 안 된다.
+
+실제 시험 재개 순서는 비용 조회 정상화 → 로그인된 앱 잔여 횟수·경로 확인 → 집계가 1센트 미만이면 승인된 정상 요청 최대 1회 → 집계 반영 확인 → 1센트 감액·차단 요청 최대 1회·원복이다. 정상 요청 뒤에도 집계가 부족하면 비용을 소진하려고 반복하지 않는다. 이 절차는 실제 배포·공개 출시를 승인하지 않는다.
+
+## 배포 패키지 사전검토와 읽기 전용 점검
+
+현재 구현의 연결 대상은 `runAccountVerification`이다. 독립 `runGateway`에 admin key만 넣어도 이 예산 writer가 생기는 것은 아니다. 검토된 계정 서버 후보 패키지를 사용하고, 기존 Gateway의 유료 호출 가능 경로는 별도로 차단됐다는 운영 증거가 필요하다. 기존 Blueprint는 `bootstrap`/`mock` 예시이므로 그대로 적용하면 비용 통제 기능이 활성화되지 않는다. Blueprint 동기화나 새 서비스 생성은 이 점검에 포함하지 않는다.
+
+| 항목 | 코드가 요구하는 연결 | 운영 증거 |
+| --- | --- | --- |
+| 실행 서비스 | `VERORY_VERIFICATION_PHASE=ai-approved`, `VERORY_BILLING_MODEL=credit-packs`, `VERORY_ACCOUNT_VERIFICATION_AUTHORIZED=1`; `RENDER_SERVICE_ID`와 `VERORY_VERIFICATION_TARGET_SERVICE_ID` 일치 | 실제 Account 배포 SHA·시작 명령 확인 필요 |
+| 예산 활성화 | `VERORY_MANAGED_AI_BUDGET_ENABLED=1`, `VERORY_OPERATIONS_ENABLED=1`, 두 managed JSON | 기본값 비활성. 활성화 전 전체 runtime 설정 검증 필요 |
+| 저장소 | 고정 `/var/data/verory-account-verification`; 예산 파일 `managed-ai-budget.sqlite`, 원장 `credit-packs.sqlite`, 운영 기록 `operations.sqlite` | `/var/data` 실제 영속 디스크 mount, 단일 인스턴스·worker 확인 필요 |
+| OpenAI | `OPENAI_API_KEY`, **`OPENAI_COSTS_ADMIN_KEY`**, `OPENAI_COSTS_PROJECT_ID` | 세 값의 같은 운영 프로젝트 귀속·권한과 다른 앱 공유 여부 확인 필요. `COST` 단수 오타는 지원하지 않음 |
+| 관리자 | `VERORY_OPERATIONS_OWNER_IDENTITY_SHA256`; `VERORY_OPERATIONS_ADMIN_IDENTITIES_SHA256_JSON`은 동일 hash 하나 | 지원 계정의 실제 서버 검증 UID 매핑 확인 필요 |
+| 인프라 비용 | `RENDER_READONLY_API_TOKEN`, `VERORY_MANAGED_INFRASTRUCTURE_JSON` | 실제 Account/Gateway·디스크·DB 전체 목록과 유효 요금표 대조 필요 |
+| 메일 | `VERORY_BUDGET_GMAIL_OAUTH_JSON`의 `clientId`, `clientSecret`, `refreshToken`, `scope` | scope는 `https://www.googleapis.com/auth/gmail.send`만 허용. 실제 수신 확인은 별도 |
+| 기존 암호화·인증 | `GOOGLE_APPLICATION_CREDENTIALS`, `VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE`, `VERORY_SUBSCRIPTION_KEY_FILE`, `VERORY_AI_RESULT_KEY_FILE`; reports 사용 시 `VERORY_AI_REPORT_KEY_FILE` | 기존 파일·키를 보존하며 값/본문을 로그·Git·앱에 넣지 않음 |
+
+기존 `ai-approved` 실행에 필요한 auth·Play Integrity·RTDN·시간 제한 설정도 계속 적용된다. 위 표는 이를 대체하는 전체 환경 파일이 아니다. 비밀 설정을 `printenv`, `env`, `cat`으로 출력하지 않는다.
+
+`node scripts/checkManagedBudgetDeployment.cjs`는 현재 프로세스의 환경값에서 **설정 연결의 존재·형식만** 읽고 고정된 점검 코드와 VERIFIED/FAILED/UNKNOWN을 출력한다. 파일·DB·네트워크·자식 프로세스에 접근하지 않으며 비밀값·경로·project ID·UID hash를 출력하지 않는다. 후보 서버를 시작하거나 공급자 한도를 바꾸지 않는다. 이 스크립트의 VERIFIED는 해당 행의 연결 형식만 뜻한다. JSON의 전체 정책, 실제 권한, 영속성, 디코딩, DB 이행 증거를 대신하지 않는다. `deployment=NOT_APPROVED` 및 exit 2를 항상 반환하며, 형식이 모두 맞아도 운영 연결을 자동 승인하지 않는다. 배포 패키지에 자동 포함되는 도구가 아니므로 검토된 스크립트를 별도 준비한 뒤에만 실행한다.
+
+합성 검증은 `node --test scripts/checkManagedBudgetDeployment.test.cjs`로 실행한다. 테스트는 실제 키나 DB를 사용하지 않는다.
+
+## Linux FFmpeg 연결 조건
+
+Windows에서 검증한 실행 파일을 Linux Render의 디코더 증거로 사용할 수 없다. 현재 서버 패키징은 FFmpeg를 자동 설치하거나 다운로드하지 않는다. 별도 검토된 **Linux x64 FFmpeg 바이너리**의 배포 출처·버전·SHA256과 포함 라이선스를 고정하고 실행 환경에서 해시·아키텍처·실행 권한을 확인해야 한다. SHA는 최초 다운로드에서 계산한 값만으로 독립 검증됐다고 표시하지 않는다.
+
+- 후보 패키지 내 공개 도구 경로는 `/opt/render/project/src/tools/ffmpeg/ffmpeg`를 사용한다. 기존 시스템 바이너리를 별도 검증한 경우 `/usr/bin/ffmpeg` 또는 `/usr/local/bin/ffmpeg`도 읽기 전용 사전점검 대상으로 인정한다. 실제 runtime은 명시적 절대 경로와 SHA에 바인딩된다. 이 세 경로 외 배치는 별도 검토하며 원본을 자동 이동하거나 덮어쓰지 않는다.
+- 파일은 symlink와 링크 경로가 없는 일반 실행 파일이어야 한다. 실행 파일의 정규 경로와 실제 경로가 동일해야 하며 최대 256 MiB다. 공유 라이브러리 의존성이 있으면 설치된 Linux 이미지에서 해당 버전·출처와 로딩을 추가 검증한다. 바이너리 hash만으로 동적 라이브러리까지 검증됐다고 주장하지 않는다.
+- runtime의 자식 환경은 `{}`다. `PATH`·`LD_LIBRARY_PATH`나 애플리케이션 비밀값 상속 없이 실행할 수 있어야 한다. 신뢰된 바이너리를 준비해 **비개인 합성 M4A**로 같은 adapter를 시험하고 AAC 디코딩, 180초를 약간 넘는 원본 보존, 185초 경계 거부, 잘못된 컨테이너, timeout·과다 stderr를 검증한다.
+- 입력 프로토콜은 `file,pipe`, demuxer는 `mov`, 출력은 PCM s16le WAV다. 자르기·길이 강제 제한·resample 옵션을 넣지 않는다. 디코딩 samples로 길이를 확인한 후 원본 M4A 그대로 AI에 전송한다. 최대 15초, 단일 native 실행, stdout 실시간 계수·stderr 16 KiB 경계를 유지한다.
+- 임시 원본 사본은 새 private 디렉터리에만 만들며 완료/실패 때 해당 사본만 정리한다. 실제 사용자 원본·과거 증거·DB를 정리하지 않는다.
+
+이 Linux 합성 실행 증거와 package SHA가 없으면 `FFMPEG_LINUX_SHA_AND_DECODE_VERIFIED=UNKNOWN`이며 배포 준비 완료가 아니다.
+
+## 소유자 확인·기존 잔액 이행·복원 관문
+
+소유자 hash는 **서버가 검증한** Firebase identity에서 `SHA256(JSON.stringify([issuer, subject]))`로 생성한다. issuer는 `https://securetoken.google.com/verory`, subject는 해당 계정의 UID다. `support.dksoft@gmail.com` 이메일과 UID가 같은 계정에 대응함을 권한 있는 읽기 전용 확인으로 입증하고 hash 하나만 설정한다. 이메일 문자열을 hash하거나 앱 입력 UID를 신뢰하지 않는다. 결과에는 `OWNER_MAPPING_VERIFIED` 여부만 남기고 원문 UID·토큰·자격증명을 남기지 않는다.
+
+원장 이행은 **기존 백업의 격리 복원본**에서 먼저 검증한다. 첫 `kst-calendar-v1` 전환은 실행 시점의 다음 KST 월초여야 한다. 이미 이행된 DB는 저장된 `cutoverAtMs`와 동일한 값을 재사용한다. 매 재시작마다 다음 달로 바꾸면 정책 불일치로 중단된다. `VERORY_CREDIT_PACK_EXPIRED_LEGACY_MIGRATION`은 기존 이행 이력을 검토하기 전 임의로 켜지 않는다. 구매 출처 `unknown`을 `real`로 재분류하거나 과거 사용·예약·환불 부채를 초기화하지 않는다.
+
+검증 전후에는 계정 수, 무료 사용 가능/예약, real/test/unknown별 구매 잔여/예약, 환불 부채, 완료·미정산 job 수, 구매 재지급 방지·삭제 기록 보존을 집계로 대조한다. 계정별 개인정보나 purchase token을 보고하지 않는다. 테스트 구매는 시험 예산과 가정상 한도 계산만 검증하며 실제 구매 liability를 높이지 않는다.
+
+기존 `deploy/gateway/backup.cjs`는 한 개 Gateway DB의 백업 도구다. **Account 전체·managed 예산 백업의 증거가 아니다.** 다음 묶음의 동일 시점 복구를 입증하기 전에는 후보를 운영 원장에 연결하지 않는다.
+
+1. 대상 Account/Gateway의 모든 writer·예산 sync·예약 실행을 중단하고 미정산 상태를 기록한다. 활성 DB의 `.sqlite` 파일만 복사하거나 WAL을 빠뜨리는 방식은 금지한다. 대상 root의 실제 저장소 목록을 사전 확인한다.
+2. 계정/참여/무료·유료 원장, 구독/결제/환불, AI 결과·정산, 삭제·복구/재지급 방지, `managed-ai-budget.sqlite`, `operations.sqlite`, Gateway store를 일관된 시점으로 암호화 백업한다. 활성화한 선택 저장소도 목록에 포함한다. 기존 암호화 키와 복호화 가능성은 별도 보안 보관 절차로 보존하고 평문 키를 백업 manifest나 Git에 넣지 않는다.
+3. 승인된 독립 보관 위치·책임자·접근권한·복원 유효성을 확인하고 SHA/파일 수/시점·writer 정지 영수증만 공개 보고한다. 실제 DB/키 접근 또는 복사 승인이 없다면 실행하지 않고 UNKNOWN으로 남긴다.
+4. 외부 호출 차단된 격리 환경에 복원한다. 스키마·무결성·원장 집계·중복 요청·이전 결과 복구를 검사하며 실결제/AI를 호출하지 않는다. 새 빈 DB를 만들어 성공한 것으로 대신하지 않는다.
+5. 복원/재시작 후 예산은 반드시 HOLD이며, 외부 청구 조회와 현재 원장을 대조하기 전 수동 재개도 하지 않는다. 오래된 백업이 공급자에 이미 청구된 비용을 없애지 않는다. 불명확한 요청은 재호출하거나 예약을 임의 해제하지 않는다.
+
+## 공급자 소액 차단 시험과 후보 배포 순서
+
+프로젝트 한도 `20.00 → 20.01 → 20.00 USD` 왕복 성공은 설정 API 시험이다. 실제 AI 요청 거부를 증명하지 않는다. `inactive` 등의 공급자 enforcement 상태는 현재 공식 계약에 따라 표시하고, 이 문자열만으로 사용자 대시보드의 hard-limit 설정을 추정하지 않는다.
+
+2026-11-15 읽기 전용 Render Shell 확인에서는 프로젝트 한도 **2,000 cents**, 조직 한도 **1,500 cents**가 각각 HTTP 200/`inactive`로 반환됐고, 해당 프로젝트 UTC 월 비용은 **0 USD, has_more=false**였다. 이는 조회 당시의 공급자 비용 집계이며 미반영 실시간 청구까지 0임을 입증하지 않는다. Gateway에는 inference key가 존재했지만 `OPENAI_COSTS_PROJECT_ID`가 없고 managed 기능이 비활성이었다. 후속 GET에서는 프로젝트 API key metadata의 마스킹 값과 inference key가 유일하게 일치했고, project 요청 header 없이 호출한 `/v1/models` 응답의 `openai-project`도 예상 프로젝트와 일치했다. 키 원문·마스킹 문자열·사용자명은 보고하지 않았다. 이 관찰은 설정 변경이나 모델 실행을 포함하지 않는다.
+
+이를 재현할 도구는 `node scripts/readOpenAiBudgetPreflight.cjs --service '<승인된 서비스 ID>' --project '<예상 프로젝트 ID>'`다. 실제 조회 승인이 있는 Render Shell에서만 실행한다. import 때 네트워크를 호출하지 않으며, 명시한 service ID와 현재 `RENDER_SERVICE_ID`, 존재하는 project 환경값의 일치를 먼저 검사한다. 키는 환경에서 메모리로만 사용한다. 프로젝트/프로젝트 한도/조직 한도/UTC 월 비용/마스킹 key metadata/`models`의 **6 GET**을 각각 한 번 호출하며, origin 고정·응답 1 MiB·요청 8초·리디렉션/재시도 없음 경계를 적용한다. 비용 bucket/results나 USD/project 필드가 없거나 틀리고, 결과가 페이지 분할됐으면 0으로 간주하지 않고 UNKNOWN을 출력한다. 모든 요청은 GET이며 `/models`는 inference 실행이 아니다. 출력은 고정 상태·HTTP·request ID·건수·금액뿐이고, `hardLimitBlockingProven=false`를 유지한다. 도구의 합성 시험은 `node --test scripts/readOpenAiBudgetPreflight.test.cjs`다.
+
+조직 설정 15 USD가 프로젝트 설정 20 USD보다 작으므로, 자동 예산 정책과 상위 조직 한도는 운영자가 함께 검토해야 한다. 조직 한도는 공유 프로젝트의 총비용에도 관계되므로 한 앱에서 남은 여력을 보장하지 못한다. 후보 코드가 조직 한도를 자동으로 올리거나 완화해서는 안 된다. 현재 조직 한도 내에서 정책을 축소할지, 소유자가 별도로 조직 한도를 변경할지 명시적으로 결정한 뒤 운영 활성화한다. 이 선택은 단순 조회나 프로젝트 왕복 시험 성공으로 대체하지 않는다.
+
+현재 후보는 시작 시와 60초마다 provider cap을 동기화한다. **AI HOLD도 cap 동기화를 중단하지 않는다.** 따라서 기존 서버에서 진행하는 일회용 낮은 한도 시험을 먼저 끝내거나, 후보 sync가 실행되지 않는 승인된 정지 구간을 확보한다. 운영 후보를 켠 채 수동 cap을 내리고 덮어쓰기가 없다고 가정하지 않는다.
+
+시험 영수증에는 프로젝트 일치, 원래 한도·hard-limit 설정, 임시 한도, 요청 시각·HTTP·허용된 오류 코드, 신규 사용자 이용권 차감 여부, 최종 원복 재조회만 남긴다. 원문 provider 응답·녹음·토큰을 저장하지 않는다. 첫 요청이 정상 처리될 수 있는 적용 지연을 고려하고 승인된 호출·비용·시간 범위를 넘는 반복 시험은 하지 않는다. 요청 거부 후 서버 원장에서 이용권 이중 차감·재전송·복구 중 추가 AI 호출이 없는지도 별도로 확인해야 한다.
+
+최소 다음 순서는 **소액 provider 차단·원복 증거 → 검토된 Account 패키지/Linux 디코더·필수 설정 준비 → 격리 복원 이행 검증 → 배포 승인 검토 → 시작 HOLD 확인·수동 재개 → 내부 앱/테스트 구매의 조회·예상 한도 검증**이다. 실제 배포·개인정보 DB 접근·메일 발송·기기 설치는 각각 기존 승인 범위 안에서만 실행한다. 이 문서는 새로운 유료 서비스·자동 배포·Play 공개를 승인하지 않는다.

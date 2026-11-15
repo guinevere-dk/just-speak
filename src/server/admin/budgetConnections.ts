@@ -36,27 +36,46 @@ async function boundedJson(fetcher:typeof fetch,url:string,options:RequestInit,s
 export class OpenAiProjectSpendCap{
  private readonly origin='https://api.openai.com/v1/organization';
  private readonly transport=new DeadlineTransport();
- constructor(private readonly config:{key:string;projectId:string;fetch:typeof fetch}){
-  if(!/^sk-admin-[A-Za-z0-9_-]{8,512}$/.test(config.key)||!/^proj_[A-Za-z0-9_-]{1,128}$/.test(config.projectId)||typeof config.fetch!=='function')throw unavailable();
+ private observed:NonNullable<AdminBudgetSnapshot['provider']>={observedAtMs:null,thresholdMicros:null,enforcement:'unknown'};
+ constructor(private readonly config:{key:string;projectId:string;fetch:typeof fetch;now?:()=>number}){
+  if(!/^sk-admin-[A-Za-z0-9_-]{8,512}$/.test(config.key)||!/^proj_[A-Za-z0-9_-]{1,128}$/.test(config.projectId)||typeof config.fetch!=='function'||config.now!==undefined&&typeof config.now!=='function')throw unavailable();
  }
+ /** A sanitized observation is diagnostic only; it never grants spending authority. */
+ observation():NonNullable<AdminBudgetSnapshot['provider']>{return {...this.observed};}
  private receipt(raw:any,kind:'project'|'organization'){
-  if(!raw||raw.object!==kind+'.spend_limit'||raw.currency!=='USD'||raw.interval!=='month'||!integer(raw.threshold_amount)||raw.enforcement?.status!=='enforcing'||kind==='project'&&raw.project_id!==undefined&&raw.project_id!==this.config.projectId)throw unavailable();
-  return raw.threshold_amount;
+  if(!raw||raw.object!==kind+'.spend_limit'||raw.currency!=='USD'||raw.interval!=='month'||!integer(raw.threshold_amount)||!integer(raw.threshold_amount*10000)||!['inactive','enforcing'].includes(raw.enforcement?.status)||kind==='project'&&raw.project_id!==undefined&&raw.project_id!==this.config.projectId)throw unavailable();
+  return {amountCents:raw.threshold_amount as number,enforcement:raw.enforcement.status as 'inactive'|'enforcing'};
+ }
+ private observe(receipt:{amountCents:number;enforcement:'inactive'|'enforcing'}){
+  const observedAtMs=(this.config.now??Date.now)();if(!integer(observedAtMs))throw unavailable();
+  this.observed={observedAtMs,thresholdMicros:receipt.amountCents*10000,enforcement:receipt.enforcement};
  }
  async synchronize(thresholdMicros:number,signal?:AbortSignal):Promise<number>{
   if(!integer(thresholdMicros)||thresholdMicros<10000||thresholdMicros%10000!==0)throw unavailable();
   return this.transport.run(async boundedSignal=>{
+  this.observed={observedAtMs:null,thresholdMicros:null,enforcement:'unknown'};
   const cents=thresholdMicros/10000,headers={Authorization:'Bearer '+this.config.key};
   const organization=this.receipt(await boundedJson(this.config.fetch,this.origin+'/spend_limit',{method:'GET',headers},boundedSignal),'organization');
   // This is a ceiling check, not proof of the organization's remaining balance.
-  if(cents>organization)throw unavailable();
+  // The documented API does not define a 404 as an absent/optional cap. Any
+  // organization read error remains fail-closed; no organization setting is changed.
   const url=this.origin+'/projects/'+this.config.projectId+'/spend_limit';
   const current=this.receipt(await boundedJson(this.config.fetch,url,{method:'GET',headers},boundedSignal),'project');
-  if(current!==cents){
-   this.receipt(await boundedJson(this.config.fetch,url,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({threshold_amount:cents,currency:'USD',interval:'month'})},boundedSignal),'project');
+  assertLive(boundedSignal);this.observe(current);
+  // Keep project diagnostics visible even when the organization gate blocks a
+  // write. Observing an inactive cap never grants spending authority.
+  if(organization.enforcement!=='enforcing'||cents>organization.amountCents)throw unavailable();
+  if(current.amountCents!==cents){
+   // A valid inactive baseline can be updated. Do not mistake either the write
+   // response or this observation for proof that the requested cap is enforced.
+   this.observed={observedAtMs:null,thresholdMicros:null,enforcement:'unknown'};
+   const updated=this.receipt(await boundedJson(this.config.fetch,url,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({threshold_amount:cents,currency:'USD',interval:'month'})},boundedSignal),'project');
+   if(updated.amountCents!==cents)throw unavailable();
   }
+  this.observed={observedAtMs:null,thresholdMicros:null,enforcement:'unknown'};
   const confirmed=this.receipt(await boundedJson(this.config.fetch,url,{method:'GET',headers},boundedSignal),'project');
-  if(confirmed!==cents)throw unavailable();return thresholdMicros;
+  assertLive(boundedSignal);this.observe(confirmed);
+  if(confirmed.amountCents!==cents||confirmed.enforcement!=='enforcing')throw unavailable();return thresholdMicros;
   },signal);
  }
 }
@@ -81,8 +100,8 @@ type BudgetStore=Pick<ManagedAiBudget,'snapshot'|'setPolicy'|'setRunning'|'plan'
 /** Runtime schedules sync explicitly. Construction and snapshots never invoke a provider. */
 export class ManagedBudgetController implements AdminBudgetController{
  private lane:Promise<void>=Promise.resolve();private closed=false;private readonly abort=new AbortController();
- constructor(private readonly config:{budget:BudgetStore;project:Pick<OpenAiProjectSpendCap,'synchronize'>;alerts?:Pick<GmailBudgetAlerts,'send'>;refreshInputs:()=>Promise<void>;ownerIdentitySha256?:string}){if(config.ownerIdentitySha256!==undefined&&!/^[a-f0-9]{64}$/.test(config.ownerIdentitySha256))throw unavailable();}
- snapshot():AdminBudgetSnapshot{if(this.closed)throw unavailable();return this.config.budget.snapshot();}
+ constructor(private readonly config:{budget:BudgetStore;project:Pick<OpenAiProjectSpendCap,'synchronize'>&Partial<Pick<OpenAiProjectSpendCap,'observation'>>;alerts?:Pick<GmailBudgetAlerts,'send'>;refreshInputs:()=>Promise<void>;ownerIdentitySha256?:string}){if(config.ownerIdentitySha256!==undefined&&!/^[a-f0-9]{64}$/.test(config.ownerIdentitySha256))throw unavailable();}
+ snapshot():AdminBudgetSnapshot{if(this.closed)throw unavailable();const snapshot=this.config.budget.snapshot();return this.config.project.observation?{...snapshot,provider:this.config.project.observation()}:snapshot;}
  private assert(actor?:AdminBudgetActor){if(this.closed||this.abort.signal.aborted||actor?.signal.aborted||actor&&this.config.ownerIdentitySha256!==undefined&&actor.identitySha256!==this.config.ownerIdentitySha256)throw unavailable();actor?.assertCurrent();}
  private async deliver(){
   if(!this.config.alerts)return;

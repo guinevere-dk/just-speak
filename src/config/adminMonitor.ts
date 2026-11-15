@@ -16,7 +16,9 @@ export type AdminBudgetSnapshot={
  policy:AdminBudgetPolicy;periodStartMs:number;periodEndMs:number;observedAtMs:number;
  limits:{expectedRevenueMicros:number|null;freeBudgetMicros:number|null;infrastructureMicros:number|null;safetyReserveMicros:number|null;effectiveLimitMicros:number|null;appliedServerLimitMicros:number|null;appliedProjectLimitMicros:number|null;serverAppliedAtMs:number|null;projectAppliedAtMs:number|null;projectStatus:'applied'|'pending'|'unavailable'|'failed'};
  usage:{asrAttempts:number|null;generationAttempts:number|null;free:BudgetBalance;paid:BudgetBalance};
- costs:{estimatedMicros:number|null;reservedMicros:number|null;paidLiabilityMicros:number|null;fxKrwPerUsdMicros:number|null};
+ costs:{estimatedMicros:number|null;reservedMicros:number|null;paidLiabilityMicros:number|null;fxKrwPerUsdMicros:number|null;testPurchaseProjectedMicros?:number|null};
+ /** Observed API state is not an applied receipt or proof that requests are blocked. */
+ provider?:{observedAtMs:number|null;thresholdMicros:number|null;enforcement:'inactive'|'enforcing'|'unknown'};
  infrastructure:{status:'fresh'|'stale'|'unavailable';monthlyEstimateMicros:number|null;observedAtMs:number|null;expiresAtMs:number|null};
  control:{state:'running'|'stopped'|'held'|'unavailable';reason:AdminBudgetReason;changedAtMs:number|null};
  alerts:{code:AdminBudgetAlertCode;delivery:'pending'|'sent'|'failed';occurredAtMs:number}[];
@@ -41,13 +43,25 @@ export function captureAdminBudgetSnapshot(value:unknown,generatedAtMs:number):A
  const limits=pickNumbers(v.limits,['expectedRevenueMicros','freeBudgetMicros','infrastructureMicros','safetyReserveMicros','effectiveLimitMicros','appliedServerLimitMicros','appliedProjectLimitMicros','serverAppliedAtMs','projectAppliedAtMs'] as const);
  if(!['applied','pending','unavailable','failed'].includes(v.limits.projectStatus)||[limits.serverAppliedAtMs,limits.projectAppliedAtMs].some(n=>n!==null&&n>generatedAtMs))return invalid();
  const usage=pickNumbers(v.usage,['asrAttempts','generationAttempts'] as const),free=pickNumbers(v.usage.free,['used','remaining','reserved'] as const),paid=pickNumbers(v.usage.paid,['used','remaining','reserved'] as const);
- const costs=pickNumbers(v.costs,['estimatedMicros','reservedMicros','paidLiabilityMicros','fxKrwPerUsdMicros'] as const);
+ const costs:AdminBudgetSnapshot['costs']=pickNumbers(v.costs,['estimatedMicros','reservedMicros','paidLiabilityMicros','fxKrwPerUsdMicros'] as const);
  if(costs.fxKrwPerUsdMicros===0)return invalid();
+ if(Object.hasOwn(v.costs,'testPurchaseProjectedMicros')){
+  if(!nullableInteger(v.costs.testPurchaseProjectedMicros))return invalid();
+  costs.testPurchaseProjectedMicros=v.costs.testPurchaseProjectedMicros;
+ }
+ let provider:AdminBudgetSnapshot['provider'];
+ if(Object.hasOwn(v,'provider')){
+  const amounts=pickNumbers(v.provider,['observedAtMs','thresholdMicros'] as const);
+  if(!v.provider||!['inactive','enforcing','unknown'].includes(v.provider.enforcement)||amounts.observedAtMs!==null&&amounts.observedAtMs>generatedAtMs
+   ||amounts.observedAtMs===null&&(amounts.thresholdMicros!==null||v.provider.enforcement!=='unknown')
+   ||v.provider.enforcement!=='unknown'&&amounts.thresholdMicros===null)return invalid();
+  provider={...amounts,enforcement:v.provider.enforcement};
+ }
  const infrastructure=pickNumbers(v.infrastructure,['monthlyEstimateMicros','observedAtMs','expiresAtMs'] as const);
  if(!['fresh','stale','unavailable'].includes(v.infrastructure.status)||infrastructure.observedAtMs!==null&&infrastructure.observedAtMs>generatedAtMs||v.infrastructure.status==='fresh'&&(infrastructure.monthlyEstimateMicros===null||infrastructure.observedAtMs===null||infrastructure.expiresAtMs===null||infrastructure.expiresAtMs<=generatedAtMs))return invalid();
  if(!v.control||!['running','stopped','held','unavailable'].includes(v.control.state)||!['none','manual_stop','budget_exhausted','provider_unavailable','infrastructure_stale','reconciliation_required','not_configured','policy_pending'].includes(v.control.reason)||!nullableInteger(v.control.changedAtMs)||v.control.changedAtMs!==null&&v.control.changedAtMs>generatedAtMs||!Array.isArray(v.alerts)||v.alerts.length>20)return invalid();
  const alerts=v.alerts.map(a=>{if(!a||!['budget_80_percent','budget_100_percent','ai_stopped','provider_sync_failed','infrastructure_stale','policy_changed','reconciliation_required'].includes(a.code)||!['pending','sent','failed'].includes(a.delivery)||!integer(a.occurredAtMs)||a.occurredAtMs>generatedAtMs)return invalid();return {code:a.code,delivery:a.delivery,occurredAtMs:a.occurredAtMs};});
- return {policy:{revision:v.policy.revision,freeMonthlyBudgetKrw:v.policy.freeMonthlyBudgetKrw,safetyBufferBps:v.policy.safetyBufferBps},periodStartMs:v.periodStartMs,periodEndMs:v.periodEndMs,observedAtMs:v.observedAtMs,limits:{...limits,projectStatus:v.limits.projectStatus},usage:{...usage,free,paid},costs,infrastructure:{...infrastructure,status:v.infrastructure.status},control:{state:v.control.state,reason:v.control.reason,changedAtMs:v.control.changedAtMs},alerts};
+ return {policy:{revision:v.policy.revision,freeMonthlyBudgetKrw:v.policy.freeMonthlyBudgetKrw,safetyBufferBps:v.policy.safetyBufferBps},periodStartMs:v.periodStartMs,periodEndMs:v.periodEndMs,observedAtMs:v.observedAtMs,limits:{...limits,projectStatus:v.limits.projectStatus},usage:{...usage,free,paid},costs,...(provider?{provider}:{}),infrastructure:{...infrastructure,status:v.infrastructure.status},control:{state:v.control.state,reason:v.control.reason,changedAtMs:v.control.changedAtMs},alerts};
 }
 export function captureAdminMonitorV2(value:unknown):AdminMonitorViewV2{
  const v=value as AdminMonitorViewV2;if(v?.version!==2)return invalid();

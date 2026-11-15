@@ -23,7 +23,63 @@ test('unchanged cap makes no POST; non-cent amount and insufficient organization
  const fetcher=jest.fn().mockImplementation(async(url:string)=>response(receipt(url.includes('/projects/')?'project':'organization',100),url));
  expect(await provider(fetcher).synchronize(1000000)).toBe(1000000);expect(fetcher.mock.calls.every(([,init])=>init.method==='GET')).toBe(true);
  fetcher.mockClear();await expect(provider(fetcher).synchronize(1000001)).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(fetcher).not.toHaveBeenCalled();
- await expect(provider(fetcher).synchronize(2000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(fetcher).toHaveBeenCalledTimes(1);
+ await expect(provider(fetcher).synchronize(2000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(fetcher).toHaveBeenCalledTimes(2);
+});
+
+test('an inactive project baseline permits one authorized update, but only an enforcing readback succeeds',async()=>{
+ const fetcher=jest.fn().mockResolvedValueOnce(response(receipt('organization',1000)))
+  .mockResolvedValueOnce(response(receipt('project',100,{enforcement:{status:'inactive'}}),projectUrl))
+  .mockResolvedValueOnce(response(receipt('project',200,{enforcement:{status:'inactive'}}),projectUrl))
+  .mockResolvedValueOnce(response(receipt('project',200),projectUrl));
+ const cap=provider(fetcher);expect(cap.observation()).toEqual({observedAtMs:null,thresholdMicros:null,enforcement:'unknown'});
+ expect(await cap.synchronize(2000000)).toBe(2000000);
+ expect(fetcher.mock.calls.map(([,init])=>init.method)).toEqual(['GET','GET','POST','GET']);
+ expect(cap.observation()).toEqual({observedAtMs:expect.any(Number),thresholdMicros:2000000,enforcement:'enforcing'});
+ const copy=cap.observation();copy.enforcement='unknown';expect(cap.observation().enforcement).toBe('enforcing');
+});
+
+test('inactive final state is a safe observation, never an applied receipt or permission to resume',async()=>{
+ const f=fixture(),fetcher=jest.fn().mockResolvedValueOnce(response(receipt('organization',1000)))
+  .mockResolvedValueOnce(response(receipt('project',99,{enforcement:{status:'inactive'}}),projectUrl))
+  .mockResolvedValueOnce(response(receipt('project',100,{enforcement:{status:'inactive'},private:'synthetic-never-return'}),projectUrl))
+  .mockResolvedValueOnce(response(receipt('project',100,{enforcement:{status:'inactive'},private:'synthetic-never-return'}),projectUrl));
+ const cap=provider(fetcher),controller=new ManagedBudgetController({...f,project:cap,ownerIdentitySha256:f.actor.identitySha256});
+ await expect(controller.control({expectedRevision:3,changeId:'synthetic-inactive-00001',action:'resume'},f.actor)).rejects.toThrow('OPERATIONS_UNAVAILABLE');
+ expect(fetcher.mock.calls.map(([,init])=>init.method)).toEqual(['GET','GET','POST','GET']);
+ expect(f.budget.applyProjectReceipt).not.toHaveBeenCalled();expect(f.budget.setRunning).not.toHaveBeenCalled();expect(f.budget.failProvider).toHaveBeenCalledTimes(1);
+ expect(controller.snapshot().provider).toEqual({observedAtMs:expect.any(Number),thresholdMicros:1000000,enforcement:'inactive'});
+ expect(JSON.stringify(controller.snapshot().provider)).not.toMatch(/synthetic-never-return|sk-admin|proj_synthetic/);
+ expect(f.budget.snapshot().provider).toBeUndefined();
+});
+
+test('unchanged inactive cap remains held without rewriting the provider setting',async()=>{
+ const fetcher=jest.fn(async(url:string)=>response(receipt(url===organizationUrl?'organization':'project',100,{enforcement:{status:url===organizationUrl?'enforcing':'inactive'}}),url)),cap=provider(fetcher);
+ await expect(cap.synchronize(1000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');
+ expect(fetcher.mock.calls.map((call:any)=>call[1].method)).toEqual(['GET','GET','GET']);
+ expect(cap.observation().enforcement).toBe('inactive');
+});
+
+test('inactive organization preserves project diagnostics but blocks all writes and accepted receipts',async()=>{
+ const fetcher=jest.fn().mockResolvedValueOnce(response(receipt('organization',1000,{enforcement:{status:'inactive'}})))
+  .mockResolvedValueOnce(response(receipt('project',100,{enforcement:{status:'inactive'}}),projectUrl)),cap=provider(fetcher);
+ await expect(cap.synchronize(2000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');
+ expect(fetcher.mock.calls.map(([,init])=>init.method)).toEqual(['GET','GET']);
+ expect(cap.observation()).toEqual({observedAtMs:expect.any(Number),thresholdMicros:1000000,enforcement:'inactive'});
+});
+
+test.each([404,401,403,500,503])('organization HTTP %s cannot be assumed to mean an optional cap and exposes no provider body',async status=>{
+ const fetcher=jest.fn(async()=>withUrl(new Response(JSON.stringify({error:{code:status===404?'not_found':'synthetic-private-error',message:'synthetic-private-value'}}),{status}),organizationUrl)),cap=provider(fetcher);
+ await expect(cap.synchronize(1000000)).rejects.toThrow(/^OPERATIONS_UNAVAILABLE$/);
+ expect(fetcher).toHaveBeenCalledTimes(1);expect(cap.observation()).toEqual({observedAtMs:null,thresholdMicros:null,enforcement:'unknown'});
+});
+
+test('wrong project identity, unknown states, unsafe amounts and an inconsistent POST cannot grant authority',async()=>{
+ for(const bad of [receipt('project',100,{project_id:'proj_other'}),receipt('project',100,{enforcement:{status:'pending'}}),receipt('project',Number.MAX_SAFE_INTEGER)]){
+  const fetcher=jest.fn().mockResolvedValueOnce(response(receipt('organization',1000))).mockResolvedValueOnce(response(bad,projectUrl)),cap=provider(fetcher);
+  await expect(cap.synchronize(2000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(fetcher).toHaveBeenCalledTimes(2);expect(cap.observation().enforcement).toBe('unknown');
+ }
+ const fetcher=jest.fn().mockResolvedValueOnce(response(receipt('organization',1000))).mockResolvedValueOnce(response(receipt('project',100),projectUrl)).mockResolvedValueOnce(response(receipt('project',199),projectUrl)),cap=provider(fetcher);
+ await expect(cap.synchronize(2000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(fetcher).toHaveBeenCalledTimes(3);expect(cap.observation().enforcement).toBe('unknown');
 });
 test('project readback and enforcement must be exact; vendor errors and oversized bodies remain sanitized',async()=>{
  const mismatch=jest.fn().mockResolvedValueOnce(response(receipt('organization',1000))).mockResolvedValueOnce(response(receipt('project',100),projectUrl)).mockResolvedValueOnce(response(receipt('project',200),projectUrl)).mockResolvedValueOnce(response(receipt('project',199),projectUrl));
@@ -54,7 +110,7 @@ test('redirects, wrong URLs, malformed lengths, invalid UTF-8 and absent organiz
  const invalidUtf8=Buffer.concat([Buffer.from(JSON.stringify(receipt('organization')).slice(0,-1)+',"extra":"'),Buffer.from([0xc3,0x28]),Buffer.from('"}')]);
  const cases=[redirected,response(receipt('organization'),'https://example.invalid/spend_limit'),
   ...['-1','1e3','1.5','garbage','65537'].map(length=>withUrl(new Response('{}',{headers:{'content-length':length}}),organizationUrl)),
-  withUrl(new Response(invalidUtf8),organizationUrl),response(receipt('organization',100,{threshold_amount:null})),response(receipt('organization',100,{enforcement:{status:'inactive'}}))];
+  withUrl(new Response(invalidUtf8),organizationUrl),response(receipt('organization',100,{threshold_amount:null}))];
  for(const reply of cases){const fetcher=jest.fn(async()=>reply);await expect(provider(fetcher).synchronize(1000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(fetcher).toHaveBeenCalledTimes(1);}
 });
 

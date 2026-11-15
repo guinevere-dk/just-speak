@@ -114,7 +114,7 @@ export class ManagedAiBudget {
   * already part of its remaining workflow estimate. The charge itself never moves
   * or disappears from attempts, including failures and previous UTC months. */
  private coveredReservations(unit:number,l:BudgetLiability){
-  const covered={free:0n,real:0n};
+  const covered={free:0n,real:0n,test:0n};
   if(!this.reservationForCost)return covered;
   const jobs=new Map<string,{account:string;job:string;pool:'free'|'paid';funding:'free'|'real'|'test';amount:bigint}>();
   const rows=this.db.prepare('SELECT account_id,job_id,pool,operation,state,amount,funding FROM attempts').all() as {account_id:string;job_id:string;pool:'free'|'paid';operation:string;state:string;amount:number;funding:'free'|'real'|'test'}[];
@@ -129,12 +129,13 @@ export class ManagedAiBudget {
    if(reservation?.reserved&&reservation.pool===job.pool){
     if(job.funding==='free')covered.free+=job.amount>BigInt(unit)?BigInt(unit):job.amount;
     else if(job.funding==='real'&&(reservation.origin==='real'||!hasFunding(l)&&reservation.origin===undefined))covered.real+=job.amount>BigInt(unit)?BigInt(unit):job.amount;
+    else if(job.funding==='test'&&reservation.origin==='test')covered.test+=job.amount>BigInt(unit)?BigInt(unit):job.amount;
    }
   }
   // A snapshot cannot lose available credits just because a concurrent hold was
   // observed by the lookup. Subtraction is capped to its reserved portion only.
-  const freeCap=BigInt(l.freeReserved)*BigInt(unit),paidCap=BigInt(hasFunding(l)?l.paidRealReserved:l.paidReserved)*BigInt(unit);
-  return {free:covered.free>freeCap?freeCap:covered.free,real:covered.real>paidCap?paidCap:covered.real};
+  const freeCap=BigInt(l.freeReserved)*BigInt(unit),paidCap=BigInt(hasFunding(l)?l.paidRealReserved:l.paidReserved)*BigInt(unit),testCap=BigInt(hasFunding(l)?l.paidTestReserved:0)*BigInt(unit);
+  return {free:covered.free>freeCap?freeCap:covered.free,real:covered.real>paidCap?paidCap:covered.real,test:covered.test>testCap?testCap:covered.test};
  }
  private calculate(c:Control){const p=validateManagedPolicy(JSON.parse(c.policy)),u=this.usage(),l=this.inputs(),unit=this.workflowMaximum();
   const freeCap=krwToMicros(p.freeMonthlyBudgetKrw,this.tariff.fxKrwPerUsdMicros),companyBase=safe(BigInt(freeCap)*10000n/BigInt(10000+p.safetyBufferBps));
@@ -147,7 +148,11 @@ export class ManagedAiBudget {
   const future=ceil(safe(BigInt(companyRemaining)+BigInt(paidLiability)),10000+p.safetyBufferBps,10000);
   const required=safe(BigInt(u.monthly)+BigInt(future));
   const target=Math.max(u.monthly,required,c.project_month===u.month?c.desired_limit:0);
-  return {p,u,l,unit,freeCap,freeBase,companyBase,trialBase,paidLiability,freeLiability,target,buffer:future-companyRemaining-paidLiability};
+  // Display-only estimate: unknown origins never become test funding, and test
+  // entitlements never contribute to the live provider/server target above.
+  const projected=hasFunding(l)?(((BigInt(l.paidTestAvailable)+BigInt(l.paidTestReserved))*BigInt(unit)-covered.test)*BigInt(10000+p.safetyBufferBps)+9999n)/10000n:null;
+  const testPurchaseProjectedMicros=projected!==null&&projected<=BigInt(Number.MAX_SAFE_INTEGER)?Number(projected):null;
+  return {p,u,l,unit,freeCap,freeBase,companyBase,trialBase,paidLiability,freeLiability,target,testPurchaseProjectedMicros,buffer:future-companyRemaining-paidLiability};
  }
  /** Planning does not mutate a provider. Receiver must synchronize + read back. */
  plan(){return this.activeTariff(()=>this.tx(()=>{const c=this.readControl(),v=this.calculate(c);return {generation:c.generation,revision:c.revision,month:v.u.month,thresholdMicros:Math.max(10000,safe(BigInt(ceil(v.target,1,10000))*10000n))};}));}
@@ -225,7 +230,7 @@ export class ManagedAiBudget {
   return {policy:{revision:c.revision,freeMonthlyBudgetKrw:v.p.freeMonthlyBudgetKrw,safetyBufferBps:v.p.safetyBufferBps},periodStartMs:v.u.period.start,periodEndMs:v.u.period.end,observedAtMs:n,
    limits:{expectedRevenueMicros:null,freeBudgetMicros:currentTariff?v.freeCap:null,infrastructureMicros:infra?.monthlyEstimateMicros??null,safetyReserveMicros:currentTariff?v.buffer:null,effectiveLimitMicros:currentTariff?v.target:null,appliedServerLimitMicros:c.project_limit,appliedProjectLimitMicros:c.project_limit,serverAppliedAtMs:c.server_at,projectAppliedAtMs:c.project_at,projectStatus:currentTariff&&c.project_at!==null&&c.project_at<=n&&n-c.project_at<=900000&&c.project_month===v.u.month&&c.project_limit!==null&&c.project_limit>=v.target?'applied':'pending'},
    usage:{asrAttempts:count('transcription'),generationAttempts:count('answer_generation'),free:{used:freeUsed,remaining:v.l.freeAvailable,reserved:v.l.freeReserved},paid:{used:paidUsed,remaining:v.l.paidAvailable,reserved:v.l.paidReserved}},
-   costs:{estimatedMicros:v.u.monthly,reservedMicros:v.u.pending,paidLiabilityMicros:currentTariff?v.paidLiability:null,fxKrwPerUsdMicros:currentTariff?this.tariff.fxKrwPerUsdMicros:null},infrastructure:{status:!infra?'unavailable':fresh?'fresh':'stale',monthlyEstimateMicros:infra?.monthlyEstimateMicros??null,observedAtMs:infra?.observedAtMs??null,expiresAtMs:infra?.expiresAtMs??null},
+   costs:{estimatedMicros:v.u.monthly,reservedMicros:v.u.pending,paidLiabilityMicros:currentTariff?v.paidLiability:null,fxKrwPerUsdMicros:currentTariff?this.tariff.fxKrwPerUsdMicros:null,testPurchaseProjectedMicros:currentTariff?v.testPurchaseProjectedMicros:null},infrastructure:{status:!infra?'unavailable':fresh?'fresh':'stale',monthlyEstimateMicros:infra?.monthlyEstimateMicros??null,observedAtMs:infra?.observedAtMs??null,expiresAtMs:infra?.expiresAtMs??null},
    control:{state:ready?'running':c.reason==='manual_stop'?'stopped':'held',reason:ready?'none':c.reason==='manual_stop'?'manual_stop':!currentTariff?'reconciliation_required':!fresh?'infrastructure_stale':c.reason==='none'?'provider_unavailable':c.reason as AdminBudgetSnapshot['control']['reason'],changedAtMs:c.changed},
    alerts:(this.db.prepare('SELECT code,delivery,at_ms FROM alerts ORDER BY at_ms DESC LIMIT 20').all() as any[]).map(a=>({code:a.code,delivery:a.delivery,occurredAtMs:a.at_ms}))};
  });}
