@@ -6,18 +6,18 @@
 |---|---|
 | 지시/승인 | 사용자 직접 승인한 AI 예산·관리자 공간 계획 및 “Implement the proposed plan.”. [범위 기록](reports/RELEASE-004-AI-BUDGET-AUTO-01-RESULT.md). 신규 다음 TASK 발행 아님 |
 | 모델 | 현재 세션 모델 사용, 작업 중 모델 전환 주장 없음 |
-| 상태 | **REVIEW / 관리자 화면 및 로컬 한도 상향·하향 검증 / 실제 OpenAI 한도 검증 대기**. Codex PASS 처리 없음 |
+| 상태 | **REVIEW / 실제 OpenAI 한도 증감·복원 확인 / 강제 차단 미검증**. Codex PASS 처리 없음 |
 | 후보 브랜치 | `codex/ai-budget-auto-01` |
 | 구현 커밋 | `39c197abc9b399f69cb9fe96c0010791b2a33437` |
 | 후속 구현 | 관리자 화면 `1ecff187af7125eb16835402a4e6ad4386d3962e` · 한도 감액 `6073d22b7fe8a4d2f4e3eb2c27f08df8ca148e27` |
-| 후속 보고 | [관리자 화면·비용 통제 검증](reports/RELEASE-004-AI-BUDGET-AUTO-01-ADMIN-TEST-RESULT.md). 10파일 162 PASS. 실제 한도 변경 0회. 관리자 키 비밀 연결과 시험 프로젝트 지정 대기 |
+| 후속 보고 | [관리자 화면·비용 통제 검증](reports/RELEASE-004-AI-BUDGET-AUTO-01-ADMIN-TEST-RESULT.md). 로컬 10파일 162 PASS. 운영 프로젝트 한도 API $20.00 → $20.01 → $20.00 확인. GET 5회·POST 2회 모두 HTTP 200. API 강제 적용 상태는 전 구간 inactive |
 | 결과보고서 | [RELEASE-004-AI-BUDGET-AUTO-01-RESULT.md](reports/RELEASE-004-AI-BUDGET-AUTO-01-RESULT.md) · [검증 집계](reports/RELEASE-004-AI-BUDGET-AUTO-01-EVIDENCE.json) |
 | 구현 | KST 월초 무료3회·기존 잔여 bridge, 영구 이용권·출처별 비용 부채, 공통 AI 지출 제한, 전용 UID 관리자, 공급자 한도/알림/Render 읽기 연결, UI180초·실제185초 원본 허용 |
 | 검증 | 변경 관련 파일별 최종23파일546 PASS. TypeScript/workspace/서버2패키지 PASS. 확장 회귀의 기존 백업7개는 사라진 공개 캐시 JAR로 실행 불가, 전체 PASS 아님 |
 | 기존 v88 | 서명 AAB 크기/해시 불변, 재빌드0. 새 관리자 UI는 후속 앱 후보. 동결 원본3개 보존 |
 | 출시 관문 | Play 자격은 사용자 해결 확인. v88 실사용·결제 E2E는 사용자 예정 내부 테스트로 이관. 비용·운영 연결은 미검증이며 PUBLIC_COST_CLOSURE=false / PRODUCTION_NO_GO 유지 |
-| 최우선 P0 | 실제 전용 프로젝트·관리자 UID·구매 출처·영속 DB를 연결하고 중단/복구를 검증할 운영 증거 부재 |
-| 실행 제한 | 유료AI·메일발송·실결제·Play/Render/Firebase 변경·Android 빌드/서명·기기 작업0. TASK026/028·Track B HOLD |
+| 최우선 P0 | OpenAI 대시보드의 강제 적용 표시와 API inactive의 불일치 해소 및 운영 서버 차단 검증. 관리자 UID·구매 출처·영속 예산 연결의 운영 검증도 남음 |
+| 실행 제한 | 운영 프로젝트 한도 변경 2회(원금액 복원). 유료AI·메일발송·실결제·Play/Firebase 변경·추가 Render 배포·Android 빌드/서명·기기 작업0. TASK026/028·Track B HOLD |
 | ChatGPT 검토 | **검토 대기**. 다음 TASK 자동 시작하지 않음 |
 
 ---
