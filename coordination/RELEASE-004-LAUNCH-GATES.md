@@ -1,19 +1,19 @@
 # RELEASE-004 — 최신 출시 관문 (2026-11-15 KST)
 
-**REVIEW / PUBLIC_COST_CLOSURE=false / PRODUCTION_NO_GO**. 이전 공급자 정상 요청1회 보존. 후속 감액 POST1회는 HTTP400/threshold_amount로 거부됐고 최종 API에서 현재 $20 확인. v88 호환·이용권 복구 후보137시험 및 서버2패키지 검증 완료, 실제 운영 코드 배포는 없다.
+**REVIEW / PUBLIC_COST_CLOSURE=false / PRODUCTION_NO_GO**. 감액 거부 원인은 기존 $20 지출 경고로 확정됐다. 경고→cap 감액·역순 복원 후보123시험 통과. 기존 경고 설정 변경의 명시 승인이 부족하다는 자동 승인 거절로 실제 해결 후보는 미실행, 최종 한도·경고 각각$20. 실제 운영 코드 배포는 없다.
 
 | 관문 | 현재 확인 | 이번 범위/다음 조건 |
 |---|---|---|
 | L1 배포 후보 | 기존 v88 서명 AAB 해시·크기 불변 | 재빌드하지 않음. 기존 후보 유지 |
 | L2 동일 v88 실사용 | 사용자 예정 내부 테스트로 이관, 이번 검증 제외 | 통과로 간주하지 않음. 이번 비용 통제 선행 범위의 차단 항목에서 제외 |
 | L3 결제·이용권 E2E | 사용자 예정 내부 테스트로 이관 | 후보에서 KST 무료3·영구 이용권/시험 출처/예산 연결 합성 검증. 실제 구매·RTDN 실증과 구분 |
-| L4 AI 비용 방어 | **후보 REVIEW, 관련137시험 통과. 신규 모델0, 실제 공급자 차단 미검증** | 후속 감액 HTTP400 invalid_request_error/threshold_amount, 정확한 금액 제약 UNKNOWN. 최종$20, 차단 요청0. 추가 재시도는 자동 승인 검토가 거절해 미실행. [최신 보고](reports/RELEASE-004-AI-BUDGET-AUTO-01-DIRECT-TRIAL-CONTINUATION-RESULT.md) |
+| L4 AI 비용 방어 | **후보 REVIEW, 감액 원인 확정·관련123시험 통과. 신규 모델0, 실제 공급자 차단 미검증** | 기존 지출 경고$20보다 낮은cap을 거부. 경고 임계값을 먼저 낮추는 후보 준비·명시 승인 대기. 최종cap/경고각$20. [최신 보고](reports/RELEASE-004-AI-BUDGET-AUTO-01-CAP-REDUCTION-RESULT.md) |
 | L5 운영 연결/복구 | **v88 호환·이용권 복구 합성 PASS, 서버2패키지 준비, 운영 실증 미완료** | 정확한 거부만 이용권 예약 해제·중복 방지. 선행ASR 비용·unknown 예약·HOLD 보존. Linux FFmpeg·관리자 UID·전체 원장 복구·단일 writer·알림·비용 대사 후 수동 재개를 검토 후 연결. 실제 배포 없음 |
 | L6 Play 출시 자격 | **사용자 해결 확인** | 이번 범위에서 재조사하지 않음. Play 게시 실행 승인과는 별개 |
 
-현재 시험의 최우선 P0 하나: **공급자의 $0.01 감액 거부 제약을 확인하지 못해 실제 지출 한도429를 입증할 수 없음**. 이 증명 뒤에도 단일 예산 권한·영속 저장·중단/복구의 실제 운영 연결은 L5 후속 관문으로 남는다.
+현재 시험의 최우선 P0 하나: **기존 경고 임계값 변경을 명시 승인받아 경고·한도의 순차 감액을 실증하는 것**. 원인 UNKNOWN은 해소됐다. 설정 감액 성공과 실제 모델429 차단은 별개이며, 단일 예산 권한·영속 저장·중단/복구의 실제 운영 연결은 L5 후속 관문으로 남는다.
 
-최신 후보 `9e1102e725f5d319ab5656c625bd904f72272585` 원격 일치. [후속 결과](reports/RELEASE-004-AI-BUDGET-AUTO-01-DIRECT-TRIAL-CONTINUATION-RESULT.md)와 [이전 직접 시험](reports/RELEASE-004-AI-BUDGET-AUTO-01-DIRECT-TRIAL-RESULT.md)을 함께 보존한다. 실제 후속 실행 모듈과 최종 비식별화 후보를 구분하며 최종 후보 추가 cap POST0. 이전219개·546개·33개와 백업 하니스7개 실행 불가 기록은 기존 보고서에 보존한다. 합성 통과를 실제 공급자 차단·앱 이용권·운영 복구 증명으로 오인하지 않는다. 관문 해제0, 새 출시일 또는 공개 GO를 확정하지 않는다. TASK026/028·Track B HOLD, 다음 TASK 자동 발행 없음.
+최신 후보 `24591ccbc48360d9a577d950dc40ba3ae94e5362` 원격 일치. [감액 원인·해결 후보](reports/RELEASE-004-AI-BUDGET-AUTO-01-CAP-REDUCTION-RESULT.md), [이전 후속 결과](reports/RELEASE-004-AI-BUDGET-AUTO-01-DIRECT-TRIAL-CONTINUATION-RESULT.md), [직접 시험](reports/RELEASE-004-AI-BUDGET-AUTO-01-DIRECT-TRIAL-RESULT.md)을 보존한다. 실제 cap-only 원인 계측과 미실행 경고 순차 후보를 구분한다. 이전137개·서버2패키지 등 기존 결과는 보존하며 시험수를 중복 합산하지 않는다. 합성 통과를 실제 공급자 차단·앱 이용권·운영 복구 증명으로 오인하지 않는다. 관문 해제0, 공개 GO 미확정. TASK026/028·Track B HOLD, 다음 TASK 자동 발행 없음.
 
 ---
 

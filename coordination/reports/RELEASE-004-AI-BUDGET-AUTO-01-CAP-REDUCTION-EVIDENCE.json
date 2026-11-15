@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "task": "RELEASE-004-AI-BUDGET-AUTO-01",
+  "phase": "CAP-REDUCTION",
+  "dateKst": "2026-11-15",
+  "status": "REVIEW",
+  "result": "PARTIAL_CAUSE_CONFIRMED_EXECUTION_APPROVAL_REQUIRED",
+  "publicCostClosure": false,
+  "productionGo": false,
+  "authorization": {"userText": "승인횟수 무제한으로줄테니 감액을 성공시키고 와라", "capRetryCountLimit": null, "trialUsdBudget": 1, "restoreCapUsdCents": 2000, "scopeForNewAlertMutation": "PENDING_EXPLICIT_REPLY_AFTER_AUTO_REVIEW_REJECTION"},
+  "code": {"branch": "codex/ai-budget-auto-01", "capHarnessSha": "0eaefb83c613e12d99d3aa3d4760db6d97aa06e7", "alertOrderSha": "eb63826ad50104fa25a0f63a05ea0cdf6e4e4399", "latestSha": "24591ccbc48360d9a577d950dc40ba3ae94e5362", "remoteMatches": true, "deployed": false},
+  "preflight": {"at": "2026-11-15T07:39:10.163Z", "http": 200, "usdCents": 2000, "enforcement": "inactive", "requestId": "34174636-feaa-4d30-9eb8-7f5683189db7", "previousEvidencePreserved": true},
+  "capOnlyTrial": {
+    "at": "2026-11-15T07:47:02.035Z", "elapsedMs": 1930,
+    "trialId": "7fe578af1a858f49d2f4a36ed2560e38",
+    "requestSha256": "36e466af791591412840c0ec9960ee5dffe468c38e53929ac1aa103cf661a84a",
+    "baselineUsdCents": 2000, "targetUsdCents": 1, "finalUsdCents": 2000,
+    "result": "BLOCKED", "reason": "LOWER_WRITE_UNCERTAIN", "primaryReason": "CAP_HTTP_REJECTED", "restorationVerified": false,
+    "attempts": {"capReads": 4, "lowerWrites": 1, "restoreWrites": 0, "modelRequests": 0, "costsRequests": 0},
+    "receipts": [
+      {"stage": "baseline", "method": "GET", "http": 200, "requestId": "9ada1222-d0ff-440c-9bf8-a67723ca8e43"},
+      {"stage": "before_lower", "method": "GET", "http": 200, "requestId": "a56eec00-a242-949e-88d6-71e24189d541"},
+      {"stage": "lower", "method": "POST", "http": 400, "requestId": "f993c61d-ffaa-4b14-b57a-529085c89d09", "providerType": "invalid_request_error", "providerParam": "threshold_amount", "safeMessage": "Hard spend limit must be greater than or equal to every spend alert."},
+      {"stage": "restore_inspect", "method": "GET", "http": 200, "requestId": "ed823b95-b718-42d3-b5fb-cfc7fbdf32ce"},
+      {"stage": "restore_verify", "method": "GET", "http": 200, "requestId": "199bbb09-1bbd-4bc7-8374-a6048e65c08e"}
+    ]
+  },
+  "alertInventory": {"at": "2026-11-15T07:49:46.207Z", "http": 200, "count": 1, "hasMore": false, "id": "D4pE1tsq0KPXpGlp6eLRem75", "usdCents": 2000, "channelType": "email", "recipientArrayCount": 0, "channelBodyPublished": false, "requestId": "1e80a225-9622-419c-b992-ba5dbb08b953", "priorReadCommand": "RESULT_FILTER_FAILED; no raw body retained"},
+  "alertOrderExecution": {"prepared": true, "executed": false, "rejectedBeforeDispatch": true, "rejectionReason": "Unlimited cap-reduction retry approval did not explicitly authorize changing production spend alerts and possible automatic email notification", "alertWrites": 0, "capWrites": 0, "claimExists": false, "capClaimExists": false, "resultExists": false},
+  "finalRead": {"at": "2026-11-15T08:01:06.705Z", "capHttp": 200, "capUsdCents": 2000, "enforcement": "inactive", "capRequestId": "c024b393-177f-4b08-b154-1460469c3483", "alertsHttp": 200, "alertUsdCents": [2000], "alertsRequestId": "692d5182-3cac-418b-9e2e-66e0b16962ee"},
+  "countsThisTurn": {"capGet": 6, "lowerCapPostAttempt": 1, "restoreCapPost": 0, "alertReadCommands": 3, "alertPost": 0, "modelRequests": 0, "costsRequests": 0},
+  "cumulativeProviderTrial": {"normalModelRequests": 1, "blockedModelRequests": 0, "lowerCapPostAttempts": 3, "restoreCapPost": 0},
+  "runtime": {
+    "serviceId": "srv-dapr62s9v7es739l8ejg", "instance": "srv-dapr62s9v7es739l8ejg-9f5d54f77-9hsvt",
+    "privateDirectory": "/tmp/just-speak-provider-budget-20261115-01/cap-reduction",
+    "persistentAcrossInstanceReplacement": false,
+    "files": [
+      {"name": "../safe-message-02.cjs", "bytes": 1462, "sha256": "2e426bb6ce90780aab1b26c4e5ce361c3e3a07c3a7f915dadb9d05603a071b27", "preexisting": true},
+      {"name": "providerCapDirectTrial.cjs", "kind": "sanitizer-only adapter, not the full direct model harness", "bytes": 90, "sha256": "0e754cdbb53e04d0e01c38abf0b04083a8b8a2aedb05810de443d062e6380239"},
+      {"name": "providerCapReductionTrial.cjs", "bytes": 10112, "sha256": "2ea0a75e230d31605e9cc12546b95069fddbc6521f95003cac39852937cbad59"},
+      {"name": "providerCapAlertReductionTrial.cjs", "bytes": 12888, "sha256": "3a5af029fb93d898ac61e501328113fafc480aea5d0a35c5274747332c411044", "executed": false},
+      {"name": "trial-01-claim.json", "bytes": 740, "sha256": "f998ce638593931215ee1e4320b26fb4eb11803b1aebfdd24504ea3a38cfbe7a"},
+      {"name": "trial-01-result.json", "bytes": 2320, "sha256": "8dacb00d35ad38c75a4067c448053b0352d855d835e926de56a2a59a1d478cbf"}
+    ]
+  },
+  "tests": {"suites": 3, "passed": 123, "failed": 0, "elapsedSeconds": 5.869, "rawArtifact": "artifacts/ai-budget-reduction-20261115/jest-final.json", "sha256": "124dd593a9c20098a3a36ff4df50be1e0b7a1833036f0c6b952e92f1fa4b6d09", "network": "synthetic mocks only", "runtimeAdapterSmoke": "PASS, 7 mock requests, external0", "workspaceCheck": "PASS", "syntax": "PASS", "diffCheck": "PASS", "initialReportingFailure": "102 assertions passed; JSON save ENOENT before creating new output directory"},
+  "protectedActions": {"inferenceCalls": 0, "productionDeploy": 0, "dbWrites": 0, "deviceActions": 0, "androidBuild": 0, "play": 0, "realPurchase": 0, "delete": 0, "nextTask": 0},
+  "holds": ["TASK-026", "TASK-028", "Track B"]
+}
