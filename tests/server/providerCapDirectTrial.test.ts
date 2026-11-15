@@ -1,5 +1,5 @@
 export {};
-const {runProviderWarmup,runProviderBlockTrial,createTrialPayload}=require('../../scripts/providerCapDirectTrial.cjs');
+const {runProviderWarmup,runProviderBlockTrial,createTrialPayload,sanitizeCapErrorMessage}=require('../../scripts/providerCapDirectTrial.cjs');
 const now=Date.UTC(2026,10,15),project='proj_synthetic',capUrl='https://api.openai.com/v1/organization/projects/'+project+'/spend_limit',inferenceUrl='https://api.openai.com/v1/responses';
 const reply=(url:string,value:unknown,status=200)=>{const r=new Response(JSON.stringify(value),{status,headers:{'x-request-id':'req_synthetic'}});Object.defineProperty(r,'url',{value:url});return r;};
 const receipt=(amount:number)=>({object:'project.spend_limit',currency:'USD',interval:'month',threshold_amount:amount,enforcement:{status:amount===1?'enforcing':'inactive'}});
@@ -104,7 +104,7 @@ test('one successful propagation poll permits the sole blocked request',async()=
 test.each([400,401,403,429])('lower HTTP%s receipt survives cleanup without relaxing the uncertainty guard',async status=>{
  const f=fixture(),original=f.fetch.getMockImplementation()!;f.fetch.mockImplementation(async(url,init)=>url===capUrl&&init.method==='POST'&&JSON.parse(init.body).threshold_amount===1?reply(url,{error:{code:status===429?'rate_limit_exceeded':'permission_denied',message:'PRIVATE_BODY '+f.adminKey}},status):original(url,init));
  const r=await runProviderBlockTrial(f);expect(r).toMatchObject({result:'BLOCKED',reason:'LOWER_WRITE_UNCERTAIN',primaryReason:'CAP_INVALID',finalUsdCents:2000,restorationVerified:false,attempts:{blocked:0,restoreWrites:0}});
- expect(r.stageReceipts.find((s:any)=>s.stage==='lower')).toEqual({stage:'lower',method:'POST',httpStatus:status,requestId:'req_synthetic',providerError:status===429?'rate_limit_exceeded':'permission_denied',httpDisposition:'client_rejection',outcome:'response_received',reason:null});
+ expect(r.stageReceipts.find((s:any)=>s.stage==='lower')).toEqual({stage:'lower',method:'POST',httpStatus:status,requestId:'req_synthetic',providerError:status===429?'rate_limit_exceeded':'permission_denied',httpDisposition:'client_rejection',outcome:'response_received',reason:null,providerType:null,providerParam:null,messageClass:'unknown',minimumUsdCents:null});
  expect(r.stageReceipts.map((s:any)=>s.stage)).toEqual(['baseline','lower','restore_inspect','restore_verify']);expect(JSON.stringify(r)).not.toMatch(/PRIVATE_BODY|sk-admin|sk-proj/);
 });
 test('lower transport failure and invalid response retain different primary reasons and safe receipts',async()=>{
@@ -122,4 +122,85 @@ test('restoration failure retains primary block observation separately from clea
  const f=fixture(),original=f.fetch.getMockImplementation()!;f.fetch.mockImplementation(async(url,init)=>url===capUrl&&init.method==='POST'&&JSON.parse(init.body).threshold_amount===2000?reply(url,{error:{code:'PRIVATE_OTHER'}},503):original(url,init));
  const r=await runProviderBlockTrial(f);expect(r).toMatchObject({result:'BLOCKED',reason:'RESTORE_NOT_VERIFIED',primaryReason:'PROVIDER_BLOCK_OBSERVED',restorationVerified:false});
  expect(r.stageReceipts.find((s:any)=>s.stage==='restore')).toMatchObject({method:'POST',httpStatus:503,httpDisposition:'server_error',providerError:'other'});expect(JSON.stringify(r)).not.toContain('PRIVATE_OTHER');
+});
+test.each([
+ ['The minimum spend limit is USD 1.00.','minimum_limit',100],
+ ['The minimum monthly project spend limit is 100 cents.','minimum_limit',100],
+ ['threshold_amount must be at least 25 cents.','minimum_limit',25],
+ ['The project spend limit amount must be at least $5.00.','minimum_limit',500],
+ ['The project spend limit cannot be below current usage.','below_current_usage',null],
+ ["The project spend limit cannot exceed the organization's spend limit.",'above_organization_limit',null],
+ ['The minimum spend limit is EUR 1.00.','unknown',null],
+ ['The minimum spend limit is USD 1.00. PRIVATE_SUFFIX','unknown',null],
+ ['Threshold amount must be at least 100.','unknown',null],
+ ['The minimum spend limit is USD 1234567.00.','unknown',null],
+])('bounded error template %s is classified without copying text',async(message,messageClass,minimumUsdCents)=>{
+ const f=fixture(),original=f.fetch.getMockImplementation()!;f.fetch.mockImplementation(async(url,init)=>url===capUrl&&init.method==='POST'?reply(url,{error:{type:'invalid_request_error',param:'threshold_amount',message,code:'invalid_value'}},400):original(url,init));
+ const r=await runProviderBlockTrial(f),diagnostic=r.stageReceipts.find((s:any)=>s.stage==='lower');expect(diagnostic).toMatchObject({providerType:'invalid_request_error',providerParam:'threshold_amount',messageClass,minimumUsdCents});expect(r).toMatchObject({reason:'LOWER_WRITE_UNCERTAIN',restorationVerified:false,attempts:{blocked:0}});
+});
+test('unknown error type/parameter and secret-bearing message stay redacted',async()=>{
+ const f=fixture(),original=f.fetch.getMockImplementation()!;f.fetch.mockImplementation(async(url,init)=>url===capUrl&&init.method==='POST'?reply(url,{error:{type:'PRIVATE_TYPE',param:'PRIVATE_PARAM',message:'The minimum spend limit is USD 1.00. '+f.adminKey}},400):original(url,init));
+ const r=await runProviderBlockTrial(f);expect(r.stageReceipts.find((s:any)=>s.stage==='lower')).toMatchObject({providerType:'other',providerParam:'other',messageClass:'unknown',minimumUsdCents:null});expect(JSON.stringify(r)).not.toMatch(/PRIVATE_|sk-admin|sk-proj/);
+});
+test.each([
+ [{object:'organization.spend_limit'}, {objectKind:'organization'}],
+ [{object:'PRIVATE_OBJECT'}, {objectKind:'other',thresholdUsdCents:null}],
+ [{currency:'PRIVATE_CURRENCY'}, {currencyIsUSD:false}],
+ [{interval:'PRIVATE_INTERVAL'}, {intervalIsMonth:false}],
+ [{threshold_amount:2000}, {thresholdEqualsRequested:false,thresholdUsdCents:2000}],
+ [{threshold_amount:9007199254740992}, {thresholdIsSafeInteger:false,thresholdUsdCents:null}],
+ [{project_id:'proj_private_other'}, {projectIdPresent:true,projectMatches:false}],
+ [{enforcement:{status:'PRIVATE_STATE'}}, {enforcement:'other'}],
+])('2xx cap mismatch records only structural fields: %p',async(change,expected)=>{
+ const f=fixture(),original=f.fetch.getMockImplementation()!;f.fetch.mockImplementation(async(url,init)=>url===capUrl&&init.method==='POST'?reply(url,{...receipt(1),...change}):original(url,init));
+ const r=await runProviderBlockTrial(f);expect(r.stageReceipts.find((s:any)=>s.stage==='lower').cap).toMatchObject(expected);expect(r).toMatchObject({result:'BLOCKED',restorationVerified:false,attempts:{blocked:0}});expect(JSON.stringify(r)).not.toMatch(/PRIVATE_|proj_private_other/);
+});
+
+function safeMessageInput(message:string){
+ const f=fixture();return {url:capUrl,httpStatus:400,projectId:project,keys:[f.adminKey,f.inferenceKey],body:{error:{type:'invalid_request_error',param:'threshold_amount',message}}};
+}
+test('narrow sanitized diagnostic retains an unrecognized actionable human reason',async()=>{
+ const message='Cannot reduce threshold_amount because the billing period is being finalized.';
+ expect(sanitizeCapErrorMessage(safeMessageInput(message))).toBe(message);
+ const f=fixture(),original=f.fetch.getMockImplementation()!;f.fetch.mockImplementation(async(url,init)=>url===capUrl&&init.method==='POST'?reply(url,{...safeMessageInput(message).body,private:'NEVER_DUMP_BODY'},400):original(url,init));
+ const r=await runProviderBlockTrial(f);expect(r.stageReceipts.find((s:any)=>s.stage==='lower')).toMatchObject({messageClass:'unknown',minimumUsdCents:null,sanitizedMessage:message});expect(JSON.stringify(r)).not.toContain('NEVER_DUMP_BODY');expect(r).toMatchObject({reason:'LOWER_WRITE_UNCERTAIN',restorationVerified:false,attempts:{blocked:0}});
+});
+test('exported diagnostic function runs alone without module state or network',()=>{
+ const standalone=require('vm').runInNewContext('('+sanitizeCapErrorMessage.toString()+')',Object.create(null));
+ expect(standalone(safeMessageInput('A readable validation reason.'))).toBe('A readable validation reason.');
+});
+test('known keys, credential patterns and project/org ids are removed from a bounded message',()=>{
+ const f=fixture(),message='Invalid threshold for '+f.adminKey+' '+f.inferenceKey+' sk-unlistedsecret123 Bearer opaquecredential123 proj_example123 org-example123 org_example456.';
+ const safe=sanitizeCapErrorMessage(safeMessageInput(message));expect(safe).not.toBeNull();expect(safe).not.toMatch(/sk-|opaquecredential|proj_example|org-example|org_example/);expect(safe).toContain('[redacted]');
+});
+test.each([
+ 'Use https://example.invalid/diagnostic',
+ 'See www.example.invalid',
+ 'Contact owner@example.invalid',
+ 'File C:\\Users\\Private\\secret.txt',
+ 'File C:/Users/Private/secret.txt',
+ 'File /home/private/secret',
+ 'File ../private/secret',
+ 'File private/secret.txt',
+ 'File ~/private/secret',
+ 'File %USERPROFILE%/secret',
+ 'File $HOME/secret',
+ 'Bearer token\nNext line',
+ 'Tab\tsecret',
+ 'Non ASCII \uac00',
+ 'Unknown opaque '+ 'a'.repeat(48),
+ 'JWT eyJhbGciOiJub25lIn0.eyJzZWNyZXQiOiJ4In0.signature',
+ 'x'.repeat(321),
+])('unsafe diagnostic is rejected: %s',message=>{
+ expect(sanitizeCapErrorMessage(safeMessageInput(message))).toBeNull();
+});
+test.each(['origin','endpoint','status','type','param','keys'])('diagnostic helper refuses outside-scope %s',kind=>{
+ const input=safeMessageInput('A readable validation reason.');
+ if(kind==='origin')input.url='https://example.invalid/spend_limit';
+ if(kind==='endpoint')input.url=inferenceUrl;
+ if(kind==='status')input.httpStatus=503;
+ if(kind==='type')input.body.error.type='server_error';
+ if(kind==='param')input.body.error.param='api_key';
+ if(kind==='keys')input.keys=[];
+ expect(sanitizeCapErrorMessage(input)).toBeNull();
 });

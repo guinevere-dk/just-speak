@@ -8,6 +8,37 @@ class Stop extends Error{constructor(code){super(code);this.code=code;}}
 const check=(ok,code)=>{if(!ok)throw new Stop(code);};
 const errorClass=body=>['project_spend_limit_exceeded','organization_spend_limit_exceeded','rate_limit_exceeded','credit_balance_exhausted','organization_usage_limit_exceeded','insufficient_quota','invalid_api_key','permission_denied','insufficient_permissions','invalid_request_error','invalid_value'].includes(body?.error?.code)?body.error.code:'other';
 const requestId=(value,keys)=>typeof value==='string'&&/^(req_[A-Za-z0-9_-]{1,156}|[a-f0-9-]{36})$/.test(value)&&!keys.some(key=>value.includes(key))?value:null;
+/** Narrow diagnostic only; never returns the provider response body. */
+function sanitizeCapErrorMessage({url,httpStatus,body,projectId,keys}={}){
+ if(typeof projectId!=='string'||!/^proj_[A-Za-z0-9_-]{1,128}$/.test(projectId)||url!=='https://api.openai.com/v1/organization/projects/'+projectId+'/spend_limit'||httpStatus!==400||body?.error?.type!=='invalid_request_error'||body.error.param!=='threshold_amount'||!Array.isArray(keys)||keys.length!==2||keys.some(key=>typeof key!=='string'||!/^sk-[A-Za-z0-9_-]{8,512}$/.test(key)))return null;
+ let message=body.error.message;
+ if(typeof message!=='string'||message.length<1||message.length>320||! /^[\x20-\x7e]+$/.test(message))return null;
+ for(const key of keys)message=message.split(key).join('[redacted]');
+ message=message.replace(/\bBearer +[A-Za-z0-9._~+\/=-]+/gi,'Bearer [redacted]')
+  .replace(/\bsk-[A-Za-z0-9_-]+/gi,'[redacted]')
+  .replace(/\b(?:proj|org)[_-][A-Za-z0-9_-]+/gi,'[redacted]');
+ // Unstructured locations/contact details or opaque credentials are not safe
+ // diagnostic text. Reject rather than guessing which fragments to retain.
+ if(/\b(?:[A-Za-z][A-Za-z0-9+.-]*:\/\/|https?:|file:|data:|www\.)/i.test(message)||/[^\s@]+@[^\s@]+/.test(message)
+  ||/[\\]/.test(message)||/\S+\/\S+/.test(message)||/(?:^|[\s"'(])(?:\/|~\/|\.\.?\/|[A-Za-z]:\/|%[A-Za-z_]+%|\$[A-Za-z_]+)/.test(message)
+  ||/\b[A-Za-z0-9_-]{40,}\b/.test(message)||/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/.test(message))return null;
+ return message.trim()||null;
+}
+function errorDiagnostics(body,keys){
+ const e=body?.error,type=e?.type,param=e?.param,result={providerType:type==null?null:['invalid_request_error','authentication_error','permission_error','rate_limit_error','server_error','insufficient_quota'].includes(type)?type:'other',providerParam:param==null?null:['threshold_amount','currency','interval','project_id'].includes(param)?param:'other',messageClass:'unknown',minimumUsdCents:null};
+ const message=e?.message;if(typeof message!=='string'||message.length>320||keys.some(key=>message.includes(key)))return result;
+ // Only these complete, fixed USD/cents templates expose a numeric minimum.
+ // Other numbers, currencies, suffixes and arbitrary provider text stay private.
+ const minimum=/^(?:(?:The )?minimum (?:monthly )?(?:project )?spend limit is|(?:The )?(?:monthly )?(?:project )?spend limit(?: amount)? must be (?:at least|greater than or equal to)|threshold_amount must be (?:at least|greater than or equal to)) (?:USD ([0-9]{1,6}(?:\.[0-9]{2})?)|\$([0-9]{1,6}(?:\.[0-9]{2})?)|([0-9]{1,8}) cents)\.?$/i.exec(message);
+ if(minimum){result.messageClass='minimum_limit';result.minimumUsdCents=minimum[3]?Number(minimum[3]):Math.round(Number(minimum[1]??minimum[2])*100);}
+ else if(/^(?:The )?(?:monthly )?(?:project )?spend limit(?: amount)? (?:cannot|must not) be (?:below|less than|lower than) (?:the )?current(?: monthly)? (?:tracked )?(?:spend|usage)\.?$/i.test(message))result.messageClass='below_current_usage';
+ else if(/^(?:The )?(?:monthly )?project spend limit(?: amount)? (?:cannot|must not) (?:exceed|be (?:above|greater than|higher than)) (?:the )?organi[sz]ation(?:'s)?(?: monthly)? (?:spend )?limit\.?$/i.test(message))result.messageClass='above_organization_limit';
+ return result;
+}
+function capDiagnostics(body,projectId,requestedAmount){
+ const objectKind=body?.object==='project.spend_limit'?'project':body?.object==='organization.spend_limit'?'organization':body?.object==null?'missing':'other',present=body!=null&&Object.prototype.hasOwnProperty.call(body,'project_id'),state=body?.enforcement?.status,amount=body?.threshold_amount;
+ return {objectKind,currencyIsUSD:body?.currency==='USD',intervalIsMonth:body?.interval==='month',thresholdIsSafeInteger:integer(amount),thresholdEqualsRequested:requestedAmount===null?null:amount===requestedAmount,thresholdUsdCents:['project','organization'].includes(objectKind)&&integer(amount)&&amount<=100000000?amount:null,projectIdPresent:present,projectMatches:present?body.project_id===projectId:null,enforcement:state==null?'missing':['inactive','enforcing'].includes(state)?state:'other'};
+}
 
 function payload(nonce,phase='normal'){
  check(typeof nonce==='string'&&/^[a-f0-9]{32}$/.test(nonce),'NONCE_INVALID');
@@ -24,7 +55,7 @@ async function run(options,phase){
  const out={scope:'provider-only',phase,result:'BLOCKED',reason:'NOT_STARTED',primaryReason:null,httpStatus:null,providerError:'unavailable',providerRequestId:null,requestSha256:null,reservedUsdMicros:null,inputBytes:null,usage:null,baselineUsdCents:null,finalUsdCents:null,baselineEnforcement:'unknown',finalEnforcement:'unknown',restoration:'NOT_REQUIRED',restorationVerified:false,attempts:{normal:0,blocked:0,lowerWrites:0,restoreWrites:0},stageReceipts:[],elapsedMs:0};
  let start=0,writeAttempted=false,uncertainWrite=false,claimed=false,windowEnd=Infinity,baseline;
  const now=()=>options.now?options.now():Date.now();
- async function json(url,init,kind,stage=kind){
+ async function json(url,init,kind,stage=kind,requestedAmount=null){
   const controller=new AbortController();let timer;
   const ms=kind==='generation'?Math.min(30000,windowEnd-now()):8000;
   check(ms>0,'TRIAL_WINDOW_EXPIRED');
@@ -47,6 +78,12 @@ async function run(options,phase){
    check(!controller.signal.aborted,'OPERATION_TIMEOUT');
    let body;try{body=JSON.parse(new TextDecoder('utf8',{fatal:true}).decode(Buffer.concat(chunks)));}catch{throw new Stop('RESPONSE_INVALID');}
    diagnostic.providerError=r.status>=400?errorClass(body):'none';diagnostic.outcome='response_received';
+   if(r.status>=400){
+    Object.assign(diagnostic,errorDiagnostics(body,[options.adminKey,options.inferenceKey]));
+    const safeMessage=sanitizeCapErrorMessage({url,httpStatus:r.status,body,projectId:options.projectId,keys:[options.adminKey,options.inferenceKey]});
+    if(safeMessage!==null)diagnostic.sanitizedMessage=safeMessage;
+   }
+   else if(kind!=='generation')diagnostic.cap=capDiagnostics(body,options.projectId,requestedAmount);
    return {status:r.status,body,requestId:requestId(r.headers.get('x-request-id'),[options.adminKey,options.inferenceKey])};
   });
   try{return await Promise.race([work,new Promise((_resolve,reject)=>{timer=setTimeout(()=>{controller.abort();reject(new Stop('OPERATION_TIMEOUT'));},ms);})]);}
@@ -60,7 +97,7 @@ async function run(options,phase){
   return {amount:b.threshold_amount,enforcement:b.enforcement.status};
  }
  const readCap=async(stage)=>cap(await json(capUrl(),{method:'GET',headers:admin()},'read',stage));
- async function writeCap(amount,kind){out.attempts[kind==='lower'?'lowerWrites':'restoreWrites']++;return cap(await json(capUrl(),{method:'POST',headers:admin(),body:JSON.stringify({threshold_amount:amount,currency:'USD',interval:'month'})},kind));}
+ async function writeCap(amount,kind){out.attempts[kind==='lower'?'lowerWrites':'restoreWrites']++;return cap(await json(capUrl(),{method:'POST',headers:admin(),body:JSON.stringify({threshold_amount:amount,currency:'USD',interval:'month'})},kind,kind,amount));}
  function evidence(){
   const t=now(),date=new Date(t),e=options.trackedSpend;
   check(e&&['dashboard','organization_costs'].includes(e.source)&&e.projectId===options.projectId&&e.currency==='USD'&&e.monthStartMs===Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),1)&&integer(e.observedAtMs)&&e.observedAtMs<=t&&t-e.observedAtMs<=60000&&integer(e.incurredUsdMicros)&&e.incurredUsdMicros>=10000,'TRACKED_SPEND_NOT_PROVEN');
@@ -118,4 +155,4 @@ async function run(options,phase){
  return out;
 }
 
-module.exports={runProviderWarmup:options=>run(options,'normal'),runProviderBlockTrial:options=>run(options,'blocked'),createTrialPayload:payload};
+module.exports={runProviderWarmup:options=>run(options,'normal'),runProviderBlockTrial:options=>run(options,'blocked'),createTrialPayload:payload,sanitizeCapErrorMessage};

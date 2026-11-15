@@ -14,6 +14,7 @@ import type {BetaSafetyConfig} from '../betaConfig';
 import type {BetaOperation} from '../betaStore';
 import {parseBetaRequest,readBoundedBody} from '../betaRequest';
 import {GatewayError} from '../../ai/contracts/gatewayError';
+import {isOpenAiSpendLimitError} from '../openAiSpendLimitError';
 import {validateTranscriptionOutput,validateAnswerGenerationOutput,validatePracticeAnalysisOutput} from '../../ai/contracts';
 import type {AccountSessionService,AccountRequestAuthority} from './accountSessionService';
 import type {SqliteAllowanceLedger} from '../billing/allowanceLedger';
@@ -207,8 +208,10 @@ export function createAccountAiRoutes(deps:{cost?:AccountCostGate;admission?:Acc
       // Cross-store failure deliberately over-reserves; never refund unknown spend.
       if(costReserved)try{deps.cost!.authority.finish(costRef!,'unknown');}catch{/* The authority remains fail-closed. */}
       if(!res.destroyed&&!res.writableEnded&&sendAdmissionError(error,res))return;
-      // Safety admission reports definite pre-dispatch failure; unknown provider errors/timeouts keep reservations pending.
-      if(account&&job&&claimed&&!retained&&error instanceof GatewayError&&((!dispatch&&['DAILY_QUOTA_EXCEEDED','RATE_LIMITED','SERVICE_NOT_READY','BETA_CONSENT_REQUIRED','AUTH_REVOKED','AUTH_EXPIRED'].includes(error.code))||error.code==='INVALID_UPSTREAM_OUTPUT')){
+      // A complete allowlisted spend-limit rejection releases only the customer's
+      // unconsumed hold. Prior ASR charges and the uncertain provider cost above
+      // remain recorded/HOLD; unknown errors/timeouts keep the hold pending.
+      if(account&&job&&claimed&&!retained&&error instanceof GatewayError&&((!dispatch&&['DAILY_QUOTA_EXCEEDED','RATE_LIMITED','SERVICE_NOT_READY','BETA_CONSENT_REQUIRED','AUTH_REVOKED','AUTH_EXPIRED'].includes(error.code))||error.code==='INVALID_UPSTREAM_OUTPUT'||isOpenAiSpendLimitError(error))){
         deps.results.fail(account,job,ctx.operation);settlements.reconcileJob(account,job,{forceRelease:true,reason:'PROVEN_FAILURE'});
       }
       const code=error instanceof Error?error.message:'';

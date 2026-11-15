@@ -24,6 +24,7 @@ import {CREDIT_PACKS} from '../../src/commerce/billing/creditPacks';
 import type {IssuedServerAccountSession} from '../../src/server/accounts/contracts';
 import {betaGenerationInput} from '../helpers/closedBeta';
 import {listenLocalHttp} from '../helpers/localHttp';
+import {GatewayError} from '../../src/ai/contracts/gatewayError';
 
 // Real managed authority, account settlement and temporary SQLite; only identity,
 // token-count transport and generation provider responses are synthetic. No cloud
@@ -129,4 +130,18 @@ test('managed gate blocks installation-only generic fallback and unrelated workf
  expect(transport).not.toHaveBeenCalled();expect(upstream).not.toHaveBeenCalled();
  expect(budget.snapshot().costs.estimatedMicros).toBe(0);
  expect(credits.status(issued.principal)).toMatchObject({freeRemaining:3,purchasedRemaining:5,reserved:0});
+});
+
+test.each(['free','paid'] as const)('definitive provider cap rejection releases the %s customer hold once, retaining booked cost and HOLD',async pool=>{
+ if(pool==='paid')for(let i=0;i<3;i++)expect((await generate('consume-free-'+i)).status).toBe(200);
+ const before=credits.status(issued.principal),booked=budget.snapshot().costs.estimatedMicros!,calls=upstream.mock.calls.length;
+ upstream.mockRejectedValueOnce(new GatewayError('PROJECT_SPEND_LIMIT_EXCEEDED','gw_12345678-1234-1234-1234-123456789abc'));
+ const response=await generate('provider-cap-rejected');expect(response.status).toBe(429);expect(await response.json()).toMatchObject({error_code:'SERVICE_NOT_READY',retryable:false});
+ expect(credits.status(issued.principal)).toEqual(before);
+ expect(credits.jobInfo(issued.principal,'provider-cap-rejected')?.state).toBe('released');
+ expect(budget.snapshot()).toMatchObject({costs:{estimatedMicros:booked+1202,reservedMicros:0},control:{state:'held',reason:'reconciliation_required'}});
+ expect((await generate('provider-cap-rejected')).status).toBe(409);
+ expect((await generate('different-while-held')).status).toBe(503);
+ expect(upstream).toHaveBeenCalledTimes(calls+1);expect(credits.status(issued.principal)).toEqual(before);
+ expect(()=>resume()).toThrow();
 });
