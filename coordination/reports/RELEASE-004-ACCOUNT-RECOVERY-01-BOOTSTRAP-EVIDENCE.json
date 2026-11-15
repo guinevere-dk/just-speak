@@ -1,0 +1,269 @@
+{
+  "kind": "account-recovery-bootstrap-evidence-v1",
+  "status": "REVIEW",
+  "candidateSha": "c63bee9c939fc23dddfec6bc6c09def443073023",
+  "baseSha": "c45c64aab278dbc98ed7d25b6dd523bea4364e35",
+  "candidateBranch": "codex/account-recovery-01",
+  "validation": {
+    "suites": 4,
+    "passed": 77,
+    "failed": 0,
+    "skipped": 2,
+    "files": [
+      {
+        "path": "tests/accounts/legacyHoldStore.test.ts",
+        "passed": 29,
+        "skipped": 2
+      },
+      {
+        "path": "tests/accounts/legacyMaintenanceBootstrap.test.ts",
+        "passed": 25,
+        "skipped": 0
+      },
+      {
+        "path": "tests/accounts/backupMetadataClassification.test.ts",
+        "passed": 7,
+        "skipped": 0
+      },
+      {
+        "path": "tests/accounts/backupMetadata.test.ts",
+        "passed": 16,
+        "skipped": 0
+      }
+    ],
+    "rawSha256": "c076a5cebbf913d39dee178a0269e82f29f380e9f87cca4548c7ad5290b68690",
+    "typeScriptExit": 0,
+    "syntaxExit": 0,
+    "workspaceCheckExit": 0,
+    "workspaceVersion": "1.1.9",
+    "workspaceVersionCode": 88,
+    "release82Ancestor": true,
+    "diffCheckExit": 0,
+    "nativeLinuxVerified": false,
+    "wslDistributionsObserved": 0
+  },
+  "observations": {
+    "kind": "account-recovery-classified-metadata-v1",
+    "observedDateKst": "2026-11-15",
+    "source": "Dedicated Render Shell accessibility output; sanitized aggregates only",
+    "scannerSha256": "48a89dd9fbd7a69a9f2850a74f10b56c1733b5ecb50ff3d3a2428027508e0880",
+    "scannerBytes": 6952,
+    "remoteNodeInvocations": 2,
+    "actualMetadataScans": 2,
+    "contentsRead": false,
+    "keyContentsRead": false,
+    "recursiveScan": false,
+    "services": [
+      {
+        "role": "account",
+        "serviceId": "srv-db9j7ndg1s2s738ts8mg",
+        "deploySha": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+        "instance": "7jwb2",
+        "status": "BLOCKED",
+        "code": "INVENTORY_REVIEW_REQUIRED",
+        "fileCount": 31,
+        "knownBytes": 1362280,
+        "volumeAvailableBytes": 1001574400,
+        "unexpected": {
+          "files": 2,
+          "directories": 1,
+          "unsafe": 0,
+          "regularFileBytes": 4546
+        },
+        "protectedDirectories": [
+          {
+            "name": "secrets",
+            "category": "PROTECTED_SECRET_CONTAINER",
+            "contentsInspected": false,
+            "contentsBytes": "UNKNOWN",
+            "preserve": true
+          }
+        ]
+      },
+      {
+        "role": "gateway",
+        "serviceId": "srv-dapr62s9v7es739l8ejg",
+        "deploySha": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+        "instance": "9hsvt",
+        "status": "BLOCKED",
+        "code": "INVENTORY_REVIEW_REQUIRED",
+        "fileCount": 3,
+        "knownBytes": 409656,
+        "volumeAvailableBytes": 1003405312,
+        "unexpected": {
+          "files": 1,
+          "directories": 1,
+          "unsafe": 0,
+          "regularFileBytes": 344
+        },
+        "protectedDirectories": []
+      }
+    ],
+    "totals": {
+      "knownFileCount": 34,
+      "knownBytes": 1771936,
+      "unknownRegularFileCount": 3,
+      "unknownRegularFileBytes": 4890,
+      "unknownDirectories": 2,
+      "protectedSecretDirectories": 1,
+      "completeBackupBytes": "UNKNOWN"
+    },
+    "unknownNamesExposed": false,
+    "writerState": "UNKNOWN",
+    "fileSetCompleteness": "UNKNOWN",
+    "sourceChangedDuringScan": "NOT_ASSESSED",
+    "backupExecuted": false,
+    "restoreExecuted": false,
+    "productionSettingsChanged": false
+  },
+  "resolved": [
+    "Durable fsynced HOLD on new boot and drain",
+    "Cold front health without runtime imports",
+    "Boot-bound explicit owner activation and current identity recheck",
+    "In-process request adapter without backend socket or reverse proxy",
+    "No cleanup of runtime stores while actual work remains",
+    "Only public-source literal secrets container classification"
+  ],
+  "unresolved": [
+    "Exact legacy launcher/helper same-gate packaging and transitive import verification",
+    "Production identity/operator control wiring",
+    "Native Linux permission/O_NOFOLLOW/directory fsync validation",
+    "Unknown3files2dirs and protected secrets content scope",
+    "PC destination/key custody and full consistent backup/isolated restore"
+  ],
+  "artifactMeasurements": [
+    {
+      "path": "artifacts/account-recovery-bootstrap",
+      "files": 4,
+      "logicalBytes": 38242,
+      "skippedLinks": 0,
+      "unmeasuredDirectories": 0
+    },
+    {
+      "path": "artifacts/hold-store-fixtures-aHaF07",
+      "files": 51,
+      "logicalBytes": 378350,
+      "skippedLinks": 1,
+      "unmeasuredDirectories": 0
+    },
+    {
+      "path": "artifacts/hold-store-fixtures-dO0XX9",
+      "files": 51,
+      "logicalBytes": 378350,
+      "skippedLinks": 1,
+      "unmeasuredDirectories": 0
+    },
+    {
+      "path": "artifacts/hold-store-fixtures-QipdKY",
+      "files": 48,
+      "logicalBytes": 377762,
+      "skippedLinks": 1,
+      "unmeasuredDirectories": 0
+    },
+    {
+      "path": "artifacts/hold-store-fixtures-ypgN2n",
+      "files": 46,
+      "logicalBytes": 377201,
+      "skippedLinks": 0,
+      "unmeasuredDirectories": 0
+    },
+    {
+      "path": "artifacts/legacy-bootstrap-restart-bnn3qL",
+      "files": 1,
+      "logicalBytes": 1219,
+      "skippedLinks": 0,
+      "unmeasuredDirectories": 0
+    },
+    {
+      "path": "artifacts/legacy-bootstrap-restart-j231t8",
+      "files": 1,
+      "logicalBytes": 1219,
+      "skippedLinks": 0,
+      "unmeasuredDirectories": 0
+    },
+    {
+      "path": "artifacts/legacy-bootstrap-restart-Ms4pAb",
+      "files": 1,
+      "logicalBytes": 1219,
+      "skippedLinks": 0,
+      "unmeasuredDirectories": 0
+    },
+    {
+      "path": "artifacts/legacy-bootstrap-restart-ns1gF0",
+      "files": 1,
+      "logicalBytes": 1219,
+      "skippedLinks": 0,
+      "unmeasuredDirectories": 0
+    }
+  ],
+  "measurementNote": "Only named evidence and immediate test fixture directories; links not followed. Logical bytes include hardlink entries and are not unique allocated storage. No cleanup performed.",
+  "productionCounts": {
+    "metadataScans": 2,
+    "nodeInvocations": 2,
+    "dbContents": 0,
+    "keyContents": 0,
+    "deployments": 0,
+    "maintenanceChanges": 0,
+    "backup": 0,
+    "restore": 0,
+    "paidAi": 0,
+    "payments": 0,
+    "android": 0,
+    "play": 0,
+    "oldFileDeletions": 0
+  },
+  "fixtureOnlyLockRelease": true,
+  "backupReady": false,
+  "restoreReady": false,
+  "productionNoGo": true,
+  "candidateRemoteShaVerified": "c63bee9c939fc23dddfec6bc6c09def443073023",
+  "candidateCommitUrl": "https://github.com/guinevere-dk/just-speak/commit/c63bee9c939fc23dddfec6bc6c09def443073023",
+  "committedFiles": [
+    {
+      "path": "docs/ACCOUNT_RECOVERY_BOOTSTRAP_PLAN.md",
+      "bytes": 7427,
+      "sha256": "dad6a731a1d760e7009d5d4b43eba0e3f4fa4bfea26cfe493a78173d3f07d62f"
+    },
+    {
+      "path": "docs/ACCOUNT_RECOVERY_PC_BACKUP_PLAN.md",
+      "bytes": 17641,
+      "sha256": "f158626c869df584491354bbecda4430f1688a792c164b92c9b96bc1ccd16051"
+    },
+    {
+      "path": "scripts/recovery/inspectBackupMetadata.cjs",
+      "bytes": 6952,
+      "sha256": "48a89dd9fbd7a69a9f2850a74f10b56c1733b5ecb50ff3d3a2428027508e0880"
+    },
+    {
+      "path": "scripts/recovery/legacyHoldStore.ts",
+      "bytes": 12335,
+      "sha256": "c8721d0a6fb74efc7433fec1394a7a05eb1b0f87199851319912c0d0dae3a29f"
+    },
+    {
+      "path": "scripts/recovery/legacyMaintenanceBootstrap.ts",
+      "bytes": 11138,
+      "sha256": "a00bae1794c183a99fbc13a4e03202a04666a1ed903f3b812f7e092f28ac6e72"
+    },
+    {
+      "path": "tests/accounts/backupMetadataClassification.test.ts",
+      "bytes": 3380,
+      "sha256": "94d9daa00738edf243a63e3557c0e73d8362fb8e4d9c23430d751d7bf8c271fe"
+    },
+    {
+      "path": "tests/accounts/legacyHoldStore.test.ts",
+      "bytes": 14267,
+      "sha256": "83ebd8fa2afbe4c55f5b0e7f16f467ac4fd6b95a7d5828e2bfbd44016bf05886"
+    },
+    {
+      "path": "tests/accounts/legacyMaintenanceBootstrap.test.ts",
+      "bytes": 16828,
+      "sha256": "0c6e308726129e5789f4eb2966401f9c58c7d2ef7437595e63fe165b98cccf25"
+    }
+  ],
+  "committedFileHashNote": "SHA-256 of committed Git blob bytes; working-tree CRLF representation may differ.",
+  "protectedRefs": {
+    "app": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "runner": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+    "server": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf"
+  }
+}

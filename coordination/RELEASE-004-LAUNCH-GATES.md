@@ -1,10 +1,10 @@
 # RELEASE-004 — 최신 출시 관문 (2026-11-15 KST)
 
-**운영 메타데이터·레거시 정비 후보 REVIEW / PARTIAL:** 후보 c45c64aab278dbc98ed7d25b6dd523bea4364e35. **3 suites / 57 PASS / 0 FAIL**, TypeScript·구문·정본 workspace·diff 검사 통과. [보고](reports/RELEASE-004-ACCOUNT-RECOVERY-01-LEGACY-GATE-RESULT.md) · [증거](reports/RELEASE-004-ACCOUNT-RECOVERY-01-LEGACY-GATE-EVIDENCE.json).
+**영속 HOLD·cold health 후속 REVIEW / PARTIAL:** 후보 c63bee9c939fc23dddfec6bc6c09def443073023. 4 suites / 77 PASS / 0 FAIL / Linux native2 SKIPPED, TypeScript·workspace 통과. [보고](reports/RELEASE-004-ACCOUNT-RECOVERY-01-BOOTSTRAP-RESULT.md) · [증거](reports/RELEASE-004-ACCOUNT-RECOVERY-01-BOOTSTRAP-EVIDENCE.json).
 
-L5: 두 운영 서버의 비재귀 metadata scan 각1회로 알려진34파일/1,771,936bytes를 확인했다. 미분류3파일/3폴더 때문에 양쪽 INVENTORY_REVIEW_REQUIRED. 실제 DB/키 내용·백업/복원0. 고정 legacy source용 admission/drain/timeout/시작·종료 hook 후보를 구현했지만 bootstrap·영속 HOLD·인스턴스/운영자 결속과 전체 사본 연결은 미완료다.
+L5: 실제 journal 재시작→새boot/HOLD, legacy import 전 health, 같은 프로세스 request adapter, 미완료 작업 아래 cleanup 거부를 검증했다. 실제 metadata로 Account secrets 폴더를 보호 분류했으며 미분류3파일/2폴더는 보존한다. DB/키 내용·백업/복원0. 최우선은 **정확한 legacy launcher/동일 gate 패키징·Linux native 검증·운영자/instance 연결**이다. 후보를 그대로 배포하지 않는다.
 
-최우선 차단은 **실제 전체 writer 중단과 완전한 일관 사본의 운영 연결 부재**다. BACKUP_READY=false / RESTORE_READY=false / PRODUCTION_NO_GO 유지. 기존 signed v88 보존·새 빌드0, L1/L2/L3/L4/L6 아래 판정 변경 없음. AI 자동 증감/결제 E2E는 사용자 예정 내부 테스트. 복구 완료일은 운영 연결·정비창 확정 전 미정. TASK026/028·Track B HOLD. 이전 [PC 준비/56시험](reports/RELEASE-004-ACCOUNT-RECOVERY-01-PC-PREP-RESULT.md)도 보존한다.
+BACKUP_READY=false / RESTORE_READY=false / PRODUCTION_NO_GO. 기존 signed v88 보존·새 빌드0, L1/L2/L3/L4/L6 판정 변경 없음. AI/구매 E2E는 사용자 예정 내부 테스트. 복구 완료 일정은 운영 연결·정비창·PC/키 보관 확정 전 미정. TASK026/028·Track B HOLD. [직전57시험](reports/RELEASE-004-ACCOUNT-RECOVERY-01-LEGACY-GATE-RESULT.md)·[이전56시험](reports/RELEASE-004-ACCOUNT-RECOVERY-01-PC-PREP-RESULT.md) 보존.
 
 ## 직전 후보 검증 — 보존
 
