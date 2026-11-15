@@ -1,5 +1,7 @@
 # 첫 서버 암호화 백업 — PC 수신·정비 실행안
 
+> **2026-11-16 구현 현황 추가:** 아래는 최초 PC 실행안이며 운영 실행 승인서가 아니다. 이후 `sqliteSnapshotCapture.ts`의 readonly SQLite backup API, `recoveryKeyEnvelope.ts`의 메모리 키 봉투, `syntheticPcBackupDrill.ts`의 합성 암호화 사본 대조와 same-UID 제어가 구현·검증됐다. [최신 연결 현황](ACCOUNT_RECOVERY_OVERNIGHT_READINESS.md)을 우선 대조한다. 실제 보관함·인증된 PC 외부 전송·전체 운영 writer fence·보존 목록은 여전히 미연결/미검증이다. 실제 키 생성·운영 백업·복원은0회다. 과거 표의 helper 미구현 문구는 당시 상태로 보존한다.
+
 상태: **검토용 실행안 / REVIEW / BACKUP_READY=false / RESTORE_READY=false**. 사용자에게 이미 확인받은 **“이 PC에 암호화 보관부터”** 및 **“기존 비밀번호 관리자에 별도 보관”** 선택을 사용한다. 후자는 복호화 키의 보관 방식 확정이며 실제 키 생성·보관 실행 기록은 아니다. 이 문서는 운영 DB·키 접근, 배포, 정비 전환, 백업·복원을 실행하거나 승인한 기록이 아니다.
 
 기준 후보는 `88c61eef0d943239e56425fd484430baf0145bdd`다. [기존 PC 준비](ACCOUNT_RECOVERY_PC_BACKUP_PLAN.md), [정비 bootstrap](ACCOUNT_RECOVERY_BOOTSTRAP_PLAN.md), [삭제·복구 운영 절차](ACCOUNT_RECOVERY_OPERATOR_RUNBOOK.md)를 대체하지 않고 최초 1세대 실행에 필요한 값만 구체화한다. 이전 [PC-PREP](../coordination/reports/RELEASE-004-ACCOUNT-RECOVERY-01-PC-PREP-RESULT.md), [BOOTSTRAP](../coordination/reports/RELEASE-004-ACCOUNT-RECOVERY-01-BOOTSTRAP-RESULT.md), [PACKAGE-LINUX](../coordination/reports/RELEASE-004-ACCOUNT-RECOVERY-01-PACKAGE-LINUX-RESULT.md)의 과거 결과·한계는 보존한다.

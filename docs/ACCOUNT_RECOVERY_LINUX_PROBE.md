@@ -1,6 +1,8 @@
 # 새 복구 연결의 Linux 합성 실행안
 
-현재 상태는 **준비 코드만 구현 / 실제 실행0**이다. 기존 Linux 성공 영수증을 바꾸지 않는다. 새 패키지의 helper 기준은 `c5c8c3cd79c98d97d5dcebb804d680d05a3c92d5`다.
+현재 상태는 **실제 Linux 합성 실행1회 성공 / 운영 실행0**이다. [2026-11-16 수동 run1/attempt1](https://github.com/guinevere-dk/just-speak/actions/runs/43772997188)은 준비·실행 두 job 모두 성공했다. workflow SHA `15e70ef0869d001838d7219dedb1da8004735e33`, 후보 SHA `ce64a6e1373bb25799ed70a5a81f24fa30a55f57`다. 기존 Linux 영수증을 바꾸지 않으며, 새 패키지 helper 기준은 `c5c8c3cd79c98d97d5dcebb804d680d05a3c92d5`다.
+
+[실제 영수증](../coordination/reports/RELEASE-004-OVERNIGHT-20261116-LINUX-EVIDENCE.json)은 Account cold HOLD8항목·Gateway 원본 mock runtime12항목, 실제 합성 SQLite backup, 잘못된 권한4건 거부, 키 round-trip/zeroing, PC 사본 합성 drill 및 변조 거부를 기록한다. runtime 외부 요청0이다. 운영 writer 정지·독립 키 보관·인증된 PC 전송·실제 복원은 여전히 미검증이다. 기존 Windows Jest 제외5건을 소급 PASS한 수량은 아니다. 실제 보존 manifest는198파일/2,045,281bytes이며 전체 네트워크와 디스크 peak는 계측하지 않았다.
 
 `buildLegacyRecoveryWorkflow.cjs`는 후보 커밋 SHA를 받아 신규 `account-recovery-linux-controls.yml`만 생성하는 함수다. 실제 workflow 등록·dispatch는 하지 않는다. 수동 run1/attempt1 및 별도 비용 확인이 필요하며, prepare/execute 각각10분, runtime namespace180초 제한이다. checkout은 prepare job에만 있고 `persist-credentials:false`, execute job은 `permissions:{}`로 같은 run의 공개 artifact 하나만 받는다. 준비 job이 낸 SHA와 정확한 파일 allowlist·내용 hash를 검사한 뒤 실행하며 artifact 보존은1일이다. Node/compiler/npm의 공개 준비 네트워크는 열려 있고, 그 단계까지 OS 네트워크가 차단됐다고 주장하지 않는다. 실제 runtime만 기존 chroot/network namespace 경계를 사용한다.
 

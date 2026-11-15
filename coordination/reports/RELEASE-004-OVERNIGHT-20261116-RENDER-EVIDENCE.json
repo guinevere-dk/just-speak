@@ -1,0 +1,218 @@
+{
+  "observationDateKst": "2026-11-16",
+  "exactToolCallTimeRetained": false,
+  "kind": "render-readonly-overnight-observation",
+  "services": [
+    {
+      "resourceId": "srv-db9j7ndg1s2s738ts8mg",
+      "timeRange": {
+        "start": "2026-11-14T22:00:00Z",
+        "end": "2026-11-15T22:00:00Z"
+      },
+      "resolutionSeconds": 3600,
+      "metrics": [
+        {
+          "type": "cpu_usage",
+          "series": [
+            {
+              "labels": [],
+              "unit": "cpu",
+              "sampleCount": 25,
+              "min": 0.00036626196,
+              "max": 0.00043645056
+            }
+          ]
+        },
+        {
+          "type": "memory_usage",
+          "series": [
+            {
+              "labels": [],
+              "unit": "bytes",
+              "sampleCount": 25,
+              "min": 100220930,
+              "max": 115875840
+            }
+          ]
+        },
+        {
+          "type": "memory_limit",
+          "series": [
+            {
+              "labels": [],
+              "unit": "bytes",
+              "sampleCount": 25,
+              "min": 536870900,
+              "max": 536870900
+            }
+          ]
+        },
+        {
+          "type": "instance_count",
+          "series": [
+            {
+              "labels": [],
+              "unit": "unitless",
+              "sampleCount": 25,
+              "min": 1,
+              "max": 1
+            }
+          ]
+        },
+        {
+          "type": "http_request_count",
+          "series": [
+            {
+              "labels": [
+                {
+                  "field": "statusCode",
+                  "value": "200"
+                }
+              ],
+              "unit": "unitless",
+              "sampleCount": 10,
+              "min": 0,
+              "max": 2,
+              "sumOfReturnedHourlyCounts": 6
+            },
+            {
+              "labels": [
+                {
+                  "field": "statusCode",
+                  "value": "404"
+                }
+              ],
+              "unit": "unitless",
+              "sampleCount": 3,
+              "min": 0,
+              "max": 1,
+              "sumOfReturnedHourlyCounts": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resourceId": "srv-dapr62s9v7es739l8ejg",
+      "timeRange": {
+        "start": "2026-11-14T22:00:00Z",
+        "end": "2026-11-15T22:00:00Z"
+      },
+      "resolutionSeconds": 3600,
+      "metrics": [
+        {
+          "type": "cpu_usage",
+          "series": [
+            {
+              "labels": [],
+              "unit": "cpu",
+              "sampleCount": 24,
+              "min": 0.00026262223,
+              "max": 0.0007165089
+            }
+          ]
+        },
+        {
+          "type": "memory_usage",
+          "series": [
+            {
+              "labels": [],
+              "unit": "bytes",
+              "sampleCount": 6,
+              "min": 59568130,
+              "max": 60792830
+            },
+            {
+              "labels": [],
+              "unit": "bytes",
+              "sampleCount": 19,
+              "min": 71655420,
+              "max": 117825540
+            }
+          ]
+        },
+        {
+          "type": "memory_limit",
+          "series": [
+            {
+              "labels": [],
+              "unit": "bytes",
+              "sampleCount": 19,
+              "min": 536870900,
+              "max": 536870900
+            },
+            {
+              "labels": [],
+              "unit": "bytes",
+              "sampleCount": 6,
+              "min": 536870900,
+              "max": 536870900
+            }
+          ]
+        },
+        {
+          "type": "instance_count",
+          "series": [
+            {
+              "labels": [],
+              "unit": "unitless",
+              "sampleCount": 25,
+              "min": 1,
+              "max": 1
+            }
+          ]
+        },
+        {
+          "type": "http_request_count",
+          "series": [
+            {
+              "labels": [
+                {
+                  "field": "statusCode",
+                  "value": "200"
+                }
+              ],
+              "unit": "unitless",
+              "sampleCount": 11,
+              "min": 0,
+              "max": 2,
+              "sumOfReturnedHourlyCounts": 4
+            },
+            {
+              "labels": [
+                {
+                  "field": "statusCode",
+                  "value": "404"
+                }
+              ],
+              "unit": "unitless",
+              "sampleCount": 3,
+              "min": 0,
+              "max": 1,
+              "sumOfReturnedHourlyCounts": 1
+            },
+            {
+              "labels": [
+                {
+                  "field": "statusCode",
+                  "value": "502"
+                }
+              ],
+              "unit": "unitless",
+              "sampleCount": 4,
+              "min": 0,
+              "max": 1,
+              "sumOfReturnedHourlyCounts": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Hourly samples are not a continuous uptime or capacity guarantee.",
+    "Gateway has one returned HTTP 502 count; route/cause not established.",
+    "Low observed traffic is not a load test.",
+    "No settings, deployments, DBs, keys or application requests changed."
+  ]
+}

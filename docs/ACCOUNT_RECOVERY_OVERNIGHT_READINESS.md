@@ -39,7 +39,7 @@ node node_modules/typescript/bin/tsc --noEmit
 git diff --check
 ```
 
-새 launcher 시험은 실제 공개 패키지 파일·HOLD journal·localhost HTTP와 **합성 runtime**을 사용한다. 기존 패키지 및 보호 자료를 지우지 않았다. 새 패키지의 실제 Firebase/Google/native runtime을 실행했다는 뜻은 아니다. Linux UNIX socket 시험1건은 Windows에서 명시적으로 제외됐고, 새 launcher의 실제 Linux 조합 실행도 아직 하지 않았다. 이전 Linux SDK/native 합격을 새 artifact의 승인으로 소급하지 않는다.
+새 launcher 시험은 실제 공개 패키지 파일·HOLD journal·localhost HTTP와 **합성 runtime**을 사용한다. 기존 패키지 및 보호 자료를 지우지 않았다. 새 패키지의 실제 Firebase/Google/native runtime을 실행했다는 뜻은 아니다. Windows의 Linux 전용5시험 SKIP는 그대로 보존한다. 별도 신규 Linux CI run43772997188에서 Node24.15.0, 실제 UNIX socket0600·같은 uid·재시작 HOLD·변조 거부·SQLite backup API·합성 키 봉투/암호문 대조를 검증했다. Account는 cold-HOLD만, Gateway는 원래 mock runtime만 실행했다. 이를 전체 AI-approved Account runtime 또는 운영 복구의 합격으로 확대하지 않는다. [실제 Linux 증거](../coordination/reports/RELEASE-004-OVERNIGHT-20261116-LINUX-EVIDENCE.json).
 
 검증 항목은 잘못된 artifact ID·파일 변조/추가/누락·hardlink/junction, 위조된 검증 handle, 잘못된 실제 instance, cold HOLD와 runtime import0, 승인 거부/만료, 활성화·drain·resume, 실행 중 파일/instance 교체, 실제 pending work 아래 store/lock 보존, 실제 모드의 synthetic port 거부다.
 
@@ -55,7 +55,7 @@ git diff --check
 
 ## 남은 최소 연결
 
-1. **새 Git-bound artifact로 Linux 합성 통합 실행**: 실제 UNIX socket, 같은 uid 경계, 새 launcher와 기존 runtime/의존성 검증 조합을 확인한다. 현재 Render identity env 계약의 제공 여부도 읽기 전용으로 확인한다. 누락 시 추정값으로 활성화하지 않는다.
+1. **남은 Linux/실제 연결 검증**: 새 Git-bound artifact의 제어·snapshot·암호화 합성 CI는 완료했다. 전체 AI-approved Account runtime, 실제 FFmpeg, 운영 Render identity env 계약과 dependency closure 결속은 아직 확인해야 한다. 이전 mock 또는 cold-HOLD 결과를 소급 적용하지 않는다. 누락 값을 추정해 활성화하지 않는다.
 2. **운영 승인/의존성 포트 연결**: 검증된 실제 dependency closure와 현재 instance 승인 기록을 연결한다. 임의64자 문자열을 evidence로 간주하거나 이전 artifact의 합격을 재사용하지 않는다.
 3. **백업 묶음 연결**: 전체 보존 파일·writer·정비창·PC 수신 ACL·별도 복호화 키 보관·책임자를 결속한다. `sqliteSnapshotCapture.ts`, `recoveryKeyEnvelope.ts`와 `syntheticPcBackupDrill.ts`의 실제 합성 SQLite→암호화→독립 사본 대조는 구현됐고 drill 10시험이 통과했다. 운영 보관함·인증된 외부 전송 연결은 구현/검증되지 않았다. 실제 root의 secrets/미분류 항목은 정확한 목록 검사에서 거부하며 예외로 누락시키지 않는다.
 4. 위 증거를 모은 뒤 실제 배포/정비/DB·키 접근/전송·격리 복원 범위의 검토를 받는다. 기존 운영 자료와 실패 증거는 계속 보존한다.

@@ -1,0 +1,198 @@
+{
+  "status": "REVIEW",
+  "artifact": "Maeil_OPIc_v89_1.1.10_internalPlayRelease_signed.aab",
+  "bytes": 26437077,
+  "sha256": "b93fc58012b3825d6d02196092e37973078269395c054a8f49bedc383c5d9b19",
+  "appSourceSha": "0981bf78fd55dea8c6f3a46e98c14842216666aa",
+  "verifierImplementationSha": "819099beb3db6cd952e609cd13e300dffc7b8e75",
+  "newGradleInvocations": 1,
+  "buildAfterSuccess": 0,
+  "existingFilesDeleted": 0,
+  "copiedToCanonicalArtifacts": true,
+  "parts": {
+    "aab-verification.json": {
+      "sha256": "0077cf00a8f1c53d1833e12bf580c6c1f3c1d4dd1c05fb44aa75548e6f594543",
+      "record": {
+        "schemaVersion": 1,
+        "status": "SIGNED_AAB_ARTIFACT_VERIFIED",
+        "sourceSha": "0981bf78fd55dea8c6f3a46e98c14842216666aa",
+        "aabSha256": "b93fc58012b3825d6d02196092e37973078269395c054a8f49bedc383c5d9b19",
+        "aabBytes": 26437077,
+        "verificationTools": {
+          "bundletool": "1.18.1",
+          "verifiedRuntimeJars": 13
+        },
+        "privateKeyReads": 0,
+        "passwordReads": 0,
+        "firebaseConfigurationReads": 0,
+        "gradleCalls": 0,
+        "signingCalls": 0,
+        "deviceCalls": 0,
+        "AAB_READY": false,
+        "PRODUCTION_NO_GO": true,
+        "zip": {
+          "entryCount": 1546,
+          "crcAllMembersRead": true,
+          "abi": [
+            "arm64-v8a"
+          ],
+          "nativeLibraryCount": 17,
+          "hermesMagic": "c61fbc03c103191f",
+          "hermesBytecodeBytes": 3041112,
+          "hermesBytecodeSha256": "0cf039533669c4a861f51c9175aa84bc9560e2607a17125c8eff2af4200bc518",
+          "signatureBlockCount": 1,
+          "protectedFilenameMatches": 0,
+          "privateKeyMarkerMatches": 0,
+          "scanLimit": "Filename and explicit private-key marker checks; not a universal secret detector."
+        },
+        "jarPayloadAndResources": {
+          "status": "SIGNED_PAYLOAD_AND_RESOURCES_VERIFIED",
+          "aabSha256": "b93fc58012b3825d6d02196092e37973078269395c054a8f49bedc383c5d9b19",
+          "allFileEntriesRead": true,
+          "entryCount": 1546,
+          "payloadEntries": 1543,
+          "signedPayloadEntries": 1543,
+          "unsignedPayloadEntries": 0,
+          "signerCertificateSha256": "E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0",
+          "trueResourceBooleans": 4,
+          "firebaseResourceValuesMatchedAlpha87": 6,
+          "privateInputsRead": 0
+        },
+        "jarsigner": {
+          "strictExit": 4,
+          "jarVerified": true,
+          "unsignedEntriesWarning": false,
+          "selfSignedWarning": true,
+          "certificateChainWarning": true,
+          "jarInputStreamWarning": true,
+          "timestampWarning": true,
+          "warningFree": false,
+          "stdoutAndStderrSha256": "4d31737f5ea9a7503d64bb11a87aa8671bc48f67df820f955e2b09cfe6247de7"
+        },
+        "manifest": {
+          "package": "com.justspeak.app",
+          "versionCode": 89,
+          "versionName": "1.1.10",
+          "debuggable": false,
+          "testOnly": false,
+          "allowBackup": false,
+          "minSdk": "24",
+          "targetSdk": "36",
+          "manifestXmlSha256": "4b2e0a1a86a96233c698d33c8c204cda7762505d6e160cd8031c916ef0a8840e"
+        },
+        "resourceBooleanNames": [
+          "verory_auth_enabled",
+          "verory_account_vault_enabled",
+          "verory_google_auth_enabled",
+          "verory_internal_play_account_canary_enabled"
+        ],
+        "firebaseComparedResourceNames": [
+          "google_app_id",
+          "google_api_key",
+          "project_id",
+          "gcm_defaultSenderId",
+          "verory_auth_project_id",
+          "default_web_client_id"
+        ],
+        "postVerificationAabSha256": "b93fc58012b3825d6d02196092e37973078269395c054a8f49bedc383c5d9b19",
+        "limitation": "Artifact verification is not device QA, production approval or confirmation of all BuildConfig feature fields.",
+        "elapsedSeconds": 4.702
+      }
+    },
+    "post-failure-validation.json": {
+      "sha256": "469c1d3a50cb0b6c37641a7bef993e8ebd9d1c1b572cbf52681d08523d03d2a6",
+      "record": {
+        "AAB_READY": false,
+        "PRODUCTION_NO_GO": true,
+        "aabSha256": "b93fc58012b3825d6d02196092e37973078269395c054a8f49bedc383c5d9b19",
+        "attemptId": "v89-r2",
+        "causeEvidence": "PINNED_WRAPPER_ARGV_PATTERN_AND_FAILURE_MARKER; SEPARATE_SYNTHETIC_PS5_PS7_ARGV_REPRODUCTION",
+        "contractSha256": "f9ed3034f88d42e3f17a275df953b8cd5bf19016ff609d0313e2b0c956d974db",
+        "gradleEvidence": {
+          "evidenceType": "REDACTED_LOG_PLUS_INDEPENDENT_ARTIFACT_VERIFICATION_NOT_A_REWRITTEN_PROCESS_EXIT",
+          "executedTasks": 282,
+          "observedSuccessfulBuilds": 1,
+          "signAndBundleTasksObserved": true
+        },
+        "gradleLogSha256": "9c11f79b15c33b02f90463e68e967bc291befb0469baeb86d2b2d383da15081c",
+        "independentArtifactReceiptSha256": "0077cf00a8f1c53d1833e12bf580c6c1f3c1d4dd1c05fb44aa75548e6f594543",
+        "limitation": "Artifact validation does not repair the original wrapper receipt or establish device QA, server readiness or release approval.",
+        "nativeArgvProofSha256": "d7e137163c541bc097bcabd44bc78e0cda35d089927476130a9a032e9574a757",
+        "newBuildCalls": 0,
+        "newSigningCalls": 0,
+        "originalGradleInvocationCount": null,
+        "originalReceiptPreserved": true,
+        "originalReceiptSha256": "a918e7a044c54003770b10701f3d66e7d820c3401606a7d150c6855e749ae563",
+        "originalWrapperExitCode": 1,
+        "originalWrapperStatus": "WRAPPER_FAILED",
+        "privateInputsRead": 0,
+        "productionApproval": false,
+        "schemaVersion": 1,
+        "sourceAudit": {
+          "AAB_READY": false,
+          "frozenReferences": 3,
+          "gradleCalls": 0,
+          "newGeneratedOutputsExcluded": true,
+          "originalPublicFiles": 31351,
+          "privateInputsRead": 0,
+          "sourceSha": "0981bf78fd55dea8c6f3a46e98c14842216666aa",
+          "stagedSourceAndNodeFiles": 29360,
+          "status": "V89_SOURCE_AND_ORIGINAL_PUBLIC_INPUTS_UNCHANGED"
+        },
+        "sourceSha": "0981bf78fd55dea8c6f3a46e98c14842216666aa",
+        "status": "POST_FAILURE_AAB_ARTIFACT_VERIFIED",
+        "task": "RELEASE-004-OVERNIGHT-20261116-V89",
+        "wrapperPostcheckCause": "POWERSHELL_UNQUOTED_J_OPTION_SPLIT_DOT_LANGUAGE_EN"
+      }
+    },
+    "preservedOriginalR2Receipt": {
+      "sha256": "a918e7a044c54003770b10701f3d66e7d820c3401606a7d150c6855e749ae563",
+      "record": {
+        "schemaVersion": 1,
+        "task": "RELEASE-004-OVERNIGHT-20261116-V89",
+        "sourceSha": "0981bf78fd55dea8c6f3a46e98c14842216666aa",
+        "versionCode": 89,
+        "versionName": "1.1.10",
+        "attemptId": "v89-r2",
+        "status": "WRAPPER_FAILED",
+        "wrapperAttempts": 1,
+        "gradleInvocationCount": null,
+        "signedAabApprovalConsumed": true,
+        "exitCode": 1,
+        "activeProcessesAfterStop": 0,
+        "privateInputsUnchanged": true,
+        "stdoutPublished": false,
+        "stderrPublished": false,
+        "startedUtc": "2026-11-15T23:09:04.6698755Z",
+        "limits": {
+          "seconds": 1096,
+          "outputBytes": 4194304,
+          "minimumFreeBytes": 8724152320,
+          "rootBytes": 10737418240,
+          "receivedBytes": null
+        },
+        "sampledStoragePeakBytes": 4955078070,
+        "receivedBytesSinceLauncherStart": 16756667,
+        "totalReceivedChargeBytes": 16756667,
+        "receivePolicy": "UNLIMITED_OWNER_APPROVED",
+        "boundary": "Normal Windows Job, not an OS security sandbox. Offline Gradle does not prove OS-wide network blocking.",
+        "counterScope": "Observed host adapter lower bound; may include unrelated traffic. Existing owner receive cap removal retained.",
+        "previousReceiptSha256": "ceb97ee058995de97aace88a33954e5271df2cf92ada7f56fa366a90da144a49",
+        "wrapperAttemptNamespace": "v89-r1",
+        "authorizationSha256": "8105e84b739c140205e5a93cd1ae9a310f0bcca94d18579b4ef399b0b1ecdf34",
+        "contractSha256": "f9ed3034f88d42e3f17a275df953b8cd5bf19016ff609d0313e2b0c956d974db",
+        "initialRootBytes": 1704686192,
+        "initialFreeBytes": 27293122560,
+        "knownReceivedBytesLowerBound": 16756667,
+        "stdoutSha256": "2ff6c078105202cd73e75d3d0afc16e6603850baea3fc3e86e09a9a1e8e34293",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "finalFreeBytes": 15100469248,
+        "failureCode": "WRAPPER_NONZERO",
+        "elapsedSeconds": 713.766,
+        "completedUtc": "2026-11-15T23:20:58.4525914Z",
+        "absoluteStoragePeakProven": false
+      }
+    }
+  },
+  "productionReady": false
+}
