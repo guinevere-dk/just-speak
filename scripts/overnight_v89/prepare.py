@@ -111,6 +111,11 @@ def build_wrapper(original, root=ROOT):
     require(raw.count(BASE_APP.encode())==1,'SOURCE_REVISION_ANCHOR')
     raw=raw.replace(BASE_APP.encode(),APP.encode()).replace(b'local87-r9',ATTEMPT.encode())
     raw=raw.replace(b'C:/b/r03-w87-f8200aa',str(root).replace('\\','/').encode())
+    # PS5 splits unquoted dotted JVM options into '-J-Duser', '.language=en'.
+    # Quote both literal argv elements in future wrappers; old evidence stays fixed.
+    bad=b' -J-Duser.language=en -J-Duser.country=US '
+    require(raw.count(bad)==2,'PUBLIC_JVM_OPTION_ANCHORS')
+    raw=raw.replace(bad,b" '-J-Duser.language=en' '-J-Duser.country=US' ")
     require(b'C:/b/r03-w87-f8200aa' not in raw and b'signed-v89-r1' in raw and b'$jarVerifyExit' in raw, 'WRAPPER_BINDING')
     return raw
 

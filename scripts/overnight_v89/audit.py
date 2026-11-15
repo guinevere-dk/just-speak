@@ -38,8 +38,7 @@ def load_completed_attempt(root,contract_sha,receipt_sha,attempt='v89-r1'):
     return contract,contract_control
 
 
-def audit(contract_sha,receipt_sha,attempt='v89-r1'):
-    contract,contract_control=load_completed_attempt(ROOT,contract_sha,receipt_sha,attempt)
+def audit_immutable_inputs(contract,contract_control):
     rows=json.loads(read(contract_control/'input-manifest.json',contract['inputManifestSha256']))
     # Generated output/cache entries are deliberately not mistaken for immutable
     # product/Node inputs. Every prepared original source and Node byte is checked.
@@ -59,10 +58,17 @@ def audit(contract_sha,receipt_sha,attempt='v89-r1'):
     refs={'release/minimal-88-20261103':BASE_APP,'release/isolated-play-signing-20261104':'b48b187cc959e177dea71d8363c3daacdee7bfad',
           'release/account-p0-completion-20261104':'8d31ca303c7ab3cc40b910c667c013d537d5f9bf'}
     for name,pin in refs.items():require(git(repo,'rev-parse',name).decode().strip()==pin,'FROZEN_REF_CHANGED')
-    load_completed_attempt(ROOT,contract_sha,receipt_sha,attempt)
     return {'status':'V89_SOURCE_AND_ORIGINAL_PUBLIC_INPUTS_UNCHANGED','sourceSha':APP,'stagedSourceAndNodeFiles':checked,
             'originalPublicFiles':len(origins),'frozenReferences':len(refs),'privateInputsRead':0,'gradleCalls':0,
-            'newGeneratedOutputsExcluded':True,'AAB_READY':False,'attemptId':attempt,'contractSha256':contract_sha,'receiptSha256':receipt_sha}
+            'newGeneratedOutputsExcluded':True,'AAB_READY':False}
+
+
+def audit(contract_sha,receipt_sha,attempt='v89-r1'):
+    contract,contract_control=load_completed_attempt(ROOT,contract_sha,receipt_sha,attempt)
+    result=audit_immutable_inputs(contract,contract_control)
+    load_completed_attempt(ROOT,contract_sha,receipt_sha,attempt)
+    result.update(attemptId=attempt,contractSha256=contract_sha,receiptSha256=receipt_sha)
+    return result
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--contract-sha256',required=True);p.add_argument('--receipt-sha256',required=True)

@@ -63,6 +63,8 @@ class PreparationTests(unittest.TestCase):
         self.assertIn(b"if ($certificateExit -ne 0)",result)
         self.assertIn(b'--offline',result)
         self.assertEqual(result.count(b"'-I'"),5)
+        self.assertEqual(result.count(b" '-J-Duser.language=en' '-J-Duser.country=US' "),2)
+        self.assertNotIn(b' -J-Duser.language=en -J-Duser.country=US ',result)
     def test_frozen_wrapper_change_rejected(self):
         with self.assertRaisesRegex(ValueError,'ORIGINAL_WRAPPER'):p.build_wrapper(b'not-the-approved-wrapper')
     def test_launcher_security_order_and_guards(self):

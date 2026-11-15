@@ -62,8 +62,8 @@ and already tested R8 postcheck stderr/exit handling correction.
 ## Post-build read-only checks
 
 ```powershell
-python -X utf8 -B -m scripts.overnight_v89.audit --contract-sha256 <prepared-contract-sha256>
-python -X utf8 -B -m scripts.overnight_v89.verify --contract-sha256 <prepared-contract-sha256> --evidence-repo <canonical-repository> --output-dir <new-verification-directory>
+python -X utf8 -B -m scripts.overnight_v89.audit --attempt v89-r1 --contract-sha256 <prepared-contract-sha256> --receipt-sha256 <completed-receipt-sha256>
+python -X utf8 -B -m scripts.overnight_v89.verify --attempt v89-r1 --contract-sha256 <prepared-contract-sha256> --receipt-sha256 <completed-receipt-sha256> --evidence-repo <canonical-repository> --output-dir <new-verification-directory>
 ```
 
 The audit compares staged source/Node files and all reused original public bytes
@@ -84,6 +84,47 @@ Expected artifact:
 Receipt/logs: `control\v89-r1\v89-launch-receipt.json` and local raw logs beside it.
 Raw logs are not publication-ready. Actual AAB size/hash are determined only after
 the new build; no v88 artifact is reused as v89.
+
+## Preserved R1 failure and R2 postcheck validation
+
+R1 stopped before the wrapper because PS5 captured the entire JSON array as one
+pipeline object. The fixed parser assigns the parsed value first, then normalizes
+it as an array. `prepare_continuation` creates only four new control files under
+`control/v89-r2`; it pins the original R1 contract and unused failure receipt,
+rehashes the existing public inputs, and includes the preserved old records in
+the new exact file inventory. It does not recopy or replace the staged source.
+
+```powershell
+python -X utf8 -B -m scripts.overnight_v89.prepare_continuation --previous-contract-sha256 <r1-contract-sha256> --previous-receipt-sha256 <r1-failure-receipt-sha256> --preflight
+```
+
+Only the operator performs the corresponding create-only preparation. R2 runs
+`control/v89-r2/run-v89.ps1` with its new contract SHA and unchanged authorization;
+the still-unused wrapper and init scripts retain their original R1 namespace.
+Normal successful R2 audits use `--attempt v89-r2` and the R2 completed receipt.
+
+The observed R2 wrapper exited 1 after Gradle completed. Its unquoted dotted
+`-J-Duser.language=en` / `-J-Duser.country=US` arguments are split by PowerShell,
+so jarsigner tries to read `.language=en`. A synthetic native argv recorder
+reproduces this in PS5 and PS7. Future generated wrappers quote both arguments;
+the existing wrapper, raw logs and failed receipt remain unchanged.
+
+For this exact failure only, the separate adapter below binds the failed receipt,
+successful Gradle log, existing 26,437,077-byte AAB, source/input audit and the
+public argv proof to the unchanged strict R8 artifact verifier. It neither
+rebuilds nor relaxes `load_completed_attempt`. The original `WRAPPER_FAILED` and
+`gradleInvocationCount=null` remain in place. Its new validation receipt reports
+the one observed successful build separately from the original process receipt.
+
+```powershell
+python -X utf8 -B -m scripts.overnight_v89.verify_post_failure --contract-sha256 <r2-contract-sha256> --receipt-sha256 <r2-failed-receipt-sha256> --gradle-log-sha256 <redacted-gradle-log-sha256> --aab-sha256 <existing-v89-aab-sha256> --argv-proof <new-workspace-public-proof.json> --argv-proof-sha256 <proof-sha256> --evidence-repo <canonical-repository> --output-dir <new-workspace-artifacts-directory>
+```
+
+The new directory must be under this workspace's `artifacts`; it holds the
+independent verifier output and `post-failure-validation.json`. Raw public-tool
+logs remain local. The record preserves self-signed/chain/timestamp/JarInputStream
+warnings and keeps `AAB_READY=false`, `PRODUCTION_NO_GO=true`: an artifact receipt
+does not approve internal-track upload, device QA or public release.
 
 ## Resource and trust notes
 
