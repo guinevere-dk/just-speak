@@ -6,18 +6,19 @@
 |---|---|
 | 지시/승인 | 사용자 직접 승인한 AI 예산·관리자 공간 계획 및 “Implement the proposed plan.”. [범위 기록](reports/RELEASE-004-AI-BUDGET-AUTO-01-RESULT.md). 신규 다음 TASK 발행 아님 |
 | 모델 | 현재 세션 모델 사용, 작업 중 모델 전환 주장 없음 |
-| 상태 | **REVIEW / 실제 OpenAI 한도 증감·복원 확인 / 강제 차단 미검증**. Codex PASS 처리 없음 |
+| 상태 | **REVIEW / 관리자·차단 시험 후보 보완 완료 / 실제 강제 차단 미검증**. Codex PASS 처리 없음 |
 | 후보 브랜치 | `codex/ai-budget-auto-01` |
 | 구현 커밋 | `39c197abc9b399f69cb9fe96c0010791b2a33437` |
-| 후속 구현 | 관리자 화면 `1ecff187af7125eb16835402a4e6ad4386d3962e` · 한도 감액 `6073d22b7fe8a4d2f4e3eb2c27f08df8ca148e27` |
-| 후속 보고 | [관리자 화면·비용 통제 검증](reports/RELEASE-004-AI-BUDGET-AUTO-01-ADMIN-TEST-RESULT.md). 로컬 10파일 162 PASS. 운영 프로젝트 한도 API $20.00 → $20.01 → $20.00 확인. GET 5회·POST 2회 모두 HTTP 200. API 강제 적용 상태는 전 구간 inactive |
+| 후속 구현 | 최신 `6eae105dd48354936c53230b76163a974798e2a6` 원격 일치. 공급자 관측 상태·시계 연결, 시험 구매 예상 비용, 읽기 점검기·차단 시험기·배포 검토. 이전 관리자 `1ecff18`·감액 `6073d22` 보존 |
+| 후속 보고 | [최신 구현·운영 조회](reports/RELEASE-004-AI-BUDGET-AUTO-01-CLOSURE-RESULT.md) · [안전한 증거](reports/RELEASE-004-AI-BUDGET-AUTO-01-CLOSURE-EVIDENCE.json). 이전 [설정 왕복 시험](reports/RELEASE-004-AI-BUDGET-AUTO-01-ADMIN-TEST-RESULT.md)의 $20 → $20.01 → $20 성공 보존 |
 | 결과보고서 | [RELEASE-004-AI-BUDGET-AUTO-01-RESULT.md](reports/RELEASE-004-AI-BUDGET-AUTO-01-RESULT.md) · [검증 집계](reports/RELEASE-004-AI-BUDGET-AUTO-01-EVIDENCE.json) |
 | 구현 | KST 월초 무료3회·기존 잔여 bridge, 영구 이용권·출처별 비용 부채, 공통 AI 지출 제한, 전용 UID 관리자, 공급자 한도/알림/Render 읽기 연결, UI180초·실제185초 원본 허용 |
-| 검증 | 변경 관련 파일별 최종23파일546 PASS. TypeScript/workspace/서버2패키지 PASS. 확장 회귀의 기존 백업7개는 사라진 공개 캐시 JAR로 실행 불가, 전체 PASS 아님 |
+| 검증 | 이번 최종 Jest16파일199개 + Node20개 = 219 PASS. TypeScript/canonical workspace/서버2패키지 PASS. 초기 시계 불일치6건 수정 후 재검증, 최초 실패 증거 보존. 전체 저장소 PASS 주장 없음 |
 | 기존 v88 | 서명 AAB 크기/해시 불변, 재빌드0. 새 관리자 UI는 후속 앱 후보. 동결 원본3개 보존 |
 | 출시 관문 | Play 자격은 사용자 해결 확인. v88 실사용·결제 E2E는 사용자 예정 내부 테스트로 이관. 비용·운영 연결은 미검증이며 PUBLIC_COST_CLOSURE=false / PRODUCTION_NO_GO 유지 |
-| 최우선 P0 | OpenAI 대시보드의 강제 적용 표시와 API inactive의 불일치 해소 및 운영 서버 차단 검증. 관리자 UID·구매 출처·영속 예산 연결의 운영 검증도 남음 |
-| 실행 제한 | 운영 프로젝트 한도 변경 2회(원금액 복원). 유료AI·메일발송·실결제·Play/Firebase 변경·추가 Render 배포·Android 빌드/서명·기기 작업0. TASK026/028·Track B HOLD |
+| 실제 조회 | Gateway 키의 대상 프로젝트 귀속 확인. 프로젝트 $20/조직 $15 모두 API inactive. 최초 비용 집계 $0, 후속 비용 GET429로 최신 UNKNOWN. Gateway managed 활성화 false. Account 운영 연결은 별도 검증 필요 |
+| 최우선 P0 | 비용 조회와 앱 잔여 권리를 확인해 승인된 실제 차단 시험 입력 확보. 공급자 거부·전체 원장 복구·단일 운영 writer 증거 없이 비용 통제 완료 선언 불가 |
+| 실행 제한 | 이번 GET7·설정쓰기0·유료AI0. 이전 한도 변경2회와 $20 복원 보존. Flip5 연결 존재만 조회; 앱 요청·설치·DB 접근·메일·실결제·Play/Firebase 변경·Render 배포·Android 빌드0. TASK026/028·Track B HOLD |
 | ChatGPT 검토 | **검토 대기**. 다음 TASK 자동 시작하지 않음 |
 
 ---

@@ -1,0 +1,55 @@
+{
+  "task": "RELEASE-004-AI-BUDGET-AUTO-01",
+  "status": "REVIEW",
+  "implementationSha": "6eae105dd48354936c53230b76163a974798e2a6",
+  "candidateRemoteShaVerified": "6eae105dd48354936c53230b76163a974798e2a6",
+  "live": {
+    "date": "2026-11-15",
+    "projectMatched": true,
+    "inferenceKeyRedactedUniqueMatch": true,
+    "inferenceResponseProjectHeaderMatchedWithoutProjectRequestHeader": true,
+    "projectLimitUsdCents": 2000,
+    "projectEnforcement": "inactive",
+    "organizationLimitUsdCents": 1500,
+    "organizationEnforcement": "inactive",
+    "initialReportedProjectMonthlyUsd": 0,
+    "latestCostsStatus": "UNKNOWN_HTTP_429",
+    "actualModelLimitDenial": "NOT_TESTED",
+    "gatewayManagedEnabled": false,
+    "gatewayCostsProjectEnvironmentPresent": false,
+    "reads": 7,
+    "writes": 0,
+    "paidInferenceCalls": 0,
+    "appRequests": 0,
+    "requestIds": {
+      "project": "04a715db-08d3-4e97-a733-b3a6b2e8547d",
+      "projectCap": "091fe88a-de5c-446a-9a06-3501ac140c72",
+      "organizationCap": "b1a55355-9142-4eeb-8126-bbaa8dc8106a",
+      "initialCosts": "87c50cb3-6dce-41ce-b612-ab779a688490",
+      "keyProjectMetadata": "2918b648-d1c5-47f2-8364-a9e733a747be",
+      "inferenceReadonlyAuth": "7c0c62eb-8243-4697-ac50-1fd5c2e12c17",
+      "latestCosts": "f17f50d7-c226-4c9b-a711-51d0983d285e"
+    },
+    "latestCostsObservedAtUtc": "2026-11-15T05:52:47.735Z"
+  },
+  "validation": {
+    "jestSuites": 16,
+    "jestPassed": 199,
+    "jestFailed": 0,
+    "jestSeconds": 22.009,
+    "nodeScriptTestsPassed": 20,
+    "nodeScriptTestsFailed": 0,
+    "typecheck": "PASS",
+    "canonicalWorkspaceCheck": "PASS",
+    "secretAndPersonalPathScanMatches": 0,
+    "diffCheck": "PASS"
+  },
+  "deploymentPackages": {
+    "gateway": {"artifactId": "027d5d09a4b7928637902769c9028978e8ad7973e530ddfec49f34922e78f251", "files": 175},
+    "account": {"artifactId": "45af1f4f6196c837246157423cb34e4010e503c55d9abb28997dd633771a1bdc", "files": 176},
+    "deployed": false
+  },
+  "PUBLIC_COST_CLOSURE": false,
+  "PRODUCTION_NO_GO": true,
+  "preserved": ["signed_v88_aab", "existing_databases_keys_and_recordings", "prior_failure_evidence", "three_preexisting_canonical_drafts", "TASK026_HOLD", "TASK028_HOLD", "TrackB_HOLD"]
+}
