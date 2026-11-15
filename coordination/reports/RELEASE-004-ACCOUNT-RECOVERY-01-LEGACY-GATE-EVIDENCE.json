@@ -1,0 +1,391 @@
+{
+  "kind": "account-recovery-legacy-gate-evidence-v1",
+  "status": "REVIEW",
+  "candidateBranch": "codex/account-recovery-01",
+  "candidateSha": "c45c64aab278dbc98ed7d25b6dd523bea4364e35",
+  "baseSha": "fe2f03f91e534281d8ca470a904e3fd4c6a77094",
+  "liveObservation": {
+    "kind": "account-recovery-legacy-gate-observation-v1",
+    "observedDateKst": "2026-11-15",
+    "status": "REVIEW",
+    "source": "Dedicated authenticated Render Shell; whitelisted fields transcribed from scanner JSON. Raw browser/terminal text is not published.",
+    "scanner": {
+      "path": "scripts/recovery/inspectBackupMetadata.cjs",
+      "sha256": "dce7f11257f316ba2702cd3a6bbc7c6b7d9a90c842c677bb7ed3f812b7bf9bb2",
+      "contentsRead": false,
+      "recursiveScan": false
+    },
+    "invocationCounts": {
+      "remoteNode": 3,
+      "entrypointNoOp": 1,
+      "actualMetadataScans": 2,
+      "productionDbContents": 0,
+      "keyContents": 0,
+      "backup": 0,
+      "restore": 0,
+      "maintenanceChanges": 0,
+      "deployments": 0,
+      "paidAi": 0,
+      "payments": 0,
+      "androidBuilds": 0,
+      "oldFileDeletions": 0
+    },
+    "transportNote": "First Account stdin invocation did not enter require.main===module. Each subsequent loader checked the public source SHA-256 and called the exported scanner once.",
+    "services": [
+      {
+        "role": "account",
+        "serviceId": "srv-db9j7ndg1s2s738ts8mg",
+        "deploySha": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+        "productSourceSha": "6065f6f70f7ed2fc2fa522e65d90dfdcb5315044",
+        "instanceId": "7jwb2",
+        "numInstances": 1,
+        "diskSizeGB": 1,
+        "mountPath": "/var/data",
+        "maintenance": false,
+        "autoDeploy": "off",
+        "status": "BLOCKED",
+        "code": "INVENTORY_REVIEW_REQUIRED",
+        "knownDbCount": 11,
+        "knownSidecarCount": 20,
+        "fileCount": 31,
+        "logicalBytes": "1362280",
+        "volumeAvailableBytes": "1001574400",
+        "unexpected": {
+          "files": 2,
+          "directories": 2,
+          "unsafe": 0
+        },
+        "orphanSidecars": 0
+      },
+      {
+        "role": "gateway",
+        "serviceId": "srv-dapr62s9v7es739l8ejg",
+        "deploySha": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+        "productSourceSha": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+        "instanceId": "9hsvt",
+        "numInstances": 1,
+        "diskSizeGB": 1,
+        "mountPath": "/var/data",
+        "maintenance": false,
+        "autoDeploy": "off",
+        "status": "BLOCKED",
+        "code": "INVENTORY_REVIEW_REQUIRED",
+        "knownDbCount": 1,
+        "knownSidecarCount": 2,
+        "fileCount": 3,
+        "logicalBytes": "409656",
+        "volumeAvailableBytes": "1003405312",
+        "unexpected": {
+          "files": 1,
+          "directories": 1,
+          "unsafe": 0
+        },
+        "orphanSidecars": 0
+      }
+    ],
+    "combinedKnown": {
+      "fileCount": 34,
+      "logicalBytes": "1771936",
+      "completeBackupSize": false
+    },
+    "unknown": [
+      "Unexpected entry identity and purpose",
+      "File-set completeness",
+      "Source modification during scan",
+      "Active feature/schema/key generation",
+      "External writers and outstanding monetary/AI work",
+      "Recoverability"
+    ],
+    "pc": {
+      "proposedRootExists": false,
+      "observedCFreeBytes": "31845294080",
+      "aclVerified": false,
+      "independentKeyCustodyVerified": false,
+      "createdBackupRoot": false
+    },
+    "backupReady": false,
+    "restoreReady": false,
+    "productionApproval": false
+  },
+  "validation": {
+    "suites": 3,
+    "passed": 57,
+    "failed": 0,
+    "tests": [
+      {
+        "path": "tests/accounts/legacyMaintenancePatch.test.ts",
+        "status": "passed",
+        "passed": 25
+      },
+      {
+        "path": "tests/accounts/legacyMaintenanceIntegration.test.ts",
+        "status": "passed",
+        "passed": 3
+      },
+      {
+        "path": "tests/accounts/legacyMaintenanceGate.test.ts",
+        "status": "passed",
+        "passed": 29
+      }
+    ],
+    "rawResultSha256": "08f44068716c9343be3eccc47f3fb867ea201a495d7a45303d2a2be8f4027426",
+    "typeScriptExit": 0,
+    "syntaxExit": 0,
+    "canonicalWorkspaceCheckExit": 0,
+    "workspaceVersion": "1.1.9",
+    "workspaceVersionCode": 88,
+    "release82Ancestor": true,
+    "diffCheckExit": 0,
+    "independentReview": "Two demonstrated startup/lifecycle defects fixed; no further requested changes within reviewed scope.",
+    "sensitivePatternFindings": 0
+  },
+  "code": [
+    {
+      "path": "scripts/recovery/legacyMaintenanceGate.ts",
+      "sha256": "c9e25a943a89a845e935b40c0f5ce9002c88259c53e71f9d0b017e2c3ea305ca"
+    },
+    {
+      "path": "scripts/recovery/legacyMaintenancePatch.cjs",
+      "sha256": "ae5203552d3a897bba60c777ca8ffeceee7faf9d6c148f4acd034cd7c25d471d"
+    },
+    {
+      "path": "tests/accounts/legacyMaintenanceGate.test.ts",
+      "sha256": "80922d38c2c3f95091138a7ac9c257fb07dd481424d646f9bb8e6b9183fa21bb"
+    },
+    {
+      "path": "tests/accounts/legacyMaintenancePatch.test.ts",
+      "sha256": "ed0b1730a595437b60a7c56dbd3d1de8ef4c6f951612515b1727cc08cf517f22"
+    },
+    {
+      "path": "tests/accounts/legacyMaintenanceIntegration.test.ts",
+      "sha256": "04a27e1d2de713cbba24b54034e6b6f2c70d605d0640460fd796aa88fcb18b05"
+    },
+    {
+      "path": "docs/ACCOUNT_RECOVERY_PC_BACKUP_PLAN.md",
+      "sha256": "b938e1c98ae13af51208dc7d0b9492ae525360079dcad7c68157451a8c198ad0"
+    }
+  ],
+  "generatedPatches": [
+    {
+      "kind": "legacy-maintenance-patch-v1",
+      "role": "account",
+      "sourceSha": "6065f6f70f7ed2fc2fa522e65d90dfdcb5315044",
+      "deployedBaselineSha": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+      "helperTarget": "src/server/legacyMaintenanceGate.ts",
+      "helperIncluded": false,
+      "files": [
+        {
+          "file": "src/server/accounts/accountAiResults.ts",
+          "originalSha256": "f31a001f4f785757bc1b86a8c1b4889e7c3f0f4a8c5a989a85331b814357687e",
+          "patchedSha256": "895ac950e835a36fcaf0749f4114bc2a4202b2493200cebf52f1c12f49489fd3",
+          "hooks": {
+            "trackAwait": 0,
+            "dispatch": 0,
+            "background": 1,
+            "boot": 0,
+            "close": 0,
+            "listen": 0
+          }
+        },
+        {
+          "file": "src/server/accounts/accountAiRoutes.ts",
+          "originalSha256": "c1cd83dfb5384a26a7ea9d40c2aa97103eb50a0cdb38ececbb448be004a01b2d",
+          "patchedSha256": "01a4b18c1d5b4360cf09159bdd2d5e52bc3ae50a5394f040b17befeb50842e09",
+          "hooks": {
+            "trackAwait": 9,
+            "dispatch": 0,
+            "background": 0,
+            "boot": 0,
+            "close": 0,
+            "listen": 0
+          }
+        },
+        {
+          "file": "src/server/accounts/accountRoutes.ts",
+          "originalSha256": "d58619bbc1fd03af8143c5c494e5110204e6031e36ea0b4fd45d489a3630e680",
+          "patchedSha256": "96988132597f50e715761a130092fcd6935152b6720aa7fb5fd9ae06a24f954d",
+          "hooks": {
+            "trackAwait": 7,
+            "dispatch": 0,
+            "background": 0,
+            "boot": 0,
+            "close": 0,
+            "listen": 0
+          }
+        },
+        {
+          "file": "src/server/accounts/accountVerificationServer.ts",
+          "originalSha256": "2a9b59e32238ab6a243fd19821e65314a5adea742def82e799705f9cc75c4d82",
+          "patchedSha256": "1216415b2a02471004b309ec049396765de6fea9f7bf108ee439af798e547bd7",
+          "hooks": {
+            "trackAwait": 0,
+            "dispatch": 0,
+            "background": 2,
+            "boot": 0,
+            "close": 0,
+            "listen": 0
+          }
+        },
+        {
+          "file": "src/server/accounts/aiReports.ts",
+          "originalSha256": "36ad790fa345f9a18afbd074586d5e5431a02baa6db7ed525742e7409f21e1ac",
+          "patchedSha256": "23577e09b9f69c3ec120cd7a89eeaca4b207699d8001425966769a43d48a15d7",
+          "hooks": {
+            "trackAwait": 0,
+            "dispatch": 0,
+            "background": 1,
+            "boot": 0,
+            "close": 0,
+            "listen": 0
+          }
+        },
+        {
+          "file": "src/server/billing/accountBillingRoutes.ts",
+          "originalSha256": "6c5a850aac5917a296322919eb927e25dae886a61c77a8b3bb3b96c87c906d93",
+          "patchedSha256": "0ee49919f34c06400e6c13d36b0fe45b03ac0dcb7359eff0aba516c31ea313d2",
+          "hooks": {
+            "trackAwait": 4,
+            "dispatch": 0,
+            "background": 0,
+            "boot": 0,
+            "close": 0,
+            "listen": 0
+          }
+        },
+        {
+          "file": "src/server/billing/billingLifecycle.ts",
+          "originalSha256": "cb4aed893f7a9e5c3ee6d58d6d1896a58c6877d01b309a9c117a4f1ed0fba414",
+          "patchedSha256": "7ce81af7a83b72743981ae2c7d875b64a8467f38720ce2d76b6672297ba3c443",
+          "hooks": {
+            "trackAwait": 2,
+            "dispatch": 0,
+            "background": 0,
+            "boot": 0,
+            "close": 0,
+            "listen": 0
+          }
+        },
+        {
+          "file": "src/server/billing/playPublisher.ts",
+          "originalSha256": "cd4ba8e956f46babfaa0c36d97a5ea50083e3609eac29348c2fbe82c9f5a89c1",
+          "patchedSha256": "7c8e3f70b06dde6b4dae2639c87aff738fa91f87063b5b628aa8c22f0fc926af",
+          "hooks": {
+            "trackAwait": 1,
+            "dispatch": 0,
+            "background": 0,
+            "boot": 0,
+            "close": 0,
+            "listen": 0
+          }
+        },
+        {
+          "file": "src/server/gatewayServer.ts",
+          "originalSha256": "24aaf8d56acdf4e430bc37ff0b8f18d15c89c5c5b20093418a3311618efaf5a5",
+          "patchedSha256": "3be1414802862f0ca9c8023bf5180676e73dbe92396f1fa10c1df0c543fe83ab",
+          "hooks": {
+            "trackAwait": 2,
+            "dispatch": 2,
+            "background": 0,
+            "boot": 0,
+            "close": 2,
+            "listen": 0
+          }
+        },
+        {
+          "file": "src/server/runAccountVerification.ts",
+          "originalSha256": "d63f78572c35c64f3822a1008f7cf010d59001022dce976950ddfae3327ec911",
+          "patchedSha256": "f8aa997f68bdc3b3b925e351db8117249412f12e3c14cab53f43315f8244eea5",
+          "hooks": {
+            "trackAwait": 0,
+            "dispatch": 0,
+            "background": 0,
+            "boot": 1,
+            "close": 3,
+            "listen": 1
+          }
+        }
+      ],
+      "hookCounts": {
+        "trackAwait": 25,
+        "dispatch": 2,
+        "background": 4,
+        "boot": 1,
+        "close": 5,
+        "listen": 1
+      },
+      "productionApproval": false,
+      "runtimeCoverageVerified": false,
+      "deploymentExecuted": false,
+      "backupExecuted": false
+    },
+    {
+      "kind": "legacy-maintenance-patch-v1",
+      "role": "gateway",
+      "sourceSha": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+      "deployedBaselineSha": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+      "helperTarget": "src/server/legacyMaintenanceGate.ts",
+      "helperIncluded": false,
+      "files": [
+        {
+          "file": "src/server/gatewayServer.ts",
+          "originalSha256": "85c8d961fa0731f2230bc5f6a5e6a78509e6ec226f30adb6bd680b7be9132f19",
+          "patchedSha256": "17108e4ba6b8fecc074c6872a600a87220b594bf3a5503edababcc4bf3eed91d",
+          "hooks": {
+            "trackAwait": 1,
+            "dispatch": 2,
+            "background": 0,
+            "boot": 0,
+            "close": 2,
+            "listen": 0
+          }
+        },
+        {
+          "file": "src/server/runGateway.ts",
+          "originalSha256": "3bf35f470c6c2e1650e1b9263755c464ae8c8fa3758781693027acae33ca15de",
+          "patchedSha256": "b7ff3333fdae96fa662dc1c94fd7b822ec6e7fd48f952653005290d1468261ad",
+          "hooks": {
+            "trackAwait": 0,
+            "dispatch": 0,
+            "background": 2,
+            "boot": 1,
+            "close": 7,
+            "listen": 1
+          }
+        }
+      ],
+      "hookCounts": {
+        "trackAwait": 1,
+        "dispatch": 2,
+        "background": 2,
+        "boot": 1,
+        "close": 9,
+        "listen": 1
+      },
+      "productionApproval": false,
+      "runtimeCoverageVerified": false,
+      "deploymentExecuted": false,
+      "backupExecuted": false
+    }
+  ],
+  "limitations": [
+    "Generated TS transpile/syntax and synthetic entrypoints are not a full legacy build or production integration.",
+    "Concrete bootstrap, initial HOLD listener, durable HOLD, operator/instance binding and transitive import side effects remain unverified.",
+    "Process receipt does not prove external writer or monetary/provider settlement completeness."
+  ],
+  "frozenRefs": {
+    "app": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "runner": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+    "server": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf"
+  },
+  "backupReady": false,
+  "restoreReady": false,
+  "productionNoGo": true,
+  "candidateRemoteShaVerified": "c45c64aab278dbc98ed7d25b6dd523bea4364e35",
+  "codeByteBasis": "Committed Git blobs at candidateSha",
+  "localEvidence": {
+    "directory": "artifacts/account-recovery-legacy-gate",
+    "files": 3,
+    "bytes": 29460,
+    "rawLogsPublished": false
+  }
+}

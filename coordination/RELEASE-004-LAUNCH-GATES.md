@@ -1,8 +1,10 @@
 # RELEASE-004 — 최신 출시 관문 (2026-11-15 KST)
 
-**PC 백업 준비 후속 REVIEW:** 후보 `fe2f03f91e534281d8ca470a904e3fd4c6a77094`, 신규 56시험·TypeScript·workspace PASS. 사용자 PC 암호화 보관 선택, Render 두 서비스의 현재 SHA·1인스턴스·각 1GB 영속 디스크를 확인했다. 실제 DB 크기/내용·키·전 writer 중단은 미확인이다. 기존 backup.cjs의 자료 축약을 재사용하지 않는 암호화 모듈과 한정 metadata 검사기·실행 계획을 준비했다. [보고](reports/RELEASE-004-ACCOUNT-RECOVERY-01-PC-PREP-RESULT.md) · [증거](reports/RELEASE-004-ACCOUNT-RECOVERY-01-PC-PREP-EVIDENCE.json).
+**운영 메타데이터·레거시 정비 후보 REVIEW / PARTIAL:** 후보 c45c64aab278dbc98ed7d25b6dd523bea4364e35. **3 suites / 57 PASS / 0 FAIL**, TypeScript·구문·정본 workspace·diff 검사 통과. [보고](reports/RELEASE-004-ACCOUNT-RECOVERY-01-LEGACY-GATE-RESULT.md) · [증거](reports/RELEASE-004-ACCOUNT-RECOVERY-01-LEGACY-GATE-EVIDENCE.json).
 
-L5 준비는 진전됐지만 실제 백업/복원0, **전체 writer 중단과 일관 사본의 운영 연결 부재**가 최우선이다. `BACKUP_READY=false / RESTORE_READY=false / PRODUCTION_NO_GO`. L1/L2/L3/L4/L6의 아래 판정은 변경하지 않는다. AI 구매/예산 E2E는 사용자 예정 내부 테스트, Play 자격 재조사 없음. Track B·TASK026/028 HOLD.
+L5: 두 운영 서버의 비재귀 metadata scan 각1회로 알려진34파일/1,771,936bytes를 확인했다. 미분류3파일/3폴더 때문에 양쪽 INVENTORY_REVIEW_REQUIRED. 실제 DB/키 내용·백업/복원0. 고정 legacy source용 admission/drain/timeout/시작·종료 hook 후보를 구현했지만 bootstrap·영속 HOLD·인스턴스/운영자 결속과 전체 사본 연결은 미완료다.
+
+최우선 차단은 **실제 전체 writer 중단과 완전한 일관 사본의 운영 연결 부재**다. BACKUP_READY=false / RESTORE_READY=false / PRODUCTION_NO_GO 유지. 기존 signed v88 보존·새 빌드0, L1/L2/L3/L4/L6 아래 판정 변경 없음. AI 자동 증감/결제 E2E는 사용자 예정 내부 테스트. 복구 완료일은 운영 연결·정비창 확정 전 미정. TASK026/028·Track B HOLD. 이전 [PC 준비/56시험](reports/RELEASE-004-ACCOUNT-RECOVERY-01-PC-PREP-RESULT.md)도 보존한다.
 
 ## 직전 후보 검증 — 보존
 
