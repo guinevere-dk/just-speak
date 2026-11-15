@@ -6,19 +6,19 @@
 |---|---|
 | 지시/승인 | 사용자 직접 승인한 AI 예산·관리자 공간 계획 및 “Implement the proposed plan.”. [범위 기록](reports/RELEASE-004-AI-BUDGET-AUTO-01-RESULT.md). 신규 다음 TASK 발행 아님 |
 | 모델 | 현재 세션 모델 사용, 작업 중 모델 전환 주장 없음 |
-| 상태 | **REVIEW / 실제 경고·한도 $20→$0.01→$20 성공 / 독립 복원 확인 완료**. 설정 시험 결과 ALERT_AND_CAP_REDUCTION_ROUND_TRIP_PASS, 실제 모델429 차단은 미실행. Codex 출시 PASS 처리 없음 |
+| 상태 | **REVIEW / 실제 공급자429 차단 성공·경고/한도 $20 복원·독립 확인 완료**. PROVIDER_SPEND_LIMIT_BLOCK_VERIFIED. 자동 한도/관리자 디스크 후보 검증, 운영 배포0. Codex 출시 PASS 처리 없음 |
 | 후보 브랜치 | `codex/ai-budget-auto-01` |
 | 구현 커밋 | `39c197abc9b399f69cb9fe96c0010791b2a33437` |
-| 후속 구현 | 최종 **`24591ccbc48360d9a577d950dc40ba3ae94e5362`** 원격 일치. cap-only `0eaefb8`, 경고→cap 감액/역순 복원 `eb63826` 및 정확한 경고 충돌 분류. 이전 `9e1102e`의 v88 호환·이용권 후보와 모든 이전 구현 보존. 운영 배포0 |
-| 후속 보고 | [최신 실제 감액·복원 성공](reports/RELEASE-004-AI-BUDGET-AUTO-01-CAP-REDUCTION-SUCCESS-RESULT.md) · [실제 영수증](reports/RELEASE-004-AI-BUDGET-AUTO-01-CAP-REDUCTION-SUCCESS-RECEIPT.json). [연결 중단 기록](reports/RELEASE-004-AI-BUDGET-AUTO-01-CAP-REDUCTION-AUTHORIZED-RESULT.md), [원인 규명](reports/RELEASE-004-AI-BUDGET-AUTO-01-CAP-REDUCTION-RESULT.md) 등 모든 이전 보고 보존 |
+| 후속 구현 | 최종 **`2c018b38a73e8bf2daaeb0cd019d9e022f141583`** 원격 일치. 설정 hard limit/현재 차단 상태 분리, 지정 경고 순서·불명확 쓰기 HOLD, 관리자 디스크 표시. 실제 단일 요청 도구 `7c905c3`→실행 SHA **`7f9c77aad9913c3669baffaaf086fb9397b4bb2f`**. 모든 이전 후보/증거 보존 |
+| 후속 보고 | [최신 실제 차단·통합 후보](reports/RELEASE-004-AI-BUDGET-AUTO-01-PROVIDER-BLOCK-AND-INTEGRATION-RESULT.md) · [실제429 영수증](reports/RELEASE-004-AI-BUDGET-AUTO-01-PROVIDER-BLOCK-RECEIPT.json) · [독립 복원](reports/RELEASE-004-AI-BUDGET-AUTO-01-PROVIDER-BLOCK-POST-RECEIPT.json) · [검증 집계](reports/RELEASE-004-AI-BUDGET-AUTO-01-PROVIDER-BLOCK-EVIDENCE.json). [이전 설정만의 성공](reports/RELEASE-004-AI-BUDGET-AUTO-01-CAP-REDUCTION-SUCCESS-RESULT.md) 및 실패 보고 원문 보존 |
 | 결과보고서 | [RELEASE-004-AI-BUDGET-AUTO-01-RESULT.md](reports/RELEASE-004-AI-BUDGET-AUTO-01-RESULT.md) · [검증 집계](reports/RELEASE-004-AI-BUDGET-AUTO-01-EVIDENCE.json) |
 | 구현 | KST 월초 무료3회·기존 잔여 bridge, 영구 이용권·출처별 비용 부채, 공통 AI 지출 제한, 전용 UID 관리자, 공급자 한도/알림/Render 읽기 연결, UI180초·실제185초 원본 허용 |
-| 검증 | 이전 **3 suites / 123 PASS / 0 FAIL** 재사용. 이번 실제 시험 HTTP20회 모두200, 사전·사후 조회 포함24회, 복원/채널 동일성 독립 확인. driver 구문·canonical workspace PASS. 실제 영수증5,759bytes/SHA 검증·별도 검토 통과. 합성 재실행0 |
+| 검증 | 최종 **357 PASS / 0 FAIL**(Jest16 suites332 + Node25), TSC·canonical workspace·diff·민감정보 검사 PASS. 신규 Account/Gateway 패키지2개 runtime_ok. 실제 요청 영수증7,111bytes와 독립 복원1,083bytes SHA 일치·별도 검토 완료. 이전 실패·중간 실행은 보존하고 중복 합산하지 않음 |
 | 기존 v88 | 서명 AAB 크기/해시 불변, 재빌드0. 새 관리자 UI는 후속 앱 후보. 동결 원본3개 보존 |
 | 출시 관문 | Play 자격은 사용자 해결 확인. v88 실사용·결제 E2E는 사용자 예정 내부 테스트로 이관. 비용·운영 연결은 미검증이며 PUBLIC_COST_CLOSURE=false / PRODUCTION_NO_GO 유지 |
-| 실제 조회 | **17:54:30.917 KST 순차 감액/복원 성공, 8.917초**. cap $0.01에서 enforcing, $20 복원 후 inactive 관측. **17:56:28.341 KST 독립 조회 cap/경고 각각$20·채널 동일**. 모델 호출0, 실제 지출 한도429는 미관측 |
-| 최우선 P0 | 실제 설정 감액 차단은 해소. 남은 공급자 검증은 **실제 요청의 지출 한도429 차단**이며 이번 AI호출0 범위에서는 실행하지 않음. 앱 이용권·운영 자동 한도 연결·영속 예산/HOLD/복구는 별도 후속 관문 |
-| 실행 제한 | 기존 명시 승인으로 실제 시험1회·재시도0. 이번 capGET11·alertGET9·cap감액/복원각1·alert감액/복원각1·모델0. 누적 정상AI1·차단AI0·cap감액시도4·복원1. 총$1 유지. Render배포·앱·기기·DB·실결제·Android/Play·삭제0. TASK026/028·Track B HOLD |
+| 실제 조회 | **18:35:19.489 KST** 실제429/project_spend_limit_exceeded, **18:37:18.831 KST** cap/경고각$20·채널 동일 독립확인. Costs429로 청구 UNKNOWN. 조직cap$15<프로젝트$20, 공유 잔액UNKNOWN. 18:42 KST Render metadata: Account `4e1b54c`, Gateway `2c7e5c9`, 각각1instance·1GBdisk·자동배포off, 후보 미배포 |
+| 최우선 P0 | **후보의 운영 Account 연결 및 Gateway 독립 유료 호출 OFF 미검증**. 단일 writer·실제 mount/영속성·owner UID·FFmpeg·알림·백업/복구 증거와 정확한 배포 패키지/pin 승인 필요. 공급자429 검증은 완료, 자동 반복하지 않음 |
+| 실행 제한 | 이번 정상AI0·차단AI1, 누적 정상1·차단1. OpenAI HTTP33(GET28/POST5), 20031/4292(Costs1+모델1). cap/경고감액·복원각1. 누적 보수예약$0.333824≤$1, 실청구 아님. Render관리읽기5회·배포0. 앱·기기·DB·실결제·Android/Play·삭제0. TASK026/028·Track B HOLD |
 | ChatGPT 검토 | **검토 대기**. 다음 TASK 자동 시작하지 않음 |
 
 ---

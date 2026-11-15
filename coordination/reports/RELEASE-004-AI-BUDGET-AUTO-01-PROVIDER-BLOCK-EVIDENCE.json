@@ -1,0 +1,295 @@
+{
+  "format": "ai-budget-provider-block-and-integration-v1",
+  "status": "REVIEW",
+  "candidateSha": "2c018b38a73e8bf2daaeb0cd019d9e022f141583",
+  "trialSourceSha": "7f9c77aad9913c3669baffaaf086fb9397b4bb2f",
+  "finishedAt": "2026-11-15T09:35:19.489Z",
+  "independentVerificationAt": "2026-11-15T09:37:18.831Z",
+  "providerBlock": {
+    "http": 429,
+    "error": "project_spend_limit_exceeded",
+    "requestId": "req_5dc3f29d947b42f0afe42b51836cee7c",
+    "normal": 0,
+    "blocked": 1,
+    "cumulativeNormal": 1,
+    "cumulativeBlocked": 1,
+    "capRestoredUsdCents": 2000,
+    "alertRestoredUsdCents": 2000,
+    "notificationChannelUnchanged": true
+  },
+  "preflight": {
+    "result": "PARTIAL",
+    "requestCount": 5,
+    "writes": 0,
+    "inferenceCalls": 0,
+    "stages": [
+      {
+        "stage": "project",
+        "method": "GET",
+        "http": 200,
+        "requestId": "b8be7371-2370-400b-98b0-7b80685ce998",
+        "status": "VERIFIED",
+        "matchesExpectedProject": true
+      },
+      {
+        "stage": "project_cap",
+        "method": "GET",
+        "http": 200,
+        "requestId": "c12e11c0-d7fa-4ac2-9e30-ca9e0a9b8247",
+        "status": "VERIFIED",
+        "usdCents": 2000,
+        "enforcement": "inactive"
+      },
+      {
+        "stage": "organization_cap",
+        "method": "GET",
+        "http": 200,
+        "requestId": "f148d82c-7d4b-4c89-876d-c7c431b0b542",
+        "status": "VERIFIED",
+        "usdCents": 1500,
+        "enforcement": "inactive"
+      },
+      {
+        "stage": "project_utc_month_costs",
+        "method": "GET",
+        "http": null,
+        "requestId": null,
+        "status": "NOT_REQUESTED",
+        "costStatus": "UNKNOWN",
+        "totalUsd": null,
+        "bucketCount": null,
+        "resultCount": null,
+        "hasMore": null
+      },
+      {
+        "stage": "project_api_key_binding",
+        "method": "GET",
+        "http": 200,
+        "requestId": "c376785c-2866-41b5-84b2-829024ceeb96",
+        "status": "VERIFIED",
+        "keyCount": 1,
+        "redactedMatchCount": 1,
+        "uniqueRedactedMatch": true
+      },
+      {
+        "stage": "inference_key_project_binding",
+        "method": "GET",
+        "http": 200,
+        "requestId": "ab1cc031-49b2-42c1-9faa-40de6368c954",
+        "status": "VERIFIED",
+        "responseProjectMatches": true
+      }
+    ],
+    "organizationCapBelowProject": true,
+    "costsArePublishedSnapshotOnly": false,
+    "costsNotRequested": true,
+    "hardLimitBlockingProven": false
+  },
+  "initialPreflight": {
+    "result": "BLOCK_PREFLIGHT_STOP",
+    "httpCalls": 6,
+    "costsHttp": 429,
+    "costsRequestId": "1d0ef88c-165c-4587-9bd1-e6c3584c6ab5",
+    "capWrites": 0,
+    "alertWrites": 0,
+    "inferenceCalls": 0,
+    "remoteBytes": 1257,
+    "remoteSha256": "b593445751a4974de0fb559e29e29b511f906495befc78d0ed76031d1d8acff0",
+    "localEvidence": "artifacts/ai-budget-block-20261115/preflight-stop.json"
+  },
+  "receipts": [
+    {
+      "file": "RELEASE-004-AI-BUDGET-AUTO-01-PROVIDER-BLOCK-RECEIPT.json",
+      "bytes": 7111,
+      "sha256": "7606d03fb0473f5b70e32e98035f9ab84cf08bc046cac045e3ba002d80561bfb"
+    },
+    {
+      "file": "RELEASE-004-AI-BUDGET-AUTO-01-PROVIDER-BLOCK-POST-RECEIPT.json",
+      "bytes": 1083,
+      "sha256": "2a473be6a359caadfa212f7fc9a3e8ca515882d49a7a0658bebed94369f9679f"
+    }
+  ],
+  "httpAccounting": {
+    "total": 33,
+    "GET": 28,
+    "POST": 5,
+    "http200": 31,
+    "http429": 2,
+    "capLowerWrites": 1,
+    "capRestoreWrites": 1,
+    "alertLowerWrites": 1,
+    "alertRestoreWrites": 1,
+    "inferencePosts": 1,
+    "includesInitialPreflightAndPostReads": true
+  },
+  "money": {
+    "trialBudgetUsd": 1,
+    "priorReservedUsdMicros": 250368,
+    "newReservedUsdMicros": 83456,
+    "cumulativeReservedUsdMicros": 333824,
+    "reservationIsInvoice": false,
+    "officialBilledCost": "UNKNOWN",
+    "organizationMonthlyCapUsd": 15,
+    "projectMonthlyCapUsd": 20,
+    "sharedOrganizationRemaining": "UNKNOWN"
+  },
+  "tests": {
+    "jest": [
+      {
+        "localEvidence": "artifacts/ai-budget-block-20261115/final-probe-jest.json",
+        "bytes": 53140,
+        "sha256": "3dcb0e8015d23ea1c4a704cf142e4c4ec93a08529c88e0a72264fc8ea0a3e7ec",
+        "suites": 4,
+        "passed": 153,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      },
+      {
+        "localEvidence": "artifacts/ai-budget-block-20261115/final-integration-complete-jest.json",
+        "bytes": 69518,
+        "sha256": "4a7d31a84d9d85f366a4358bd8f6f7c80e569f23e0df65403c343971ac4b0d8d",
+        "suites": 12,
+        "passed": 179,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      }
+    ],
+    "node": [
+      {
+        "command": "node --test scripts/readOpenAiBudgetPreflight.test.cjs",
+        "passed": 15,
+        "failed": 0
+      },
+      {
+        "command": "node --test scripts/checkManagedBudgetDeployment.test.cjs",
+        "passed": 10,
+        "failed": 0
+      }
+    ],
+    "uniqueFinalPassed": 357,
+    "uniqueFinalFailed": 0,
+    "typescriptNoEmit": "PASS",
+    "canonicalWorkspaceCheck": "PASS",
+    "earlierSandboxIntegration": {
+      "passed": 147,
+      "failed": 18,
+      "cause": "localhost EACCES",
+      "preserved": true
+    },
+    "earlierIncompleteRun": {
+      "terminalSession": 58547,
+      "exitCode": 1,
+      "cause": "UNKNOWN",
+      "completedJson": false,
+      "counted": false
+    }
+  },
+  "packages": [
+    {
+      "directory": "dist/account-verification/cf0e816d2229101bfceb3821c7a2c924ee546e64cf1a34722cff8f5fced6c5e8",
+      "manifestSha256": "cf0e816d2229101bfceb3821c7a2c924ee546e64cf1a34722cff8f5fced6c5e8",
+      "sourceRevision": "2c018b38a73e8bf2daaeb0cd019d9e022f141583",
+      "files": 177,
+      "bytes": 1692687,
+      "localRuntimeCheck": "artifact_runtime_ok",
+      "node": "24.15.0",
+      "deployed": false
+    },
+    {
+      "directory": "dist/beta-gateway/ac0ae7bc4b6e177733c8cc5009df0e89e65fc9e44461157515c5fff4536d9581",
+      "manifestSha256": "ac0ae7bc4b6e177733c8cc5009df0e89e65fc9e44461157515c5fff4536d9581",
+      "sourceRevision": "2c018b38a73e8bf2daaeb0cd019d9e022f141583",
+      "files": 176,
+      "bytes": 1679949,
+      "localRuntimeCheck": "artifact_runtime_ok",
+      "node": "24.15.0",
+      "deployed": false
+    }
+  ],
+  "storage": {
+    "trialEvidenceFiles": 12,
+    "trialEvidenceBytes": 465815,
+    "newPackagesFiles": 353,
+    "newPackagesBytes": 3372636,
+    "cleanupFiles": 0,
+    "cleanupBytes": 0,
+    "classification": "C - retained review evidence",
+    "sameScopePreviousMeasurement": "UNKNOWN"
+  },
+  "limitations": [
+    "Production candidate not deployed",
+    "Actual app entitlement E2E not performed",
+    "Official Costs API unavailable in first preflight; not requested again",
+    "No exact official billed total",
+    "No live backup/restore or operator email proof",
+    "Current provider blocking state is not the configured-hard-limit enable flag",
+    "Shared organization USD15 below restored project USD20",
+    "Production multi-request synchronization deadline remains 7 seconds"
+  ],
+  "productionNoGo": true,
+  "publicCostClosure": false,
+  "renderReadOnly": {
+    "queriedAtUtc": {
+      "from": "2026-11-15T09:42:14Z",
+      "to": "2026-11-15T09:42:41Z"
+    },
+    "workspaceId": "tea-dapqba8473hc73bt7u30",
+    "calls": 5,
+    "scope": [
+      "workspace metadata",
+      "two specified services",
+      "two specified deploy histories"
+    ],
+    "services": [
+      {
+        "name": "just-speak-account-verification",
+        "serviceId": "srv-db9j7ndg1s2s738ts8mg",
+        "branch": "codex/account-verification-20261017",
+        "liveSha": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+        "deployId": "dep-dbfu8uh42hec73d11e2g",
+        "deployedAt": "2026-10-26T23:39:15.976986Z",
+        "numInstances": 1,
+        "autoDeploy": "off",
+        "region": "Singapore",
+        "plan": "0.5c-512mb",
+        "disk": {
+          "sizeGb": 1,
+          "mountPath": "/var/data",
+          "runtimeMountVerified": false
+        },
+        "entryPoint": "app/src/server/runAccountVerification.js",
+        "buildCommandPinsExactHead": true,
+        "buildCommandPin": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e"
+      },
+      {
+        "name": "just-speak-beta-gateway",
+        "serviceId": "srv-dapr62s9v7es739l8ejg",
+        "branch": "release/live-baseline-20261011",
+        "liveSha": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+        "deployId": "dep-dbsi66mk1f9s739c2tbg",
+        "deployedAt": "2026-11-15T03:13:17.721661Z",
+        "numInstances": 1,
+        "autoDeploy": "off",
+        "region": "Singapore",
+        "plan": "0.5c-512mb",
+        "disk": {
+          "sizeGb": 1,
+          "mountPath": "/var/data",
+          "runtimeMountVerified": false
+        },
+        "entryPoint": "selected package/app/src/server/runGateway.js"
+      }
+    ],
+    "candidateDeployed": false,
+    "environmentRead": false,
+    "logsRead": false,
+    "dbRead": false,
+    "otherServicesListed": false,
+    "paidGatewayOff": "UNKNOWN",
+    "systemWideSingleWriter": "UNKNOWN",
+    "autoscaling": "UNKNOWN",
+    "backupRestore": "UNKNOWN"
+  }
+}

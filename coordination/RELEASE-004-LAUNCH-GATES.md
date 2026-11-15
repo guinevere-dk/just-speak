@@ -1,19 +1,19 @@
 # RELEASE-004 — 최신 출시 관문 (2026-11-15 KST)
 
-**REVIEW / PUBLIC_COST_CLOSURE=false / PRODUCTION_NO_GO**. 기존 $20 경고를 먼저 낮추어 **실제 경고·한도 $20→$0.01→$20 시험 성공**. 17:56:28 KST 독립 조회에서 둘 다$20 및 채널 동일성 확인. 감액 시 API enforcing을 관측했으나 모델 요청0이므로 실제429 차단은 미검증이다. 실제 운영 코드 배포는 없다.
+**REVIEW / PUBLIC_COST_CLOSURE=false / PRODUCTION_NO_GO**. **실제 모델 요청1회가 429/project_spend_limit_exceeded로 거부됐다.** cap·경고를 $20로 복원하고 18:37:18 KST 독립 조회에서 금액/채널 동일성을 확인했다. 자동 한도와 관리자 디스크 후보·357시험·서버2패키지 검증 완료. 실제 운영 코드 배포는 없다.
 
 | 관문 | 현재 확인 | 이번 범위/다음 조건 |
 |---|---|---|
 | L1 배포 후보 | 기존 v88 서명 AAB 해시·크기 불변 | 재빌드하지 않음. 기존 후보 유지 |
 | L2 동일 v88 실사용 | 사용자 예정 내부 테스트로 이관, 이번 검증 제외 | 통과로 간주하지 않음. 이번 비용 통제 선행 범위의 차단 항목에서 제외 |
 | L3 결제·이용권 E2E | 사용자 예정 내부 테스트로 이관 | 후보에서 KST 무료3·영구 이용권/시험 출처/예산 연결 합성 검증. 실제 구매·RTDN 실증과 구분 |
-| L4 AI 비용 방어 | **실제 감액·복원 PASS / REVIEW, 전체 비용 통제 미완료** | 설정 시험20응답 모두200·독립조회4회·최종cap/경고각$20. 실제 모델429와 운영 자동 연결은 남음. [최신 보고](reports/RELEASE-004-AI-BUDGET-AUTO-01-CAP-REDUCTION-SUCCESS-RESULT.md) |
-| L5 운영 연결/복구 | **v88 호환·이용권 복구 합성 PASS, 서버2패키지 준비, 운영 실증 미완료** | 정확한 거부만 이용권 예약 해제·중복 방지. 선행ASR 비용·unknown 예약·HOLD 보존. Linux FFmpeg·관리자 UID·전체 원장 복구·단일 writer·알림·비용 대사 후 수동 재개를 검토 후 연결. 실제 배포 없음 |
+| L4 AI 비용 방어 | **실제 공급자429 차단·복원 확인 / REVIEW, 전체 비용 통제 미완료** | 이번 정상0/차단1, cap·경고각$20 복원. 설정 한도와 현재 blocking 상태 분리·경고 순서·불확실 쓰기 HOLD 후보 검증. Costs UNKNOWN, 조직$15와 프로젝트$20 대사 필요. [최신 보고](reports/RELEASE-004-AI-BUDGET-AUTO-01-PROVIDER-BLOCK-AND-INTEGRATION-RESULT.md) |
+| L5 운영 연결/복구 | **후보·357시험·서버2패키지 검증, 실제 운영 연결 미완료** | Render 현재SHA/각1instance/1GB디스크연결/자동배포off 확인. 실제 mount·전체 단일writer·Gateway 유료호출OFF·owner UID·FFmpeg·백업복구·알림은 미검증. Account build SHA pin과 패키지 커밋 결속 필요. 실제 배포 없음 |
 | L6 Play 출시 자격 | **사용자 해결 확인** | 이번 범위에서 재조사하지 않음. Play 게시 실행 승인과는 별개 |
 
-현재 공급자 시험의 남은 최우선 P0 하나: **실제 요청의 지출 한도429 차단 확인**. 실제 감액·복원은 완료됐으며 이번에는 AI호출0 승인 범위만 실행했다. 단일 예산 권한·영속 저장·중단/복구의 실제 운영 연결은 L5 후속 관문으로 남는다.
+현재 최우선 P0 하나: **후보의 운영 Account 연결 및 Gateway의 독립 유료 호출 OFF 미검증**. 공급자429 차단 시험은 완료됐으며 반복하지 않는다. 단일 예산 권한·영속 저장·HOLD/복구의 실제 증거를 갖춘 뒤 구체적인 배포/되돌리기 범위를 검토한다. 운영 변경 승인 없이 배포하지 않는다.
 
-최신 후보 `24591ccbc48360d9a577d950dc40ba3ae94e5362` 불변. [실제 성공 영수증](reports/RELEASE-004-AI-BUDGET-AUTO-01-CAP-REDUCTION-SUCCESS-RECEIPT.json)과 [이전 원인 규명](reports/RELEASE-004-AI-BUDGET-AUTO-01-CAP-REDUCTION-RESULT.md)·실패 보고를 보존한다. 이전123개·137개·서버2패키지 결과는 중복 합산하지 않는다. 설정 성공을 실제 AI429·앱 이용권·운영 복구 증명으로 오인하지 않는다. 전체 출시 관문 해제0, 공개 GO 미확정. TASK026/028·Track B HOLD, 다음 TASK 자동 발행 없음.
+최신 후보 `2c018b38a73e8bf2daaeb0cd019d9e022f141583` 원격 일치. [실제429 영수증](reports/RELEASE-004-AI-BUDGET-AUTO-01-PROVIDER-BLOCK-RECEIPT.json), [독립 복원](reports/RELEASE-004-AI-BUDGET-AUTO-01-PROVIDER-BLOCK-POST-RECEIPT.json), [이전 설정 시험](reports/RELEASE-004-AI-BUDGET-AUTO-01-CAP-REDUCTION-SUCCESS-RESULT.md) 및 실패 보고를 보존한다. 실제 시험 source7f9c77a와 후속 runtime 후보2c018b3의 검증 계층을 분리한다. 최종357개에 이전/중간 시험을 중복 합산하지 않는다. 공급자 차단 성공을 앱 이용권·운영 복구·전체 출시 PASS로 오인하지 않는다. 전체 출시 관문 해제0, 공개 GO 미확정. TASK026/028·Track B HOLD, 다음 TASK 자동 발행 없음.
 
 ---
 
