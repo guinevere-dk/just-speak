@@ -30,6 +30,8 @@ export const GATEWAY_ERRORS = {
   REQUEST_TIMEOUT: [408, true, '전송 시간이 길어졌어요. 연결을 확인하고 다시 시도해 주세요.'],
   UPSTREAM_TIMEOUT: [504, true, 'AI 응답이 늦어지고 있어요. 잠시 후 다시 시도해 주세요.'],
   UPSTREAM_ERROR: [502, true, 'AI 처리를 마치지 못했어요. 잠시 후 다시 시도해 주세요.'],
+  PROJECT_SPEND_LIMIT_EXCEEDED: [429, false, 'AI 서비스 비용 한도에 도달했어요. 운영자가 확인한 뒤 다시 이용할 수 있어요.'],
+  ORGANIZATION_SPEND_LIMIT_EXCEEDED: [429, false, 'AI 서비스 비용 한도에 도달했어요. 운영자가 확인한 뒤 다시 이용할 수 있어요.'],
   INVALID_UPSTREAM_OUTPUT: [502, true, 'AI 결과를 확인하지 못했어요. 다시 시도해 주세요.'],
   SERVICE_NOT_READY: [503, false, 'AI 서비스를 준비 중이에요. 잠시 후 다시 시도해 주세요.'],
   CONNECTION_ERROR: [503, true, 'AI 서비스에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.'],
@@ -44,7 +46,12 @@ export class GatewayError extends Error {
     super(message); this.name = 'GatewayError'; this.status = status; this.retryable = retryable;
   }
   toJSON() {
-    return { error_code: this.code, message: this.message, request_id: this.requestId, retryable: this.retryable };
+    // Frozen v88 maps unknown wire codes to retryable CONNECTION_ERROR. Preserve
+    // precise server classification/logging while using its known nonretryable
+    // contract for every client, without guessing an installed app version.
+    const wireCode=this.code==='PROJECT_SPEND_LIMIT_EXCEEDED'||this.code==='ORGANIZATION_SPEND_LIMIT_EXCEEDED'?'SERVICE_NOT_READY':this.code;
+    const [,retryable,message]=GATEWAY_ERRORS[wireCode];
+    return { error_code: wireCode, message, request_id: this.requestId, retryable };
   }
 }
 export function isGatewayErrorCode(value: unknown): value is GatewayErrorCode {

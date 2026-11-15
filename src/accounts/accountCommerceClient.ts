@@ -1,5 +1,5 @@
 import {captureSubscriptionReceipts} from '../config/subscriptionReceipts';
-import {ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS,captureAdminMonitor} from '../config/adminMonitor';
+import {ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS,ADMIN_MONITOR_STATUS_V2,ADMIN_BUDGET_POLICY,ADMIN_AI_CONTROL,ADMIN_BUDGET_TRIAL,captureAdminMonitor,captureAdminMonitorV2,captureAdminBudgetChange,AdminBudgetPolicyChange,AdminAiControlChange,AdminBudgetTrialChange,AdminOperationsError} from '../config/adminMonitor';
 import {AI_REPORT_PATH,AiReportRequest,AiReportReceipt,captureAiReport,validAiReportReceipt} from '../config/aiSafety';
 import {eligibleAgeDeclaration,validAgeReceipt,AccountAgeDeclaration} from '../config/accountAge';
 import type { VaultSession } from './localVaultCoordinator';
@@ -56,7 +56,12 @@ export class AccountCommerceClient implements BillingAccountClient {
   async submitAiReport(request:AiReportRequest):Promise<AiReportReceipt>{const body=captureAiReport(request),r=await this.json<AiReportReceipt>(AI_REPORT_PATH,body);if(!validAiReportReceipt(r,body.requestId,(this.deps.now??Date.now)()))throw Error('AI_REPORT_UNCONFIRMED');return {requestId:r.requestId,receiptId:r.receiptId,status:r.status,receivedAtMs:r.receivedAtMs};}
   async subscriptionReceipts(){return captureSubscriptionReceipts(await this.json('/api/v1/billing/receipts'));}
   async operationsAccess(){const value=await this.json<{admin:boolean}>(ADMIN_MONITOR_ACCESS);if(typeof value?.admin!=='boolean')throw Error('OPERATIONS_RESPONSE_INVALID');return value.admin;}
+  async operationsCapabilities(){const value=await this.json<{admin:boolean;budgetAdmin?:boolean}>(ADMIN_MONITOR_ACCESS);if(typeof value?.admin!=='boolean'||value.budgetAdmin!==undefined&&typeof value.budgetAdmin!=='boolean'||value.budgetAdmin===true&&!value.admin)throw Error('OPERATIONS_RESPONSE_INVALID');return {admin:value.admin,budgetAdmin:value.budgetAdmin===true};}
   async operationsStatus(){return captureAdminMonitor(await this.json(ADMIN_MONITOR_STATUS));}
+  async operationsStatusV2(){return captureAdminMonitorV2(await this.json(ADMIN_MONITOR_STATUS_V2));}
+  async operationsUpdatePolicy(change:Omit<AdminBudgetPolicyChange,'changeId'>){const body=captureAdminBudgetChange({...change,changeId:this.deps.newRequestId()},'policy');return captureAdminMonitorV2(await this.json(ADMIN_BUDGET_POLICY,body,'PATCH'));}
+  async operationsControl(change:Omit<AdminAiControlChange,'changeId'>){const body=captureAdminBudgetChange({...change,changeId:this.deps.newRequestId()},'control');return captureAdminMonitorV2(await this.json(ADMIN_AI_CONTROL,body,'POST'));}
+  async operationsTrial(change:Omit<AdminBudgetTrialChange,'changeId'>){const body=captureAdminBudgetChange({...change,changeId:this.deps.newRequestId()},'trial');return captureAdminMonitorV2(await this.json(ADMIN_BUDGET_TRIAL,body,'POST'));}
   async serviceStatus(){return this.serviceView(await this.json<AccountServiceView>('/api/v1/account/service/status'));}
   async updateAge(version:number,expectedRecordedAtMs:number,age:AccountAgeDeclaration){if(version!==ACCOUNT_SERVICE_VERSION||!Number.isSafeInteger(expectedRecordedAtMs)||expectedRecordedAtMs<0||!eligibleAgeDeclaration(age))throw Error('ACCOUNT_AGE_REQUIRED');return this.serviceView(await this.json<AccountServiceView>('/api/v1/account/service/age',{terms_version:version,expected_recorded_at_ms:expectedRecordedAtMs,confirmed:true,age_declaration:{...age}}));}
   async acceptService(version:number,age?:AccountAgeDeclaration){if(!eligibleAgeDeclaration(age))throw Error('ACCOUNT_AGE_REQUIRED');if(version!==ACCOUNT_SERVICE_VERSION)throw Error('ACCOUNT_SERVICE_VERSION_CHANGED');return this.serviceView(await this.json<AccountServiceView>('/api/v1/account/service/consent',{terms_version:version,accepted:true,age_declaration:{...age}}));}
@@ -71,18 +76,18 @@ export class AccountCommerceClient implements BillingAccountClient {
       ||!Number.isSafeInteger(raw.renewsAtMs)||raw.renewsAtMs<=(this.deps.now??Date.now)()||raw.exhausted!==(raw.remaining===0))throw Error('BILLING_UNAVAILABLE');
     return {plan:raw.plan,total:raw.total,remaining:raw.remaining,renewsAtMs:raw.renewsAtMs,exhausted:raw.exhausted};
   }
-  private json<T>(path:string,body?:unknown):Promise<T>{
+  private json<T>(path:string,body?:unknown,method?:'PATCH'|'POST'):Promise<T>{
     return this.serial(async()=>{
       // Only a read can renew/retry automatically. Mutations retain their
       // original explicit admission and are never silently replayed.
       if(body===undefined&&!this.sessionKey())await this.connectNow();
-      try{return await this.jsonNow<T>(path,body);}catch(error){
+      try{return await this.jsonNow<T>(path,body,method);}catch(error){
         if(body!==undefined||!(error instanceof GatewayError)||!['AUTH_INVALID','AUTH_EXPIRED'].includes(error.code))throw error;
         await this.connectNow();return this.jsonNow<T>(path);
       }
     });
   }
-  private async jsonNow<T>(path:string,body?:unknown):Promise<T>{
+  private async jsonNow<T>(path:string,body?:unknown,method?:'PATCH'|'POST'):Promise<T>{
     const session=this.sessionKey();if(!session)throw Error('ACCOUNT_REQUIRED');
     return this.vault.request(async signal=>{
       const controller=new AbortController(),cancel=()=>controller.abort();signal.addEventListener('abort',cancel,{once:true});
@@ -91,11 +96,12 @@ export class AccountCommerceClient implements BillingAccountClient {
       try {return await Promise.race([stopped,(async()=>{
         const headers=await this.auth.headers();this.vault.assertActive();if(session!==this.sessionKey())throw Error('ACCOUNT_CHANGED');
         if(controller.signal.aborted)throw Error('BILLING_UNAVAILABLE');
-        const response=await this.fetcher(this.origin+path,{method:body?'POST':'GET',signal:controller.signal,redirect:'error',
+        const response=await this.fetcher(this.origin+path,{method:method??(body?'POST':'GET'),signal:controller.signal,redirect:'error',
           headers:{...headers,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
         const text=await response.text();this.assert();if(session!==this.sessionKey()||text.length>(path==='/api/v1/billing/receipts'?131072:path==='/api/v1/billing/status'?65536:16384))throw Error('BILLING_UNAVAILABLE');
         let data:any;try{data=JSON.parse(text);}catch{throw Error('BILLING_UNAVAILABLE');}
         if(!response.ok){
+          if(path.startsWith('/api/v1/account/operations/')&&((data?.error_code==='OPERATIONS_REAUTH_REQUIRED'&&response.status===403)||(data?.error_code==='OPERATIONS_CONFLICT'&&response.status===409)||(data?.error_code==='OPERATIONS_UNAVAILABLE'&&response.status===503)))throw new AdminOperationsError(data.error_code);
           if(isGatewayErrorCode(data?.error_code)&&new GatewayError(data.error_code).status===response.status){
             const error=new GatewayError(data.error_code),retry=Number(response.headers.get('retry-after'));
             error.message='BILLING_UNAVAILABLE';this.cool(error,Number.isFinite(retry)&&retry>=1&&retry<=120?retry:undefined);throw error;
