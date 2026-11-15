@@ -1,0 +1,332 @@
+{
+  "task": "RELEASE-004-AI-BUDGET-AUTO-01",
+  "phase": "AUTOSCALING_IMPLEMENTATION",
+  "status": "REVIEW",
+  "generatedAtUtc": "2026-11-15T10:39:48.114426+00:00",
+  "candidateBranch": "codex/ai-budget-auto-01",
+  "implementationSha": "06812467453a7daef1fe216b90c82ff152d3bcb3",
+  "baselineSha": "2c018b38a73e8bf2daaeb0cd019d9e022f141583",
+  "changedFiles": [
+    "deploy/account-verification/.env.example",
+    "docs/AI_BUDGET_OPERATIONS.md",
+    "scripts/checkManagedBudgetDeployment.cjs",
+    "scripts/checkManagedBudgetDeployment.test.cjs",
+    "src/accounts/accountCommerceClient.ts",
+    "src/accounts/accountExperience.ts",
+    "src/config/adminMonitor.ts",
+    "src/features/settings/AdminMonitorSection.tsx",
+    "src/server/accounts/accountRoutes.ts",
+    "src/server/accounts/accountVerificationRuntime.ts",
+    "src/server/accounts/accountVerificationServer.ts",
+    "src/server/accounts/managedAiBudget.ts",
+    "src/server/accounts/managedBudgetRuntime.ts",
+    "src/server/admin/adminMonitor.ts",
+    "src/server/admin/budgetConnections.ts",
+    "src/server/admin/openAiCosts.ts",
+    "tests/accounts/adminBudgetAutomationContract.test.ts",
+    "tests/accounts/adminDiskObservation.test.ts",
+    "tests/accounts/adminMonitorClient.test.ts",
+    "tests/accounts/adminMonitorUi.test.ts",
+    "tests/accounts/managedAdminCostControl.test.ts",
+    "tests/accounts/managedAiBudget.test.ts",
+    "tests/accounts/managedAiBudgetAutoscale.test.ts",
+    "tests/accounts/managedBudgetDiagnostics.test.ts",
+    "tests/accounts/managedBudgetRuntime.test.ts",
+    "tests/accounts/managedCreditPackGateway.test.ts",
+    "tests/helpers/adminBudget.ts",
+    "tests/helpers/providerCosts.ts",
+    "tests/security/adminBudgetRoutes.test.ts",
+    "tests/server/accountMaintenanceQuiescence.test.ts",
+    "tests/server/budgetConnections.test.ts",
+    "tests/server/openAiCosts.test.ts"
+  ],
+  "tests": {
+    "aggregation": "Latest result for each distinct file; intermediate runs not added",
+    "jestFiles": 24,
+    "jestPassed": 583,
+    "jestFailed": 0,
+    "nodePassed": 11,
+    "nodeFailed": 0,
+    "totalPassed": 594,
+    "nodeCommand": "node --test scripts/checkManagedBudgetDeployment.test.cjs",
+    "files": [
+      {
+        "path": "tests/accounts/creditPackGateway.test.ts",
+        "tests": 126,
+        "passed": 126,
+        "failed": 0,
+        "sourceSha256": "d4d49188ef94ca057023e936ed0fb6eb731980c02e85a54fdca8dad51ea4ac8e"
+      },
+      {
+        "path": "tests/server/budgetConnections.test.ts",
+        "tests": 65,
+        "passed": 65,
+        "failed": 0,
+        "sourceSha256": "bfbb4e7eedbef41ce3cd75536112042815ac7d64522b9754881b3a4d5c82e0b7"
+      },
+      {
+        "path": "tests/accounts/adminMonitorUi.test.ts",
+        "tests": 34,
+        "passed": 34,
+        "failed": 0,
+        "sourceSha256": "fb0f35bf9b3a99b371147231eaee5f236484fd4f1f6f24118b0792fc8c244161"
+      },
+      {
+        "path": "tests/server/accountMaintenanceQuiescence.test.ts",
+        "tests": 15,
+        "passed": 15,
+        "failed": 0,
+        "sourceSha256": "ca24d46c40b7ef3ad6777ae7994e4cd60397827e01704f211a8d172c69301396"
+      },
+      {
+        "path": "tests/accounts/managedAdminCostControl.test.ts",
+        "tests": 7,
+        "passed": 7,
+        "failed": 0,
+        "sourceSha256": "f9656de671924743bb31fcba6f407d5aebca67aaa0b961120094a63ee52e459d"
+      },
+      {
+        "path": "tests/commerce/creditPackRecovery.test.ts",
+        "tests": 35,
+        "passed": 35,
+        "failed": 0,
+        "sourceSha256": "6a57a79417820e187610c6f19f473e4f4dbba78c40c06434e8d16e4067c60261"
+      },
+      {
+        "path": "tests/commerce/creditPacks.test.ts",
+        "tests": 31,
+        "passed": 31,
+        "failed": 0,
+        "sourceSha256": "20143160acd0fdb4dca98d39f2b7c83767b9a17ae712e5cc1d4f8cb5beea0259"
+      },
+      {
+        "path": "tests/accounts/managedBudgetRuntime.test.ts",
+        "tests": 12,
+        "passed": 12,
+        "failed": 0,
+        "sourceSha256": "845c0b2835d15d8f42ae8d95594371661ca970ec83f2a1905f8983cf1f980207"
+      },
+      {
+        "path": "tests/accounts/managedCreditPackGateway.test.ts",
+        "tests": 5,
+        "passed": 5,
+        "failed": 0,
+        "sourceSha256": "427869e4e9d6b277b9dbedb7f6fd944aae8c9d820e10534f7880721fbfe56fca"
+      },
+      {
+        "path": "tests/commerce/creditPackKstPolicy.test.ts",
+        "tests": 13,
+        "passed": 13,
+        "failed": 0,
+        "sourceSha256": "2490deeed7917e5e06740a62c457371d87503a9085a6b2f6ba321357b17ef710"
+      },
+      {
+        "path": "tests/commerce/creditPackFunding.test.ts",
+        "tests": 12,
+        "passed": 12,
+        "failed": 0,
+        "sourceSha256": "6800c9003bda38279801dafc261145b70c9047fd89bc64257762c5af62934833"
+      },
+      {
+        "path": "tests/server/creditPackVerificationServer.test.ts",
+        "tests": 4,
+        "passed": 4,
+        "failed": 0,
+        "sourceSha256": "cdd7ec9b0e5be6b43016e69c0916bb266ead121c1f632f63977f83892d31e87b"
+      },
+      {
+        "path": "tests/security/adminBudgetRoutes.test.ts",
+        "tests": 8,
+        "passed": 8,
+        "failed": 0,
+        "sourceSha256": "704e163b7fb35ca3cca0e1568baabd98b6cf0f482f9ff3a93853ae44df4c64f9"
+      },
+      {
+        "path": "tests/server/openAiCosts.test.ts",
+        "tests": 33,
+        "passed": 33,
+        "failed": 0,
+        "sourceSha256": "4ac408eee1a782e1ef2f274a735423ccf6a36967b47d478a58b78da2c9447c1f"
+      },
+      {
+        "path": "tests/accounts/accountCostAuthority.test.ts",
+        "tests": 18,
+        "passed": 18,
+        "failed": 0,
+        "sourceSha256": "8a839c11a7e942865858f39acf9ddab3b7e4e3a4114b8eb12e668c4c6744e8ae"
+      },
+      {
+        "path": "tests/accounts/accountInputTokenCounter.test.ts",
+        "tests": 37,
+        "passed": 37,
+        "failed": 0,
+        "sourceSha256": "c3566dd98068cbc68cc51a4b83b2a151cb4bccdd3eff35b9fbe24b94e646c239"
+      },
+      {
+        "path": "tests/accounts/adminMonitorClient.test.ts",
+        "tests": 11,
+        "passed": 11,
+        "failed": 0,
+        "sourceSha256": "09747afa54ffb617c3acb7d2c5fd0926943fe2d209bf9c47a517c4af50b9555c"
+      },
+      {
+        "path": "tests/accounts/verifiedFfmpegDecoder.test.ts",
+        "tests": 13,
+        "passed": 13,
+        "failed": 0,
+        "sourceSha256": "52258b99ca340f5d77a19eb2fdda25a76de44c20a4ee6b282e944a048c72d635"
+      },
+      {
+        "path": "tests/accounts/managedBudgetDiagnostics.test.ts",
+        "tests": 6,
+        "passed": 6,
+        "failed": 0,
+        "sourceSha256": "fe2d00ea605fc4dec2948398d5eac483cccb6806770d76f80a6fc0975ff492ac"
+      },
+      {
+        "path": "tests/accounts/adminDiskObservation.test.ts",
+        "tests": 2,
+        "passed": 2,
+        "failed": 0,
+        "sourceSha256": "94d87d4edebfe238743d99baef1d9f2c02d914f8f1ebea1e26be9d4c2a2316bb"
+      },
+      {
+        "path": "tests/accounts/adminBudgetAutomationContract.test.ts",
+        "tests": 28,
+        "passed": 28,
+        "failed": 0,
+        "sourceSha256": "6cf72f333ca16710d148a88c92158ef53405e3b5d117600b15b1dd3c08a8fb59"
+      },
+      {
+        "path": "tests/security/adminMonitorRoutes.test.ts",
+        "tests": 4,
+        "passed": 4,
+        "failed": 0,
+        "sourceSha256": "002f7035017723944d8af29670b240ea223a69adf36f1c4d4d1043bb800aee73"
+      },
+      {
+        "path": "tests/accounts/managedAiBudget.test.ts",
+        "tests": 44,
+        "passed": 44,
+        "failed": 0,
+        "sourceSha256": "baa562a8f74e6137c080814f6e9e244c6cc2323fb6178aa52cca94f3ba117813"
+      },
+      {
+        "path": "tests/accounts/managedAiBudgetAutoscale.test.ts",
+        "tests": 20,
+        "passed": 20,
+        "failed": 0,
+        "sourceSha256": "4aefa5ea7e3bbf49aab79ca33415659f51e5abb86777309a4b1c598dd4181eb6"
+      }
+    ],
+    "rawRunsPreservedLocally": [
+      {
+        "path": "artifacts/ai-budget-autoscale-jest.json",
+        "bytes": 214448,
+        "sha256": "d126af5d1ecf9f3b56a013cfaf5e89e94d55afdfb042d512af02464b3216f293",
+        "passed": 578,
+        "failed": 2
+      },
+      {
+        "path": "artifacts/ai-budget-autoscale-final-controller.json",
+        "bytes": 31305,
+        "sha256": "b1b66533aec12c21481fd39a697c7ab98b34a7d299657305448f477ebd8862dd",
+        "passed": 82,
+        "failed": 0
+      },
+      {
+        "path": "artifacts/ai-budget-autoscale-final-ui.json",
+        "bytes": 31194,
+        "sha256": "58da44524de2d2820fa611a476710745481056824e3eb76a7448be332801b0c3",
+        "passed": 73,
+        "failed": 0
+      },
+      {
+        "path": "artifacts/ai-budget-autoscale-final-controller-v2.json",
+        "bytes": 32074,
+        "sha256": "69b1fed32592f7bb5d80f093c3eec5d6d6f18dc303d12c963363e20148607e01",
+        "passed": 84,
+        "failed": 0
+      }
+    ],
+    "initialLimitations": [
+      "Default Jest testMatch did not discover tests in Windows worktree; explicit glob used",
+      "Initial local HTTP test attempt was denied by sandbox loopback EACCES; repeated with only local fixtures",
+      "Initial trial wrong-method assertion corrected to existing INVALID_REQUEST HTTP400",
+      "Two rejected-command automation failures corrected; final controller tests passed"
+    ]
+  },
+  "typecheck": "PASS",
+  "canonicalWorkspaceCheck": "PASS",
+  "diffCheck": "PASS",
+  "secretScan": {
+    "filesReviewed": 32,
+    "newSecretFindings": 0,
+    "knownSyntheticMatch": "Existing /home/user/ffmpeg rejection fixture only"
+  },
+  "packages": [
+    {
+      "path": "dist/account-verification/496b6f060e2a0632ba83e1b3285fc959f9281dc370e59ae75d4cce90eee41599",
+      "artifactId": "496b6f060e2a0632ba83e1b3285fc959f9281dc370e59ae75d4cce90eee41599",
+      "sourceRevision": "06812467453a7daef1fe216b90c82ff152d3bcb3",
+      "files": 177,
+      "bytes": 1715892,
+      "runtimeCheck": "artifact_runtime_ok",
+      "node": "24.15.0"
+    },
+    {
+      "path": "dist/beta-gateway/6c63f67cd8dfb350cbefff88c04b7806af9f07cd275c231e664ef9ec8c944f43",
+      "artifactId": "6c63f67cd8dfb350cbefff88c04b7806af9f07cd275c231e664ef9ec8c944f43",
+      "sourceRevision": "06812467453a7daef1fe216b90c82ff152d3bcb3",
+      "files": 176,
+      "bytes": 1702803,
+      "runtimeCheck": "artifact_runtime_ok",
+      "node": "24.15.0"
+    }
+  ],
+  "executionThisTurn": {
+    "liveOpenAiRequests": 0,
+    "liveProjectCapWrites": 0,
+    "liveAlertWrites": 0,
+    "gmailMessages": 0,
+    "renderDeploys": 0,
+    "realPurchases": 0,
+    "androidBuilds": 0,
+    "productionDbReads": 0,
+    "existingFilesDeleted": 0
+  },
+  "priorTrialAccountingPreserved": {
+    "normalCalls": 1,
+    "blockedCalls": 1,
+    "conservativeReservedUsd": "0.333824",
+    "trialMaximumUsd": "1",
+    "officialBilledAmount": "UNKNOWN",
+    "providerBlock": "Previously verified 429/project_spend_limit_exceeded; not repeated"
+  },
+  "frozenReferences": {
+    "app88": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "runner": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+    "serverCandidate": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf"
+  },
+  "storage": {
+    "scope": "Only newly created packages and task JSON metadata measured",
+    "packagesBytes": 3418695,
+    "rawTestEvidenceBytes": 309021,
+    "volumeFreeBytesAtEnd": 32461369344,
+    "freedBytes": 0,
+    "fullRecursiveWorkspaceScan": false,
+    "protectedExistingFilesPreserved": true
+  },
+  "productionStatus": {
+    "PUBLIC_COST_CLOSURE": false,
+    "PRODUCTION_NO_GO": true
+  },
+  "remaining": [
+    "Operator-approved total budget and organization allocation",
+    "Initial costs/ledger reconciliation adapter; unknown official Costs is not zero",
+    "Reviewed v1 managed DB migration if present; no blank replacement",
+    "Evidence-based recovery of uncertain writes and unsettled costs",
+    "Account deployment and Gateway independent AI OFF; owner mapping, Linux decoder, disk and backup proof",
+    "Live Play test purchase/cap session and mobile QA after reviewed deployment"
+  ]
+}

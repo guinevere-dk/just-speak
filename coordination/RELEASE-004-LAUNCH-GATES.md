@@ -1,5 +1,26 @@
 # RELEASE-004 — 최신 출시 관문 (2026-11-15 KST)
 
+**REVIEW / PUBLIC_COST_CLOSURE=false / PRODUCTION_NO_GO**. 자동 증감·월 전체 상한·소유자 소액 시험 세션·관리자 후보를 구현했다. 파일별 최신 594시험과 서버2패키지 검증 완료. 실제 운영 배포/한도 변경/AI 호출은 이번0회다.
+
+| 관문 | 현재 확인 | 남은 조건 |
+|---|---|---|
+| L1 배포 후보 | 기존 서명 v88 유지, 재빌드0 | 새 관리자 UI는 후보 코드이며 기존 v88 AAB에 포함되지 않음 |
+| L2 동일 v88 실사용 | 사용자 예정 내부 테스트로 이관 | 이번 검증 제외, 통과로 간주하지 않음 |
+| L3 결제·이용권 E2E | KST 무료3·영구 이용권·구매 출처·소유자 시험 구매 예산의 합성 검증 | 실제 Play 시험 구매→운영 한도 증감은 미실행 |
+| L4 AI 비용 방어 | 이전 실제 공급자429 차단/복원 증거 유지. 자동 증감·전체 상한·안전 감액 후보 594 PASS | 초기 지출 대사·실제 월 총액/조직 할당·신선한 Costs 확인 필요. 실제 청구 UNKNOWN |
+| L5 운영 연결/복구 | 구현0681246에 결속한 서버 패키지2개 runtime_ok, 운영 미배포 | Account 단일writer·Gateway 유료호출OFF·owner UID·Linux FFmpeg·mount/백업·초기 대사·필요 시 v1 이행·uncertain 복구 검증 |
+| L6 Play 출시 자격 | 사용자 해결 확인 | 재조사 없음. 게시 승인과는 별개 |
+
+현재 최우선 P0 하나: **기존 운영 지출/원장 기준선을 보존한 단일 Account 예산 권한 활성화**. 초기 비용 이행/대사 어댑터는 아직 미구현이며, 공식 비용이 새 장부보다 크면 현 후보는 HOLD한다. 기존 지출/시험 예산을 0으로 초기화하지 않는다. 실제 공급자 차단 시험은 이미 완료되어 반복하지 않는다.
+
+후보 `06812467453a7daef1fe216b90c82ff152d3bcb3` 일반 push 및 원격 SHA 일치. [최신 보고](reports/RELEASE-004-AI-BUDGET-AUTO-01-AUTOSCALING-RESULT.md) · [증거](reports/RELEASE-004-AI-BUDGET-AUTO-01-AUTOSCALING-EVIDENCE.json) · [이전 실제 차단/복원](reports/RELEASE-004-AI-BUDGET-AUTO-01-PROVIDER-BLOCK-AND-INTEGRATION-RESULT.md).
+
+기존 정상1/차단1, $1 중 보수예약$0.333824 및 실제 청구UNKNOWN 보존. 운영 활성화·메일·Play·실구매·추가 유료 AI는 구체적인 검토 범위 없이 시작하지 않는다. TASK026/028·Track B HOLD, 다음 TASK 자동 발행 없음.
+
+## 직전 관문 기록 — 원문 보존
+
+# RELEASE-004 — 최신 출시 관문 (2026-11-15 KST)
+
 **REVIEW / PUBLIC_COST_CLOSURE=false / PRODUCTION_NO_GO**. **실제 모델 요청1회가 429/project_spend_limit_exceeded로 거부됐다.** cap·경고를 $20로 복원하고 18:37:18 KST 독립 조회에서 금액/채널 동일성을 확인했다. 자동 한도와 관리자 디스크 후보·357시험·서버2패키지 검증 완료. 실제 운영 코드 배포는 없다.
 
 | 관문 | 현재 확인 | 이번 범위/다음 조건 |
