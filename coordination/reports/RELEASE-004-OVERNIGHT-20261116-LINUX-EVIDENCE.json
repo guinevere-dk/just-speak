@@ -1,0 +1,193 @@
+{
+  "status": "REVIEW",
+  "runUrl": "https://github.com/guinevere-dk/just-speak/actions/runs/43772997188",
+  "workflowSha": "15e70ef0869d001838d7219dedb1da8004735e33",
+  "candidateSha": "ce64a6e1373bb25799ed70a5a81f24fa30a55f57",
+  "manualRuns": 1,
+  "runNumber": 1,
+  "runAttempt": 1,
+  "automaticRetries": 0,
+  "receiptSha256": "d0a565f41dad1d04f7c993b532f67a6d9aa3931bc9b7318c7bb86fddbcc1de8a",
+  "receipt": {
+    "status": "LINUX_RECOVERY_SYNTHETIC_PASS",
+    "helperRevision": "c5c8c3cd79c98d97d5dcebb804d680d05a3c92d5",
+    "inputManifestSha256": "464f616320ae4ade1dccff778212bd7776bc217b1350d38ffe5d9e1455227de8",
+    "node": "v24.15.0",
+    "abi": "137",
+    "uid": 1001,
+    "nativeSha256": "6fd4292c6c5f352436cd85c9e1cb286978efa43c20ae350973f83414ced9991d",
+    "dependencyEntries": 192,
+    "operators": [
+      {
+        "role": "account",
+        "artifactId": "f063ace1e422b48b5db9b221b424cf083b297e47f91e240d73f75e4f6c6ed50f",
+        "sourceSha": "6065f6f70f7ed2fc2fa522e65d90dfdcb5315044",
+        "deployedBaselineSha": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+        "boots": 2,
+        "environmentReads": 0,
+        "dependencyLoads": 0,
+        "actualRuntime": "NOT_LOADED",
+        "socketOwner": 1001,
+        "checks": [
+          "cold_hold",
+          "native_unix_0600",
+          "same_uid_only",
+          "restart_hold",
+          "stale_boot_denied",
+          "descriptor_tamper_closed",
+          "stale_directory_denied",
+          "weak_mode_denied"
+        ]
+      },
+      {
+        "role": "gateway",
+        "artifactId": "db8c2b2c3e82a998463084929ff57c82e2dd61cf0f5c72fcec59b12bbfe54668",
+        "sourceSha": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+        "deployedBaselineSha": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+        "boots": 2,
+        "environmentReads": 1,
+        "dependencyLoads": 1,
+        "actualRuntime": "ORIGINAL_GATEWAY_MOCK",
+        "socketOwner": 1001,
+        "checks": [
+          "cold_hold",
+          "native_unix_0600",
+          "same_uid_only",
+          "restart_hold",
+          "stale_boot_denied",
+          "descriptor_tamper_closed",
+          "stale_directory_denied",
+          "weak_mode_denied",
+          "actual_mock_runtime",
+          "drain_writer_zero",
+          "resume_once",
+          "replay_denied"
+        ]
+      }
+    ],
+    "capture": {
+      "captureReceiptSha256": "26324be4cc8d08ee46191eaa2ad8416a21741e16e0cd41058850c7c19b152d2f",
+      "actualSqliteBackup": true,
+      "sourceUnchanged": true,
+      "privateMode": "linux-private",
+      "weakModeRejections": 4,
+      "keyRoundTrip": true,
+      "keyBuffersCleared": true,
+      "externalWriterFence": "SYNTHETIC_ONLY_NO_PRODUCTION_PROOF"
+    },
+    "drill": {
+      "success": {
+        "mode": "SYNTHETIC_ONLY",
+        "status": "SYNTHETIC_DRILL_PASS",
+        "generation": "synthetic-99b833f7-d357-4edc-8cd9-cb49746f1b87",
+        "phase": "complete",
+        "failureCode": null,
+        "services": [
+          {
+            "role": "account",
+            "captureSha256": "5673dea187b6fed81560a455db76c2976562c3c17bb233d8b4324260673b8a68",
+            "snapshotReceiptSha256": "53e730db4d8aa0f998f453ac312f4e1cd77c4ee7b76ed94474d2686eb43bc88b",
+            "keyEnvelopeSha256": "7785b86b2537268c2951efe856e19eb03670772c12304f287d304a286eae1e69",
+            "keyCount": 1,
+            "copiedFiles": 9,
+            "copiedBytes": 51402,
+            "rowsVerified": 6,
+            "keyReproductionVerified": true
+          },
+          {
+            "role": "gateway",
+            "captureSha256": "466cab5899fe2010ba0e0cd2910e4f0c0551bbf3062f2b1f4055882a2d1aec55",
+            "snapshotReceiptSha256": "b230b18931c7849e14065ee140fe950dead2ef0aa3e495001a7bace3ebf85e3e",
+            "keyEnvelopeSha256": null,
+            "keyCount": 0,
+            "copiedFiles": 3,
+            "copiedBytes": 8725,
+            "rowsVerified": 1,
+            "keyReproductionVerified": false
+          }
+        ],
+        "keyBuffersCleared": true,
+        "keyBufferCount": 5,
+        "fakeEscrow": "IN_MEMORY_TEST_ONLY",
+        "independentKeyCustodyVerified": false,
+        "productionWriterFenceVerified": false,
+        "realVaultConnectorImplemented": false,
+        "externalTransferConnectorImplemented": false,
+        "productionApproval": false,
+        "restoreExecuted": false,
+        "automaticResume": false,
+        "filesDeleted": 0
+      },
+      "tamper": {
+        "mode": "SYNTHETIC_ONLY",
+        "status": "SYNTHETIC_DRILL_FAILED",
+        "generation": "synthetic-b1d87952-b974-4eea-9d61-3f0674dac07b",
+        "phase": "account-verify",
+        "failureCode": "RECOVERY_KEYS_CIPHERTEXT_MISMATCH",
+        "services": [],
+        "keyBuffersCleared": true,
+        "keyBufferCount": 4,
+        "fakeEscrow": "IN_MEMORY_TEST_ONLY",
+        "independentKeyCustodyVerified": false,
+        "productionWriterFenceVerified": false,
+        "realVaultConnectorImplemented": false,
+        "externalTransferConnectorImplemented": false,
+        "productionApproval": false,
+        "restoreExecuted": false,
+        "automaticResume": false,
+        "filesDeleted": 0
+      }
+    },
+    "network": {
+      "denied": 1,
+      "externalRequestsSent": 0,
+      "osBoundary": "EXTERNAL_CHROOT_NETWORK_NAMESPACE_REQUIRED"
+    },
+    "productionApproval": false,
+    "productionAccess": false,
+    "actualAccountRuntime": false,
+    "filesDeleted": 0
+  },
+  "resources": {
+    "nodeArchiveBytes": 31164460,
+    "compilerArchiveBytes": 4515854,
+    "artifactZipBytes": 36195886,
+    "installBytes": 104163787,
+    "npmCacheBytes": 24024107,
+    "preparedBytes": 2045281,
+    "completeNetworkBytes": null,
+    "absoluteDiskPeakBytes": null,
+    "preRunBillableUsd": 0,
+    "preRunIncludedComputeUsedUsd": 0.5,
+    "preRunIncludedComputeTotalUsd": 12,
+    "paidActionsBudgetUsd": 0,
+    "paidUsageBlocked": true,
+    "settingsChanged": 0,
+    "postRunBillableUsd": 0,
+    "postRunConsumedUsd": 0.52,
+    "postRunDiscountsUsd": 0.52,
+    "postRunIncludedComputeUsedUsd": 0.52,
+    "postRunIncludedComputeTotalUsd": 12,
+    "postRunCostObservedUtc": "2026-11-15T23:23:00Z",
+    "postRunCostObservationPrecision": "minute",
+    "postRunCostFinalInvoice": false,
+    "prepareJobSeconds": 14,
+    "executeJobSeconds": 15,
+    "totalJobSeconds": 29,
+    "runWallSeconds": 37
+  },
+  "limits": {
+    "jobMinutes": 10,
+    "jobs": 2,
+    "isolatedExecutionSeconds": 180,
+    "tmpfsBytes": 268435456,
+    "preExecutionWorkBytes": 1073741824,
+    "productionInputs": 0
+  },
+  "warnings": [
+    "Pinned checkout/upload/download actions declared Node20; hosted runner forced Node24.",
+    "Public preparation/downloads used hosted networking; no complete egress-byte accounting.",
+    "Independent key custody and authenticated PC transfer remain unimplemented.",
+    "Same OS uid is not human operator authentication."
+  ]
+}

@@ -1,0 +1,280 @@
+{
+  "status": "REVIEW",
+  "scope": "LOCAL_SYNTHETIC_ONLY",
+  "aggregatesMustNotBeSummedAcrossRepeatedRuns": true,
+  "earlierFailedRunsPreserved": true,
+  "rawSecretsPublished": false,
+  "results": [
+    {
+      "rawResultPath": "artifacts/overnight-release-20261116/budget-final-tests.json",
+      "sha256": "7d8a4a6531820e032d40443b4302744b6390a58c0ad189ff11a75bd98417f44b",
+      "startedEpochMs": 1794782322022,
+      "success": true,
+      "suites": 13,
+      "passed": 234,
+      "failed": 0,
+      "skipped": 0,
+      "files": [
+        {
+          "name": "frozenV88SpendLimitCompatibility.test.ts",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "managedAdminCostControl.test.ts",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "serverSnapshotManagedBudget.test.ts",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "managedAiBudget.test.ts",
+          "passed": 44,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "publicCostBoundary.test.ts",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "managedBudgetBaselineReconciliation.test.ts",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "managedAiBudgetErasure.test.ts",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "managedCreditPackGateway.test.ts",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "managedBudgetDiagnostics.test.ts",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "managedBudgetRuntime.test.ts",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "managedAiBudgetAutoscale.test.ts",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "adminBudgetAutomationContract.test.ts",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "adminBudgetRoutes.test.ts",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "rawResultPath": "artifacts/overnight-release-20261116/recovery-final-tests.json",
+      "sha256": "36ad0b54486f2fe8e987f2ec29d8456054e81cf22bc5cec052c021bf9727a391",
+      "startedEpochMs": 1794781263249,
+      "success": true,
+      "suites": 16,
+      "passed": 320,
+      "failed": 0,
+      "skipped": 5,
+      "files": [
+        {
+          "name": "legacyMaintenanceLauncher.test.ts",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "legacyRuntimeSmoke.test.ts",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "legacyMaintenancePackage.test.ts",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "syntheticPcBackupDrill.test.ts",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "legacyRuntimeCiPreparation.test.ts",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "legacyHoldStore.test.ts",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 2
+        },
+        {
+          "name": "legacyMaintenancePatch.test.ts",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "encryptedSnapshot.test.ts",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "recoveryKeyEnvelope.test.ts",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 1
+        },
+        {
+          "name": "sqliteSnapshotCapture.test.ts",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 1
+        },
+        {
+          "name": "legacyMaintenanceIntegration.test.ts",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "legacyMaintenanceBootstrap.test.ts",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "legacyOperatorControl.test.ts",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 1
+        },
+        {
+          "name": "legacyRuntimeWorkflow.test.ts",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "legacyMaintenanceGate.test.ts",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "legacyNativeArchive.test.ts",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    }
+  ],
+  "productionVerification": false,
+  "app": {
+    "sourceSha": "0981bf78fd55dea8c6f3a46e98c14842216666aa",
+    "rawResultPath": "release/internal-admin-89-20261116:artifacts/internal-admin89-20261116/final-selected-tests.json",
+    "sha256": "7df32aa276e8b7a02dfceb4c17fe2d4230c1842eeac0d586e6932137a5096041",
+    "suites": 12,
+    "passed": 190,
+    "failed": 0,
+    "skipped": 0,
+    "typeScript": "PASS",
+    "deviceQa": false
+  },
+  "pureConfigFinal": {
+    "implementationSha": "db20ed488b2ad497291daaa45e3ebd51b307b2c2",
+    "jestSuites": 9,
+    "jestPassed": 208,
+    "nodePassed": 11,
+    "failed": 0,
+    "typeScript": "PASS",
+    "worktreeWorkspaceCheck": "EXPECTED_NONCANONICAL_PATH_EXIT1",
+    "canonicalWorkspaceCheck": "PASS",
+    "independentReadReview": "NO_BLOCKER_FOUND",
+    "productionEnvironmentReads": 0,
+    "rawAggregateJson": null,
+    "evidenceType": "PER_FILE_FINAL_RESULTS_FROM_SEPARATE_TOOL_STDOUT",
+    "initialNewTestCompileFailure": "NODE_ENV_TYPE_ERROR_FIXED_THEN_22_PASSED",
+    "exactRecordedFinalCommands": [
+      "node node_modules/jest/bin/jest.js --runInBand --silent --testMatch '**/tests/accounts/managedAiBudget.test.ts' '**/tests/accounts/managedAiBudgetAutoscale.test.ts' '**/tests/accounts/managedBudgetBaselineReconciliation.test.ts'",
+      "node node_modules/jest/bin/jest.js --runInBand --silent --testMatch '**/tests/server/operationsStore.test.ts' '**/tests/accounts/managedBudgetDiagnostics.test.ts'",
+      "node --test scripts/checkManagedBudgetDeployment.test.cjs",
+      "node node_modules/typescript/bin/tsc --noEmit"
+    ],
+    "jestFinalGroups": [
+      {
+        "files": [
+          "tests/accounts/accountVerificationPreparation.test.ts"
+        ],
+        "passed": 22
+      },
+      {
+        "files": [
+          "tests/accounts/accountBudgetMaintenancePort.test.ts",
+          "tests/accounts/managedBudgetRuntime.test.ts",
+          "tests/server/accountVerificationRuntime.test.ts"
+        ],
+        "passed": 67
+      },
+      {
+        "files": [
+          "tests/accounts/managedAiBudget.test.ts",
+          "tests/accounts/managedAiBudgetAutoscale.test.ts",
+          "tests/accounts/managedBudgetBaselineReconciliation.test.ts"
+        ],
+        "passed": 109
+      },
+      {
+        "files": [
+          "tests/server/operationsStore.test.ts",
+          "tests/accounts/managedBudgetDiagnostics.test.ts"
+        ],
+        "passed": 10
+      }
+    ],
+    "nodeTestFile": "scripts/checkManagedBudgetDeployment.test.cjs"
+  },
+  "v89ValidationTools": {
+    "implementationSha": "819099beb3db6cd952e609cd13e300dffc7b8e75",
+    "pythonTests": 40,
+    "passed": 40,
+    "failed": 0,
+    "ps5AndPs7NativeArgv": "SYNTHETIC_PASS",
+    "additionalBuilds": 0
+  }
+}

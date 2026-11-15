@@ -1,0 +1,44 @@
+{
+  "status": "REVIEW",
+  "track": "INTERNAL_ONLY",
+  "developerId": "5516672297480411452",
+  "appId": "4973768779653733615",
+  "trackId": "4700984984265510346",
+  "releases": [
+    {
+      "releaseId": "54",
+      "versionCode": 88,
+      "versionName": "1.1.9",
+      "uploadCount": 1,
+      "publishedKst": "2026-11-16 06:58",
+      "sha256": "80b534b4d660add400126467368bd3aeb502eafbcab3a4f8debcc3412d0e7742"
+    },
+    {
+      "releaseId": "55",
+      "versionCode": 89,
+      "versionName": "1.1.10",
+      "uploadCount": 1,
+      "publishedKst": "2026-11-16 08:49",
+      "sha256": "b93fc58012b3825d6d02196092e37973078269395c054a8f49bedc383c5d9b19"
+    }
+  ],
+  "latestInternalVersionCode": 89,
+  "observedStatus": "내부 테스터에게 제공됨",
+  "v89MappingWarning": true,
+  "v89BlockingErrors": 0,
+  "supportedDeviceDelta": 0,
+  "productionChanges": 0,
+  "alphaChanges": 0,
+  "testerListChanges": 0,
+  "deviceQa": false,
+  "evidence": [
+    {
+      "path": "artifacts/overnight-release-20261116/play-internal-v88.jpg",
+      "sha256": "c5aecd186f199abd7463776148ab5c7bbc393adfba0c0b77d479a28fbf6dc769"
+    },
+    {
+      "path": "artifacts/overnight-release-20261116/play-internal-v89.jpg",
+      "sha256": "2b2ae65c870f670b3c22657c1ae1983baf2ba16da0803a0b5b1d963d5b9cfd44"
+    }
+  ]
+}

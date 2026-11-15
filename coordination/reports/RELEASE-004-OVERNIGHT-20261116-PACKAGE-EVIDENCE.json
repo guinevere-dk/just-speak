@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "task": "RELEASE-004-OVERNIGHT-20261116",
+  "status": "PUBLIC_PACKAGE_BUILD_AND_STANDARD_RUNTIME_CHECK_PASS",
+  "evidenceWrittenAtUtc": "2026-11-15T23:14:20Z",
+  "verificationTime": "UNKNOWN_NOT_RECORDED_DURING_EXECUTION",
+  "sourceRevision": "4b7b6c9ee742730861e2e0754375ce73faf3e24d",
+  "sourceRevisionBeforeEqualsAfter": true,
+  "trackedPackageInputDiffFiles": 0,
+  "builder": "scripts/buildBetaGateway.cjs",
+  "compiler": "6.0.3",
+  "executionEnvironment": {
+    "platform": "win32",
+    "node": "24.15.0",
+    "nodeAbi": "137",
+    "sqlite": "13.0.3",
+    "dependencies": "Existing workspace node_modules reused; no clean install was performed."
+  },
+  "packages": [
+    {
+      "profile": "account-verification",
+      "artifactId": "9a1e5cb84416494a5b5c8b5f2102daa9fc11048c99403572bc7d8fc25d1d497b",
+      "directory": "dist/account-verification/9a1e5cb84416494a5b5c8b5f2102daa9fc11048c99403572bc7d8fc25d1d497b",
+      "createdNow": true,
+      "filesIncludingManifest": 178,
+      "manifestPayloadFiles": 177,
+      "manifestSourceFiles": 178,
+      "bytes": 1762781,
+      "runtimeCheck": {
+        "status": "artifact_runtime_ok",
+        "node": "24.15.0",
+        "sourceRevision": "4b7b6c9ee742730861e2e0754375ce73faf3e24d"
+      }
+    },
+    {
+      "profile": "gateway",
+      "artifactId": "19f99cc95dbefed64ad5679299957ce3afd7be7d7c606219c14344e9711d71b1",
+      "directory": "dist/beta-gateway/19f99cc95dbefed64ad5679299957ce3afd7be7d7c606219c14344e9711d71b1",
+      "createdNow": true,
+      "filesIncludingManifest": 177,
+      "manifestPayloadFiles": 176,
+      "manifestSourceFiles": 177,
+      "bytes": 1749692,
+      "runtimeCheck": {
+        "status": "artifact_runtime_ok",
+        "node": "24.15.0",
+        "sourceRevision": "4b7b6c9ee742730861e2e0754375ce73faf3e24d"
+      }
+    }
+  ],
+  "validation": {
+    "artifactIdEqualsManifestSha256": true,
+    "allManifestPayloadHashesChecked": true,
+    "newPackageFilesHaveNoLinks": true,
+    "standardCheck": "Each generated check.cjs exported check(packageRoot) was invoked once. It validates Node 24, manifest payload hashes, better-sqlite3 13.0.3, and CREATE/INSERT/CLOSE against SQLite :memory: only.",
+    "standardCheckSha256": "0f7e26299128890c459ea59c5c030839fc2a6035b2816502c17b2884ff58ce20",
+    "packagedBudgetMaintenancePresent": true,
+    "packagedAccountRuntimeSha256": "ee4232cc40a77033793a500f25423b013bffb118e76d8b100ca5b7b7f6e0a8f8",
+    "workspaceCheck": {
+      "exitCode": 1,
+      "reason": "CANONICAL_WORKSPACE_REQUIRED_FOR_APPROVED_ISOLATED_WORKTREE"
+    }
+  },
+  "scope": {
+    "newPublicPackages": 2,
+    "standardRuntimeChecks": 2,
+    "memorySqliteProbes": 2,
+    "fullApplicationRuntimeInvocations": 0,
+    "fileDatabaseOpens": 0,
+    "listenersOpened": 0,
+    "dependencyInstalls": 0,
+    "downloads": 0,
+    "networkCalls": 0,
+    "productionEnvironmentValuesRead": 0,
+    "privateKeyReads": 0,
+    "ffmpegExecutions": 0,
+    "productionChanges": 0,
+    "existingArtifactOverwrites": 0,
+    "deletions": 0,
+    "gitMutationsByThisVerification": 0
+  },
+  "limitations": [
+    "This is offline package compilation and the standard local runtime check, not startup of either full Account or Gateway application.",
+    "The existing dependency installation was reused. A clean deployment install, all SDK activation paths, FFmpeg, real credentials, production configuration and operating system deployment behavior were not verified here.",
+    "The Linux recovery probe receipt belongs to its separately pinned helper packages; its result is not inherited by these newer server packages.",
+    "No production deployment or launch approval is granted by this evidence."
+  ]
+}

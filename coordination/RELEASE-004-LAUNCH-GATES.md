@@ -1,5 +1,24 @@
 # RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
 
+**REVIEW / PARTIAL. v89(1.1.10) 실제 서명 AAB를 검증하고08:49KST 내부테스터제공을 확인했다.** 새비용/복구서버후보의 운영배포는없다. [최종보고](reports/RELEASE-004-OVERNIGHT-20261116-RESULT.md) · [Play증거](reports/RELEASE-004-OVERNIGHT-20261116-PLAY-EVIDENCE.json).
+
+| 관문 | 이번진전 | 남은조건 |
+|---|---|---|
+| L1 실제후보 |앱0981bf78/v89/1.1.10,ARM64/Hermes/전체payload서명검증,내부release55제공. 기존v88release54보존 |내부제공과공개GO구분. R2wrapper후검사실패·독립실물검증성공을분리보존 |
+| L2 실사용 |소유자의예정내부테스트로이관유지,새v89시험순서작성 |기존앱/자료보존형노트·녹음/재생·재시작·집계실기기QA. 이번기기실행0 |
+| L3 결제/이용권 |KST월무료3·무기한구매횟수권유지,합성중복/실패경계검증 |내부시험구매·RTDN·한도연동E2E는소유자예정시험 |
+| L4 비용방어 |기존비용대사2단계/같은runtime유지관리/순수설정사전검사,서버219후속시험. 이전실제429/한도복원증거보존 |공식비용/owner/project·현재단가·단일권한/GatewayOFF·영속HOLD/수동재개 실제연결미검증 |
+| L5 백업/복구 |같은uid제어/readonlySQLitebackup/키봉투·합성사본대조,실제LinuxCI성공. 두서버최종패키지검증 |전체운영보존목록/writerfence·독립키보관·PC ACL/인증전송·실제격리복원미완료. 승인만남은상태아님 |
+| L6 Play자격 |사용자해결확인유지. 내부트랙만변경 |Production공개승인·실행0 |
+
+최우선P0 하나는 **기존운영비용·금전원장을보존한 단일 Account 비용권한의 안전한 운영연결**이다. 구현후보 **db20ed488b2ad497291daaa45e3ebd51b307b2c2**, 앱 **0981bf78fd55dea8c6f3a46e98c14842216666aa**, 후보보고 **0db14aeddfea1468bbfba4d8fdf5a790fb7cfa25**. 새서버미배포이므로내부v89의새관리자v2운영기능도아직연결완료가아니다.
+
+**PUBLIC_COST_CLOSURE=false / BACKUP_READY=false / RESTORE_READY=false / PRODUCTION_NO_GO**. 실제키/DB백업복원·운영배포·유료AI·실결제·Production·추가삭제0. TASK026/028·Track B HOLD,다음TASK발행0.
+
+## 직전 관문 — 원문 보존
+
+# RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
+
 **Node24 실제 합성 runtime REVIEW / PARTIAL.** 실행 코드40ee0bb, PC 실행안 포함 최종 후보753e4bf. 로컬56 PASS·실제 Linux Account13/Gateway11항목 및 SQLite9파일 integrity 통과. 첫 CI 실패를 보존하고 검사기 수정 후 수동 두 번째 실행 성공. [보고](reports/RELEASE-004-ACCOUNT-RECOVERY-01-NODE24-RUNTIME-RESULT.md) · [증거](reports/RELEASE-004-ACCOUNT-RECOVERY-01-NODE24-RUNTIME-EVIDENCE.json).
 
 L5의 Node24/native 합성 검증 공백을 좁혔다. **다음 P0는 운영자/instance에 결속한 백업 연결 어댑터**이며 전체 보존 목록·writer/SQLite 사본·메모리 키 봉투/안전한 PC 전송 helper가 미완료다. 사용자 PC/기존 비밀번호 관리자 선택은 확정됐지만 실제 키 생성·보관·정비·백업·복원0이다. 승인만 남은 상태로 보지 않는다.

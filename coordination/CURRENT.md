@@ -1,5 +1,29 @@
 # 매일 오픽 — 현재 작업 (2026-11-16 KST)
 
+## RELEASE-004 — 6시간 출시 준비 REVIEW
+
+| 항목 | 현재 |
+|---|---|
+| 지시 | 사용자의 직접 지시: 잠든 동안6시간 남은 준비를 진행하고 내부테스트까지 준비. 기존 운영·데이터 보호 범위 유지 |
+| 상태 | **REVIEW / INTERNAL_TEST_AVAILABLE / PARTIAL / PRODUCTION_NO_GO** |
+| 실제 내부 제공 | **v89(1.1.10), release55, 11월16일08:49KST 내부테스터제공**. 기존v88은06:58release54로 제공했으며 이력보존. Production/Alpha/테스터명단변경0 |
+| 앱 코드 | `release/internal-admin-89-20261116` / **0981bf78fd55dea8c6f3a46e98c14842216666aa** |
+| 서버 구현 | `codex/account-recovery-01` / **db20ed488b2ad497291daaa45e3ebd51b307b2c2**. 후보만, 운영미배포 |
+| 후보 최종 보고 | **0db14aeddfea1468bbfba4d8fdf5a790fb7cfa25**, 일반push·원격일치 확인 |
+| AAB |26,437,077bytes / SHA256 **b93fc58012b3825d6d02196092e37973078269395c054a8f49bedc383c5d9b19**, ARM64·Hermes·manifest·전체payload서명검증. 기존실패receipt와strict4경고보존 |
+| 결과 |[최종보고](reports/RELEASE-004-OVERNIGHT-20261116-RESULT.md) · [AAB증거](reports/RELEASE-004-OVERNIGHT-20261116-AAB-EVIDENCE.json) · [Play](reports/RELEASE-004-OVERNIGHT-20261116-PLAY-EVIDENCE.json) · [내부QA순서](../docs/INTERNAL_TEST_89_HANDOFF.md) |
+| 비용/복구 진전 |기존비용2단계대사·trusted local maintenance·공유순수config사전검사·같은uid복구제어·SQLite사본/키봉투합성구현. 실제Linux제어검증성공; 운영연결/백업완료아님 |
+| 검증 |앱190, 비용234, 복구320+5SKIP, 후속설정219, Python40 각각최종시험. 중복회귀를누적합산하지않음. TypeScript·정본workspace·패키지2개통과. [테스트](reports/RELEASE-004-OVERNIGHT-20261116-TEST-EVIDENCE.json) · [최종패키지](reports/RELEASE-004-OVERNIGHT-20261116-FINAL-PACKAGE-EVIDENCE.json) |
+| Linux |[수동1회성공](https://github.com/guinevere-dk/just-speak/actions/runs/43772997188),29job초/전체37초,관측추가청구$0. Account cold-HOLD/Gateway mock 및합성복구만 |
+| 최우선 P0 |**기존운영비용·금전원장을보존한 단일 Account 비용권한의 운영연결**. 전체AIruntime/FFmpeg·공식청구/owner/영속디스크·Gateway유료호출OFF·보존백업/복원확인필요 |
+| 실제로 하지 않은 일 |Render배포·운영DB/키백업복원·실결제·추가유료AI·Production공개·기기/기존자료삭제0 |
+| 남은 확인 |새서버미배포라v89는기존서버에서v1읽기전용fallback. 내부기기·구매·한도연동은소유자예정시험. 백업키는기존비밀번호관리자선택만확정,실제키생성/보관0 |
+| 보류/종료 |PUBLIC_COST_CLOSURE=false/BACKUP_READY=false/RESTORE_READY=false. TASK026/028·Track B HOLD. ChatGPT검토대기,다음TASK자동발행0 |
+
+## 직전 작업 기록 — 원문 보존
+
+# 매일 오픽 — 현재 작업 (2026-11-16 KST)
+
 ## RELEASE-004-ACCOUNT-RECOVERY-01 — Node24 합성 runtime REVIEW
 
 | 항목 | 현재 |
