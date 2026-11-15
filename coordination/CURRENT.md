@@ -6,9 +6,11 @@
 |---|---|
 | 지시/승인 | 사용자 직접 승인한 AI 예산·관리자 공간 계획 및 “Implement the proposed plan.”. [범위 기록](reports/RELEASE-004-AI-BUDGET-AUTO-01-RESULT.md). 신규 다음 TASK 발행 아님 |
 | 모델 | 현재 세션 모델 사용, 작업 중 모델 전환 주장 없음 |
-| 상태 | **REVIEW / 후보 구현·오프라인 검증 완료 / 운영 연결 미검증**. Codex PASS 처리 없음 |
+| 상태 | **REVIEW / 관리자 화면 및 로컬 한도 상향·하향 검증 / 실제 OpenAI 한도 검증 대기**. Codex PASS 처리 없음 |
 | 후보 브랜치 | `codex/ai-budget-auto-01` |
 | 구현 커밋 | `39c197abc9b399f69cb9fe96c0010791b2a33437` |
+| 후속 구현 | 관리자 화면 `1ecff187af7125eb16835402a4e6ad4386d3962e` · 한도 감액 `6073d22b7fe8a4d2f4e3eb2c27f08df8ca148e27` |
+| 후속 보고 | [관리자 화면·비용 통제 검증](reports/RELEASE-004-AI-BUDGET-AUTO-01-ADMIN-TEST-RESULT.md). 10파일 162 PASS. 실제 한도 변경 0회. 관리자 키 비밀 연결과 시험 프로젝트 지정 대기 |
 | 결과보고서 | [RELEASE-004-AI-BUDGET-AUTO-01-RESULT.md](reports/RELEASE-004-AI-BUDGET-AUTO-01-RESULT.md) · [검증 집계](reports/RELEASE-004-AI-BUDGET-AUTO-01-EVIDENCE.json) |
 | 구현 | KST 월초 무료3회·기존 잔여 bridge, 영구 이용권·출처별 비용 부채, 공통 AI 지출 제한, 전용 UID 관리자, 공급자 한도/알림/Render 읽기 연결, UI180초·실제185초 원본 허용 |
 | 검증 | 변경 관련 파일별 최종23파일546 PASS. TypeScript/workspace/서버2패키지 PASS. 확장 회귀의 기존 백업7개는 사라진 공개 캐시 JAR로 실행 불가, 전체 PASS 아님 |
