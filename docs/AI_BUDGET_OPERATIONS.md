@@ -17,6 +17,8 @@
 
 이는 공개 HTTP 관리자 endpoint가 아니다. JSON의 UID hash나 임의 함수가 실제 소유자 인증 증거를 대신하지 않으며, 운영 서비스의 trusted actor 연결과 정확한 프로젝트 reader 귀속은 아직 운영 검증 대상이다. 실제 비용 API 요청·원장 대사·서버 배포는 이번 구현 검증에서 실행하지 않았다. 이후 정상 동기화와 수동 재개에서도 기존 공급자·예산 관문을 다시 통과해야 한다.
 
+`openAccountVerificationRuntime()`은 이제 같은 managed writer에 결속한 비열거·읽기 전용 `budgetMaintenance` 포트를 반환한다. `getBinding()`은 현재 generation/revision·설정 project/owner·writer 시각의 UTC 월을 불변 snapshot으로 제공한다. 이어 같은 포트의 prepare/reconcile을 사용한다. 기능 비활성 시 포트는 undefined이고 종료 뒤에는 거부한다. 별도 DB writer를 열거나 공개 snapshot·HTTP route에 이 binding을 넣지 않는다. 이 연결은 호출 수단일 뿐이며, 실제 소유자·현재 instance·정확한 승인 digest를 확인해 actor를 제공할 신뢰된 운영 실행기는 아직 연결해야 한다. 비열거 속성을 별도 인증 또는 보안 sandbox로 간주하지 않는다.
+
 ## 제품 정책
 
 - 화면 녹음 제한은 180초 자동 종료다. 서버는 완전한 AAC 디코딩 결과가 **185초 이하**인 원본 M4A를 그대로 사용한다. 자르기·재인코딩·사용자 원본 삭제는 하지 않는다. 실제 디코딩이 실패하거나 185초를 넘으면 AI 전송과 이용권 예약 전에 거절한다.
@@ -92,7 +94,7 @@ Render는 지정한 service·disk·Postgres ID의 공식 GET API만 읽는다. �
 
 `VERORY_MANAGED_AI_BUDGET_JSON`: `policy`(totalMonthlyBudgetKrw, freeMonthlyBudgetKrw, safetyBufferBps, dailyLimitMicros, maxConcurrent), `tariff`(validFromMs, validUntilMs, fxKrwPerUsdMicros, inputMicrosPerMillion, outputMicrosPerMillion, asrMicrosPerMinute), `cutoverAtMs`, `trialMonthlyBudgetKrw`, `ffmpeg`(executablePath, executableSha256), 선택 `capLinkedAlertId`. 기존 JSON에 전체 상한이 없으면 시작을 거절한다.
 
-새 managed 예산 DB는 schema 2이며 동기화 영속 기록과 시험 세션을 보존한다. schema 1은 **MANAGED_BUDGET_MIGRATION_REQUIRED**로 쓰기 전에 거절하고 원본을 보존한다. 자동 이행·삭제·빈 DB로 교체는 하지 않는다. 실제 구형 managed DB가 있다면 암호화 백업 복제본에서 비용·미정산·감사 기록을 보존하는 별도 이행 검증이 필요하다. 기존 구매 원장과 managed 예산 DB는 다른 저장소다.
+현재 managed 예산 DB는 schema 3이며 동기화 영속 기록·시험 세션·삭제 관련 집계를 보존한다. schema 1은 **MANAGED_BUDGET_MIGRATION_REQUIRED**로 쓰기 전에 거절하고 원본을 보존한다. 정확한 schema 2 구조는 기존 코드의 삭제 집계 테이블 추가 이행으로 schema 3이 된다. 이번 공식 비용 대사는 별도 schema 이행을 추가하지 않는다. 실제 기존 DB 연결 전에는 암호화 백업 복제본에서 비용·미정산·감사 기록 보존과 해당 이행을 검증해야 한다. DB 삭제·빈 DB 교체로 우회하지 않는다. 기존 구매 원장과 managed 예산 DB는 다른 저장소다.
 
 `VERORY_MANAGED_INFRASTRUCTURE_JSON`: `serviceIds`, `postgresIds`, `disks`(id, serviceId), `tariff`(observedAtMs, expiresAtMs, servicePlans, postgresPlans, diskMicrosPerGbMonth, postgresDiskMicrosPerGbMonth, additionalMonthlyMicros).
 
@@ -184,4 +186,4 @@ Windows에서 검증한 실행 파일을 Linux Render의 디코더 증거로 사
 
 시험 영수증에는 프로젝트 일치, 원래 한도·hard-limit 설정, 임시 한도, 요청 시각·HTTP·허용된 오류 코드, 신규 사용자 이용권 차감 여부, 최종 원복 재조회만 남긴다. 원문 provider 응답·녹음·토큰을 저장하지 않는다. 첫 요청이 정상 처리될 수 있는 적용 지연을 고려하고 승인된 호출·비용·시간 범위를 넘는 반복 시험은 하지 않는다. 요청 거부 후 서버 원장에서 이용권 이중 차감·재전송·복구 중 추가 AI 호출이 없는지도 별도로 확인해야 한다.
 
-최소 다음 순서는 **검토된 Account 패키지/Linux 디코더·필수 설정 준비 → 격리 복원 이행·초기 비용 대사 → 배포 승인 검토 → 시작 HOLD 확인·수동 재개 → 내부 앱/Play 시험 구매와 별도 소액 예산에서 실제 한도 증감 검증**이다. 실제 공급자 차단·원복 시험은 완료되어 반복하지 않는다. 초기 공식 비용이 새 managed DB의 보수적 집계보다 크면 현 후보는 재개를 거부한다. 이를 해소하는 승인된 초기 비용 이행/대사 어댑터는 아직 없으며 0으로 가정하거나 DB를 지워 우회해서는 안 된다. 실제 배포·개인정보 DB 접근·메일 발송·기기 설치는 각각 기존 승인 범위 안에서만 실행한다. 이 문서는 새로운 유료 서비스·자동 배포·Play 공개를 승인하지 않는다.
+최소 다음 순서는 **검토된 Account 패키지/Linux 디코더·필수 설정 준비 → 격리 복원 이행·초기 비용 대사 → 배포 승인 검토 → 시작 HOLD 확인·수동 재개 → 내부 앱/Play 시험 구매와 별도 소액 예산에서 실제 한도 증감 검증**이다. 실제 공급자 차단·원복 시험은 완료되어 반복하지 않는다. 초기 공식 비용이 새 managed DB의 보수적 집계보다 크면 현 후보는 재개를 거부한다. 위 2026-11-16 절의 두 단계 대사 포트는 구현·합성 검증됐지만 실제 소유자 인증·운영 승인 연결과 원장 대사는 미완료다. 비용을 0으로 가정하거나 DB를 지워 우회해서는 안 된다. 실제 배포·개인정보 DB 접근·메일 발송·기기 설치는 각각 기존 승인 범위 안에서만 실행한다. 이 문서는 새로운 유료 서비스·자동 배포·Play 공개를 승인하지 않는다.

@@ -28,6 +28,9 @@ import {SqliteAiReports} from './aiReports';
 import {readAccountVerificationConfig} from './accountVerificationConfig';
 import {createAccountVerificationServer,VerificationDependencies} from './accountVerificationServer';
 import {prepareAccountTestStoreDirectory} from './freeOnlyStagingRuntime';
+export type TrustedLocalBudgetBinding=Readonly<{generation:string;revision:number;projectId:string;ownerIdentitySha256:string;utcMonth:string}>;
+export type TrustedLocalBudgetMaintenance=Readonly<Pick<ReturnType<typeof openManagedBudgetRuntime>,
+ 'prepareProviderBaseline'|'reconcileProviderBaseline'>&{getBinding():TrustedLocalBudgetBinding}>;
 const privateBytes=(path:string,max:number)=>{
  const stat=lstatSync(path);if(!stat.isFile()||stat.isSymbolicLink()||stat.nlink!==1||stat.size>max||(typeof process.getuid==='function'&&stat.uid!==process.getuid())||(stat.mode&0o077)!==0)throw Error('VERIFICATION_SECRET_FILE_INVALID');
  return readFileSync(path);
@@ -123,6 +126,32 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
   // files (including retained stores) before any whole-server backup can pass.
   const recoveryInventory=accountRecoveryInventory({phase:config.phase,creditPacks:!!authority?.creditPacks,subscriptionSales:!!authority?.sales,
    reports:!!authority?.reports,operations:!!operations,managedBudget:!!managed});
-  return {server,close,host:config.host,port:config.port,phase:config.phase,recoveryInventory};
+  // In-process capability for an external trusted operator only. No HTTP route,
+  // admin DTO, runtime identity assertion or owner authentication is created here.
+  // The caller must supply a current, exact-digest-authorized actor; the SAME
+  // managed runtime retains and validates its observation/generation/receipt.
+  const budgetRuntime=managed;
+  const projectId=operationsConfig?.costs?.projectId,ownerIdentitySha256=operationsConfig?.ownerIdentitySha256;
+  const budgetMaintenance:TrustedLocalBudgetMaintenance|undefined=budgetRuntime?Object.freeze({
+   getBinding:()=>{
+    if(closed)throw Error('MANAGED_BASELINE_OPERATOR_REQUIRED');
+    const snapshot=budgetRuntime.budget.snapshot();
+    // Existing writer/clock only: no second database, provider request or new
+    // authority. This immutable local binding is not an approval receipt.
+    return Object.freeze({generation:budgetRuntime.budget.generation,revision:snapshot.policy.revision,
+     projectId:projectId!,ownerIdentitySha256:ownerIdentitySha256!,utcMonth:new Date(snapshot.observedAtMs).toISOString().slice(0,7)});
+   },
+   prepareProviderBaseline:async(...args:Parameters<TrustedLocalBudgetMaintenance['prepareProviderBaseline']>)=>{
+    if(closed)throw Error('MANAGED_BASELINE_OPERATOR_REQUIRED');return budgetRuntime.prepareProviderBaseline(...args);
+   },
+   reconcileProviderBaseline:async(...args:Parameters<TrustedLocalBudgetMaintenance['reconcileProviderBaseline']>)=>{
+    if(closed)throw Error('MANAGED_BASELINE_OPERATOR_REQUIRED');return budgetRuntime.reconcileProviderBaseline(...args);
+   },
+  }):undefined;
+  const runtime={server,close,host:config.host,port:config.port,phase:config.phase,recoveryInventory};
+  // Non-enumerable: accidental runtime serialization/spread never publishes this
+  // local capability. Disabled/old configurations keep the same public shape.
+  Object.defineProperty(runtime,'budgetMaintenance',{value:budgetMaintenance,enumerable:false,writable:false,configurable:false});
+  return runtime as typeof runtime&{readonly budgetMaintenance:TrustedLocalBudgetMaintenance|undefined};
  }catch(error){close();throw error;}
 }
