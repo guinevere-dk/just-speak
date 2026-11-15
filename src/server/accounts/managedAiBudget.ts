@@ -35,7 +35,7 @@ export class ManagedBudgetMigrationRequiredError extends Error {readonly code='M
 type TrialRow={id:string;account_id:string;started:number;expires:number;utc_month:string;budget_krw:number;state:'active'|'stopped'};
 type SyncRow={state:'idle'|'syncing'|'uncertain';plan_sha:string|null;started:number|null};
 
-const SQL={
+const V2_SQL={
  control:'CREATE TABLE control(id INTEGER PRIMARY KEY CHECK(id=1),generation TEXT NOT NULL,revision INTEGER NOT NULL,held INTEGER NOT NULL,reason TEXT NOT NULL,changed INTEGER NOT NULL,last_ms INTEGER NOT NULL,policy TEXT NOT NULL,project_limit INTEGER,project_at INTEGER,project_month TEXT,desired_limit INTEGER NOT NULL,server_at INTEGER)',
  attempts:"CREATE TABLE attempts(ref TEXT PRIMARY KEY,fingerprint TEXT NOT NULL,amount INTEGER NOT NULL,at_ms INTEGER NOT NULL,kst_period TEXT NOT NULL,utc_month TEXT NOT NULL,utc_day TEXT NOT NULL,state TEXT NOT NULL,account_id TEXT NOT NULL,job_id TEXT NOT NULL,pool TEXT NOT NULL,operation TEXT NOT NULL,funding TEXT NOT NULL)",
  audit:'CREATE TABLE audit(change_id TEXT PRIMARY KEY,payload TEXT NOT NULL,revision INTEGER NOT NULL)',
@@ -43,6 +43,13 @@ const SQL={
  sync_journal:"CREATE TABLE sync_journal(id INTEGER PRIMARY KEY CHECK(id=1),state TEXT NOT NULL,plan_sha TEXT,started INTEGER)",
  trial_sessions:"CREATE TABLE trial_sessions(id TEXT PRIMARY KEY,account_id TEXT NOT NULL,started INTEGER NOT NULL,expires INTEGER NOT NULL,utc_month TEXT NOT NULL,budget_krw INTEGER NOT NULL,state TEXT NOT NULL)",
 };
+const ERASURE_SQL={
+ settled_totals:"CREATE TABLE settled_totals(kst_period TEXT NOT NULL,utc_month TEXT NOT NULL,utc_day TEXT NOT NULL,pool TEXT NOT NULL,operation TEXT NOT NULL,funding TEXT NOT NULL,amount INTEGER NOT NULL CHECK(amount>=0),attempt_count INTEGER NOT NULL CHECK(attempt_count>=0),PRIMARY KEY(kst_period,utc_month,utc_day,pool,operation,funding))",
+ signup_windows:"CREATE TABLE signup_windows(expires_ms INTEGER PRIMARY KEY,account_count INTEGER NOT NULL CHECK(account_count>0))",
+ erasure_receipts:"CREATE TABLE erasure_receipts(operation_id TEXT PRIMARY KEY,source_digest TEXT NOT NULL,receipt_sha256 TEXT NOT NULL,removed_rows INTEGER NOT NULL,archived_micros INTEGER NOT NULL)",
+};
+const SQL={...V2_SQL,...ERASURE_SQL};
+export type ManagedBudgetErasureReceipt={sourceDigest:string;receiptSha256:string;removedRows:number;archivedMicros:number};
 export function validateManagedPolicy(p:ManagedPolicy){
  if(!p||!Object.values(p).every(integer)||Object.keys(p).sort().join(',')!=='dailyLimitMicros,freeMonthlyBudgetKrw,maxConcurrent,safetyBufferBps,totalMonthlyBudgetKrw'||p.totalMonthlyBudgetKrw<1||p.totalMonthlyBudgetKrw>1e9||p.freeMonthlyBudgetKrw>p.totalMonthlyBudgetKrw||p.safetyBufferBps>10000||p.maxConcurrent<1||p.maxConcurrent>16||p.dailyLimitMicros<1)fail();return {...p};
 }
@@ -69,15 +76,20 @@ export class ManagedAiBudget {
   if(resolve(path)!==path||resolve(root)!==root||dirname(path)!==root||realpathSync(root)!==root||lstatSync(root).isSymbolicLink())fail();
   this.files(false);if(!lstatSync(path,{throwIfNoEntry:false}))closeSync(openSync(path,constants.O_CREAT|constants.O_EXCL|constants.O_RDWR,0o600));
   this.db=new Database(path,{fileMustExist:true,timeout:250});
-  try{this.db.pragma('synchronous=FULL');this.db.transaction(()=>{
+  try{this.db.pragma('synchronous=FULL');this.db.pragma('secure_delete=ON');this.db.transaction(()=>{
    const rows=this.db.prepare("SELECT name,type,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'").all() as {name:string;type:string;sql:string}[];
    if(this.db.pragma('application_id',{simple:true})===1447252790&&this.db.pragma('user_version',{simple:true})===1)throw new ManagedBudgetMigrationRequiredError();
    if(!rows.length&&this.db.pragma('application_id',{simple:true})===0&&this.db.pragma('user_version',{simple:true})===0){
-    Object.values(SQL).forEach(sql=>this.db.exec(sql));this.db.exec('PRAGMA application_id=1447252790;PRAGMA user_version=2;');
+    Object.values(SQL).forEach(sql=>this.db.exec(sql));this.db.exec('PRAGMA application_id=1447252790;PRAGMA user_version=3;');
     this.db.prepare("INSERT INTO control VALUES(1,?,0,1,'reconciliation_required',?,?,?,NULL,NULL,NULL,0,NULL)").run(this.generation,this.now(),this.now(),JSON.stringify(initial));
     this.db.prepare("INSERT INTO sync_journal VALUES(1,'idle',NULL,NULL)").run();
-   }else if(this.db.pragma('application_id',{simple:true})!==1447252790||this.db.pragma('user_version',{simple:true})!==2||rows.length!==Object.keys(SQL).length
-    ||rows.some(r=>r.type!=='table'||!Object.hasOwn(SQL,r.name)||r.sql!==(SQL as Record<string,string>)[r.name]))fail();
+   }else {
+    const version=this.db.pragma('user_version',{simple:true}),expected=version===2?V2_SQL:SQL;
+    if(this.db.pragma('application_id',{simple:true})!==1447252790||![2,3].includes(Number(version))||rows.length!==Object.keys(expected).length
+     ||rows.some(r=>r.type!=='table'||!Object.hasOwn(expected,r.name)||r.sql!==(expected as Record<string,string>)[r.name]))fail();
+    // Exact v2 sources only; SQLite DDL and version change share the transaction.
+    if(version===2){Object.values(ERASURE_SQL).forEach(sql=>this.db.exec(sql));this.db.pragma('user_version=3');}
+   }
    if(this.db.pragma('integrity_check',{simple:true})!=='ok')fail();
    // Reopening a restored or restarted DB always invalidates any applied receipt.
    this.db.prepare("UPDATE control SET generation=?,held=1,reason='reconciliation_required',revision=revision+1,project_at=NULL,project_month=NULL,changed=? WHERE id=1").run(this.generation,this.now());
@@ -112,9 +124,11 @@ export class ManagedAiBudget {
   }
  }
  private period(n:number){const p=kstFreeAllowancePeriod(n);return {key:String(p.startsAtMs),start:p.startsAtMs,end:p.expiresAtMs};}
+ private settledSum(column:'amount'|'attempt_count',where:string,...args:(string|number)[]){const value=(this.db.prepare(`SELECT COALESCE(SUM(${column}),0) n FROM settled_totals WHERE ${where}`).get(...args) as {n:number}).n;if(!integer(value))fail();return value;}
  private usage(){const n=this.now(),period=this.period(n),iso=new Date(n).toISOString();
   const sum=(where:string,...args:any[])=>{const n=Number((this.db.prepare('SELECT COALESCE(SUM(amount),0) n FROM attempts WHERE '+where).get(...args) as {n:number}).n);if(!integer(n))fail();return n;};
-  return {period,month:iso.slice(0,7),day:iso.slice(0,10),monthly:sum('utc_month=?',iso.slice(0,7)),carry:sum("utc_month!=? AND state!='success'",iso.slice(0,7)),daily:sum('utc_day=?',iso.slice(0,10)),free:sum("kst_period=? AND pool='free'",period.key),trial:sum("utc_month=? AND funding='test'",iso.slice(0,7)),pending:sum("state='pending'"),unsettled:Number((this.db.prepare("SELECT COUNT(*) n FROM attempts WHERE state!='success'").get() as {n:number}).n)};
+  const both=(where:string,...args:(string|number)[])=>safe(BigInt(sum(where,...args))+BigInt(this.settledSum('amount',where,...args)));
+  return {period,month:iso.slice(0,7),day:iso.slice(0,10),monthly:both('utc_month=?',iso.slice(0,7)),carry:sum("utc_month!=? AND state!='success'",iso.slice(0,7)),daily:both('utc_day=?',iso.slice(0,10)),free:both("kst_period=? AND pool='free'",period.key),trial:both("utc_month=? AND funding='test'",iso.slice(0,7)),pending:sum("state='pending'"),unsettled:Number((this.db.prepare("SELECT COUNT(*) n FROM attempts WHERE state!='success'").get() as {n:number}).n)};
  }
  private validateInputs(l:BudgetLiability){const n=this.now();if(!l||!integer(l.asOfMs)||l.asOfMs>n||n-l.asOfMs>5000||[l.accounts,l.freeAvailable,l.freeReserved,l.paidAvailable,l.paidReserved,l.refundDebt].some(v=>!integer(v))||l.nextRenewalAtMs!==null&&(!integer(l.nextRenewalAtMs)||l.nextRenewalAtMs<=l.asOfMs))fail();
   if(hasFunding(l)&&(FUNDING_FIELDS.some(key=>!integer(l[key]))
@@ -282,7 +296,9 @@ export class ManagedAiBudget {
    ||funding!=='real'&&v.floor+amount+realProtection>Math.min(c.project_limit!,v.ceiling)
    ||funding==='free'&&v.u.free+amount>v.freeBase||funding==='test'&&(!v.t.active||v.t.row?.account_id!==context.accountId||v.trialSpent+amount>v.trialBase||v.u.trial+amount>v.trialMonthlyBase)){this.alert('budget_100_percent');return false;}
   if(context.pool==='free'&&!this.db.prepare("SELECT 1 FROM attempts WHERE account_id=? AND pool='free' LIMIT 1").get(context.accountId)){
-   const newAccounts=(this.db.prepare("SELECT COUNT(*) n FROM (SELECT account_id,MIN(at_ms) first_ms FROM attempts WHERE pool='free' GROUP BY account_id HAVING first_ms>? AND first_ms<=?)").get(n-3600000,n) as {n:number}).n;
+   const live=(this.db.prepare("SELECT COUNT(*) n FROM (SELECT account_id,MIN(at_ms) first_ms FROM attempts WHERE pool='free' GROUP BY account_id HAVING first_ms>? AND first_ms<=?)").get(n-3600000,n) as {n:number}).n;
+   const erased=(this.db.prepare('SELECT COALESCE(SUM(account_count),0) n FROM signup_windows WHERE expires_ms>?').get(n) as {n:number}).n;
+   if(!integer(live)||!integer(erased))fail();const newAccounts=safe(BigInt(live)+BigInt(erased));
    if(!integer(newAccounts)||newAccounts>=20)fail();
   }
   this.db.prepare("INSERT INTO attempts VALUES(?,?,?,?,?,?,?,'pending',?,?,?,?,?)").run(ref,fingerprint,amount,n,v.u.period.key,v.u.month,v.u.day,context.accountId,context.jobId,context.pool,context.operation,funding);
@@ -290,14 +306,78 @@ export class ManagedAiBudget {
   return true;
  }));if(!accepted)fail();}
  finish(ref:string,outcome:'success'|'unknown'){this.tx(()=>{this.readControl();if(!SHA.test(ref)||!['success','unknown'].includes(outcome))fail();const row=this.db.prepare('SELECT state FROM attempts WHERE ref=?').get(ref) as any;if(!row)fail();if(row.state==='pending')this.db.prepare('UPDATE attempts SET state=? WHERE ref=?').run(outcome,ref);if(outcome==='unknown'||row.state==='unknown'){this.db.prepare("UPDATE control SET held=1,reason='reconciliation_required',changed=? WHERE id=1").run(this.now());this.alert('reconciliation_required');}});}
+ private erasureRows(accountId:string){
+  if(!boundedId(accountId))fail();
+  const attempts=this.db.prepare('SELECT * FROM attempts WHERE account_id=? ORDER BY ref').all(accountId) as {ref:string;fingerprint:string;amount:number;at_ms:number;kst_period:string;utc_month:string;utc_day:string;state:string;account_id:string;job_id:string;pool:string;operation:BetaOperation;funding:string}[];
+  for(const row of attempts){
+   if(!integer(row.amount)||row.amount<1||!integer(row.at_ms)||row.at_ms>this.now()||!SHA.test(row.fingerprint)||!['pending','success','unknown'].includes(row.state)
+    ||!['free','paid'].includes(row.pool)||!['free','real','test'].includes(row.funding)||(row.pool==='free')!==(row.funding==='free')
+    ||this.reference(accountId,row.job_id,row.operation)!==row.ref||row.kst_period!==this.period(row.at_ms).key||row.utc_month!==new Date(row.at_ms).toISOString().slice(0,7)||row.utc_day!==new Date(row.at_ms).toISOString().slice(0,10))fail();
+  }
+  const trials=this.db.prepare('SELECT * FROM trial_sessions WHERE account_id=? ORDER BY id').all(accountId) as TrialRow[];
+  const audit=this.db.prepare('SELECT * FROM audit WHERE change_id IN (SELECT id FROM trial_sessions WHERE account_id=?) ORDER BY change_id').all(accountId);
+  return {attempts,trials,audit};
+ }
+ /** Maintenance dry-run: no provider calls, identity fields, raw records or erasure. */
+ deletionInventory(accountId:string){return this.tx(()=>{
+  const c=this.readControl(),rows=this.erasureRows(accountId),blockers:string[]=[];
+  if(rows.attempts.some(r=>r.state==='pending'))blockers.push('managed-budget-pending');
+  if(rows.attempts.some(r=>r.state==='unknown'))blockers.push('managed-budget-unknown');
+  if(rows.trials.some(r=>r.state==='active'&&r.expires>this.now()))blockers.push('managed-budget-active-trial');
+  if(!c.held)blockers.push('managed-budget-maintenance-hold-required');
+  if(this.syncState().state!=='idle')blockers.push('managed-budget-provider-sync-unresolved');
+  return {scope:'managed-ai-budget' as const,count:rows.attempts.length+rows.trials.length+rows.audit.length,digest:hash([accountId,rows]),blockers};
+ });}
+ private readErasure(operationId:string,expectedDigest:string):ManagedBudgetErasureReceipt{
+  if(!boundedId(operationId)||operationId.length<16||!SHA.test(expectedDigest))fail();
+  const row=this.db.prepare('SELECT * FROM erasure_receipts WHERE operation_id=?').get(operationId) as {source_digest:string;receipt_sha256:string;removed_rows:number;archived_micros:number}|undefined;
+  if(!row||row.source_digest!==expectedDigest||!integer(row.removed_rows)||!integer(row.archived_micros)||row.receipt_sha256!==hash(['managed-budget-erasure-v1',operationId,expectedDigest,row.removed_rows,row.archived_micros]))fail();
+  return {sourceDigest:row.source_digest,receiptSha256:row.receipt_sha256,removedRows:row.removed_rows,archivedMicros:row.archived_micros};
+ }
+ verifyErasure(operationId:string,expectedDigest:string){return this.tx(()=>{this.readControl();return this.readErasure(operationId,expectedDigest);});}
+ /** Exact inventory under the operator's exclusive writer lease. Numerical costs
+  * and rate windows survive; account/job/ref/fingerprint/trial rows do not. The
+  * opaque receipt is for the erasure journal, not a persistent account tombstone. */
+ eraseAccount(accountId:string,expectedDigest:string,operationId:string):ManagedBudgetErasureReceipt{return this.tx(()=>{
+  this.readControl();if(!boundedId(operationId)||operationId.length<16||!SHA.test(expectedDigest))fail();
+  const inventory=this.deletionInventory(accountId);
+  if(this.db.prepare('SELECT 1 FROM erasure_receipts WHERE operation_id=?').get(operationId)){
+   if(inventory.count!==0)fail();return this.readErasure(operationId,expectedDigest);
+  }
+  if(inventory.blockers.length||inventory.digest!==expectedDigest)fail();
+  const rows=this.erasureRows(accountId),total=safe(rows.attempts.reduce((sum,r)=>sum+BigInt(r.amount),0n));
+  const groups=this.db.prepare('SELECT kst_period,utc_month,utc_day,pool,operation,funding,SUM(amount) amount,COUNT(*) attempt_count FROM attempts WHERE account_id=? GROUP BY kst_period,utc_month,utc_day,pool,operation,funding').all(accountId) as {kst_period:string;utc_month:string;utc_day:string;pool:string;operation:string;funding:string;amount:number;attempt_count:number}[];
+  for(const group of groups){
+   const keys=[group.kst_period,group.utc_month,group.utc_day,group.pool,group.operation,group.funding];
+   const old=this.db.prepare('SELECT amount,attempt_count FROM settled_totals WHERE kst_period=? AND utc_month=? AND utc_day=? AND pool=? AND operation=? AND funding=?').get(...keys) as {amount:number;attempt_count:number}|undefined;
+   if(!integer(group.amount)||!integer(group.attempt_count)||old&&(!integer(old.amount)||!integer(old.attempt_count)))fail();
+   const amount=safe(BigInt(group.amount)+BigInt(old?.amount??0)),count=safe(BigInt(group.attempt_count)+BigInt(old?.attempt_count??0));
+   this.db.prepare('INSERT OR REPLACE INTO settled_totals VALUES(?,?,?,?,?,?,?,?)').run(...keys,amount,count);
+  }
+  const first=rows.attempts.filter(r=>r.pool==='free').reduce((min,r)=>Math.min(min,r.at_ms),Infinity);
+  if(first>this.now()-3600000&&first<=this.now()){
+   // Round expiry up to a minute: no per-account timestamp, at most 59.999 s
+   // extra protection. Deletion can never free a signup slot early.
+   const expiry=Math.ceil((first+3600000)/60000)*60000;
+   const old=(this.db.prepare('SELECT account_count FROM signup_windows WHERE expires_ms=?').get(expiry) as {account_count:number}|undefined)?.account_count??0;
+   if(!integer(old))fail();this.db.prepare('INSERT OR REPLACE INTO signup_windows VALUES(?,?)').run(expiry,safe(BigInt(old)+1n));
+  }
+  this.db.prepare('DELETE FROM audit WHERE change_id IN (SELECT id FROM trial_sessions WHERE account_id=?)').run(accountId);
+  this.db.prepare('DELETE FROM trial_sessions WHERE account_id=?').run(accountId);
+  this.db.prepare('DELETE FROM attempts WHERE account_id=?').run(accountId);
+  const receipt=hash(['managed-budget-erasure-v1',operationId,expectedDigest,inventory.count,total]);
+  this.db.prepare('INSERT INTO erasure_receipts VALUES(?,?,?,?,?)').run(operationId,expectedDigest,receipt,inventory.count,total);
+  this.db.prepare("UPDATE control SET held=1,reason='reconciliation_required',revision=revision+1,project_at=NULL,changed=?,last_ms=? WHERE id=1").run(this.now(),this.now());
+  return this.readErasure(operationId,expectedDigest);
+ });}
  pendingAlerts(){return this.tx(()=>{this.readControl();return this.db.prepare("SELECT id,code,at_ms FROM alerts WHERE delivery='pending' ORDER BY at_ms LIMIT 20").all() as {id:string;code:AdminBudgetAlertCode;at_ms:number}[];});}
  finishAlert(id:string,sent:boolean){this.tx(()=>{this.readControl();this.db.prepare("UPDATE alerts SET delivery=? WHERE id=? AND delivery='pending'").run(sent?'sent':'failed',id);});}
  snapshot():AdminBudgetSnapshot{return this.tx(()=>{const c=this.readControl(),v=this.calculate(c),n=this.now(),infra=this.infrastructure(),fresh=!!infra&&infra.observedAtMs<=n&&infra.expiresAtMs>n,currentTariff=this.tariffCurrent();
   let disk:AdminDiskObservation={diskCapacityGb:null,diskUsedGb:null,diskAlert:'unknown'};
   if(fresh)try{disk=captureAdminDiskObservation(infra,true);}catch{/* Optional display metrics do not authorize spending. */}
-  const count=(op:string)=>Number((this.db.prepare('SELECT COUNT(*) n FROM attempts WHERE kst_period=? AND operation=?').get(v.u.period.key,op) as any).n);
-  const paidUsed=Number((this.db.prepare("SELECT COUNT(*) n FROM (SELECT DISTINCT account_id,job_id FROM attempts WHERE kst_period=? AND pool='paid' AND operation='answer_generation' AND state='success')").get(v.u.period.key) as any).n);
-  const freeUsed=Number((this.db.prepare("SELECT COUNT(*) n FROM (SELECT DISTINCT account_id,job_id FROM attempts WHERE kst_period=? AND pool='free' AND operation='answer_generation' AND state='success')").get(v.u.period.key) as any).n);
+  const count=(op:string)=>safe(BigInt((this.db.prepare('SELECT COUNT(*) n FROM attempts WHERE kst_period=? AND operation=?').get(v.u.period.key,op) as {n:number}).n)+BigInt(this.settledSum('attempt_count','kst_period=? AND operation=?',v.u.period.key,op)));
+  const used=(pool:'paid'|'free')=>safe(BigInt((this.db.prepare("SELECT COUNT(*) n FROM (SELECT DISTINCT account_id,job_id FROM attempts WHERE kst_period=? AND pool=? AND operation='answer_generation' AND state='success')").get(v.u.period.key,pool) as {n:number}).n)+BigInt(this.settledSum('attempt_count',"kst_period=? AND pool=? AND operation='answer_generation'",v.u.period.key,pool)));
+  const paidUsed=used('paid'),freeUsed=used('free');
   let ready=false;try{this.ready(c);ready=true;}catch{}
   return {policy:{revision:c.revision,totalMonthlyBudgetKrw:v.p.totalMonthlyBudgetKrw,freeMonthlyBudgetKrw:v.p.freeMonthlyBudgetKrw,safetyBufferBps:v.p.safetyBufferBps},periodStartMs:v.u.period.start,periodEndMs:v.u.period.end,observedAtMs:n,
    limits:{expectedRevenueMicros:null,freeBudgetMicros:currentTariff?v.freeCap:null,infrastructureMicros:infra?.monthlyEstimateMicros??null,safetyReserveMicros:currentTariff?v.buffer:null,effectiveLimitMicros:currentTariff?v.target:null,appliedServerLimitMicros:c.project_limit,appliedProjectLimitMicros:c.project_limit,serverAppliedAtMs:c.server_at,projectAppliedAtMs:c.project_at,projectStatus:currentTariff&&c.project_at!==null&&c.project_at<=n&&n-c.project_at<=900000&&c.project_month===v.u.month&&c.project_limit!==null&&c.project_limit>=v.target?'applied':'pending'},

@@ -1,5 +1,6 @@
 import {captureAdminMonitor} from '../../config/adminMonitor';
 import type {ProviderCosts} from '../../config/adminMonitor';
+import {trackMaintenanceWork} from '../accounts/maintenanceWork';
 const DAY=86400000;
 export function utcMonthStart(now:number){const d=new Date(now);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1);}
 /** Billing read only. Fixed vendor origin, explicit project, no model calls, no raw error/body logs. */
@@ -34,7 +35,9 @@ export class OpenAiCosts {
   const live=()=>{if(controller.signal.aborted)throw Error('COSTS_DEADLINE');};
   let timer:ReturnType<typeof setTimeout>;
   const timeout=new Promise<ProviderCosts>(resolve=>{timer=setTimeout(()=>{controller.abort();resolve(fallback());},7000);});
-  const work=(async()=>{
+  // The deadline only bounds the reader response. Track the underlying fetch,
+  // body consumption and possible cache save until they actually settle.
+  const work=trackMaintenanceWork(async()=>{
    try{
     const fetcher=this.config!.fetch??fetch,totals=new Map<string,number>(),cursors=new Set<string>();let page:string|undefined;
     for(let index=0;index<4;index++){
@@ -68,7 +71,7 @@ export class OpenAiCosts {
     }
     throw Error('COSTS_UNAVAILABLE');
    }catch{return fallback();}
-  })();
+  });
   const bounded=Promise.race([work,timeout]);this.pending=bounded;
   try{return await bounded;}finally{clearTimeout(timer!);if(this.pending===bounded)this.pending=null;}
  }

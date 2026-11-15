@@ -2,6 +2,9 @@ import Database from 'better-sqlite3';
 import {join,resolve,sep} from 'path';import {tmpdir} from 'os';
 import {readFileSync,writeFileSync,rmSync,copyFileSync,readdirSync,linkSync,renameSync} from 'fs';
 import {SnapshotLab} from '../helpers/snapshotLab';
+import {openSnapshotManagedBudget,startSnapshotBudget,reserveSnapshotBudget} from '../helpers/snapshotManagedBudget';
+import {ManagedAiBudget} from '../../src/server/accounts/managedAiBudget';
+import {accountRecoveryInventory,assertAccountRecoveryInventory} from '../../src/server/accounts/accountRecoveryInventory';
 import {SqliteAccountStore} from '../../src/server/accounts/sqliteAccountStore';
 import {SqliteAccountDeletionRequests} from '../../src/server/accounts/accountDeletionRequests';
 import {SqliteAccountServiceParticipation} from '../../src/server/accounts/accountServiceParticipation';
@@ -26,7 +29,7 @@ function openAll(root:string,badKey=false){
  const stores=[new BetaStore(join(root,'gateway.sqlite'),()=>new Date(now)),new SqliteAccountStore(join(root,'accounts.sqlite'),root,()=>now),
  new SqliteAccountDeletionRequests(join(root,'account-deletions.sqlite'),root,()=>now),new SqliteAccountServiceParticipation(join(root,'account-service.sqlite'),root,()=>now),
  new SqliteAllowanceLedger(join(root,'allowances.sqlite'),root,()=>now),new SqliteSubscriptionStore(join(root,'subscriptions.sqlite'),root,key,()=>now),
- new SubscriptionSales(join(root,'subscription-sales.sqlite'),root,key,()=>now),new OperationsStore(join(root,'operations.sqlite'),root,()=>now)];opened.push(...stores);
+ new SubscriptionSales(join(root,'subscription-sales.sqlite'),root,key,()=>now),new OperationsStore(join(root,'operations.sqlite'),root,()=>now),openSnapshotManagedBudget(root,()=>now)];opened.push(...stores);
  const c=new SqliteCreditPackLedger(join(root,'credit-packs.sqlite'),root,key,()=>now);opened.push(c);
  const a=new SqliteAccountAiResults(join(root,'account-ai.sqlite'),root,Buffer.alloc(32,42),86400000,()=>now);opened.push(a);
  const r=new SqliteAiReports(join(root,'ai-reports.sqlite'),root,Buffer.alloc(32,badKey?99:43),86400000,()=>now);opened.push(r);
@@ -51,7 +54,7 @@ function crossCheck(root:string){
   }
  }finally{Object.values(databases).forEach(db=>db.close());}
 }
-beforeEach(()=>{now=Date.UTC(2026,9,30);lab=new SnapshotLab();opened=[];const s=openAll(lab.source);credits=s.c;results=s.a;credits.enroll(p());
+beforeEach(()=>{now=Date.UTC(2026,9,30);lab=new SnapshotLab();opened=[];const s=openAll(lab.source);credits=s.c;results=s.a;credits.enroll(p());const budget=opened.find(v=>v instanceof ManagedAiBudget) as ManagedAiBudget;startSnapshotBudget(budget);budget.finish(reserveSnapshotBudget(budget,'real-settled'),'success');budget.setRunning('synthetic-snapshot-hold',budget.snapshot().policy.revision,false,()=>{});
  for(const [i,pack] of CREDIT_PACKS.entries()){const token='synthetic-token-'+i;credits.grant(p(),token,pack.productId,'{}');if(i!==2)credits.consumed(purchaseReference(token));}
  credits.discoverPurchase('synthetic-pending');credits.recordRecovery(purchaseReference('synthetic-pending'),'pending','PAYMENT_PENDING');
  credits.reserve(p(),'job',fp);results.claim(account,'job','session','answer_generation','answer_generation',fp);const r=results.retain(account,'job','answer_generation',{schema_version:'1.0',status:'ready',answer:'Synthetic answer.'});credits.complete(p(),'job',r.resultId,r.sha256);results.markSettlementApplied(account,'job','committed');
@@ -60,8 +63,11 @@ beforeEach(()=>{now=Date.UTC(2026,9,30);lab=new SnapshotLab();opened=[];const s=
  s.l.archive({id:'b'.repeat(64),accountId:account,category:'contract',occurredAtMs:now-1000,retentionStartAtMs:now,document:'SYNTHETIC_MINIMUM_LEGAL_RECORD'});lab.seal();
 });
 afterEach(()=>{for(const s of opened.reverse())s.close();if(!resolve(lab.root).startsWith(resolve(tmpdir())+sep))throw Error('UNSAFE_CLEANUP');rmSync(lab.root,{recursive:true,force:true});});
-test('whole 12-store committed WAL set restores exact rows, balances, reservations, encrypted results and legal records',async()=>{
+test('whole 13-store committed WAL set restores exact rows, balances, reservations, encrypted results and legal records',async()=>{
  const before=credits.status(p()),snapshot=await lab.snapshot(crossCheck),out=await lab.restore(snapshot,crossCheck);expect(out.productionApproval).toBe(false);
+ const expected=accountRecoveryInventory({phase:'ai-approved',creditPacks:true,subscriptionSales:false,reports:true,operations:true,managedBudget:true},['subscription-sales','legal-records']);
+ const manifest=JSON.parse(readFileSync(join(snapshot.directory,'manifest.json'),'utf8'));
+ expect(assertAccountRecoveryInventory(expected,manifest.files.map((f:{name:string})=>f.name))).toEqual({scopeCount:13,productionApproval:false});
  const s=openAll(out.directory);expect(s.c.status(p())).toEqual(before);expect(s.c.recoveryDiagnostics()).toEqual(credits.recoveryDiagnostics());expect(s.c.pendingConsumptions()).toEqual(credits.pendingConsumptions());
  expect(s.a.recover(account,'job','answer_generation').output).toMatchObject({answer:'Synthetic answer.'});expect(s.c.purchaseBlocked(purchaseReference('synthetic-revoked'))).toBe(true);
  expect(s.l.readForAccount(account,'b'.repeat(64))?.document).toBe('SYNTHETIC_MINIMUM_LEGAL_RECORD');
@@ -108,7 +114,7 @@ test('completed and pending deletion journals survive; pre-deletion account resu
  const auth:any={account:{kind:'signed_in',identity:{accountId:id,provider:'firebase',issuer:'https://securetoken.google.com/verory',subject:'synthetic-deleted'},session:{accountId:id,revoked:false,expiresAtMs:now+60000}}};
  const request=requests.request(auth);const before=await lab.snapshot(crossCheck);
  const worker=new AccountDeletionExecutor({accounts,requests,results,reports:find(SqliteAiReports),participation:find(SqliteAccountServiceParticipation),allowances:find(SqliteAllowanceLedger),creditPacks:credits,subscriptions:find(SqliteSubscriptionStore),
- executionAuthorized:true,exclusiveWriterLease:{assertHeld(){}},identity:{async erase(){}},evidence:new AccountDeletionEvidence(retention,()=>now),external:{
+ additionalStores:{managedBudget:find(ManagedAiBudget),subscriptionSales:find(SubscriptionSales)},operatorReview:{assertApproved(){}},executionAuthorized:true,exclusiveWriterLease:{assertHeld(){}},identity:{async erase(){}},evidence:new AccountDeletionEvidence(retention,()=>now),external:{
  preflight(input){return {...input,pendingObligations:0,operatorApprovalSha256:fp,legalApprovalSha256:fp,closures:[],externalProofs:DELETION_EXTERNAL_SCOPES.map(scope=>({scope,disposition:'not-present',artifactSha256:fp,approvalSha256:fp,checkedAtMs:now}))};},
  verify(input){return {...input,externalProofs:DELETION_EXTERNAL_SCOPES.map(scope=>({scope,disposition:'not-present',artifactSha256:fp,approvalSha256:fp,checkedAtMs:now}))};}}});
  // Global ownerless inbox intentionally blocks deletion. Resolve only synthetic
@@ -124,7 +130,7 @@ test('completed and pending deletion journals survive; pre-deletion account resu
 });
 test.each(['credit-packs','account-ai','account-deletions','subscriptions'] as const)('%s previous schema migrates before sealed snapshot',async name=>{
  for(const s of opened.reverse())s.close();opened=[];const db=new Database(join(lab.source,name+'.sqlite'));
- const tables={'credit-packs':['credit_recoveries'],'account-ai':['ai_settlements','ai_expired_stages'],'account-deletions':['account_deletion_journal'],subscriptions:['billing_revocations']}[name];
+ const tables={'credit-packs':['credit_recoveries'],'account-ai':['ai_settlements','ai_expired_stages'],'account-deletions':['account_deletion_journal','deletion_watermark'],subscriptions:['billing_revocations']}[name];
  for(const table of tables)db.exec('DROP TABLE '+table);db.pragma('user_version=1');db.close();const stores=openAll(lab.source);credits=stores.c;results=stores.a;lab.seal();
  const snap=await lab.snapshot(crossCheck);await expect(lab.restore(snap,crossCheck)).resolves.toHaveProperty('productionApproval',false);
 });
@@ -177,7 +183,7 @@ test.each([true,false])('R4 paid deletion TTL cannot approve without watermark (
  const c=new Database(join(lab.source,'credit-packs.sqlite'));try{c.prepare('DELETE FROM credit_recoveries WHERE purchase_ref=?').run(purchaseReference('synthetic-pending'));}finally{c.close();}
  const before=await lab.snapshot(crossCheck),request=requests.request(auth);
  const worker=new AccountDeletionExecutor({accounts,requests,results,reports:find(SqliteAiReports),participation:find(SqliteAccountServiceParticipation),allowances,creditPacks:credits,subscriptions,
-  executionAuthorized:true,exclusiveWriterLease:{assertHeld(){}},identity:{async erase(){}},evidence:new AccountDeletionEvidence(legal,()=>now),external:{
+  additionalStores:{managedBudget:find(ManagedAiBudget),subscriptionSales:find(SubscriptionSales)},operatorReview:{assertApproved(){}},executionAuthorized:true,exclusiveWriterLease:{assertHeld(){}},identity:{async erase(){}},evidence:new AccountDeletionEvidence(legal,()=>now),external:{
    preflight(input){return {...input,pendingObligations:0,operatorApprovalSha256:fp,legalApprovalSha256:fp,
     closures:[allowances,credits,subscriptions].flatMap(s=>s.deletionInventory(id).transactions).flatMap(t=>(['contract','payment_supply','withdrawal','complaint'] as const).map(category=>({source:t.source,id:t.id,category,disposition:'retain' as const,occurredAtMs:now,retentionStartAtMs:now,policyApprovalSha256:fp,closureEvidenceSha256:fp}))),
     externalProofs:DELETION_EXTERNAL_SCOPES.map(scope=>({scope,disposition:'not-present',artifactSha256:fp,approvalSha256:fp,checkedAtMs:now}))};},

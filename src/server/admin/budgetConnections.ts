@@ -2,6 +2,7 @@ import type {AdminBudgetAlertCode,AdminBudgetSnapshot,AdminBudgetPolicyChange,Ad
 import {AdminBudgetCommandError} from './adminMonitor';
 import type {AdminBudgetActor,AdminBudgetController} from './adminMonitor';
 import type {ManagedAiBudget} from '../accounts/managedAiBudget';
+import {trackMaintenanceWork} from '../accounts/maintenanceWork';
 
 const codes:readonly AdminBudgetAlertCode[]=['budget_80_percent','budget_100_percent','ai_stopped','provider_sync_failed','infrastructure_stale','policy_changed','reconciliation_required'];
 const integer=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0;
@@ -22,7 +23,9 @@ class DeadlineTransport{
   const deadline=new Promise<never>((_resolve,reject)=>{rejectDeadline=reject;});
   const cancel=()=>{this.poisoned=true;controller.abort();rejectDeadline(unavailable());};
   const timer=setTimeout(cancel,7000);signal?.addEventListener('abort',cancel,{once:true});
-  const work=Promise.resolve().then(()=>{assertLive(controller.signal);return action(controller.signal);}).finally(()=>{this.active=false;});
+  // Keep the actual transport alive in the writer inventory after the caller's
+  // timeout/cancellation. Aborting a fetch is not proof a remote write stopped.
+  const work=trackMaintenanceWork(()=>Promise.resolve().then(()=>{assertLive(controller.signal);return action(controller.signal);}).finally(()=>{this.active=false;}));
   try{return await Promise.race([work,deadline]);}catch{throw unavailable();}
   finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel);}
  }
@@ -200,7 +203,7 @@ export class ManagedBudgetController implements AdminBudgetController{
  constructor(private readonly config:{budget:BudgetStore;project:Pick<OpenAiProjectSpendCap,'synchronize'>&Partial<Pick<OpenAiProjectSpendCap,'observation'>>;alerts?:Pick<GmailBudgetAlerts,'send'>;refreshInputs:()=>Promise<void>;ownerIdentitySha256?:string}){if(config.ownerIdentitySha256!==undefined&&!/^[a-f0-9]{64}$/.test(config.ownerIdentitySha256))throw unavailable();}
  snapshot():AdminBudgetSnapshot{if(this.closed)throw unavailable();const snapshot=this.config.budget.snapshot();return this.config.project.observation?{...snapshot,provider:this.config.project.observation()}:snapshot;}
  private assert(actor?:AdminBudgetActor){if(this.closed||this.abort.signal.aborted||actor?.signal.aborted||actor&&this.config.ownerIdentitySha256!==undefined&&actor.identitySha256!==this.config.ownerIdentitySha256)throw unavailable();actor?.assertCurrent();}
- private enqueue<T>(action:()=>Promise<T>):Promise<T>{const work=this.lane.then(action);this.lane=work.catch(()=>{});return work;}
+ private enqueue<T>(action:()=>Promise<T>):Promise<T>{const work=trackMaintenanceWork(()=>this.lane.then(action));this.lane=work.catch(()=>{});return work;}
  private async deliver(actor?:AdminBudgetActor){
   if(!this.config.alerts)return;
   let pending:ReturnType<BudgetStore['pendingAlerts']>;

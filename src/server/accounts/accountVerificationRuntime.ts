@@ -7,6 +7,7 @@ import {OpenAiCosts} from '../admin/openAiCosts';
 import {managedBudgetConfiguration,openManagedBudgetRuntime,gmailSendToken} from './managedBudgetRuntime';
 import {createRenderInfrastructureMonitor} from '../admin/infrastructureMonitor';
 import {stageManagedVerificationSecrets} from './accountVerificationSecrets';
+import {accountRecoveryInventory} from './accountRecoveryInventory';
 import {readFileSync,lstatSync,existsSync} from 'fs';
 import {join} from 'path';
 import {timingSafeEqual} from 'crypto';
@@ -117,6 +118,11 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
   const server=createAccountVerificationServer({serviceCost:managed?.gate,appUpdatePolicy:updatePolicy,onLog,phase:config.phase,admissionPolicy:config.admissionPolicy,adaptiveAiLimits:config.adaptiveAiLimits,aiExecutionUntilMs:config.aiExecutionUntilMs,store,safety:config.safety,playIntegrityVerifier:integrity,isReady:()=>!closed&&store.ready(),authority,ai,acknowledgementRetries:true});
   if(managed){server.once('listening',()=>managed!.start());server.once('close',()=>managed!.close());server.once('error',()=>managed!.close());}
   for(const bytes of keys)bytes.fill(0);
-  return {server,close,host:config.host,port:config.port,phase:config.phase};
+  // Declaration of stores actually opened by this adapter, not proof that old
+  // disabled-feature stores are absent. An operator must reconcile all observed
+  // files (including retained stores) before any whole-server backup can pass.
+  const recoveryInventory=accountRecoveryInventory({phase:config.phase,creditPacks:!!authority?.creditPacks,subscriptionSales:!!authority?.sales,
+   reports:!!authority?.reports,operations:!!operations,managedBudget:!!managed});
+  return {server,close,host:config.host,port:config.port,phase:config.phase,recoveryInventory};
  }catch(error){close();throw error;}
 }

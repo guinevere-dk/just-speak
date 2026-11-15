@@ -9,6 +9,8 @@ import type {SqliteCreditPackLedger} from '../billing/creditPackLedger';
 import type {AccountCostGate} from './accountCostAuthority';
 import {captureKstFreeAllowancePolicy} from '../../commerce/billing/kstFreeAllowancePolicy';
 import type {ProviderCosts} from '../../config/adminMonitor';
+import type {LocalMaintenanceQuiescence} from './maintenanceQuiescence';
+import {runMaintenanceAsync} from './maintenanceWork';
 
 export type ManagedBudgetConfiguration={policy:ManagedPolicy;tariff:ManagedTariff;cutoverAtMs:number;trialMonthlyBudgetKrw:number;ffmpeg:{executablePath:string;executableSha256:string};capLinkedAlertId?:string};
 /** Parsing only. This function opens no file/socket and never enables a deployment. */
@@ -42,15 +44,18 @@ export function gmailSendToken(serialized:string){
 export function openManagedBudgetRuntime(options:{root:string;config:ManagedBudgetConfiguration;ledger:SqliteCreditPackLedger;
  projectId:string;adminKey:string;inferenceKey:string;ownerIdentitySha256:string;fetchImpl:typeof fetch;
  infrastructure:{read():InfrastructureReceipt|null;refresh():Promise<unknown>};gmailToken:()=>Promise<string>;
- providerCosts?:()=>Promise<ProviderCosts>;now?:()=>number}){
+ providerCosts?:()=>Promise<ProviderCosts>;now?:()=>number;quiescence?:LocalMaintenanceQuiescence}){
  if(!/^[a-f0-9]{64}$/.test(options.ownerIdentitySha256))throw Error('MANAGED_BUDGET_OWNER_REQUIRED');
  const now=options.now??Date.now,project=new OpenAiProjectSpendCap({key:options.adminKey,projectId:options.projectId,fetch:options.fetchImpl,now,capLinkedAlertId:options.config.capLinkedAlertId});
  const counter=new VerifiedInputTokenCounter({credential:options.inferenceKey,projectId:options.projectId,fetchImpl:options.fetchImpl});
  const parser=createVerifiedFfmpegDecoder(options.config.ffmpeg);
  let costs:ProviderCosts|null=null;
- const budget=new ManagedAiBudget(join(options.root,'managed-ai-budget.sqlite'),options.root,options.config.tariff,options.config.policy,
+ // Callers supplying a tracker must bind both named surfaces BEFORE opening
+ // stores. This covers this constructor only, not other stores/processes.
+ const openBudget=()=>new ManagedAiBudget(join(options.root,'managed-ai-budget.sqlite'),options.root,options.config.tariff,options.config.policy,
   ()=>options.ledger.fundingSnapshot(),()=>options.infrastructure.read(),now,(account,job)=>options.ledger.reservationForCost(account,job),{trialMonthlyBudgetKrw:options.config.trialMonthlyBudgetKrw},
   accountId=>options.ledger.fundingSnapshot(new Set([accountId])),()=>costs);
+ const budget=options.quiescence?options.quiescence.runSync('managed-budget-startup',openBudget):openBudget();
  const controller=new ManagedBudgetController({budget,project,ownerIdentitySha256:options.ownerIdentitySha256,alerts:new GmailBudgetAlerts({token:options.gmailToken,fetch:options.fetchImpl}),refreshInputs:async()=>{
   // Absence/failure is never converted into a zero invoice. The core decides
   // whether existing authority can be retained or a fresh receipt is required.
@@ -62,7 +67,15 @@ export function openManagedBudgetRuntime(options:{root:string;config:ManagedBudg
   context:(accountId,jobId,operation)=>{const r=options.ledger.reservationForCost(accountId,jobId);if(!r?.reserved)throw Error('COST_RESERVATION_REQUIRED');return {accountId,jobId,operation,pool:r.pool,...(r.origin?{origin:r.origin}:{})};},
   measure:(operation,input,signal)=>operation==='answer_generation'?counter.measure(input,signal):undefined};
  let timer:ReturnType<typeof setTimeout>|undefined,closed=false,started=false,inFlight:Promise<void>|undefined;
- const tick=()=>{if(closed)return;inFlight=controller.sync().catch(()=>{/* Sanitized state/alert retained by controller; no secret logging. */}).finally(()=>{inFlight=undefined;if(!closed){timer=setTimeout(tick,60000);timer.unref();}});};
+ const schedule=()=>{if(!closed){timer=setTimeout(tick,60000);timer.unref();}};
+ const tick=()=>{if(closed)return;
+  // A closed admission skips the tick; it does not downgrade to untracked work.
+  if(options.quiescence&&!options.quiescence.isAdmitting()){schedule();return;}
+  let work:Promise<void>;
+  try{work=options.quiescence?runMaintenanceAsync(options.quiescence,'managed-budget-sync',()=>controller.sync()):controller.sync();}
+  catch{schedule();return;}
+  inFlight=work.catch(()=>{/* Sanitized state/alert retained by controller; no secret logging. */}).finally(()=>{inFlight=undefined;schedule();});
+ };
  return {gate,controller,budget,start(){if(started||closed)return;started=true;tick();},
   close(){if(closed)return;closed=true;if(timer)clearTimeout(timer);controller.close();if(inFlight)void inFlight.finally(()=>budget.close());else budget.close();}};
 }

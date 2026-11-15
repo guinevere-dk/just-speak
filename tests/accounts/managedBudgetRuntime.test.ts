@@ -5,6 +5,7 @@ import {managedBudgetConfiguration,openManagedBudgetRuntime,gmailSendToken} from
 import {SqliteCreditPackLedger} from '../../src/server/billing/creditPackLedger';
 import {nextKstMonthStart} from '../../src/commerce/billing/kstFreeAllowancePolicy';
 import {captureAdminBudgetSnapshot} from '../../src/config/adminMonitor';
+import {LocalMaintenanceQuiescence,createSyntheticLocalCoverageForTests,MaintenanceEvent} from '../../src/server/accounts/maintenanceQuiescence';
 const now=Date.UTC(2026,10,15);
 const config=()=>({policy:{freeMonthlyBudgetKrw:200000,totalMonthlyBudgetKrw:300000,safetyBufferBps:2500,dailyLimitMicros:10000000,maxConcurrent:3},tariff:{validFromMs:now-1000,validUntilMs:now+86400000,fxKrwPerUsdMicros:1600000000,inputMicrosPerMillion:2000000,outputMicrosPerMillion:12000000,asrMicrosPerMinute:4500},cutoverAtMs:nextKstMonthStart(now),trialMonthlyBudgetKrw:0,ffmpeg:{executablePath:join(tmpdir(),'synthetic-not-executed.exe'),executableSha256:'a'.repeat(64)}});
 const actor=()=>({identitySha256:'f'.repeat(64),accountId:'synthetic-owner-account',authenticatedAtMs:now,signal:new AbortController().signal,assertCurrent:()=>{}});
@@ -118,4 +119,38 @@ test('trial liability is scoped to the server-authenticated account and never th
    expect(JSON.stringify(snapshot)).not.toContain('synthetic-owner-account');
   }finally{runtime.close();}
  }finally{ledger.close();rmSync(root,{recursive:true,force:true});}
+});
+
+test('managed startup is explicitly inventoried; unbound or drained startup creates no budget DB',async()=>{
+ const root=mkdtempSync(join(tmpdir(),'managed-runtime-maintenance-')),ledger=new SqliteCreditPackLedger(join(root,'credit-packs.sqlite'),root,Buffer.alloc(32,29),()=>now),fetcher=jest.fn();
+ const options={root,config:config(),ledger,projectId:'proj_synthetic',adminKey:'sk-admin-synthetic-key',inferenceKey:'sk-synthetic-inference-key',ownerIdentitySha256:'f'.repeat(64),fetchImpl:fetcher,infrastructure:{read:()=>null,refresh:async()=>{}},gmailToken:async()=>{throw Error('not-called');},now:()=>now};
+ const unbound=new LocalMaintenanceQuiescence();
+ try{
+  expect(()=>openManagedBudgetRuntime({...options,quiescence:unbound})).toThrow('UNKNOWN_WRITER_NO_GO');
+  expect(readdirSync(root).filter(file=>file.startsWith('managed-ai-budget'))).toEqual([]);
+  const tracker=new LocalMaintenanceQuiescence(),owner={},surfaces=['managed-budget-startup','managed-budget-sync'] as const;
+  tracker.bindWriterSurfaces(owner,surfaces);tracker.attestSyntheticCoverage({bindingOwner:owner,surfaces,capability:createSyntheticLocalCoverageForTests(),unknownWriters:[]});
+  await tracker.drain({owner:{},timeoutMs:1000});
+  expect(()=>openManagedBudgetRuntime({...options,quiescence:tracker})).toThrow('WRITE_ADMISSION_CLOSED');
+  expect(readdirSync(root).filter(file=>file.startsWith('managed-ai-budget'))).toEqual([]);expect(fetcher).not.toHaveBeenCalled();
+ }finally{ledger.close();rmSync(root,{recursive:true,force:true});}
+});
+
+test('managed scheduler is a named writer and skips draining intervals without losing later ticks',async()=>{
+ jest.useFakeTimers();jest.setSystemTime(now);
+ const root=mkdtempSync(join(tmpdir(),'managed-runtime-tick-')),ledger=new SqliteCreditPackLedger(join(root,'credit-packs.sqlite'),root,Buffer.alloc(32,29),()=>now),events:MaintenanceEvent[]=[];
+ const tracker=new LocalMaintenanceQuiescence({onEvent:event=>events.push(event)}),owner={},surfaces=['managed-budget-startup','managed-budget-sync'] as const;
+ tracker.bindWriterSurfaces(owner,surfaces);tracker.attestSyntheticCoverage({bindingOwner:owner,surfaces,capability:createSyntheticLocalCoverageForTests(),unknownWriters:[]});
+ let finish!:()=>void;const work=new Promise<void>(resolve=>{finish=resolve;});
+ const runtime=openManagedBudgetRuntime({root,config:config(),ledger,projectId:'proj_synthetic',adminKey:'sk-admin-synthetic-key',inferenceKey:'sk-synthetic-inference-key',ownerIdentitySha256:'f'.repeat(64),fetchImpl:jest.fn(),infrastructure:{read:()=>null,refresh:async()=>{}},gmailToken:async()=>{throw Error('not-called');},now:()=>now,quiescence:tracker});
+ const sync=jest.spyOn(runtime.controller,'sync').mockImplementationOnce(()=>work).mockResolvedValue(undefined);
+ try{
+  expect(events.some(event=>event.surface==='managed-budget-startup'&&event.event==='maintenance_writer_enter')).toBe(true);
+  runtime.start();expect(sync).toHaveBeenCalledTimes(1);const waiting=tracker.drain({owner:{},timeoutMs:1000});
+  expect(tracker.snapshot()).toMatchObject({state:'DRAINING',scope:'LOCAL_PROCESS_ONLY',productionGate:'NO_GO_EXTERNAL_WRITERS'});
+  expect(tracker.snapshot().inFlight).toBeGreaterThan(0);finish();const lease=await waiting;
+  await jest.advanceTimersByTimeAsync(60000);expect(sync).toHaveBeenCalledTimes(1);
+  tracker.resume(lease);await jest.advanceTimersByTimeAsync(60000);expect(sync).toHaveBeenCalledTimes(2);
+  expect(events.some(event=>event.surface==='managed-budget-sync'&&event.event==='maintenance_writer_enter')).toBe(true);
+ }finally{runtime.close();await jest.advanceTimersByTimeAsync(0);ledger.close();rmSync(root,{recursive:true,force:true});jest.useRealTimers();}
 });
