@@ -1,7 +1,7 @@
 # 서버 백업을 이 PC에 암호화 보관하기 위한 실행 계획
 
-상태: 계획 초안 / REVIEW. 사용자는 독립 목적지로 **이 PC에 암호화 보관부터** 선택했다.
-이는 운영 DB·키 읽기, 정비 모드, 배포, 백업·복원 실행 승인이 아니다. 이번 문서 작성 중 해당 동작은 0회다.
+상태: 후속 메타데이터 확인·정비 연결 후보 / REVIEW. 사용자는 독립 목적지로 **이 PC에 암호화 보관부터** 선택했다.
+후속 “다음 진행하자”에 따라 고정 두 root의 비재귀 메타데이터 조회를 수행했다(아래 8절). DB·키 내용 조회, 정비 모드, 배포, 백업·복원은 실행하지 않았다. 아래 이전 계획의 UNKNOWN은 8절의 관측 범위만 갱신한다.
 연결 문서: [운영 연결 절차](ACCOUNT_RECOVERY_OPERATOR_RUNBOOK.md), [기존 Track B](../coordination/reports/RELEASE-004-TRACK-B.md).
 
 ## 1. 확인된 기준과 아직 모르는 사실
@@ -45,7 +45,7 @@
 
 ## 4. 정확한 metadata-only 사전검사 순서
 
-아래는 **검토할 절차**이며 이 문서에서는 실행하지 않는다. DB를 열거나 SQL·해시·복호화로 내용을 읽는 것은 metadata-only가 아니다.
+아래는 승인 범위를 구분하는 절차다. 8절에 기록한 한정 메타데이터만 실행했고 나머지 운영 단계는 미실행이다. DB를 열거나 SQL·해시·복호화로 내용을 읽는 것은 metadata-only가 아니다.
 
 1. 승인 기록·두 서비스 ID·deploy SHA·instance·disk ID/mount를 대조한다. SHA 변경이나 진행 중 배포가 있으면 중단한다.
 2. PC 제안 경로의 정규 절대 경로, Git/동기화 포함 여부, 각 부모의 링크/reparse, 현재 계정 접근 범위, 볼륨 여유 공간만 확인한다. 만들거나 ACL을 변경하지 않는다.
@@ -91,4 +91,26 @@
 >
 > **후속 실행 승인:** 검증된 후보 SHA `[미정]`, PC 정확한 Git 밖 경로 `[미정]`, 별도 키 보관 책임자·위치와 영수증 `[미정]`, 실행자/검토자 `[미정]`, 정비창/최대 중단 시간 `[미정]`, 전송·공간·비용 상한 `[미정]`, 실패 연락·재개 기준 `[미정]`을 확정한 뒤 운영 연결과 암호화 백업 1세대를 별도로 승인한다. 복원 대상·네트워크·키 접근은 별도 지정한다.
 
-지금 가능한 첫 운영 확인은 위 **한정 metadata-only 조회**다. 실제 백업 전에 PC 수신 경로·별도 키 보관 방법과 전체 writer 중단 연결을 확정한다. 앱 빌드·설치·Play/Render 배포, 실제 결제/AI, 사용자 자료 삭제, TASK-026/028 및 Track B 자동 재개는 없다.
+위 한정 metadata-only 조회의 후속 결과는 아래와 같다. 실제 백업 전에 PC 수신 경로·별도 키 보관 방법과 전체 writer 중단 연결을 확정한다. 앱 빌드·설치·Play/Render 배포, 실제 결제/AI, 사용자 자료 삭제, TASK-026/028 및 Track B 자동 재개는 없다.
+
+## 8. 후속 실제 관측과 구현 범위 — 2026-11-15
+
+두 서비스의 배포 SHA·1인스턴스·디스크·maintenance=false·autoDeploy=off를 재확인하고, 전용 Render Shell에서 검토된 `inspectBackupMetadata.cjs`의 SHA-256 `dce7f11257f316ba2702cd3a6bbc7c6b7d9a90c842c677bb7ed3f812b7bf9bb2`를 검증한 공개 코드만 실행했다. 인증정보·전체 환경·DB 본문을 출력하지 않았다.
+
+| 관측 | Account | Gateway |
+|---|---:|---:|
+| 허용 목록에 맞은 DB / sidecar | 11 / 20 | 1 / 2 |
+| 해당 파일 합계 bytes | 1,362,280 | 409,656 |
+| 미분류 파일 / 디렉터리 | 2 / 2 | 1 / 1 |
+| 관측 볼륨 여유 bytes | 1,001,574,400 | 1,003,405,312 |
+| 검사 결과 | BLOCKED / INVENTORY_REVIEW_REQUIRED | BLOCKED / INVENTORY_REVIEW_REQUIRED |
+
+34개 알려진 파일의 합계 1,771,936bytes는 전체 백업 크기가 아니다. 미분류 항목은 이름·내용을 공개하거나 재귀 탐색하지 않았다. 양쪽 모두 관측 unsafe entry 0, orphan sidecar 0이나 스캔 중 데이터 변경 여부·외부 writer·집합 완전성·복구 가능성은 UNKNOWN이다. 메타데이터 통과를 주장하지 않는다.
+
+원격 Node 호출은 3회다. 최초 Account stdin 진입은 `require.main === module`이 false여서 검사 함수가 실행되지 않았다. 이후 공개 소스 해시를 확인하고 export를 직접 호출하는 loader로 Account/Gateway 각 1회, 총 2회 실제 metadata 검사했다. 서버 파일에 스크립트를 설치하거나 DB·키를 읽지 않았다. PC 제안 폴더는 아직 없고 초기 C 볼륨 여유는 31,845,294,080bytes였다. ACL·독립 키 보관은 미확정이다.
+
+`scripts/recovery/legacyMaintenanceGate.ts`와 `legacyMaintenancePatch.cjs`는 실제 운영의 두 고정 product source에만 적용 가능한 **메모리 내 후보**다. HTTP/RTDN admission, timer, HTTP timeout 이후 남은 실제 Promise, 시작·종료 경계를 합성 검증한다. 원본 소스나 배포 산출물을 수정하지 않는다. source/file hash가 하나라도 다르면 패치를 거부한다.
+
+**배포 가능한 완제품은 아니다.** 실제 인스턴스 신원과 운영자 인증, durable HOLD 저장 포트, 초기 HOLD 전용 health listener/bootstrap, 외부 writer 확인, 전체 사본·암호화 전송 연결은 아직 없다. 기본 boot HOLD는 원래 listener 시작도 보류하므로 이 후보를 그대로 배포하면 Render health를 충족하지 못할 수 있다. 전이 import의 초기화 부작용까지 운영 원본 전체에서 입증하지 않았다. 로컬 process receipt는 전체 DB 세대나 외부 결제·AI 정산 완료의 증명이 아니다.
+
+다음 최소 묶음은 미분류 항목을 내용 조회 없이 분류할 좁은 metadata 허용 목록을 검토하고, 실제 운영 계보용 bootstrap·영속 HOLD·인스턴스/운영자 결속을 합성 검증하는 것이다. 이 연결과 파일 집합을 확인한 후에만 DB/키 접근·정비창·암호화 백업 실행안을 확정한다. `BACKUP_READY=false`, `RESTORE_READY=false`, 운영 변경0을 유지한다.
