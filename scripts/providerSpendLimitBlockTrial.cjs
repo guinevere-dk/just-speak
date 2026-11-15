@@ -87,6 +87,7 @@ async function runProviderSpendLimitBlockTrial(options) {
   const getAlert = async stage => alert(await request(stage, alertUrl));
   const setAlert = async (stage, amount) => same(alert(await request(stage, alertUrl, 'POST', amount)), amount);
   function assertSpendEvidence() {
+    if (options.requireObservedBlockingState === true) return;
     const t = now(), date = new Date(t), evidence = options.trackedSpend;
     check(evidence && ['dashboard', 'organization_costs'].includes(evidence.source)
       && evidence.projectId === options.projectId && evidence.currency === 'USD'
@@ -98,8 +99,10 @@ async function runProviderSpendLimitBlockTrial(options) {
     check(options && typeof options.fetch === 'function' && typeof options.claimAttempt === 'function' && typeof options.claimInferenceAttempt === 'function'
       && /^proj_[A-Za-z0-9_-]{1,128}$/.test(options.projectId) && /^sk-admin-[A-Za-z0-9_-]{8,512}$/.test(options.adminKey)
       && /^sk-(?!admin-)[A-Za-z0-9_-]{8,512}$/.test(options.inferenceKey)
-      && /^[A-Za-z0-9_-]{1,128}$/.test(options.expectedAlertId) && /^[a-f0-9]{32}$/.test(options.trialId), 'CONFIG_INVALID');
+      && /^[A-Za-z0-9_-]{1,128}$/.test(options.expectedAlertId) && /^[a-f0-9]{32}$/.test(options.trialId)
+      && (options.requireObservedBlockingState === undefined || typeof options.requireObservedBlockingState === 'boolean'), 'CONFIG_INVALID');
     started = now(); check(Number.isSafeInteger(started) && started >= 0, 'CLOCK_INVALID'); assertSpendEvidence();
+    if (options.requireObservedBlockingState === true) result.eligibility = {basis: 'provider_current_blocking_state', costStatus: 'UNKNOWN', observedBlockingStateRequired: true};
     base = 'https://api.openai.com/v1/organization/projects/' + options.projectId;
     capUrl = base + '/spend_limit'; listUrl = base + '/spend_alerts?limit=100'; alertUrl = base + '/spend_alerts/' + options.expectedAlertId;
     check(await readCap('baseline_cap') === BASELINE, 'BASELINE_CHANGED');
@@ -110,7 +113,8 @@ async function runProviderSpendLimitBlockTrial(options) {
     const blockedRequestSha256 = createHash('sha256').update(JSON.stringify(planned.body)).digest('hex');
     const binding = {phase: 'spend-limit-block-with-alert', trialId: options.trialId, projectId: options.projectId, alertId: options.expectedAlertId,
       originalUsdCents: BASELINE, targetUsdCents: TARGET, notificationChannelSha256: channelSha,
-      modelRequests: 1, normalRequests: 0, blockedRequestSha256, reservedUsdMicros: planned.reservedUsdMicros};
+      modelRequests: 1, normalRequests: 0, blockedRequestSha256, reservedUsdMicros: planned.reservedUsdMicros,
+      ...(options.requireObservedBlockingState === true ? {requireObservedBlockingState: true} : {})};
     const requestSha256 = hash(binding); result.requestSha256 = requestSha256;
     const claim = await options.claimAttempt({...binding, requestSha256});
     check(claim?.claimed === true && claim.attempt === 1 && claim.requestSha256 === requestSha256
@@ -121,7 +125,8 @@ async function runProviderSpendLimitBlockTrial(options) {
     same(await getAlert('alert_lower_readback'), TARGET); same(await list('alert_lower_inventory'), TARGET); result.alertLowerConfirmed = true;
     result.blockTrial = await runProviderBlockTrial({projectId: options.projectId, adminKey: options.adminKey,
       inferenceKey: options.inferenceKey, nonce: options.trialId, fetch: options.fetch,
-      claimAttempt: options.claimInferenceAttempt, trackedSpend: options.trackedSpend, now: options.now, wait: options.wait});
+      claimAttempt: options.claimInferenceAttempt, trackedSpend: options.trackedSpend, now: options.now, wait: options.wait,
+      requireObservedBlockingState: options.requireObservedBlockingState});
     result.attempts.modelRequests = result.blockTrial.attempts.blocked;
     result.reason = result.blockTrial.result === 'PROVIDER_CAP_BLOCK_VERIFIED' ? 'PROVIDER_BLOCK_OBSERVED' : 'BLOCK_TRIAL_NOT_PROVEN';
   } catch (error) { result.reason = error instanceof Stop ? error.code : 'REQUEST_FAILED'; }

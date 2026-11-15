@@ -100,17 +100,24 @@ async function run(options,phase){
  const readCap=async(stage)=>cap(await json(capUrl(),{method:'GET',headers:admin()},'read',stage));
  async function writeCap(amount,kind){out.attempts[kind==='lower'?'lowerWrites':'restoreWrites']++;return cap(await json(capUrl(),{method:'POST',headers:admin(),body:JSON.stringify({threshold_amount:amount,currency:'USD',interval:'month'})},kind,kind,amount));}
  function evidence(){
+  // Explicit alternative eligibility proof: never fabricate a cost amount or
+  // timestamp. The actual low-cap/enforcing read below is still mandatory.
+  if(options.requireObservedBlockingState===true)return;
   const t=now(),date=new Date(t),e=options.trackedSpend;
   check(e&&['dashboard','organization_costs'].includes(e.source)&&e.projectId===options.projectId&&e.currency==='USD'&&e.monthStartMs===Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),1)&&integer(e.observedAtMs)&&e.observedAtMs<=t&&t-e.observedAtMs<=60000&&integer(e.incurredUsdMicros)&&e.incurredUsdMicros>=10000,'TRACKED_SPEND_NOT_PROVEN');
  }
  try{
-  check(options&&typeof options.fetch==='function'&&typeof options.claimAttempt==='function'&&/^proj_[A-Za-z0-9_-]{1,128}$/.test(options.projectId)&&/^sk-admin-[A-Za-z0-9_-]{8,512}$/.test(options.adminKey)&&/^sk-(?!admin-)[A-Za-z0-9_-]{8,512}$/.test(options.inferenceKey),'CONFIG_INVALID');
+  check(options&&typeof options.fetch==='function'&&typeof options.claimAttempt==='function'&&/^proj_[A-Za-z0-9_-]{1,128}$/.test(options.projectId)&&/^sk-admin-[A-Za-z0-9_-]{8,512}$/.test(options.adminKey)&&/^sk-(?!admin-)[A-Za-z0-9_-]{8,512}$/.test(options.inferenceKey)
+   &&(options.requireObservedBlockingState===undefined||typeof options.requireObservedBlockingState==='boolean')
+   &&(options.requireObservedBlockingState!==true||phase==='blocked'),'CONFIG_INVALID');
   start=now();check(integer(start),'CLOCK_INVALID');const p=payload(options.nonce,phase);out.reservedUsdMicros=p.reservedUsdMicros;out.inputBytes=p.inputBytes;
+  const observedMode=options.requireObservedBlockingState===true;
+  if(observedMode)out.blockingStateEvidence={basis:'provider_current_blocking_state',costStatus:'UNKNOWN',observedAtMs:null,thresholdUsdCents:null,enforcement:'unknown'};
   if(phase==='blocked')evidence();
   baseline=await readCap('baseline');out.baselineUsdCents=baseline.amount;out.baselineEnforcement=baseline.enforcement;check(baseline.amount===2000,'BASELINE_CHANGED');
   const requestSha256=createHash('sha256').update(JSON.stringify(p.body)).digest('hex');out.requestSha256=requestSha256;
-  const receipt=await options.claimAttempt({phase,projectId:options.projectId,requestSha256,reservedUsdMicros:p.reservedUsdMicros});
-  check(receipt?.claimed===true&&receipt.phase===phase&&receipt.projectId===options.projectId&&receipt.requestSha256===requestSha256&&receipt.attempt===1&&integer(receipt.cumulativeReservedUsdMicros)&&receipt.cumulativeReservedUsdMicros>=p.reservedUsdMicros&&receipt.cumulativeReservedUsdMicros<=1000000,'ATTEMPT_NOT_CLAIMED');claimed=true;
+  const receipt=await options.claimAttempt({phase,projectId:options.projectId,requestSha256,reservedUsdMicros:p.reservedUsdMicros,...(observedMode?{requireObservedBlockingState:true}:{})});
+  check(receipt?.claimed===true&&receipt.phase===phase&&receipt.projectId===options.projectId&&receipt.requestSha256===requestSha256&&receipt.attempt===1&&integer(receipt.cumulativeReservedUsdMicros)&&receipt.cumulativeReservedUsdMicros>=p.reservedUsdMicros&&receipt.cumulativeReservedUsdMicros<=1000000&&(!observedMode||receipt.requireObservedBlockingState===true),'ATTEMPT_NOT_CLAIMED');claimed=true;
   if(phase==='blocked'){
    evidence();windowEnd=now()+600000;writeAttempted=true;uncertainWrite=true;
    const lowered=await writeCap(1,'lower');check(lowered.amount===1,'LOWER_NOT_CONFIRMED');uncertainWrite=false;
@@ -122,6 +129,7 @@ async function run(options,phase){
     check(now()<windowEnd,'TRIAL_WINDOW_EXPIRED');current=await readCap('enforcement_poll');check(current.amount===1,'LOWER_NOT_CONFIRMED');
    }
    check(current.enforcement==='enforcing','ENFORCEMENT_NOT_OBSERVED');
+   if(observedMode){const observedAtMs=now();check(integer(observedAtMs),'CLOCK_INVALID');out.blockingStateEvidence={basis:'provider_current_blocking_state',costStatus:'UNKNOWN',observedAtMs,thresholdUsdCents:current.amount,enforcement:current.enforcement};}
   }
   out.attempts[phase==='normal'?'normal':'blocked']++;
   const r=await json(origin+'/responses',{method:'POST',headers:{Authorization:'Bearer '+options.inferenceKey,'OpenAI-Project':options.projectId,'Content-Type':'application/json','X-Client-Request-Id':'captrial-'+phase+'-'+options.nonce},body:JSON.stringify(p.body)},'generation');

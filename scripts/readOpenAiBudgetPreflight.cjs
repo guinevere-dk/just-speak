@@ -1,6 +1,6 @@
 'use strict';
 
-// Six bounded GET requests only. No network on import, writes, DB, model inference,
+// Six bounded GET requests (five with explicit cost-read omission). No network on import, writes, DB, model inference,
 // retries or response/error body logging. Keys stay in memory and request headers.
 const ORIGIN = 'https://api.openai.com';
 const MAX_BYTES = 1024 * 1024, MAX_GETS = 7, TIMEOUT_MS = 8000, DAY = 86400;
@@ -65,14 +65,15 @@ function validateBindings(env, serviceId, projectId) {
   if (!/^sk-(?!admin-)[A-Za-z0-9_-]{16,4096}$/.test(env.OPENAI_API_KEY ?? '')) return 'INFERENCE_KEY_MISSING_OR_INVALID';
   return null;
 }
-async function runReadOnlyPreflight({env, serviceId, projectId, fetchImpl = globalThis.fetch, now = Date.now(), onStage = () => {}}) {
+async function runReadOnlyPreflight({env, serviceId, projectId, fetchImpl = globalThis.fetch, now = Date.now(), onStage = () => {}, skipCostsRead = false}) {
   const reason = validateBindings(env, serviceId, projectId);
   const result = {result: 'STOP', requestCount: 0, writes: 0, inferenceCalls: 0, stages: []};
   if (reason) return {...result, reason};
+  if (typeof skipCostsRead !== 'boolean') return {...result, reason: 'INVALID_COSTS_MODE'};
   if (!Number.isSafeInteger(now) || now <= 0 || typeof fetchImpl !== 'function') return {...result, reason: 'RUNTIME_INVALID'};
   const date = new Date(now), start = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1) / 1000;
   const end = Math.floor(now / 1000);
-  if (end <= start) return {...result, reason: 'COST_PERIOD_TOO_SHORT'};
+  if (!skipCostsRead && end <= start) return {...result, reason: 'COST_PERIOD_TOO_SHORT'};
   const secrets = [env.OPENAI_COSTS_ADMIN_KEY, env.OPENAI_API_KEY];
   async function get(stage, url, inference = false) {
     const controller = new AbortController(), timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -119,8 +120,13 @@ async function runReadOnlyPreflight({env, serviceId, projectId, fetchImpl = glob
   const costsUrl = new URL(ORIGIN + '/v1/organization/costs');
   for (const [key, value] of [['start_time', start], ['end_time', end], ['bucket_width', '1d'], ['limit', 31],
     ['project_ids', projectId], ['group_by', 'project_id']]) costsUrl.searchParams.append(key, String(value));
-  const costs = await get('project_utc_month_costs', costsUrl.toString());
-  record(costs, readCostSummary(costs.raw, projectId, start, end));
+  if (skipCostsRead) {
+    record({receipt: {stage: 'project_utc_month_costs', method: 'GET', http: null, requestId: null}},
+      {status: 'NOT_REQUESTED', costStatus: 'UNKNOWN', totalUsd: null, bucketCount: null, resultCount: null, hasMore: null});
+  } else {
+    const costs = await get('project_utc_month_costs', costsUrl.toString());
+    record(costs, readCostSummary(costs.raw, projectId, start, end));
+  }
   const keys = await get('project_api_key_binding', projectPath + '/api_keys?limit=100');
   record(keys, readKeyMatchSummary(keys.raw, env.OPENAI_API_KEY));
   // No OpenAI-Project header: observe the key's own returned project binding.
@@ -131,16 +137,16 @@ async function runReadOnlyPreflight({env, serviceId, projectId, fetchImpl = glob
   return {...result, result: result.stages.every(stage => stage.status === 'VERIFIED') ? 'READ_ONLY_PREFLIGHT_COMPLETE' : 'PARTIAL',
     organizationCapBelowProject: projectCap.status === 'VERIFIED' && organizationCap.status === 'VERIFIED'
       ? organizationCap.usdCents < projectCap.usdCents : null,
-    costsArePublishedSnapshotOnly: true, hardLimitBlockingProven: false};
+    costsArePublishedSnapshotOnly: !skipCostsRead, ...(skipCostsRead ? {costsNotRequested: true} : {}), hardLimitBlockingProven: false};
 }
 
 module.exports = {runReadOnlyPreflight, readCostSummary, readCapSummary, readKeyMatchSummary, validateBindings};
 if (require.main === module) {
   const args = process.argv.slice(2);
-  if (args.length !== 4 || args[0] !== '--service' || args[2] !== '--project') {
+  if (!(args.length === 4 || args.length === 5 && args[4] === '--skip-costs-read') || args[0] !== '--service' || args[2] !== '--project') {
     process.stdout.write(JSON.stringify({result: 'STOP', reason: 'EXPLICIT_SERVICE_AND_PROJECT_REQUIRED'}) + '\n'); process.exitCode = 1;
   } else {
-    runReadOnlyPreflight({env: process.env, serviceId: args[1], projectId: args[3],
+    runReadOnlyPreflight({env: process.env, serviceId: args[1], projectId: args[3], skipCostsRead: args.length === 5,
       onStage: stage => process.stdout.write(JSON.stringify(stage) + '\n')})
       .then(result => { const {stages, ...summary} = result; process.stdout.write(JSON.stringify(summary) + '\n'); process.exitCode = result.result === 'READ_ONLY_PREFLIGHT_COMPLETE' ? 0 : 1; })
       .catch(() => { process.stdout.write(JSON.stringify({result: 'STOP', reason: 'PREFLIGHT_FAILED'}) + '\n'); process.exitCode = 1; });

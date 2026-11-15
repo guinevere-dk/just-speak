@@ -95,3 +95,21 @@ test('both keys are excluded from alert/cap/model request IDs and all output',as
 test('admin key cannot be reused as inference credential',async()=>{
  const f=fixture();f.inferenceKey=f.adminKey;expect((await runProviderSpendLimitBlockTrial(f)).reason).toBe('CONFIG_INVALID');expect(f.fetch).not.toHaveBeenCalled();
 });
+test('explicit observed-state mode needs no cost snapshot, preservesUNKNOWN and claims both boundaries',async()=>{
+ const f=fixture();f.trackedSpend=undefined as any;
+ const result=await runProviderSpendLimitBlockTrial({...f,requireObservedBlockingState:true});
+ expect(result).toMatchObject({result:'PROVIDER_SPEND_LIMIT_BLOCK_VERIFIED',restorationVerified:true,attempts:{modelRequests:1,normalRequests:0},eligibility:{basis:'provider_current_blocking_state',costStatus:'UNKNOWN',observedBlockingStateRequired:true},blockTrial:{blockingStateEvidence:{costStatus:'UNKNOWN',thresholdUsdCents:1,enforcement:'enforcing'}}});
+ expect(f.claimAttempt.mock.calls[0][0].requireObservedBlockingState).toBe(true);expect(f.claimInferenceAttempt.mock.calls[0][0].requireObservedBlockingState).toBe(true);
+ expect(f.state()).toMatchObject({cap:2000,amount:2000,reserved:333824});expect(JSON.stringify(result)).not.toContain('incurredUsdMicros');
+});
+test('observed-state wrapper never infers blocking from an inactive low cap',async()=>{
+ const f=fixture(),original=f.fetch.getMockImplementation()!;f.trackedSpend=undefined as any;
+ f.fetch.mockImplementation(async(url,init)=>{const response=await original(url,init);if(url===capUrl){const raw=await response.json();raw.enforcement.status='inactive';return reply(url,raw);}return response;});
+ const result=await runProviderSpendLimitBlockTrial({...f,requireObservedBlockingState:true});
+ expect(result.blockTrial.reason).toBe('ENFORCEMENT_NOT_OBSERVED');expect(result.attempts.modelRequests).toBe(0);expect(result.restorationVerified).toBe(true);expect(f.wait).toHaveBeenCalledTimes(4);
+});
+test('invalid opt-in or outer claim missing mode cannot change an alert',async()=>{
+ const f=fixture();expect((await runProviderSpendLimitBlockTrial({...f,requireObservedBlockingState:'true'})).reason).toBe('CONFIG_INVALID');expect(f.fetch).not.toHaveBeenCalled();
+ const g=fixture();g.trackedSpend=undefined as any;g.claimAttempt.mockImplementationOnce(async input=>({...input,claimed:true,attempt:1,requireObservedBlockingState:undefined}));
+ expect((await runProviderSpendLimitBlockTrial({...g,requireObservedBlockingState:true})).reason).toBe('ATTEMPT_NOT_CLAIMED');expect(g.fetch.mock.calls.every(([,init])=>init.method==='GET')).toBe(true);
+});

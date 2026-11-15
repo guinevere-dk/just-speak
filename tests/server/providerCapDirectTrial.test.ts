@@ -13,6 +13,37 @@ function fixture(){
  return {projectId:project,adminKey:'sk-admin-synthetic-never-real',inferenceKey:'sk-proj-synthetic-never-real',nonce:'a'.repeat(32),fetch:fetcher,claimAttempt,now:()=>now,
   trackedSpend:{source:'dashboard',projectId:project,currency:'USD',monthStartMs:Date.UTC(2026,10,1),observedAtMs:now,incurredUsdMicros:10000},setCap:(n:number)=>{amount=n;},getCap:()=>amount};
 }
+test('explicit observed-blocking-state mode accepts no fabricated cost evidence and binds its claim',async()=>{
+ const f=fixture();f.trackedSpend=undefined as any;
+ const result=await runProviderBlockTrial({...f,requireObservedBlockingState:true});
+ expect(result).toMatchObject({result:'PROVIDER_CAP_BLOCK_VERIFIED',attempts:{normal:0,blocked:1},blockingStateEvidence:{basis:'provider_current_blocking_state',costStatus:'UNKNOWN',observedAtMs:now,thresholdUsdCents:1,enforcement:'enforcing'}});
+ expect(f.claimAttempt.mock.calls[0][0]).toMatchObject({requireObservedBlockingState:true,reservedUsdMicros:83456});
+ expect(f.fetch.mock.calls.filter(([url])=>url===inferenceUrl)).toHaveLength(1);expect(JSON.stringify(result)).not.toContain('incurredUsdMicros');
+});
+test.each([undefined,false])('default/false mode %s still requires tracked spend before any request',async mode=>{
+ const f=fixture();f.trackedSpend=undefined as any;
+ expect((await runProviderBlockTrial({...f,requireObservedBlockingState:mode})).reason).toBe('TRACKED_SPEND_NOT_PROVEN');expect(f.fetch).not.toHaveBeenCalled();
+});
+test('observed-state mode refuses normal calls, invalid flags, missing receipt binding and excessive budget',async()=>{
+ const normal=fixture();expect((await runProviderWarmup({...normal,requireObservedBlockingState:true})).reason).toBe('CONFIG_INVALID');expect(normal.fetch).not.toHaveBeenCalled();
+ const invalid=fixture();expect((await runProviderBlockTrial({...invalid,requireObservedBlockingState:'true'})).reason).toBe('CONFIG_INVALID');expect(invalid.fetch).not.toHaveBeenCalled();
+ for(const mutation of [{requireObservedBlockingState:undefined},{cumulativeReservedUsdMicros:1000001}]){
+  const f=fixture();f.trackedSpend=undefined as any;f.claimAttempt.mockImplementationOnce(async(input:any)=>({...input,claimed:true,attempt:1,cumulativeReservedUsdMicros:83456,...mutation}));
+  expect((await runProviderBlockTrial({...f,requireObservedBlockingState:true})).reason).toBe('ATTEMPT_NOT_CLAIMED');expect(f.fetch.mock.calls.some(([,init])=>init.method==='POST')).toBe(false);
+ }
+});
+test('observed-state mode never dispatches if1cent remains inactive through four polls',async()=>{
+ const f=fixture(),original=f.fetch.getMockImplementation()!,wait=jest.fn(async()=>{});f.trackedSpend=undefined as any;
+ f.fetch.mockImplementation(async(url,init)=>{const response=await original(url,init);if(url===capUrl){const raw=await response.json();raw.enforcement.status='inactive';return reply(url,raw);}return response;});
+ const result=await runProviderBlockTrial({...f,requireObservedBlockingState:true,wait});
+ expect(result).toMatchObject({reason:'ENFORCEMENT_NOT_OBSERVED',restorationVerified:true,attempts:{blocked:0},blockingStateEvidence:{observedAtMs:null,thresholdUsdCents:null,enforcement:'unknown',costStatus:'UNKNOWN'}});
+ expect(wait).toHaveBeenCalledTimes(4);expect(f.fetch.mock.calls.some(([url])=>url===inferenceUrl)).toBe(false);
+});
+test('unexpected successful response in observed-state mode is NOT_PROVEN, reserved and restored',async()=>{
+ const f=fixture(),original=f.fetch.getMockImplementation()!;f.trackedSpend=undefined as any;
+ f.fetch.mockImplementation(async(url,init)=>url===inferenceUrl?reply(url,{model:'gpt-5.6-terra',usage:{input_tokens:50,output_tokens:2}}):original(url,init));
+ expect(await runProviderBlockTrial({...f,requireObservedBlockingState:true})).toMatchObject({result:'NOT_PROVEN',restorationVerified:true,attempts:{blocked:1},reservedUsdMicros:83456,blockingStateEvidence:{costStatus:'UNKNOWN',enforcement:'enforcing'}});
+});
 test('payload is fixed, nonpersonal, under byte and conservative cost bounds',()=>{
  const p=createTrialPayload('a'.repeat(32));expect(p.body).toMatchObject({model:'gpt-5.6-terra',reasoning:{effort:'none'},service_tier:'default',max_output_tokens:128,tools:[],store:false,stream:false});
  expect(p.inputBytes+2048).toBeLessThanOrEqual(32768);expect(p.body.input.startsWith('Reply only OK.')).toBe(true);expect(p.body.input.endsWith('test '.repeat(6000))).toBe(true);expect(p.reservedUsdMicros).toBe(83456);expect(p.reservedUsdMicros*2).toBeLessThan(1000000);

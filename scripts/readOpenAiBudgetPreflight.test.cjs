@@ -120,3 +120,26 @@ test('transport failure is sanitized and never retried', async () => {
   assert.equal(result.result, 'STOP'); assert.equal(f.requests.length, 1);
   assert.ok(!JSON.stringify(result).includes(admin)); assert.ok(!JSON.stringify(result).includes(inference));
 });
+test('explicit skipCostsRead makes five GETs and leaves cost NOT_REQUESTED/UNKNOWN instead of zero or complete', async () => {
+  const raw = fixture().filter((_, index) => index !== 3);
+  const f = fetchFixture(raw, {headers: {4: {'openai-project': projectId}}});
+  const result = await run(f, {skipCostsRead: true});
+  assert.equal(result.requestCount, 5); assert.equal(result.result, 'PARTIAL'); assert.equal(result.costsNotRequested, true);
+  assert.equal(f.requests.some(r => new URL(r.url).pathname === '/v1/organization/costs'), false);
+  const cost = result.stages.find(stage => stage.stage === 'project_utc_month_costs');
+  assert.equal(cost.status, 'NOT_REQUESTED'); assert.equal(cost.costStatus, 'UNKNOWN'); assert.equal(cost.totalUsd, null); assert.equal(cost.http, null);
+  assert.equal(result.stages.filter(stage => stage.stage !== 'project_utc_month_costs').every(stage => stage.status === 'VERIFIED'), true);
+  assert.equal(result.hardLimitBlockingProven, false);
+});
+test('default cost read remains mandatory and an invalid skip flag makes no network request', async () => {
+  const defaultFixture = fetchFixture(); assert.equal((await run(defaultFixture, {skipCostsRead: false})).requestCount, 6);
+  for (const skipCostsRead of ['true', 1, null]) {
+    const f = fetchFixture(); const result = await run(f, {skipCostsRead});
+    assert.equal(result.reason, 'INVALID_COSTS_MODE'); assert.equal(f.requests.length, 0);
+  }
+});
+test('skipped cost query is not blocked by the first second of the UTC month', async () => {
+  const raw = fixture().filter((_, index) => index !== 3), f = fetchFixture(raw, {headers: {4: {'openai-project': projectId}}});
+  const result = await run(f, {skipCostsRead: true, now: start * 1000});
+  assert.equal(result.requestCount, 5); assert.equal(result.result, 'PARTIAL');
+});
