@@ -17,6 +17,13 @@ export type ManagedTariff={validFromMs:number;validUntilMs:number;fxKrwPerUsdMic
 type FundingBuckets={paidRealAvailable:number;paidRealReserved:number;paidTestAvailable:number;paidTestReserved:number;paidUnknownAvailable:number;paidUnknownReserved:number};
 export type BudgetLiability={asOfMs:number;accounts:number;freeAvailable:number;freeReserved:number;paidAvailable:number;paidReserved:number;refundDebt:number;nextRenewalAtMs:number|null}&Partial<FundingBuckets>;
 export type ManagedFunding={trialMonthlyBudgetKrw:number};
+export type ManagedBaselineBinding={projectId:string;ownerIdentitySha256:string};
+/** The JSON is a proposal, not proof of permission. The trusted operator adapter
+ * must authorize its exact digest against the current owner and maintenance run. */
+export type ManagedBaselineApproval={version:1;changeId:string;generation:string;expectedRevision:number;projectId:string;ownerIdentitySha256:string;
+ utcMonth:string;expectedMonthlyMicros:number;minimumMonthlyMicros:number;providerObservationSha256:string;approvedAtMs:number;expiresAtMs:number};
+export type ManagedBaselineActor={identitySha256:string;assertCurrent:(approvalSha256:string)=>void};
+export type ManagedBaselineReceipt={approvalSha256:string;addedMicros:number;monthlyBaselineMicros:number;revision:number;state:'HOLD'};
 export type ManagedPolicy={totalMonthlyBudgetKrw:number;freeMonthlyBudgetKrw:number;safetyBufferBps:number;dailyLimitMicros:number;maxConcurrent:number};
 export type InfrastructureReceipt={monthlyEstimateMicros:number;observedAtMs:number;expiresAtMs:number}&Partial<AdminDiskObservation>;
 type Control={generation:string;revision:number;held:number;reason:string;changed:number;last_ms:number;policy:string;project_limit:number|null;project_at:number|null;project_month:string|null;desired_limit:number;server_at:number|null};
@@ -27,6 +34,25 @@ const hasFunding=(l:BudgetLiability):l is BudgetLiability&FundingBuckets=>FUNDIN
 const SHA=/^[a-f0-9]{64}$/, integer=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0;
 const boundedId=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_:-]{1,160}$/.test(v);
 const hash=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
+const BASELINE_PROJECT_ID='managed-provider-project-binding-v1';
+export function managedBaselineApprovalDigest(a:ManagedBaselineApproval):string{
+ return hash(['managed-provider-baseline-v1',a.version,a.changeId,a.generation,a.expectedRevision,a.projectId,a.ownerIdentitySha256,a.utcMonth,
+  a.expectedMonthlyMicros,a.minimumMonthlyMicros,a.providerObservationSha256,a.approvedAtMs,a.expiresAtMs]);
+}
+/** Canonical digest of the very same bounded Costs reader observation used by
+ * the writer. No project is inferred from this aggregate; runtime binds it. */
+export function managedProviderCostsDigest(value:ProviderCosts):string{
+ if(!value||value.status!=='available'||value.currency!=='usd'||!integer(value.periodStartMs)||!integer(value.periodEndMs)||!integer(value.syncedAtMs)
+  ||value.periodStartMs>=value.periodEndMs||value.periodEndMs>value.syncedAtMs||typeof value.total!=='number'||!Number.isFinite(value.total)||value.total<0||value.total>1e6||!Array.isArray(value.days)||value.days.length>32)fail();
+ const days=value.days.map(day=>{
+  if(!day||typeof day.dateUtc!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day.dateUtc)||!Number.isFinite(Date.parse(day.dateUtc+'T00:00:00Z'))
+   ||new Date(Date.parse(day.dateUtc+'T00:00:00Z')).toISOString().slice(0,10)!==day.dateUtc||Date.parse(day.dateUtc+'T00:00:00Z')<value.periodStartMs||Date.parse(day.dateUtc+'T00:00:00Z')>value.periodEndMs
+   ||typeof day.amount!=='number'||!Number.isFinite(day.amount)||Math.abs(day.amount)>1e6)fail();
+  return {dateUtc:day.dateUtc,amount:day.amount};
+ }).sort((a,b)=>a.dateUtc<b.dateUtc?-1:a.dateUtc>b.dateUtc?1:0);
+ if(new Set(days.map(d=>d.dateUtc)).size!==days.length||days.reduce((sum,day)=>sum+BigInt(Math.round(day.amount*1e9)),0n)!==BigInt(Math.round(value.total*1e9)))fail();
+ return hash(['managed-provider-costs-v1',{status:value.status,currency:value.currency,periodStartMs:value.periodStartMs,periodEndMs:value.periodEndMs,syncedAtMs:value.syncedAtMs,total:value.total,days}]);
+}
 const safe=(n:bigint)=>{if(n<0n||n>BigInt(Number.MAX_SAFE_INTEGER))throw new AccountCostError();return Number(n);};
 const ceil=(a:number,b:number,d:number)=>{if(!integer(a)||!integer(b)||!integer(d)||d===0)throw new AccountCostError();return safe((BigInt(a)*BigInt(b)+BigInt(d)-1n)/BigInt(d));};
 export const krwToMicros=(krw:number,fx:number)=>ceil(krw,1e12,fx);
@@ -63,12 +89,15 @@ export class ManagedAiBudget {
  private readonly db:Database.Database;
  private readonly tariff:Readonly<ManagedTariff>;
  private readonly funding:Readonly<ManagedFunding>;
+ private readonly baselineBinding:Readonly<ManagedBaselineBinding>|undefined;
  private poisoned=false;
  constructor(private readonly path:string,root:string,tariff:ManagedTariff,initial:ManagedPolicy,
   private readonly liability:()=>BudgetLiability,private readonly infrastructure:()=>InfrastructureReceipt|null,
   private readonly now=Date.now,private readonly reservationForCost?:CostReservationLookup,funding:ManagedFunding={trialMonthlyBudgetKrw:0},
-  private readonly trialLiability?:(accountId:string)=>BudgetLiability,private readonly providerCosts?:()=>ProviderCosts|null){
+  private readonly trialLiability?:(accountId:string)=>BudgetLiability,private readonly providerCosts?:()=>ProviderCosts|null,baselineBinding?:ManagedBaselineBinding){
   validateManagedPolicy(initial);
+  if(baselineBinding&&(!/^proj_[A-Za-z0-9_-]{1,128}$/.test(baselineBinding.projectId)||!SHA.test(baselineBinding.ownerIdentitySha256)||Object.keys(baselineBinding).sort().join(',')!=='ownerIdentitySha256,projectId'))fail();
+  this.baselineBinding=baselineBinding?Object.freeze({...baselineBinding}):undefined;
   if(!funding||Object.keys(funding).join(',')!=='trialMonthlyBudgetKrw'||!integer(funding.trialMonthlyBudgetKrw)||funding.trialMonthlyBudgetKrw>initial.totalMonthlyBudgetKrw)fail();
   this.funding=Object.freeze({...funding});
   if(!tariff||!Object.values(tariff).every(n=>integer(n)&&n>0)||Object.keys(tariff).sort().join(',')!=='asrMicrosPerMinute,fxKrwPerUsdMicros,inputMicrosPerMillion,outputMicrosPerMillion,validFromMs,validUntilMs'||tariff.validUntilMs<=tariff.validFromMs)fail();
@@ -102,6 +131,8 @@ export class ManagedAiBudget {
  private readControl(){
   if(this.poisoned)fail();this.files();const c=this.db.prepare('SELECT * FROM control WHERE id=1').get() as Control,n=this.now();
   if(!c||c.generation!==this.generation||!integer(c.revision)||![0,1].includes(c.held)||!integer(n)||!integer(c.last_ms)||n<c.last_ms){this.poisoned=true;fail();}
+  const binding=this.db.prepare('SELECT payload,revision FROM audit WHERE change_id=?').get(BASELINE_PROJECT_ID) as {payload:string;revision:number}|undefined;
+  if(binding&&(!this.baselineBinding||binding.revision!==0||binding.payload!==hash(['managed-provider-project-v1',this.baselineBinding.projectId])))fail();
   const policy=validateManagedPolicy(JSON.parse(c.policy));if(policy.totalMonthlyBudgetKrw<this.funding.trialMonthlyBudgetKrw)fail();return c;
  }
  private tx<T>(fn:()=>T){try{return this.db.transaction(fn).immediate();}catch(e){if(!(e instanceof AccountCostError))this.poisoned=true;throw new AccountCostError();}}
@@ -177,6 +208,70 @@ export class ManagedAiBudget {
   const start=Date.parse(month+'-01T00:00:00.000Z'),n=this.now();
   if(!v||v.status!=='available'||v.currency!=='usd'||v.periodStartMs!==start||!integer(v.periodEndMs)||v.periodEndMs<start||v.periodEndMs>n||!integer(v.syncedAtMs)||v.syncedAtMs<v.periodEndMs||v.syncedAtMs>n||n-v.syncedAtMs>900000||typeof v.total!=='number'||!Number.isFinite(v.total)||v.total<0||v.total>Number.MAX_SAFE_INTEGER/1e6)return {fresh:false,unreconciled:false};
   const total=Math.ceil(v.total*1e6);return {fresh:true,unreconciled:total>monthly};
+ }
+ /** One explicit, additive reconciliation. It never sends a provider request,
+  * clears an unknown attempt, modifies entitlements or resumes the writer.
+  * The whole added floor is charged to today's UTC daily budget conservatively;
+  * it can temporarily exhaust that daily budget even for older provider costs. */
+ reconcileProviderBaseline(approval:ManagedBaselineApproval,actor:ManagedBaselineActor):ManagedBaselineReceipt{
+  return this.activeTariff(()=>this.tx(()=>{
+   const a=structuredClone(approval),binding=this.baselineBinding,n=this.now();
+   if(!a||Object.keys(a).sort().join(',')!=='approvedAtMs,changeId,expectedMonthlyMicros,expectedRevision,expiresAtMs,generation,minimumMonthlyMicros,ownerIdentitySha256,projectId,providerObservationSha256,utcMonth,version'
+    ||a.version!==1||!binding||!actor||typeof actor.assertCurrent!=='function'||actor.identitySha256!==binding.ownerIdentitySha256||a.ownerIdentitySha256!==binding.ownerIdentitySha256
+    ||a.projectId!==binding.projectId||a.generation!==this.generation||a.utcMonth!==new Date(n).toISOString().slice(0,7)
+    ||!/^[A-Za-z0-9_-]{16,128}$/.test(a.changeId)||a.changeId===BASELINE_PROJECT_ID||!SHA.test(a.providerObservationSha256)
+    ||![a.expectedRevision,a.expectedMonthlyMicros,a.minimumMonthlyMicros,a.approvedAtMs,a.expiresAtMs].every(integer)||a.minimumMonthlyMicros<a.expectedMonthlyMicros
+    ||a.approvedAtMs>n||a.expiresAtMs<=n||a.expiresAtMs>a.approvedAtMs+300000)fail();
+   const currentApprovalTime=()=>{
+    const at=this.now();
+    if(!integer(at)||at<a.approvedAtMs||at>=a.expiresAtMs||new Date(at).toISOString().slice(0,7)!==a.utcMonth
+     ||at<this.tariff.validFromMs||at>=this.tariff.validUntilMs)fail();
+    return at;
+   };
+   const digest=managedBaselineApprovalDigest(a),readObservation=(at:number)=>{
+    const observed=this.providerCosts?.();if(!observed||managedProviderCostsDigest(observed)!==a.providerObservationSha256
+     ||observed.periodStartMs!==Date.parse(a.utcMonth+'-01T00:00:00.000Z')||observed.syncedAtMs!>a.approvedAtMs||observed.syncedAtMs!>at||at-observed.syncedAtMs!>900000||at-observed.periodEndMs>900000)fail();
+    return Math.ceil(observed.total!*1e6);
+   };
+   const official=readObservation(currentApprovalTime());
+   if(a.minimumMonthlyMicros<official)fail();
+   const current=this.readControl(),prior=this.db.prepare('SELECT payload,revision FROM audit WHERE change_id=?').get(a.changeId) as {payload:string;revision:number}|undefined;
+   // Callback must synchronously verify live owner authority and this exact
+   // digest; an async callback cannot accidentally authorize a write.
+   const authorize=()=>{if(actor.assertCurrent(digest)!==undefined)fail();};
+   if(prior){
+    if(prior.payload!==digest||prior.revision!==a.expectedRevision+1)fail();authorize();
+    const at=currentApprovalTime(),control=this.readControl(),u=this.usage();
+    if(!control.held||u.month!==a.utcMonth||u.monthly<a.minimumMonthlyMicros||readObservation(at)!==official)fail();
+    currentApprovalTime();
+    return {approvalSha256:digest,addedMicros:a.minimumMonthlyMicros-a.expectedMonthlyMicros,monthlyBaselineMicros:a.minimumMonthlyMicros,revision:prior.revision,state:'HOLD'};
+   }
+   const checkCurrent=(at:number)=>{const control=this.readControl(),u=this.usage(),p=validateManagedPolicy(JSON.parse(control.policy));
+    const ceiling=Math.floor(safe(BigInt(p.totalMonthlyBudgetKrw)*1000000000000n/BigInt(this.tariff.fxKrwPerUsdMicros))/10000)*10000;
+    if(control.generation!==a.generation||control.revision!==a.expectedRevision||!control.held||this.syncState().state!=='idle'||u.unsettled!==0||u.monthly!==a.expectedMonthlyMicros
+     ||u.month!==a.utcMonth||u.day!==new Date(at).toISOString().slice(0,10)||u.period.key!==this.period(at).key
+     ||safe(BigInt(a.minimumMonthlyMicros)+BigInt(u.carry))>ceiling)fail();return {control,u};};
+   checkCurrent(currentApprovalTime());authorize();
+   // A callback may observe concurrent operator changes. Recheck after it and
+   // immediately before the durable writes; every check shares this transaction.
+   const at=currentApprovalTime(),{u}=checkCurrent(at);if(readObservation(at)!==official)fail();
+   // Synchronous authorization can still cross a clock/expiry/month boundary.
+   // Bind the final write's UTC/KST buckets and timestamp to a fresh check.
+   const writeTime=currentApprovalTime();
+   if(u.day!==new Date(writeTime).toISOString().slice(0,10)||u.period.key!==this.period(writeTime).key||readObservation(writeTime)!==official)fail();
+   const added=a.minimumMonthlyMicros-a.expectedMonthlyMicros;
+   if(added){
+    const keys=[u.period.key,u.month,u.day,'external','baseline','external'];
+    const row=this.db.prepare('SELECT amount,attempt_count FROM settled_totals WHERE kst_period=? AND utc_month=? AND utc_day=? AND pool=? AND operation=? AND funding=?').get(...keys) as {amount:number;attempt_count:number}|undefined;
+    if(row&&(!integer(row.amount)||row.attempt_count!==0))fail();
+    this.db.prepare('INSERT OR REPLACE INTO settled_totals VALUES(?,?,?,?,?,?,?,0)').run(...keys,safe(BigInt(row?.amount??0)+BigInt(added)));
+   }
+   this.db.prepare('INSERT OR IGNORE INTO audit VALUES(?,?,0)').run(BASELINE_PROJECT_ID,hash(['managed-provider-project-v1',binding.projectId]));
+   this.db.prepare('INSERT INTO audit VALUES(?,?,?)').run(a.changeId,digest,current.revision+1);
+   this.db.prepare("UPDATE control SET held=1,reason='reconciliation_required',revision=revision+1,project_limit=NULL,project_at=NULL,project_month=NULL,desired_limit=0,server_at=NULL,changed=?,last_ms=? WHERE id=1").run(writeTime,writeTime);
+   this.alert('reconciliation_required');
+   return {approvalSha256:digest,addedMicros:added,monthlyBaselineMicros:a.minimumMonthlyMicros,revision:current.revision+1,state:'HOLD'};
+  }));
  }
  private calculate(c:Control){const p=validateManagedPolicy(JSON.parse(c.policy)),u=this.usage(),l=this.inputs(),unit=this.workflowMaximum();
   const toCap=(krw:number)=>safe(BigInt(krw)*1000000000000n/BigInt(this.tariff.fxKrwPerUsdMicros));
