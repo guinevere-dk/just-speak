@@ -2,6 +2,20 @@
 
 상태: REVIEW / PARTIAL. 실제 서버 배포·정비·DB/키 본문·백업/복원은 미실행이다. 기존 서버를 그대로 재배포하는 실행서가 아니다.
 
+## 최신 후속 — 고정 소스 패키지와 실제 Linux 시험
+
+2026-11-15 사용자 후속 승인으로 아래 준비를 진행했다. 이후 절의 77 PASS / Linux 2 SKIPPED는 직전 Windows 실행 기록이며 소급 변경하지 않는다.
+
+- `legacyMaintenancePackage.cjs`는 고정 Account/Gateway Git blob의 상대 import, 패치 입력, 동일 gate/helper, 공개 npm lock 항목을 하나의 별도 소스 패키지 manifest로 결속한다. 원본 runnable entrypoint, signal handler, 5초 강제 종료 경로는 포함하지 않는다. 실제 npm/native 설치·전체 원본 runtime 실행은 별도 검증 대상이다.
+- Account의 원래 `listening`에 연결된 4개 시작/4개 종료 callback을 별도 활성화/종료 lifecycle로 옮긴다. backend listen 없이 원래 정리·재시도 동작을 보존하고, 같은 gate로 추적한다. 시작 중 전면 업무 접수는 HOLD이며 timeout 뒤 실제 작업이 남으면 DB를 닫지 않는다. 재개는 시작 hook을 반복하지 않는다.
+- 전면 listener도 원래 `checkContinue` 이벤트를 전달한다. HOLD/인증 거부 시 자동100 응답을 보내지 않고 승인 요청에서만 정확히 한 번 보낸다. 8192-byte 헤더 상한과 원래보다 느슨하지 않은 timeout/연결 제한을 유지한다. 최종 Windows 4 suites / 65 PASS / 0 FAIL, TypeScript·구문·diff 검사 통과.
+- `runLinuxHoldProbe.cjs`의 공개 4파일 패키지를 GitHub 일회용 Ubuntu 24.04/x64에서 **1회** 실행했다. [실제 실행](https://github.com/guinevere-dk/just-speak/actions/runs/43721827665): Node 22.23.4, 비root uid1001, 7 native 항목 PASS, 파일 fsync17/디렉터리 fsync22, 검증 본체46ms, 전체 run7초. 기존 두 Jest Linux 시험 자체를 실행한 것으로 바꾸어 기록하지 않는다.
+- native 범위는 실제 HOLD/gate 모듈의 uid/mode, fsync, 새 boot HOLD, weak mode·symlink·hardlink·손상 거부, timeout 후 실제 작업 보존이다. 최신 서버 패키지 전체의 Linux runtime 시험이나 Render 영속 디스크/전원 장애 복구 증명이 아니다.
+- workflow는 수동 첫 run/첫 attempt만 허용, timeout5분, `permissions: {}`, checkout·사용자 secrets·npm·외부 actions·의존성 다운로드 없음. 시험 subprocess는 새 network namespace와 빈 환경, 권한 재상승 차단 아래서 실행했다. GitHub VM 전체의 filesystem 격리나 무전력 손실 내구성은 주장하지 않는다.
+- 실행 직전 무료 사용액 $0.49/$12와 추가 Actions 예산 $0 Usage blocked, 실행 후 billable $0를 관측했다. 집계 지연 가능성을 기록하며 예산·계정 설정을 변경하지 않았다.
+
+실제 백업 전에는 native 의존성을 포함한 정확한 서버 패키지 검증, 실제 instance/operator 제어 진입점, 전체 보존 파일 목록, PC 수신 ACL·독립 키 보관·정비창을 확정해야 한다. 운영 DB/키 접근·배포·정비·백업/복원0, `BACKUP_READY=false / RESTORE_READY=false` 유지.
+
 ## 이번에 연결한 경계
 
 1. `openLegacyHoldStore`는 이미 존재하는 전용 폴더에 독점 `writer.lock`과 append-only `hold-journal.jsonl`을 만든다. 기존 파일을 truncate하거나 실패 lock을 자동 제거하지 않는다. 첫 BOOT도 HOLD이며 이전 ACTIVE를 저장하거나 복원하는 기능은 없다.
