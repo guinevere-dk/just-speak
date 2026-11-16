@@ -1,0 +1,53 @@
+{
+  "kind": "pc-phone-key-preparation-followup-v1",
+  "dateKst": "2026-11-16",
+  "status": "REVIEW_PARTIAL",
+  "implementationSha": "dce8f74e77ac32aba5490a67a616c008a7c9d9a3",
+  "custody": {"externalPasswordManager": false, "selected": "PC_CIPHERTEXT_PHONE_KEYS", "phoneCopyVerified": false},
+  "actual": {
+    "executions": 1,
+    "atUtc": "2026-11-16T02:05:30Z",
+    "generation": "pc-20261116t020530-451a828b",
+    "file": "C:\\MyOPIcRecoveryKeys\\pc-20261116t020530-451a828b\\recovery-keys.json",
+    "bytes": 295,
+    "newDirectories": 2,
+    "newFiles": 1,
+    "newBackupKeysGenerated": 2,
+    "keyBytesEach": 32,
+    "aclVerified": true,
+    "readbackVerified": true,
+    "hardlinkCountVerified": 1,
+    "keyOrKeyFileDigestPublished": false,
+    "sameUserIsolation": false,
+    "protection": "PLAINTEXT_JSON_WITH_PRIVATE_WINDOWS_ACL",
+    "status": "NEW_KEYS_PREPARED_NOT_BACKUP_BOUND"
+  },
+  "existingBackupDestination": {"path": "C:\\MyOPIcBackups\\server", "productionBackupsPresent": 0, "probeBytes": 44},
+  "tests": {
+    "keyPreparation": {"passed": 27, "failed": 0, "environment": "WINDOWS_PS7_SYNTHETIC_KEYS", "evidence": "TOOL_EXECUTION_JSON_NO_SEPARATE_RAW_FILE"},
+    "syntax": "PASS", "diffCheck": "PASS", "sensitiveSourcePatterns": "NO_MATCH",
+    "canonicalWorkspace": {"status": "PASS", "head": "ec3c6e7c9520bb7a5c199ee621b9e2eaad165765"},
+    "independentReview": "NO_REMAINING_BLOCKER_AFTER_NOFOLLOW_FIX",
+    "transferClientGuards": {"passed": 17, "failed": 0, "networkCalls": 0, "scope": "FUNCTION_GUARDS_NOT_OS_ISOLATION"}
+  },
+  "publicSourceHashes": {
+    "preparePcRecoveryKeys.ps1": "f77c67d22d8d0230b6fca825abfe3ef416738a67c71fc912d1bf661b8bacab45",
+    "preparePcRecoveryKeys.test.ps1": "834f04850777df12f7da8f77084ce82f16fa05fd7f2ad5fc27c2fccb218466d1"
+  },
+  "coldFactoryProbe": {"rolesPassed": 2, "helperRevision": "c5c8c3cd79c98d97d5dcebb804d680d05a3c92d5", "environment": "WINDOWS_PUBLIC_PRODUCTION_FACTORY_ONLY", "linuxCliExecuted": false, "runtimeOrNativeImports": 0, "environmentReads": 0, "dbOpens": 0, "receiptSha256": "f7f7e9c04ad0a0709525c8cd23266c6ab5d72c0974c64829105d36f4f30e43e2"},
+  "transferClient": {
+    "name": "magic-wormhole", "version": "0.24.0", "basePython": "3.13.6",
+    "officialWheelSha256": "312d7d55cba76fe443fd207b1e006d12b7c56699961ed6dce46bed765945e712",
+    "status": "BLOCKED_BY_AUTOMATIC_APPROVAL_REVIEW",
+    "reason": "RETAINED_USER_INSTALL_DOWNLOAD_PROHIBITION",
+    "reviewRejectedBeforeProcessStart": true,
+    "venvCreated": false, "wheelDownloads": 0, "packagesInstalled": 0, "transferSessions": 0,
+    "retriesOrWorkarounds": 0, "explicitScopeApprovalRequested": true,
+    "preparedScriptSha256": "1a7449c927217f27b16df04d0d3b5be7cb35be2478f9f131b6d6ee8ca7c9ba24",
+    "pipGuardSha256": "46db33d5aef5a2181ff43c35733c10f494e2868d388ef5a790432a3835c0fa33",
+    "rejectionReceiptSha256": "41125d07f11f34c1898e85e2eae041ae0083978e411ca896b1ea8336197dbc3c"
+  },
+  "storage": {"syntheticRoots": 4, "regularFilePaths": 19, "logicalBytes": 3528, "reparsePathsSkipped": 4, "newKeyFileBytes": 295, "existingFilesDeleted": 0},
+  "execution": {"productionDbReads": 0, "existingServiceKeyReads": 0, "existingServiceKeyChanges": 0, "renderDeploys": 0, "productionConfigurationChanges": 0, "realBackups": 0, "realRestores": 0, "paidAiCalls": 0, "payments": 0, "androidBuilds": 0, "playChanges": 0, "phoneOperations": 0, "newCiRuns": 0},
+  "gates": {"PHONE_COPY_VERIFIED": false, "BACKUP_READY": false, "RESTORE_READY": false, "PUBLIC_COST_CLOSURE": false, "production": "NO_GO"}
+}
