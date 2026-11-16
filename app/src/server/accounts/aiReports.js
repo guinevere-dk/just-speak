@@ -113,14 +113,26 @@ class SqliteAiReports {
         throw Error('AI_REPORT_INVALID'); const r = this.db.prepare('SELECT * FROM ai_reports WHERE id=?').get(receiptId); return r ? { receiptId: r.id, receivedAtMs: r.received, expiresAtMs: r.expires, report: this.decode(r) } : null; }
     listForReview(limit = 50) { this.time(); this.purgeExpired(); if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100)
         throw Error('AI_REPORT_INVALID'); return this.db.prepare('SELECT id,received,expires FROM ai_reports ORDER BY received,id LIMIT ?').all(limit); }
+    /** Includes expired rows until actual removal; inventory reads do not trigger cleanup. */
+    deletionInventory(accountId) {
+        this.time();
+        const owner = this.owner(accountId);
+        return this.db.transaction(() => {
+            const scope = 'ai-reports', tables = { ai_reports: this.db.prepare('SELECT * FROM ai_reports WHERE owner=? ORDER BY id').all(owner) };
+            return { scope, count: tables.ai_reports.length, digest: (0, crypto_1.createHash)('sha256').update(JSON.stringify({ scope, tables })).digest('hex'), blockers: [] };
+        }).deferred();
+    }
     deleteAccount(accountId) { this.time(); const n = this.db.prepare('DELETE FROM ai_reports WHERE owner=?').run(this.owner(accountId)).changes; (0, privateStoreCleanup_1.checkpointPrivateStore)(this.db, 'AI_REPORT_CLEANUP_PENDING'); return n; }
     purgeExpired() { const n = this.db.prepare('DELETE FROM ai_reports WHERE expires<=?').run(this.time()).changes; (0, privateStoreCleanup_1.checkpointPrivateStore)(this.db, 'AI_REPORT_CLEANUP_PENDING'); return n; }
-    startExpiryCleanup(onFailure = () => { }) { const timer = setInterval(() => { try {
+    startExpiryCleanup(onFailure = () => { }, admit) { const cleanup = () => { try {
         this.purgeExpired();
     }
     catch {
         onFailure();
-    } }, 60000); timer.unref(); return () => clearInterval(timer); }
+    } }; const timer = setInterval(() => { if (admit)
+        admit(cleanup);
+    else
+        cleanup(); }, 60000); timer.unref(); return () => clearInterval(timer); }
     close() { if (!this.closed) {
         this.closed = true;
         this.db.close();

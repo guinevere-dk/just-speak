@@ -24,7 +24,11 @@ function verifyCreditPackResponse(raw, token, binding, allowTest) {
         throw Error('PLAY_RESPONSE_INVALID');
     if (state === 'PURCHASED' && (typeof raw.orderId !== 'string' || !raw.orderId.length || raw.orderId.length > 256 || /[\x00-\x20\x7f]/.test(raw.orderId) || typeof raw.purchaseCompletionTime !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?(?:Z|[+-]\d\d:\d\d)$/.test(raw.purchaseCompletionTime) || !Number.isSafeInteger(Date.parse(raw.purchaseCompletionTime))))
         throw Error('PLAY_RESPONSE_INVALID');
-    return { purchaseRef: (0, playPublisher_1.purchaseReference)(token), productId: pack.productId, state: state === 'PURCHASED' ? 'purchased' : state === 'PENDING' ? 'pending' : 'canceled', consumptionPending: details.consumptionState !== 'CONSUMPTION_STATE_CONSUMED', orderId: raw.orderId, purchaseCompletionTime: raw.purchaseCompletionTime };
+    return { purchaseRef: (0, playPublisher_1.purchaseReference)(token), productId: pack.productId, state: state === 'PURCHASED' ? 'purchased' : state === 'PENDING' ? 'pending' : 'canceled', consumptionPending: details.consumptionState !== 'CONSUMPTION_STATE_CONSUMED', orderId: raw.orderId, purchaseCompletionTime: raw.purchaseCompletionTime, purchaseOrigin: raw.testPurchaseContext == null ? 'real' : 'test' };
+}
+function purchaseContract(s, now) {
+    const pack = (0, creditPacks_1.creditPack)(s.productId);
+    return JSON.stringify({ version: creditPacks_1.CREDIT_PACK_TERMS_VERSION, terms: creditPacks_1.CREDIT_PACK_TERMS, productId: pack.productId, credits: pack.credits, catalogPriceKrw: pack.priceKrw, orderId: s.orderId, purchaseCompletionTime: s.purchaseCompletionTime, recordedAtMs: now, purchaseOrigin: s.purchaseOrigin });
 }
 class CreditPackService {
     deps;
@@ -37,7 +41,8 @@ class CreditPackService {
             throw Error('INVALID_PURCHASE_TOKEN');
         authority.assertCurrent();
         const p = authority.principal;
-        this.deps.ledger.enroll(p);
+        if (!this.deps.deferEnrollmentUntilVerified)
+            this.deps.ledger.enroll(p);
         const owner = this.deps.ledger.boundOwner(token);
         if (owner && p.account.kind === 'signed_in' && owner !== p.account.identity.accountId)
             throw Error('PURCHASE_ACCOUNT_MISMATCH');
@@ -58,9 +63,10 @@ class CreditPackService {
         if (!this.deps.ledger.hasPurchase(s.purchaseRef)) {
             if (!this.deps.salesEnabled || !s.consumptionPending)
                 throw Error('PURCHASE_RESTORE_REVIEW_REQUIRED');
-            const pack = (0, creditPacks_1.creditPack)(s.productId);
-            this.deps.ledger.grant(p, token, s.productId, JSON.stringify({ version: creditPacks_1.CREDIT_PACK_TERMS_VERSION, terms: creditPacks_1.CREDIT_PACK_TERMS, productId: pack.productId, credits: pack.credits, catalogPriceKrw: pack.priceKrw, orderId: s.orderId, purchaseCompletionTime: s.purchaseCompletionTime, recordedAtMs: (this.deps.now ?? Date.now)() }));
         }
+        // Re-check owner/product atomically even when RTDN committed during Publisher I/O.
+        this.deps.ledger.enroll(p);
+        this.deps.ledger.grant(p, token, s.productId, purchaseContract(s, (this.deps.now ?? Date.now)()));
         if (this.deps.ledger.isConsumed(s.purchaseRef))
             s.consumptionPending = false;
         if (!s.consumptionPending)
@@ -82,8 +88,8 @@ class CreditPackService {
     }
 }
 exports.CreditPackService = CreditPackService;
-/** Notifications cannot claim/grant purchases. Refunds are confirmed with a
- * current Publisher response or the authenticated Voided Purchases API. */
+/** Only authenticated RTDN enters here. Publisher data is revalidated and the
+ * binding is resolved against server-owned identities; an app session is never fabricated. */
 class CreditPackLifecycleProcessor {
     deps;
     lastSweep = 0;
@@ -104,12 +110,60 @@ class CreditPackLifecycleProcessor {
                 throw Error('RTDN_RETRY');
             return;
         }
-        const raw = await this.deps.publisher.getProductPurchase(n.token);
+        await this.recover(n.token, signal);
+    }
+    async recover(token, signal) {
         this.active(signal);
-        if (raw?.kind !== 'androidpublisher#productPurchaseV2')
+        const ledger = this.deps.ledger, ref = (0, playPublisher_1.purchaseReference)(token);
+        // Deleted/revoked purchases retain only a one-way replay tombstone. Late
+        // notifications must not recreate the encrypted token inbox or call Play.
+        if (ledger.purchaseBlocked(ref))
+            return;
+        // Commit discovery before any external I/O; restart can resume without the app or redelivery.
+        ledger.discoverPurchase(token);
+        try {
+            const raw = await this.deps.publisher.getProductPurchase(token);
+            this.active(signal);
+            const s = verifyCreditPackResponse(raw, token, raw?.obfuscatedExternalAccountId, this.deps.allowTestPurchases);
+            if (s.state === 'canceled') {
+                ledger.revokePurchase(ref);
+                ledger.recordRecovery(ref, 'canceled', 'PURCHASE_REVOKED');
+                return;
+            }
+            if (ledger.purchaseBlocked(ref)) {
+                ledger.recordRecovery(ref, 'canceled', 'PURCHASE_REVOKED');
+                return;
+            }
+            if (s.state === 'pending') {
+                ledger.recordRecovery(ref, 'pending', 'PAYMENT_PENDING');
+                return;
+            }
+            const binding = raw.obfuscatedExternalAccountId, account = this.deps.accountForBillingBinding?.(binding);
+            if (!account || this.deps.bindingForAccount?.(account) !== binding)
+                throw Error('PURCHASE_OWNER_UNRESOLVED');
+            if (!ledger.isEnrolled(account))
+                throw Error('PURCHASE_ACCOUNT_NOT_ENROLLED');
+            const owner = ledger.boundOwner(token);
+            if (owner && owner !== account)
+                throw Error('PURCHASE_ACCOUNT_MISMATCH');
+            if (!ledger.hasPurchase(ref) && (!this.deps.salesEnabled || !s.consumptionPending))
+                throw Error('PURCHASE_RESTORE_REVIEW_REQUIRED');
+            ledger.grantForAccount(account, token, s.productId, purchaseContract(s, (this.deps.now ?? Date.now)()));
+            // Durable receipt, grant, and encrypted consume retry exist before consumption.
+            if (!ledger.isConsumed(ref) && s.consumptionPending) {
+                await this.deps.publisher.consumeProduct(s.productId, token);
+                this.active(signal);
+            }
+            ledger.consumed(ref);
+            ledger.recordRecovery(ref, ledger.purchaseBlocked(ref) ? 'canceled' : 'purchased', ledger.purchaseBlocked(ref) ? 'PURCHASE_REVOKED' : 'PURCHASE_DELIVERED');
+        }
+        catch (error) {
+            const reason = error instanceof Error ? error.message : '';
+            const blocked = ['PURCHASE_OWNER_UNRESOLVED', 'PURCHASE_ACCOUNT_NOT_ENROLLED', 'PURCHASE_ACCOUNT_MISMATCH', 'PURCHASE_PRODUCT_MISMATCH', 'PURCHASE_RESTORE_REVIEW_REQUIRED', 'PLAY_RESPONSE_INVALID', 'TEST_PURCHASE_NOT_ALLOWED'];
+            // Store only allowlisted reason codes, never external error bodies or tokens.
+            ledger.recordRecovery(ref, blocked.includes(reason) ? 'blocked' : 'retry', blocked.includes(reason) ? reason : 'RECOVERY_RETRY');
             throw Error('RTDN_RETRY');
-        if (raw.purchaseStateContext?.purchaseState === 'CANCELLED')
-            this.deps.ledger.revokePurchase((0, playPublisher_1.purchaseReference)(n.token));
+        }
     }
     async sweepRefunds(signal, force = false) {
         const now = (this.deps.now ?? Date.now)();
@@ -147,24 +201,13 @@ class CreditPackLifecycleProcessor {
             failed = true;
         }
         this.active(signal);
-        for (const row of this.deps.ledger.pendingConsumptions()) {
+        // Seed pre-v2 client grants into the same fully validated, rotating recovery queue.
+        for (const row of this.deps.ledger.pendingConsumptions(true))
+            this.deps.ledger.discoverPurchase(row.token);
+        for (const row of this.deps.ledger.pendingRecoveries()) {
             this.active(signal);
             try {
-                const raw = await this.deps.publisher.getProductPurchase(row.token);
-                this.active(signal);
-                if (raw?.kind !== 'androidpublisher#productPurchaseV2')
-                    throw Error('RTDN_RETRY');
-                if (raw.purchaseStateContext?.purchaseState === 'CANCELLED') {
-                    this.deps.ledger.revokePurchase(row.purchaseRef);
-                    continue;
-                }
-                const item = raw.productLineItem?.[0];
-                if (raw.purchaseStateContext?.purchaseState !== 'PURCHASED' || raw.productLineItem?.length !== 1 || item.productId !== row.productId)
-                    throw Error('RTDN_RETRY');
-                if (item.productOfferDetails?.consumptionState !== 'CONSUMPTION_STATE_CONSUMED')
-                    await this.deps.publisher.consumeProduct(row.productId, row.token);
-                this.active(signal);
-                this.deps.ledger.consumed(row.purchaseRef);
+                await this.recover(row.token, signal);
             }
             catch {
                 failed = true;

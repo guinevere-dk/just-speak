@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BetaUpstreamTelemetry = void 0;
 const gatewayError_1 = require("../ai/contracts/gatewayError");
+const openAiSpendLimitError_1 = require("./openAiSpendLimitError");
 const costTelemetry_1 = require("./costTelemetry");
 const count = (value) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
 const seconds = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
@@ -88,7 +89,7 @@ class BetaUpstreamTelemetry {
     failed(error, timedOut) {
         this.errorCode = timedOut ? 'UPSTREAM_TIMEOUT'
             : error instanceof SyntaxError ? 'INVALID_UPSTREAM_OUTPUT'
-                : error instanceof gatewayError_1.GatewayError && error.code === 'INVALID_UPSTREAM_OUTPUT' ? error.code : 'UPSTREAM_ERROR';
+                : error instanceof gatewayError_1.GatewayError && (error.code === 'INVALID_UPSTREAM_OUTPUT' || (0, openAiSpendLimitError_1.isOpenAiSpendLimitError)(error)) ? error.code : 'UPSTREAM_ERROR';
     }
     finish() {
         if (this.started === undefined || this.finished)

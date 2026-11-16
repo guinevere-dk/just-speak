@@ -367,6 +367,23 @@ class SqliteAccountStore {
             invalid();
         return row.obfuscated_account_id;
     }
+    /** Resolve a Publisher binding against existing server-owned identities only.
+     * Session expiry/logout does not disable an account. Missing, revoked or
+     * ambiguous ownership must never create an account or authorize a grant.
+     */
+    accountForBillingBinding(binding) {
+        if (typeof binding !== 'string' || binding.length !== 64 || !/^[0-9a-f]{64}$/.test(binding))
+            return null;
+        const rows = this.db.prepare('SELECT account_id,disabled_at_ms FROM accounts WHERE obfuscated_account_id=? LIMIT 2').all(binding);
+        if (rows.length !== 1 || rows[0].disabled_at_ms !== null || !identifier(rows[0].account_id))
+            return null;
+        return rows[0].account_id;
+    }
+    isAccountActive(accountId) {
+        if (!identifier(accountId))
+            invalid();
+        return !!this.db.prepare('SELECT 1 FROM accounts WHERE account_id=? AND disabled_at_ms IS NULL').get(accountId);
+    }
     revokeAccount(accountId) {
         if (!identifier(accountId))
             invalid();
@@ -377,6 +394,32 @@ class SqliteAccountStore {
             invalid();
         const row = this.db.prepare('SELECT issuer,subject FROM accounts WHERE account_id=?').get(accountId);
         return row ? Object.freeze({ ...row }) : null;
+    }
+    /** Account-owned rows only. Shared install/exchange history and bounded login
+     * fences require their own scope; this digest is not a global erasure claim. */
+    deletionInventory(accountId) {
+        if (!identifier(accountId))
+            invalid();
+        return this.db.transaction(() => {
+            const scope = 'accounts', tables = {
+                accounts: this.db.prepare('SELECT * FROM accounts WHERE account_id=? ORDER BY account_id').all(accountId),
+                account_sessions: this.db.prepare('SELECT * FROM account_sessions WHERE account_id=? ORDER BY session_id').all(accountId),
+            };
+            return { scope, count: Object.values(tables).reduce((n, rows) => n + rows.length, 0), digest: hash(JSON.stringify({ scope, tables })), blockers: [] };
+        }).deferred();
+    }
+    /** Pins identity, billing binding and every session field except the two
+     * intentional revocation timestamps changed by revokeAccount(). */
+    deletionSourceDigest(accountId) {
+        if (!identifier(accountId))
+            invalid();
+        return this.db.transaction(() => {
+            const accounts = this.db.prepare('SELECT * FROM accounts WHERE account_id=? ORDER BY account_id').all(accountId)
+                .map(({ disabled_at_ms, ...row }) => row);
+            const account_sessions = this.db.prepare('SELECT * FROM account_sessions WHERE account_id=? ORDER BY session_id').all(accountId)
+                .map(({ revoked_at_ms, ...row }) => row);
+            return hash(JSON.stringify({ scope: 'accounts-source', tables: { accounts, account_sessions } }));
+        }).deferred();
     }
     deleteAccountData(accountId) {
         if (!identifier(accountId))

@@ -21,16 +21,20 @@ const SQL = {
     verified INTEGER NOT NULL CHECK(verified IN(0,1)), encrypted_token BLOB, snapshot TEXT,
     CHECK((bound=0 AND encrypted_token IS NULL AND snapshot IS NULL) OR (bound=1 AND encrypted_token IS NOT NULL AND snapshot IS NOT NULL)))`,
 };
+const REVOCATIONS = 'CREATE TABLE billing_revocations (purchase_ref TEXT PRIMARY KEY NOT NULL)';
 const normalized = (sql) => sql.replace(/\s+/g, ' ').trim();
+const deletionHash = (value) => (0, crypto_1.createHash)('sha256').update(JSON.stringify(value)).digest('hex');
 const accountIdValid = (id) => typeof id === 'string' && id.trim().length > 0 && id.length <= 256;
 /** Dedicated server DB. No learning/beta/commerce migrations. Tokens are encrypted at rest, never returned to clients.
  * Supply an approved, persistent 32-byte encryption key. Key creation, rotation and infrastructure setup are external.
  * Protected directory and one host/local disk are required, as with SqliteCommerceRepository. */
 class SqliteSubscriptionStore {
+    now;
     db;
     key;
     closed = false;
-    constructor(path, persistentRoot, encryptionKey) {
+    constructor(path, persistentRoot, encryptionKey, now = Date.now) {
+        this.now = now;
         if (!Buffer.isBuffer(encryptionKey) || encryptionKey.length !== 32)
             throw Error('BILLING_KEY_REQUIRED');
         const root = (0, path_1.resolve)(persistentRoot), file = (0, path_1.resolve)(path);
@@ -58,14 +62,22 @@ class SqliteSubscriptionStore {
                 const objects = this.db.prepare("SELECT name,type,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'").all();
                 if ((appId === 0 || appId === APP_ID) && version === 0 && !objects.length) {
                     Object.values(SQL).forEach(sql => this.db.exec(sql));
+                    this.db.exec(REVOCATIONS);
                     this.db.pragma(`application_id = ${APP_ID}`);
-                    this.db.pragma('user_version = 1');
+                    this.db.pragma('user_version = 2');
                 }
-                else if (appId !== APP_ID || version !== 1 || objects.length !== Object.keys(SQL).length
-                    || !objects.every(row => row.type === 'table' && Object.hasOwn(SQL, row.name) && normalized(row.sql) === normalized(SQL[row.name])))
-                    throw Error('NOT_SUBSCRIPTION_DATABASE');
+                else {
+                    const expected = version === 1 ? SQL : { ...SQL, billing_revocations: REVOCATIONS };
+                    if (appId !== APP_ID || ![1, 2].includes(Number(version)) || objects.length !== Object.keys(expected).length
+                        || !objects.every(row => row.type === 'table' && Object.hasOwn(expected, row.name) && normalized(row.sql) === normalized(expected[row.name])))
+                        throw Error('NOT_SUBSCRIPTION_DATABASE');
+                }
                 if (this.db.pragma('integrity_check', { simple: true }) !== 'ok' || this.db.pragma('foreign_key_check').length)
                     throw Error('SUBSCRIPTION_INTEGRITY_FAILED');
+                if (this.db.pragma('user_version', { simple: true }) === 1) {
+                    this.db.exec(REVOCATIONS);
+                    this.db.pragma('user_version = 2');
+                }
             }).immediate();
             this.db.pragma('journal_mode = WAL');
             this.db.pragma('synchronous = FULL');
@@ -107,6 +119,8 @@ class SqliteSubscriptionStore {
             throw Error('ACCOUNT_REQUIRED');
         const ref = (0, playPublisher_1.purchaseReference)(token);
         return this.db.transaction(() => {
+            if (this.purchaseBlocked(ref))
+                throw Error('PURCHASE_REVOKED');
             const accountRevision = this.accountRevision(accountId), previous = this.row(ref);
             if (previous?.bound && previous.account_id !== accountId)
                 throw Error('PURCHASE_ACCOUNT_MISMATCH');
@@ -124,7 +138,7 @@ class SqliteSubscriptionStore {
     }
     current(ticket) {
         const row = this.row(ticket.purchaseRef);
-        return row && row.account_id === ticket.accountId && row.revision === ticket.revision
+        return row && !this.purchaseBlocked(ticket.purchaseRef) && row.account_id === ticket.accountId && row.revision === ticket.revision
             && this.accountRevision(ticket.accountId) === ticket.accountRevision ? row : undefined;
     }
     verified(ticket) { return !this.closed && this.current(ticket)?.verified === 1; }
@@ -245,6 +259,68 @@ class SqliteSubscriptionStore {
     }
     hasAccountRecords(accountId) { if (!/^[A-Za-z0-9_:-]{1,160}$/.test(accountId))
         throw Error('ACCOUNT_REQUIRED'); return !!this.db.prepare('SELECT 1 FROM billing_subscriptions WHERE account_id=? LIMIT 1').get(accountId); }
+    purchaseBlocked(ref) { return !!this.db.prepare('SELECT 1 FROM billing_revocations WHERE purchase_ref=?').get(ref); }
+    deletionInventory(accountId) {
+        if (!accountIdValid(accountId))
+            throw Error('ACCOUNT_REQUIRED');
+        const now = this.now();
+        if (!Number.isSafeInteger(now) || now < 0)
+            throw Error('BILLING_UNAVAILABLE');
+        return this.db.transaction(() => {
+            const accounts = this.db.prepare('SELECT * FROM billing_accounts WHERE account_id=?').all(accountId);
+            const subscriptions = this.db.prepare('SELECT * FROM billing_subscriptions WHERE account_id=? ORDER BY purchase_ref').all(accountId);
+            const groups = [['billing_accounts', accounts], ['billing_subscriptions', subscriptions]];
+            const scopes = groups.map(([scope, rows]) => ({ scope, count: rows.length, digest: deletionHash(rows) }));
+            const blockers = [], transactions = [];
+            for (const row of subscriptions) {
+                if (!row.bound || !row.verified || !row.snapshot) {
+                    blockers.push('SUBSCRIPTION_VERIFICATION_PENDING');
+                    continue;
+                }
+                let snapshot;
+                try {
+                    snapshot = JSON.parse(row.snapshot);
+                }
+                catch {
+                    blockers.push('SUBSCRIPTION_EVIDENCE_INVALID');
+                    continue;
+                }
+                if (snapshot.purchaseRef !== row.purchase_ref || !Number.isSafeInteger(snapshot.verifiedAtMs) || snapshot.verifiedAtMs > now
+                    || !Number.isSafeInteger(snapshot.expiresAtMs) || snapshot.expiresAtMs < 0) {
+                    blockers.push('SUBSCRIPTION_EVIDENCE_INVALID');
+                    continue;
+                }
+                if (!['expired', 'revoked'].includes(snapshot.state) || snapshot.eligible !== false || snapshot.expiresAtMs > now)
+                    blockers.push('SUBSCRIPTION_STATE_UNRESOLVED');
+                if (snapshot.acknowledgementPending !== false)
+                    blockers.push('SUBSCRIPTION_ACKNOWLEDGEMENT_PENDING');
+                transactions.push({ source: 'billing_subscriptions', id: deletionHash(['billing_subscriptions', row.purchase_ref]), purchaseRef: row.purchase_ref,
+                    document: JSON.stringify({ purchaseRef: row.purchase_ref, productId: snapshot.productId, basePlanId: snapshot.basePlanId, state: snapshot.state,
+                        expiresAtMs: snapshot.expiresAtMs, verifiedAtMs: snapshot.verifiedAtMs, acknowledgementPending: snapshot.acknowledgementPending,
+                        ...(snapshot.allowancePeriodKey ? { allowancePeriodKey: snapshot.allowancePeriodKey } : {}) }) });
+            }
+            return { scope: 'subscriptions', digest: deletionHash(scopes), rowCount: accounts.length + subscriptions.length, scopes, blockers: [...new Set(blockers)], transactions };
+        }).immediate();
+    }
+    eraseRetainedAccount(accountId, expectedDigest) {
+        if (!accountIdValid(accountId) || !/^[a-f0-9]{64}$/.test(expectedDigest))
+            throw Error('ACCOUNT_DELETION_INVENTORY_INVALID');
+        this.db.transaction(() => {
+            const inventory = this.deletionInventory(accountId);
+            if (inventory.rowCount === 0)
+                return;
+            if (inventory.digest !== expectedDigest)
+                throw Error('ACCOUNT_DELETION_SOURCE_CHANGED');
+            if (inventory.blockers.length)
+                throw Error('ACCOUNT_DELETION_UNRESOLVED_BILLING');
+            const rows = this.db.prepare('SELECT purchase_ref FROM billing_subscriptions WHERE account_id=?').all(accountId);
+            for (const row of rows)
+                this.db.prepare('INSERT OR IGNORE INTO billing_revocations VALUES(?)').run(row.purchase_ref);
+            this.db.prepare('DELETE FROM billing_subscriptions WHERE account_id=?').run(accountId);
+            this.db.prepare('DELETE FROM billing_accounts WHERE account_id=?').run(accountId);
+        }).immediate();
+        (0, privateStoreCleanup_1.checkpointPrivateStore)(this.db);
+    }
     deleteEmptyAccount(accountId) { if (this.hasAccountRecords(accountId))
         throw Error('ACCOUNT_DELETION_RETENTION_REVIEW_REQUIRED'); this.db.prepare('DELETE FROM billing_accounts WHERE account_id=?').run(accountId); (0, privateStoreCleanup_1.checkpointPrivateStore)(this.db); }
     close() { if (!this.closed) {

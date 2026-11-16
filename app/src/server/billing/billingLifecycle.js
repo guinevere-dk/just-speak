@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.BillingLifecycleProcessor = exports.GooglePubSubPushAuthenticator = void 0;
 exports.parsePlayNotification = parsePlayNotification;
 exports.createBillingNotificationHandler = createBillingNotificationHandler;
+const maintenanceWork_1 = require("../accounts/maintenanceWork");
 const crypto_1 = require("crypto");
 const google_auth_library_1 = require("google-auth-library");
 const betaRequest_1 = require("../betaRequest");
@@ -192,13 +193,13 @@ function createBillingNotificationHandler(deps) {
         try {
             if (req.method !== 'POST' || req.headers['content-encoding'] || !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type'] ?? ''))
                 throw Error('RTDN_INVALID');
-            await Promise.race([deps.authenticate.verify(req.headers.authorization), timeout]);
+            await Promise.race([(0, maintenanceWork_1.trackMaintenanceWork)(() => deps.authenticate.verify(req.headers.authorization)), timeout]);
             if (c.signal.aborted)
                 throw Error('RTDN_RETRY');
             if (req.headers.expect?.toLowerCase() === '100-continue')
                 res.writeContinue();
             const raw = await (0, betaRequest_1.readBoundedBody)(req, 32768, 10000), n = parsePlayNotification(JSON.parse(raw.toString('utf8')), deps.subscription, (deps.now ?? Date.now)());
-            await Promise.race([deps.processor.process(n, c.signal), timeout]);
+            await Promise.race([(0, maintenanceWork_1.trackMaintenanceWork)(() => deps.processor.process(n, c.signal)), timeout]);
             if (c.signal.aborted)
                 throw Error('RTDN_RETRY');
             if (!res.destroyed && !res.writableEnded) {

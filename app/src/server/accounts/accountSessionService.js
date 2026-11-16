@@ -80,8 +80,13 @@ class AccountSessionService {
     logout(header, requestId) {
         this.store.logout(this.install(header), requestId);
     }
+    /** Background reconciliation needs active identity, never a fabricated login. */
+    isAccountActive(accountId) {
+        return this.store.isAccountActive(accountId);
+    }
     async authenticate(header, sessionToken, token, signal) {
         let installHeader = header, credential = sessionToken, idToken = token, disposed = false;
+        let authenticatedAtMs = 0;
         const check = async () => {
             if (disposed)
                 throw new gatewayError_1.GatewayError('AUTH_INVALID');
@@ -95,12 +100,13 @@ class AccountSessionService {
             if (!sameInstall(before, after) || first.principal.account.session.sessionId !== latest.principal.account.session.sessionId)
                 throw new gatewayError_1.GatewayError('AUTH_INVALID');
             assertIdentity(identity, latest.principal);
+            authenticatedAtMs = identity.authenticatedAtMs;
             return latest.principal;
         };
         const principal = await check();
         const dispose = () => { disposed = true; installHeader = undefined; credential = ''; idToken = ''; };
         signal?.addEventListener('abort', dispose, { once: true });
-        return Object.freeze({ principal,
+        return Object.freeze({ principal, get authenticatedAtMs() { return authenticatedAtMs; },
             assertCurrent: (candidate = principal) => {
                 if (disposed || !matchesPrincipal(candidate, principal))
                     throw new gatewayError_1.GatewayError('AUTH_INVALID');

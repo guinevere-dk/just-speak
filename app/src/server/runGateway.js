@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const fs_1 = require("fs");
+const publicLiveBoundary_1 = require("./publicLiveBoundary");
 const path_1 = require("path");
 const gatewayServer_1 = require("./gatewayServer");
 const betaConfig_1 = require("./betaConfig");
@@ -11,6 +12,8 @@ const accountRuntime_1 = require("./accounts/accountRuntime");
 const accountCanaryRuntime_1 = require("./accounts/accountCanaryRuntime");
 // Deliberately no dotenv/benchmark credential loader. Mock never reads a provider key.
 const requestedMode = process.env.OPENAI_UPSTREAM_MODE || (process.env.BETA_ENV === 'production' ? '' : 'mock');
+if (requestedMode === 'live')
+    (0, publicLiveBoundary_1.assertPublicLiveBlocked)();
 if (!['mock', 'live'].includes(requestedMode) || (process.env.BETA_ENV === 'production' && requestedMode !== 'live')) {
     console.error('Gateway configuration invalid');
     process.exitCode = 1;

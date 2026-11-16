@@ -123,6 +123,22 @@ class SubscriptionSales {
         this.purgeExpired();
         return this.db.prepare('SELECT * FROM sale_records WHERE owner=? ORDER BY retain_until DESC,id LIMIT 12').all(owner).map(r => this.decode(r));
     }
+    /** Read-only deletion coverage, including expired rows. A contract is never
+     * silently erased, TTL-purged, or declared anonymous by this inspection. The
+     * separately reviewed legal-retention adapter is not installed yet. */
+    deletionInventory(account) {
+        const rows = this.db.prepare('SELECT id,owner,retain_until,payload FROM sale_records WHERE owner=? ORDER BY id').all(this.owner(account));
+        const blockers = rows.length ? ['SUBSCRIPTION_SALES_RETENTION_REVIEW_REQUIRED'] : [];
+        for (const row of rows)
+            try {
+                this.decode(row);
+            }
+            catch {
+                if (!blockers.includes('SUBSCRIPTION_SALES_EVIDENCE_UNAVAILABLE'))
+                    blockers.push('SUBSCRIPTION_SALES_EVIDENCE_UNAVAILABLE');
+            }
+        return { scope: 'subscription-sales', count: rows.length, digest: (0, crypto_1.createHash)('sha256').update(JSON.stringify(rows)).digest('hex'), blockers };
+    }
     purgeExpired() { this.db.prepare('DELETE FROM sale_records WHERE retain_until<=?').run(this.now()); (0, privateStoreCleanup_1.checkpointPrivateStore)(this.db, 'SALES_STORAGE_PENDING'); }
     close() { if (this.db.open) {
         this.db.close();

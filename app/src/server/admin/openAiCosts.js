@@ -2,6 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.OpenAiCosts = void 0;
 exports.utcMonthStart = utcMonthStart;
+const adminMonitor_1 = require("../../config/adminMonitor");
+const maintenanceWork_1 = require("../accounts/maintenanceWork");
 const DAY = 86400000;
 function utcMonthStart(now) { const d = new Date(now); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); }
 /** Billing read only. Fixed vendor origin, explicit project, no model calls, no raw error/body logs. */
@@ -27,19 +29,38 @@ class OpenAiCosts {
             return this.pending;
         if (!this.cached) {
             try {
-                this.cached = this.config.load?.() ?? null;
+                const loaded = this.config.load?.();
+                if (loaded) {
+                    const checked = (0, adminMonitor_1.captureAdminMonitor)({ version: 1, generatedAtMs: now, collectionStartedAtMs: now, operationsUpdatedAtMs: null, operationsDegraded: false, days: [], costs: loaded }).costs;
+                    const sum = checked.days.reduce((n, d) => n + Math.round(d.amount * 1e9), 0);
+                    if (checked.periodStartMs !== start || checked.total === null || checked.syncedAtMs === null || checked.periodEndMs > checked.syncedAtMs
+                        || !Number.isSafeInteger(sum) || sum !== Math.round(checked.total * 1e9) || checked.days.some(d => Date.parse(d.dateUtc + 'T00:00:00Z') < start || Date.parse(d.dateUtc + 'T00:00:00Z') > now))
+                        throw Error('COSTS_CACHE_INVALID');
+                    // A disk cache is diagnostic data. A new process must obtain a live read
+                    // before that observation can authorize an automatic cap reduction.
+                    this.cached = { ...checked, status: 'stale' };
+                }
             }
-            catch { /* Corrupt cache is not a zero balance. */ }
+            catch {
+                this.cached = null; /* Corrupt cache is not a zero balance. */
+            }
         }
         if (this.cached && (this.cached.periodStartMs !== start || this.cached.syncedAtMs === null || this.cached.syncedAtMs > now))
             this.cached = null;
-        if (this.cached && now - this.cached.syncedAtMs < 15 * 60000)
+        if (this.cached?.status === 'available' && now - this.cached.syncedAtMs < 15 * 60000)
             return { ...this.cached, days: this.cached.days.map(d => ({ ...d })) };
         if (this.attemptedAt !== null && now >= this.attemptedAt && now - this.attemptedAt < 60000)
             return this.cached ? { ...this.cached, status: 'stale', days: this.cached.days.map(d => ({ ...d })) } : empty('unavailable');
         this.attemptedAt = now;
-        const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 7000);
-        const work = (async () => {
+        const controller = new AbortController();
+        const fallback = () => this.cached ? { ...this.cached, status: 'stale', days: this.cached.days.map(d => ({ ...d })) } : empty('unavailable');
+        const live = () => { if (controller.signal.aborted)
+            throw Error('COSTS_DEADLINE'); };
+        let timer;
+        const timeout = new Promise(resolve => { timer = setTimeout(() => { controller.abort(); resolve(fallback()); }, 7000); });
+        // The deadline only bounds the reader response. Track the underlying fetch,
+        // body consumption and possible cache save until they actually settle.
+        const work = (0, maintenanceWork_1.trackMaintenanceWork)(async () => {
             try {
                 const fetcher = this.config.fetch ?? fetch, totals = new Map(), cursors = new Set();
                 let page;
@@ -55,7 +76,11 @@ class OpenAiCosts {
                     if (page)
                         url.searchParams.set('page', page);
                     const response = await fetcher(url.toString(), { method: 'GET', headers: { Authorization: 'Bearer ' + this.config.key }, signal: controller.signal, redirect: 'error' });
-                    if (!response.ok || Number(response.headers.get('content-length') ?? 0) > 1048576)
+                    live();
+                    const length = response.headers.get('content-length');
+                    if (response.status !== 200 || response.redirected || response.url !== url.toString()
+                        || !/^application\/json(?:\s*;.*)?$/i.test(response.headers.get('content-type') ?? '')
+                        || length !== null && (!/^(?:0|[1-9][0-9]*)$/.test(length) || !Number.isSafeInteger(Number(length)) || Number(length) > 1048576))
                         throw Error('COSTS_UNAVAILABLE');
                     const reader = response.body?.getReader();
                     if (!reader)
@@ -65,11 +90,12 @@ class OpenAiCosts {
                     try {
                         for (;;) {
                             const part = await reader.read();
+                            live();
                             if (part.done)
                                 break;
                             size += part.value.length;
                             if (size > 1048576) {
-                                await reader.cancel();
+                                void reader.cancel().catch(() => { });
                                 throw Error('COSTS_UNAVAILABLE');
                             }
                             chunks.push(part.value);
@@ -78,7 +104,9 @@ class OpenAiCosts {
                     finally {
                         reader.releaseLock();
                     }
-                    const raw = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+                    if (length !== null && size !== Number(length))
+                        throw Error('COSTS_UNAVAILABLE');
+                    const raw = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)));
                     if (raw?.object !== 'page' || !Array.isArray(raw.data) || raw.data.length > 31 || typeof raw.has_more !== 'boolean')
                         throw Error('COSTS_UNAVAILABLE');
                     for (const bucket of raw.data) {
@@ -104,7 +132,9 @@ class OpenAiCosts {
                         if (!Number.isSafeInteger(nano) || Math.abs(nano) > 1e15)
                             throw Error('COSTS_UNAVAILABLE');
                         const result = { status: 'available', currency: 'usd', periodStartMs: start, periodEndMs: Math.max(start + 1, now), syncedAtMs: now, total: nano / 1e9, days };
+                        live();
                         this.config.save?.(result);
+                        live();
                         this.cached = result;
                         return { ...result, days: days.map(d => ({ ...d })) };
                     }
@@ -116,18 +146,17 @@ class OpenAiCosts {
                 throw Error('COSTS_UNAVAILABLE');
             }
             catch {
-                return this.cached ? { ...this.cached, status: 'stale', days: this.cached.days.map(d => ({ ...d })) } : empty('unavailable');
+                return fallback();
             }
-            finally {
-                clearTimeout(timer);
-            }
-        })();
-        this.pending = work;
+        });
+        const bounded = Promise.race([work, timeout]);
+        this.pending = bounded;
         try {
-            return await work;
+            return await bounded;
         }
         finally {
-            if (this.pending === work)
+            clearTimeout(timer);
+            if (this.pending === bounded)
                 this.pending = null;
         }
     }

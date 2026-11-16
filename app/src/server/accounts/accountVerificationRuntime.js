@@ -2,11 +2,13 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.openAccountVerificationRuntime = openAccountVerificationRuntime;
 const subscriptionSales_1 = require("../billing/subscriptionSales");
-const appUpdatePolicy_1 = require("../appUpdatePolicy");
 const adminMonitor_1 = require("../admin/adminMonitor");
 const operationsStore_1 = require("../admin/operationsStore");
 const openAiCosts_1 = require("../admin/openAiCosts");
+const managedBudgetRuntime_1 = require("./managedBudgetRuntime");
+const infrastructureMonitor_1 = require("../admin/infrastructureMonitor");
 const accountVerificationSecrets_1 = require("./accountVerificationSecrets");
+const accountRecoveryInventory_1 = require("./accountRecoveryInventory");
 const fs_1 = require("fs");
 const path_1 = require("path");
 const crypto_1 = require("crypto");
@@ -24,7 +26,10 @@ const accountAiResults_1 = require("./accountAiResults");
 const playPublisher_1 = require("../billing/playPublisher");
 const billingLifecycle_1 = require("../billing/billingLifecycle");
 const aiReports_1 = require("./aiReports");
-const accountVerificationConfig_1 = require("./accountVerificationConfig");
+const accountVerificationPreparation_1 = require("./accountVerificationPreparation");
+const managedBudgetLocalOperator_1 = require("./managedBudgetLocalOperator");
+const managedBudgetDeploymentControl_1 = require("./managedBudgetDeploymentControl");
+const maintenanceQuiescence_1 = require("./maintenanceQuiescence");
 const accountVerificationServer_1 = require("./accountVerificationServer");
 const freeOnlyStagingRuntime_1 = require("./freeOnlyStagingRuntime");
 const privateBytes = (path, max) => {
@@ -67,23 +72,27 @@ finally {
  * Uses explicitly supplied existing credentials; never creates credentials or
  * auto-enables any API/IAM/resource. runGateway and LIVE config are unchanged. */
 function openAccountVerificationRuntime(env) {
-    const config = (0, accountVerificationConfig_1.readAccountVerificationConfig)(env), operationsConfig = (0, adminMonitor_1.operationsConfiguration)(env), updatePolicy = (0, appUpdatePolicy_1.appUpdatePolicy)(env);
-    if (env.VERORY_BILLING_MODEL !== undefined && !['subscription', 'credit-packs'].includes(env.VERORY_BILLING_MODEL))
-        throw Error('BILLING_CONFIGURATION_INVALID');
-    if (env.VERORY_CREDIT_PACK_SALES_ENABLED !== undefined && !['0', '1'].includes(env.VERORY_CREDIT_PACK_SALES_ENABLED))
-        throw Error('BILLING_CONFIGURATION_INVALID');
-    if (operationsConfig && config.phase === 'bootstrap')
-        throw Error('OPERATIONS_CONFIG_INVALID');
+    const { config, operationsConfig, updatePolicy, managedConfig } = (0, accountVerificationPreparation_1.readAccountVerificationPreparation)(env);
     if (process.platform === 'win32')
         throw Error('VERIFICATION_PLATFORM_UNSUPPORTED');
     if (env.VERORY_BILLING_MODEL !== 'credit-packs' && (0, fs_1.existsSync)((0, path_1.join)(config.root, 'credit-packs.sqlite')))
         throw Error('BILLING_MODEL_ROLLBACK_REVIEW_REQUIRED');
     const opened = [], keys = [];
-    let closed = false;
+    let closed = false, localBudgetOperator;
+    let deploymentControl, deploymentOpening = false;
+    let deploymentTracker;
+    let storesClosed = false;
+    const finishClose = () => {
+        if (storesClosed || deploymentTracker && deploymentTracker.snapshot().inFlight > 0)
+            return;
+        storesClosed = true;
+        for (const store of opened.reverse())
+            store.close();
+        for (const bytes of keys)
+            bytes.fill(0);
+    };
     const close = () => { if (closed)
-        return; closed = true; for (const store of opened.reverse())
-        store.close(); for (const bytes of keys)
-        bytes.fill(0); };
+        return; closed = true; localBudgetOperator?.close(); void deploymentControl?.close(); deploymentTracker?.close(); finishClose(); };
     try {
         const integrity = (0, playIntegrity_1.playIntegrityVerifierFromEnv)({ ...env });
         if (!integrity)
@@ -121,6 +130,8 @@ function openAccountVerificationRuntime(env) {
         const store = new betaStore_1.BetaStore(config.safety.storePath);
         opened.push(store);
         let authority, ai;
+        let managed;
+        let providerCosts;
         if (config.phase !== 'bootstrap') {
             const verifier = (0, firebaseTokenVerifier_1.firebaseTokenVerifierFromEnv)(env);
             if (!verifier)
@@ -140,9 +151,10 @@ function openAccountVerificationRuntime(env) {
                 throw Error('PLAY_AUTH_UNAVAILABLE'); return token; });
             let creditPacks;
             if (env.VERORY_BILLING_MODEL === 'credit-packs') {
-                const ledger = new creditPackLedger_1.SqliteCreditPackLedger((0, path_1.join)(config.root, 'credit-packs.sqlite'), config.root, subscriptionKey, Date.now, allowances, env.VERORY_CREDIT_PACK_EXPIRED_LEGACY_MIGRATION === '1');
+                const ledger = new creditPackLedger_1.SqliteCreditPackLedger((0, path_1.join)(config.root, 'credit-packs.sqlite'), config.root, subscriptionKey, Date.now, allowances, env.VERORY_CREDIT_PACK_EXPIRED_LEGACY_MIGRATION === '1', managedConfig ? { kind: 'kst-calendar-v1', cutoverAtMs: managedConfig.cutoverAtMs } : undefined);
                 opened.push(ledger);
-                creditPacks = { ledger, publisher, salesEnabled: env.VERORY_CREDIT_PACK_SALES_ENABLED === '1', allowTestPurchases: true };
+                creditPacks = { ledger, publisher, salesEnabled: env.VERORY_CREDIT_PACK_SALES_ENABLED === '1', allowTestPurchases: true,
+                    accountForBillingBinding: binding => accounts.accountForBillingBinding(binding), bindingForAccount: id => accounts.billingBinding(id) };
             }
             const sales = env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1' ? new subscriptionSales_1.SubscriptionSales((0, path_1.join)(config.root, 'subscription-sales.sqlite'), config.root, subscriptionKey) : undefined;
             if (sales)
@@ -157,7 +169,30 @@ function openAccountVerificationRuntime(env) {
             if (config.phase === 'ai-approved') {
                 const results = new accountAiResults_1.SqliteAccountAiResults((0, path_1.join)(config.root, 'account-ai.sqlite'), config.root, resultKey, Number(env.VERORY_AI_RESULT_TTL_MS));
                 opened.push(results);
-                ai = { results, upstream: { upstreamMode: 'live', openAiKey: env.OPENAI_API_KEY, isLiveCallAuthorized: true } };
+                ai = { results, upstream: { upstreamMode: 'live', openAiKey: env.OPENAI_API_KEY, ...(managedConfig ? { openAiProjectId: operationsConfig.costs.projectId } : {}), isLiveCallAuthorized: true } };
+                if (managedConfig) {
+                    let infrastructureConfig;
+                    try {
+                        const raw = env.VERORY_MANAGED_INFRASTRUCTURE_JSON;
+                        if (raw.length > 16384)
+                            throw Error();
+                        infrastructureConfig = JSON.parse(raw);
+                        if (!infrastructureConfig || Object.keys(infrastructureConfig).sort().join(',') !== 'disks,postgresIds,serviceIds,tariff')
+                            throw Error();
+                    }
+                    catch {
+                        throw Error('MANAGED_INFRASTRUCTURE_CONFIG_INVALID');
+                    }
+                    const infrastructure = (0, infrastructureMonitor_1.createRenderInfrastructureMonitor)({ ...infrastructureConfig, token: env.RENDER_READONLY_API_TOKEN, fetch: fetch });
+                    managed = (0, managedBudgetRuntime_1.openManagedBudgetRuntime)({ root: config.root, config: managedConfig, ledger: creditPacks.ledger,
+                        projectId: operationsConfig.costs.projectId, adminKey: operationsConfig.costs.key, inferenceKey: env.OPENAI_API_KEY, ownerIdentitySha256: operationsConfig.ownerIdentitySha256,
+                        fetchImpl: fetch, infrastructure, gmailToken: (0, managedBudgetRuntime_1.gmailSendToken)(env.VERORY_BUDGET_GMAIL_OAUTH_JSON), providerCosts: async () => {
+                            if (!providerCosts)
+                                throw Error('MANAGED_COSTS_READER_UNAVAILABLE');
+                            return providerCosts.read();
+                        } });
+                    opened.push(managed);
+                }
             }
         }
         let operations;
@@ -166,13 +201,90 @@ function openAccountVerificationRuntime(env) {
             opened.push(operations);
             const ledger = operations;
             const costs = new openAiCosts_1.OpenAiCosts(operationsConfig.costs ? { ...operationsConfig.costs, load: () => ledger.loadCosts(), save: v => ledger.saveCosts(v) } : null);
-            authority.operations = new adminMonitor_1.AdminMonitor(operationsConfig.identities, ledger, costs);
+            providerCosts = costs;
+            authority.operations = new adminMonitor_1.AdminMonitor(operationsConfig.identities, ledger, costs, Date.now, managed?.controller, operationsConfig.ownerIdentitySha256);
         }
         const onLog = operations ? (line) => { operations.observe(line); console.log(line); } : undefined;
-        const server = (0, accountVerificationServer_1.createAccountVerificationServer)({ appUpdatePolicy: updatePolicy, onLog, phase: config.phase, admissionPolicy: config.admissionPolicy, adaptiveAiLimits: config.adaptiveAiLimits, aiExecutionUntilMs: config.aiExecutionUntilMs, store, safety: config.safety, playIntegrityVerifier: integrity, isReady: () => !closed && store.ready(), authority, ai, acknowledgementRetries: true });
+        let localAuthenticate;
+        const server = (0, accountVerificationServer_1.createAccountVerificationServer)({ serviceCost: managed?.gate, appUpdatePolicy: updatePolicy, onLog, phase: config.phase, admissionPolicy: config.admissionPolicy, adaptiveAiLimits: config.adaptiveAiLimits, aiExecutionUntilMs: config.aiExecutionUntilMs, store, safety: config.safety, playIntegrityVerifier: integrity, isReady: () => !closed && store.ready(), authority, ai, acknowledgementRetries: true,
+            ...(managed ? { captureLocalBudgetAuthenticator: (authenticate) => { if (localAuthenticate)
+                    throw Error('MANAGED_LOCAL_OPERATOR_UNAVAILABLE'); localAuthenticate = authenticate; } } : {}) });
+        if (managed) {
+            server.once('listening', () => managed.start());
+            server.once('close', () => managed.close());
+            server.once('error', () => managed.close());
+        }
         for (const bytes of keys)
             bytes.fill(0);
-        return { server, close, host: config.host, port: config.port, phase: config.phase };
+        // Declaration of stores actually opened by this adapter, not proof that old
+        // disabled-feature stores are absent. An operator must reconcile all observed
+        // files (including retained stores) before any whole-server backup can pass.
+        const recoveryInventory = (0, accountRecoveryInventory_1.accountRecoveryInventory)({ phase: config.phase, creditPacks: !!authority?.creditPacks, subscriptionSales: !!authority?.sales,
+            reports: !!authority?.reports, operations: !!operations, managedBudget: !!managed });
+        // In-process capability for an external trusted operator only. No HTTP route,
+        // admin DTO, runtime identity assertion or owner authentication is created here.
+        // The caller must supply a current, exact-digest-authorized actor; the SAME
+        // managed runtime retains and validates its observation/generation/receipt.
+        const budgetRuntime = managed;
+        const projectId = operationsConfig?.costs?.projectId, ownerIdentitySha256 = operationsConfig?.ownerIdentitySha256;
+        const budgetMaintenance = budgetRuntime ? Object.freeze({
+            getBinding: () => {
+                if (closed)
+                    throw Error('MANAGED_BASELINE_OPERATOR_REQUIRED');
+                const snapshot = budgetRuntime.budget.snapshot();
+                // Existing writer/clock only: no second database, provider request or new
+                // authority. This immutable local binding is not an approval receipt.
+                return Object.freeze({ generation: budgetRuntime.budget.generation, revision: snapshot.policy.revision,
+                    projectId: projectId, ownerIdentitySha256: ownerIdentitySha256, utcMonth: new Date(snapshot.observedAtMs).toISOString().slice(0, 7) });
+            },
+            prepareProviderBaseline: async (...args) => {
+                if (closed)
+                    throw Error('MANAGED_BASELINE_OPERATOR_REQUIRED');
+                return budgetRuntime.prepareProviderBaseline(...args);
+            },
+            reconcileProviderBaseline: async (...args) => {
+                if (closed)
+                    throw Error('MANAGED_BASELINE_OPERATOR_REQUIRED');
+                return budgetRuntime.reconcileProviderBaseline(...args);
+            },
+        }) : undefined;
+        if (budgetMaintenance) {
+            if (!localAuthenticate || !authority?.operations)
+                throw Error('MANAGED_LOCAL_OPERATOR_UNAVAILABLE');
+            localBudgetOperator = (0, managedBudgetLocalOperator_1.createManagedBudgetLocalOperator)({ maintenance: budgetMaintenance, authenticate: localAuthenticate, monitor: authority.operations, isOpen: () => !closed });
+            server.once('close', () => localBudgetOperator.close());
+            server.once('error', () => localBudgetOperator.close());
+        }
+        const runtime = { server, close, host: config.host, port: config.port, phase: config.phase, recoveryInventory };
+        const openDeploymentControl = async (options) => {
+            if (closed || deploymentOpening || deploymentControl || !budgetMaintenance)
+                throw Error('BUDGET_DEPLOYMENT_UNAVAILABLE');
+            deploymentOpening = true;
+            // Tracks this local baseline lane through its REAL completion, including a
+            // late Costs await. It does not attest HTTP/other-process writer coverage.
+            deploymentTracker = new maintenanceQuiescence_1.LocalMaintenanceQuiescence({ onEvent: () => { if (closed)
+                    finishClose(); } });
+            deploymentTracker.bindWriterSurfaces(budgetMaintenance, ['managed-budget-sync']);
+            try {
+                deploymentControl = await (0, managedBudgetDeploymentControl_1.openManagedBudgetDeploymentControl)({ ...options, maintenance: budgetMaintenance, isOpen: () => !closed, quiescence: deploymentTracker });
+                if (closed) {
+                    await deploymentControl.close();
+                    throw Error('BUDGET_DEPLOYMENT_UNAVAILABLE');
+                }
+                server.once('close', () => { void deploymentControl.close(); deploymentTracker.close(); });
+                server.once('error', () => { void deploymentControl.close(); deploymentTracker.close(); });
+                return deploymentControl;
+            }
+            finally {
+                deploymentOpening = false;
+            }
+        };
+        // Non-enumerable: accidental runtime serialization/spread never publishes this
+        // local capability. Disabled/old configurations keep the same public shape.
+        Object.defineProperty(runtime, 'budgetMaintenance', { value: budgetMaintenance, enumerable: false, writable: false, configurable: false });
+        Object.defineProperty(runtime, 'budgetOperator', { value: localBudgetOperator, enumerable: false, writable: false, configurable: false });
+        Object.defineProperty(runtime, 'openBudgetDeploymentControl', { value: openDeploymentControl, enumerable: false, writable: false, configurable: false });
+        return runtime;
     }
     catch (error) {
         close();

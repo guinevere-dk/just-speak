@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.GooglePlayPublisher = exports.purchaseReference = void 0;
 exports.verifySubscriptionResponse = verifySubscriptionResponse;
+const maintenanceWork_1 = require("../accounts/maintenanceWork");
 const crypto_1 = require("crypto");
 const contracts_1 = require("../../commerce/billing/contracts");
 const purchaseReference = (token) => {
@@ -85,7 +86,7 @@ class GooglePlayPublisher {
     async request(path, method) {
         const controller = new AbortController(), timer = setTimeout(() => controller.abort(), this.timeoutMs);
         try {
-            const access = await Promise.race([this.getAccessToken(), new Promise((_, reject) => {
+            const access = await Promise.race([(0, maintenanceWork_1.trackMaintenanceWork)(() => this.getAccessToken()), new Promise((_, reject) => {
                     controller.signal.addEventListener('abort', () => reject(Error('PLAY_VERIFICATION_UNAVAILABLE')), { once: true });
                 })]);
             if (typeof access !== 'string' || !access || /[\s\x00-\x1f]/.test(access))

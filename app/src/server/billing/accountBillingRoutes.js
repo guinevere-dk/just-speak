@@ -3,6 +3,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.isAccountCommerceRoute = exports.ACCOUNT_COMMERCE_PATHS = void 0;
 exports.refreshAccountAllowance = refreshAccountAllowance;
 exports.createAccountBillingRoutes = createAccountBillingRoutes;
+const accountAdmissionRoutes_1 = require("../accounts/accountAdmissionRoutes");
+const maintenanceWork_1 = require("../accounts/maintenanceWork");
 const creditPackService_1 = require("./creditPackService");
 const betaRequest_1 = require("../betaRequest");
 const subscriptionService_1 = require("./subscriptionService");
@@ -17,7 +19,19 @@ function billing(deps) {
         throw Error('BILLING_CONFIGURATION_INVALID');
     return supplied === 3 ? { policy: deps.policy, publisher: deps.publisher, subscriptions: deps.subscriptions } : null;
 }
-async function refreshAccountAllowance(deps, authority) {
+async function refreshAccountAllowance(deps, authority, existingJob) {
+    const account = authority.principal.account.identity.accountId;
+    // Completing an already durable reservation must not mint a new enrollment or seat.
+    // Only server ledger evidence qualifies; a client job ID alone grants nothing.
+    if (deps.admission && deps.creditPacks && existingJob) {
+        authority.assertCurrent();
+        deps.participation.assertActive(authority.principal);
+        if (deps.creditPacks.ledger.jobInfo(authority.principal, existingJob)?.state === 'reserved') {
+            deps.creditPacks.ledger.assertReserved(authority.principal, existingJob);
+            return;
+        }
+    }
+    deps.admission?.store.assertAllowed(account, deps.admission.right(account));
     if (deps.creditPacks) {
         authority.assertCurrent();
         deps.participation.assertActive(authority.principal);
@@ -64,13 +78,19 @@ function createAccountBillingRoutes(deps) {
             const session = req.headers['x-verory-account-session'], token = req.headers['x-verory-firebase-token'];
             if (typeof session !== 'string' || typeof token !== 'string' || token.length > 8192)
                 throw new gatewayError_1.GatewayError('AUTH_REQUIRED');
-            authority = await Promise.race([deps.accounts.authenticate(req.headers.authorization, session, token, controller.signal), timeout]);
+            authority = await Promise.race([(0, maintenanceWork_1.trackMaintenanceWork)(() => deps.accounts.authenticate(req.headers.authorization, session, token, controller.signal)), timeout]);
             const captured = authority;
             if (deps.creditPacks) {
                 captured.assertCurrent();
                 deps.participation.assertActive(captured.principal);
-                deps.creditPacks.ledger.enroll(captured.principal);
-                const service = new creditPackService_1.CreditPackService(deps.creditPacks), path = req.url;
+                const account = captured.principal.account.identity.accountId;
+                const restoring = req.url === '/api/v1/billing/verify';
+                const existingRead = req.method === 'GET' && req.url !== '/api/v1/billing/status' && deps.creditPacks.ledger.isEnrolled(account);
+                if (deps.admission && !restoring && !existingRead)
+                    deps.admission.store.assertAllowed(account, deps.admission.right(account), req.url === '/api/v1/billing/status');
+                if (!deps.admission || !restoring)
+                    deps.creditPacks.ledger.enroll(captured.principal);
+                const service = new creditPackService_1.CreditPackService({ ...deps.creditPacks, deferEnrollmentUntilVerified: !!deps.admission }), path = req.url;
                 let output;
                 if (path === '/api/v1/billing/verify' && req.method === 'POST') {
                     if (req.headers['content-encoding'] || !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type'] ?? ''))
@@ -81,7 +101,7 @@ function createAccountBillingRoutes(deps) {
                     // Existing guardian purchase protection is separate from free AI access.
                     if (deps.participation.status(captured.principal).ageDeclaration?.band !== '19_plus')
                         throw Error('GUARDIAN_PURCHASE_APPROVAL_REQUIRED');
-                    output = await Promise.race([service.verify(captured, body.purchaseToken), timeout]);
+                    output = await Promise.race([(0, maintenanceWork_1.trackMaintenanceWork)(() => service.verify(captured, body.purchaseToken)), timeout]);
                 }
                 else if (req.method === 'GET' && path === '/api/v1/billing/status')
                     output = service.status(captured);
@@ -137,7 +157,7 @@ function createAccountBillingRoutes(deps) {
                     return;
                 }
                 if (subscriptions)
-                    await Promise.race([subscriptions.status(captured.principal), timeout]);
+                    await Promise.race([(0, maintenanceWork_1.trackMaintenanceWork)(() => subscriptions.status(captured.principal)), timeout]);
                 captured.assertCurrent();
                 const view = deps.allowances.status(captured.principal);
                 res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
@@ -154,9 +174,11 @@ function createAccountBillingRoutes(deps) {
                 res.end(JSON.stringify({ available: false, obfuscatedAccountId: null, products: [], subscriptions: [] }));
                 return;
             }
-            await Promise.race([(0, billingRoutes_1.createBillingRouteHandler)({ authorizeInstallAndQuota: async () => ({ release: () => { } }), authenticateAccount: async () => captured.principal, subscriptions })(req, res), timeout]);
+            await Promise.race([(0, maintenanceWork_1.trackMaintenanceWork)(() => (0, billingRoutes_1.createBillingRouteHandler)({ authorizeInstallAndQuota: async () => ({ release: () => { } }), authenticateAccount: async () => captured.principal, subscriptions })(req, res)), timeout]);
         }
         catch (error) {
+            if (!res.destroyed && !res.writableEnded && (0, accountAdmissionRoutes_1.sendAdmissionError)(error, res))
+                return;
             if (error instanceof gatewayError_1.GatewayError) {
                 if (!res.destroyed && !res.writableEnded) {
                     res.writeHead(error.status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });

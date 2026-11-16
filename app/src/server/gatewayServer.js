@@ -35,6 +35,7 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.mockBetaUpstream = mockBetaUpstream;
 exports.createGatewayServer = createGatewayServer;
+const publicLiveBoundary_1 = require("./publicLiveBoundary");
 const appUpdate_1 = require("../config/appUpdate");
 const privacyPolicyPage_1 = require("./accounts/privacyPolicyPage");
 const http = __importStar(require("http"));
@@ -50,8 +51,10 @@ const contracts_1 = require("../ai/contracts");
 const serverOpenAiAdapters_1 = require("./serverOpenAiAdapters");
 const playIntegrity_1 = require("./playIntegrity");
 const costTelemetry_1 = require("./costTelemetry");
+const accountAdmissionRoutes_1 = require("./accounts/accountAdmissionRoutes");
 const accountRoutes_1 = require("./accounts/accountRoutes");
 const accountBillingRoutes_1 = require("./billing/accountBillingRoutes");
+const maintenanceWork_1 = require("./accounts/maintenanceWork");
 const accountDeletionPage_1 = require("./accounts/accountDeletionPage");
 async function mockBetaUpstream(operation, request, signal) {
     if (signal.aborted)
@@ -70,13 +73,21 @@ async function mockBetaUpstream(operation, request, signal) {
 }
 const routes = { '/api/v1/transcribe': 'transcription', '/api/v1/generate-answer': 'answer_generation', '/api/v1/analyze-practice': 'practice_analysis' };
 function createGatewayServer(options) {
+    if (options.upstreamMode === 'live')
+        (0, publicLiveBoundary_1.assertPublicLiveBlocked)();
+    if (options.upstreamMode === 'live' && process.env.VERORY_MANAGED_AI_BUDGET_ENABLED === '1' && !options.accountManagedCost)
+        throw Error('SINGLE_AI_AUTHORITY_REQUIRED');
+    if (options.accountCostCandidate && (process.env.NODE_ENV !== 'test' || options.upstreamMode !== 'mock'))
+        throw Error('COST_CANDIDATE_ONLY');
+    if (options.accountAdmission && (process.env.NODE_ENV !== 'test' || options.upstreamMode !== 'mock'))
+        throw Error('ADMISSION_NONPRODUCTION_ONLY');
     const { safety: config, store } = options;
     const budget = options.accountRequestBudget;
     if (budget && (!config || !Number.isSafeInteger(budget.maximumActive) || budget.maximumActive !== 1 || budget.reservedGlobalSlots !== 1
         || config.globalConcurrency <= budget.reservedGlobalSlots || !Number.isSafeInteger(budget.maximumRequestsPerMinute) || budget.maximumRequestsPerMinute < 1 || budget.maximumRequestsPerMinute > 12))
         throw Error('ACCOUNT_BUDGET_INVALID');
     const modeValid = options.upstreamMode === 'mock' || options.upstreamMode === 'live';
-    const ready = () => modeValid && (0, betaConfig_1.validSafetyConfig)(config) && store?.path === (0, path_1.resolve)(config.storePath) && store.ready() && (options.readinessCheck?.() ?? true)
+    const ready = () => (!options.quiescence || options.quiescence.snapshot().state === 'ACTIVE') && modeValid && (0, betaConfig_1.validSafetyConfig)(config) && store?.path === (0, path_1.resolve)(config.storePath) && store.ready() && (options.readinessCheck?.() ?? true)
         && (options.upstreamMode === 'mock' || (options.isLiveCallAuthorized === true && Boolean(options.openAiKey?.trim()) && !options.mockUpstream));
     const active = new Map();
     let globalActive = 0;
@@ -107,6 +118,8 @@ function createGatewayServer(options) {
             controller.abort(); });
         try {
             const path = (req.url || '').split('?')[0];
+            if (options.upstreamMode === 'live')
+                (0, publicLiveBoundary_1.assertPublicLiveBlocked)();
             if (req.method === 'GET' && path === appUpdate_1.APP_UPDATE_POLICY_PATH) {
                 send(200, options.appUpdatePolicy ?? appUpdate_1.DEFAULT_UPDATE_POLICY);
                 return;
@@ -250,8 +263,8 @@ function createGatewayServer(options) {
             const accountRecovery = path === '/api/v1/account/ai-result';
             const accountOperation = accountRecovery ? 'answer_generation' : Object.prototype.hasOwnProperty.call(routes, path) ? routes[path] : undefined;
             const accountAiRequest = accountRecovery || !!accountOperation && !!(req.headers['x-verory-account-session'] || req.headers['x-verory-firebase-token'] || req.headers['x-verory-ai-workflow']);
-            if ((0, accountRoutes_1.isAccountRoute)(path) || (0, accountBillingRoutes_1.isAccountCommerceRoute)(path) || accountAiRequest) {
-                const handler = accountAiRequest ? options.accountAi : (0, accountBillingRoutes_1.isAccountCommerceRoute)(path) ? options.accountBilling : accountHandler;
+            if ((0, accountAdmissionRoutes_1.isAdmissionRoute)(path) || (0, accountRoutes_1.isAccountRoute)(path) || (0, accountBillingRoutes_1.isAccountCommerceRoute)(path) || accountAiRequest) {
+                const handler = (0, accountAdmissionRoutes_1.isAdmissionRoute)(path) ? options.accountAdmission : accountAiRequest ? options.accountAi : (0, accountBillingRoutes_1.isAccountCommerceRoute)(path) ? options.accountBilling : accountHandler;
                 if (!ready() || !handler)
                     throw new gatewayError_1.GatewayError('SERVICE_NOT_READY');
                 options.accountInstallAdmission?.(req.headers.authorization);
@@ -287,7 +300,10 @@ function createGatewayServer(options) {
                 }
                 if (accountAiRequest) {
                     operation = accountOperation;
-                    await options.accountAi(req, res, { operation: operation, safety: config, execute: async (input, signal, beforeDispatch, assertParticipation, identity) => {
+                    await options.accountAi(req, res, { synthetic: options.upstreamMode === 'mock', assertDispatchReady: () => { if (!ready())
+                            throw new gatewayError_1.GatewayError('SERVICE_NOT_READY'); },
+                        reportMockAsrUsage: statistic => options.onLog?.(JSON.stringify({ event: 'account_mock_asr_usage', ...statistic })),
+                        operation: operation, safety: config, execute: async (input, signal, beforeDispatch, assertParticipation, identity) => {
                             input.requestId = requestId;
                             const admit = () => {
                                 if (signal.aborted)
@@ -312,7 +328,7 @@ function createGatewayServer(options) {
                                 const timer = setTimeout(abort, operation === 'transcription' ? config.asrTimeoutMs : config.llmTimeoutMs);
                                 try {
                                     admit();
-                                    return await Promise.race([(options.mockUpstream || mockBetaUpstream)(operation, input, timeout.signal),
+                                    return await Promise.race([(0, maintenanceWork_1.trackMaintenanceWork)(() => (options.mockUpstream || mockBetaUpstream)(operation, input, timeout.signal)),
                                         new Promise((_, reject) => timeout.signal.addEventListener('abort', () => reject(new gatewayError_1.GatewayError('UPSTREAM_TIMEOUT')), { once: true }))]);
                                 }
                                 finally {
@@ -321,7 +337,7 @@ function createGatewayServer(options) {
                                 }
                             }
                             const cost = (0, costTelemetry_1.costContext)(tokenId, input.submissionId, input.costTrace, operation, operation === 'answer_generation' ? (0, crypto_1.createHash)('sha256').update(serverOpenAiAdapters_1.ANSWER_GENERATION_SYSTEM_PROMPT).digest('hex') : null, operation === 'answer_generation' ? aiModels_1.ANSWER_PROMPT_REVISION : null);
-                            const adapter = { apiKey: options.openAiKey, isLiveCallAuthorized: true, timeoutMs: operation === 'transcription' ? config.asrTimeoutMs : config.llmTimeoutMs,
+                            const adapter = { apiKey: options.openAiKey, projectId: options.openAiProjectId, isLiveCallAuthorized: true, timeoutMs: operation === 'transcription' ? config.asrTimeoutMs : config.llmTimeoutMs,
                                 signal, betaBeforeDispatch: admit, betaTelemetry: { context: cost, log: options.onLog || console.log } };
                             return operation === 'transcription' ? new serverOpenAiAdapters_1.ServerOpenAiGptTranscribeProvider(adapter).transcribe(input) : operation === 'answer_generation' ?
                                 new serverOpenAiAdapters_1.ServerOpenAiTerraAnswerGenerationProvider(adapter).generateAnswer(input) : new serverOpenAiAdapters_1.ServerOpenAiLunaPracticeAnalysisProvider(adapter).analyzePractice(input);
@@ -374,6 +390,8 @@ function createGatewayServer(options) {
             }
             operation = Object.prototype.hasOwnProperty.call(routes, path) ? routes[path] : undefined;
             const access = path === '/api/v1/access' && req.method === 'GET';
+            if ((options.accountCostCandidate || options.accountManagedCost) && operation)
+                throw new gatewayError_1.GatewayError('SERVICE_NOT_READY');
             const betaRoute = ['/api/v1/beta/status', '/api/v1/beta/consent', '/api/v1/beta/withdraw', '/api/v1/beta/complete', '/api/v1/beta/signal', '/api/v1/beta/vote'].includes(path);
             const qualityRoute = ['/api/v1/quality/status', '/api/v1/quality/consent', '/api/v1/quality/case', '/api/v1/quality/signal', '/api/v1/quality/practice', '/api/v1/quality/case/delete'].includes(path);
             if (!access && !betaRoute && !qualityRoute && (!operation || req.method !== 'POST')) {
@@ -536,7 +554,7 @@ function createGatewayServer(options) {
                 const timer = setTimeout(() => controller.abort(), timeoutMs);
                 try {
                     beforeDispatch();
-                    output = await Promise.race([(options.mockUpstream || mockBetaUpstream)(operation, input, controller.signal),
+                    output = await Promise.race([(0, maintenanceWork_1.trackMaintenanceWork)(() => (options.mockUpstream || mockBetaUpstream)(operation, input, controller.signal)),
                         new Promise((_, reject) => controller.signal.addEventListener('abort', () => reject(new gatewayError_1.GatewayError('UPSTREAM_TIMEOUT')), { once: true }))]);
                 }
                 finally {
@@ -544,7 +562,7 @@ function createGatewayServer(options) {
                 }
             }
             else {
-                const adapterConfig = { apiKey: options.openAiKey, isLiveCallAuthorized: true, timeoutMs, signal: controller.signal, betaBeforeDispatch: beforeDispatch,
+                const adapterConfig = { apiKey: options.openAiKey, projectId: options.openAiProjectId, isLiveCallAuthorized: true, timeoutMs, signal: controller.signal, betaBeforeDispatch: beforeDispatch,
                     betaTelemetry: { context: cost, log: options.onLog || console.log } };
                 output = audio ? await new serverOpenAiAdapters_1.ServerOpenAiGptTranscribeProvider(adapterConfig).transcribe(input)
                     : operation === 'answer_generation' ? await new serverOpenAiAdapters_1.ServerOpenAiTerraAnswerGenerationProvider(adapterConfig).generateAnswer(input)
@@ -597,8 +615,29 @@ function createGatewayServer(options) {
             }
         }
     };
-    const server = http.createServer({ maxHeaderSize: 8192, headersTimeout: config?.headerTimeoutMs || 10000, requestTimeout: config?.bodyTimeoutMs || 30000, connectionsCheckingInterval: 1000 }, (req, res) => { void handle(req, res); });
-    server.on('checkContinue', (req, res) => { void handle(req, res); });
+    // Do not release admission on response finish/close: raced provider work and
+    // the handler's catch/finally can still commit after the socket has gone.
+    const dispatch = (req, res) => {
+        const readOnly = req.method === 'GET' && ['/health', '/readiness', '/privacy-policy', '/account-deletion', appUpdate_1.APP_UPDATE_POLICY_PATH].includes(req.url ?? '');
+        if (!options.quiescence || readOnly) {
+            void handle(req, res);
+            return;
+        }
+        let writer;
+        try {
+            writer = options.quiescence.enter('http-request');
+        }
+        catch {
+            res.writeHead(503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Connection': 'close', 'X-Content-Type-Options': 'nosniff' });
+            res.once('finish', () => { if (!req.complete)
+                req.destroy(); });
+            res.end(JSON.stringify({ error_code: 'SERVICE_NOT_READY' }));
+            return;
+        }
+        void (0, maintenanceWork_1.withMaintenanceWriter)(writer, () => handle(req, res)).then(() => writer.finish(), () => { writer.finish(); res.destroy(); });
+    };
+    const server = http.createServer({ maxHeaderSize: 8192, headersTimeout: config?.headerTimeoutMs || 10000, requestTimeout: config?.bodyTimeoutMs || 30000, connectionsCheckingInterval: 1000 }, dispatch);
+    server.on('checkContinue', dispatch);
     server.maxConnections = (config?.globalConcurrency || 3) * 4 + 8;
     server.keepAliveTimeout = 1000;
     server.on('clientError', (_error, socket) => { if (socket.writable)
