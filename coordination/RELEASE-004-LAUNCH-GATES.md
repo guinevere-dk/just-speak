@@ -1,5 +1,22 @@
 # RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
 
+**REVIEW / MINIMUM_PRELAUNCH_CHECKS_COMPLETE / PHONE_CUSTODY_DEFERRED / PRODUCTION_REVIEW_PENDING.** [현재 근거와 범위](reports/RELEASE-004-MINIMUM-RECOVERY-CLOSURE-RESULT.md).
+
+| 관문 | 현재 판정 | 다음 조건 |
+|---|---|---|
+| L1 배포 후보 | v89 1.1.10 내부 제공 확인, 소스 `0981bf78fd55dea8c6f3a46e98c14842216666aa` | 기존 동일 후보 유지 |
+| L2 앱 실사용 | 운영 화면 정상 표시 사용자 확인, 전체 QA PASS 아님 | 예정된 내부 테스트 |
+| L3 결제·이용권 | 내부 테스트로 이관, 실구매 E2E 완료 주장 없음 | 월 무료3·영구 구매 횟수권의 잔액/차감/실패 확인 |
+| L4 비용 방어 | 고정 공급자 한도와 두 운영 키의 적용 범위 VERIFIED | 공개 직전 변경 여부 확인·초기 수동 관제. 자동 증감 후속 |
+| L5 백업·복구 | Account/Gateway 실제 암호화 백업·PC 별도 SQLite 복원 VERIFIED | 독립 장치 키 보관 DEFERRED. PC 자체 고장·분실 대비 미완료 |
+| L6 Play 자격 | 사용자 해결 확인 | 최종 공개 검토·게시 결정, 이번 게시 없음 |
+
+**두 최소 확인의 추가 기술 P0 없음.** 휴대폰 잠금은 복원 검증 자체의 선행 조건이 아니며, 현재 잠금이 없는 폰으로 실제 평문 키를 복사하지 않는다. `PHONE_COPY_VERIFIED=false / INDEPENDENT_KEY_CUSTODY_VERIFIED=false`와 기존 도구 guard를 유지한다. 폰 보관을 기다리며 다음 작업을 자동 발행하지 않는다. 서비스별 관측 안정 창·SQLite 검사 범위와 공급자 집계 지연 한계는 보고서에 명시했다. 전체 앱/결제 PASS나 공개 GO 선언은 아니다. TASK026/028·Track B HOLD.
+
+## 직전 관문 — 아래 판정은 당시 상태로 보존
+
+# RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
+
 **REVIEW / GATEWAY_BACKUP_AND_RESTORE_VERIFIED / PHONE_PENDING / PRODUCTION_NO_GO.** 기존 Account DB11개·키3개 실제 백업/복원에 이어 Gateway DB1개·97행·372,736bytes의 암호화 백업·PC 수신·별도 SQLite 복원도 완료했다. 추가 보존4파일·65,880bytes는 별도 암호문 인증까지 완료했으며 의미를 알 수 없는 파일은 UNKNOWN으로 보존한다.
 
 [실제 결과](reports/RELEASE-004-GATEWAY-BACKUP-AND-PHONE-RESULT.md) · [검증 증거](reports/RELEASE-004-GATEWAY-BACKUP-AND-PHONE-EVIDENCE.json). 후보 구현 `9b7b2ad` / Linux nlink 수정 `aa32927` / 인증 도구 `43935d2`. Gateway 복원19.587초·exit0, 보존물 인증22.665초·exit0. 기존 Account 완료 영수증 유지.
