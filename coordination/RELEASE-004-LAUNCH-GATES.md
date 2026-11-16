@@ -1,5 +1,17 @@
 # RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
 
+**REVIEW / PC_KEY_PREPARED / PARTIAL / PRODUCTION_NO_GO.** 새 백업용 키를 PC 별도 private 파일에 실제 저장·검증했다. 구현 `dce8f74e77ac32aba5490a67a616c008a7c9d9a3`, 보고 `beb69c58ca51c885478fa3b856e4722b9adfbdee` 원격 일치. [결과](reports/RELEASE-004-PC-PHONE-KEY-PREP-RESULT.md) · [증거](reports/RELEASE-004-PC-PHONE-KEY-PREP-EVIDENCE.json).
+
+L5 진전: 신규 키2개/JSON1개295bytes·ACL/no-follow/hardlink/재열람 검증, PS7 합성27 PASS. 기존 서비스 키/DB에는 접근하지 않았다. 보관 선택은 외부 비밀번호 관리자에서 **PC 암호문·휴대폰 키**로 정정됐으며 휴대폰 복사·회수 확인0이다. 키 준비는 실제 서버 백업·복원 성공이 아니다.
+
+전송 도구의 프로젝트 전용 설치안과17개 합성 guard 검증은 준비됐지만 **자동 승인 검토가 기존 설치·다운로드 금지를 이유로 실행 전 거부**했다. 다운로드·설치·전송0, 우회·재시도0. 좁은 명시 승인 요청 대기이며 전체 inventory/writer fence·정비창·실제 격리 복원도 남아 있다.
+
+**PHONE_COPY_VERIFIED=false / BACKUP_READY=false / RESTORE_READY=false / PUBLIC_COST_CLOSURE=false.** L4의 Account managed 비활성·Gateway 독립 유료 경로 문제 유지. L1/L2/L3/L6과 v89 내부 제공·사용자 예정 시험은 유지한다. 운영 변경·유료 호출·Play·기기·기존 자료 삭제0. TASK026/028·Track B HOLD, 다음 TASK 발행0.
+
+## 직전 관문 — 원문 보존
+
+# RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
+
 **REVIEW / PARTIAL / PRODUCTION_NO_GO.** 운영 연결·첫 실제 복구 준비 후속 구현 `d9e6bb85fdcb9db55f23be3cf1f3bdd27f8cafde`, 후보 보고 `4d0aae4990d38af138b886809ffe7dec18cba9dc` 원격 확인. [결과](reports/RELEASE-004-OPS-RECOVERY-CONNECTION-20261116-RESULT.md) · [증거](reports/RELEASE-004-OPS-RECOVERY-CONNECTION-20261116-EVIDENCE.json).
 
 | 관문 | 현재 증거 | 남은 조건 |

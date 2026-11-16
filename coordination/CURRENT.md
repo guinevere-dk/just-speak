@@ -1,5 +1,24 @@
 # 매일 오픽 — 현재 작업 (2026-11-16 KST)
 
+## RELEASE-004 — 실제 PC 복구 키 준비 REVIEW
+
+| 항목 | 현재 |
+|---|---|
+| 사용자 선택 | 기존 비밀번호 관리자는 없음. 외부 사이트 없이 PC 암호문·휴대폰 복구 키 분리 보관. PC에 먼저 저장하고 위치 안내 |
+| 상태 | **REVIEW / PC_KEY_PREPARED / PARTIAL / PRODUCTION_NO_GO** |
+| 구현/보고 | `codex/account-recovery-01`, 구현 **dce8f74e77ac32aba5490a67a616c008a7c9d9a3**, 보고 **beb69c58ca51c885478fa3b856e4722b9adfbdee** 일반 push·원격 SHA 확인 |
+| 실제 저장 | 11:05:30KST 신규 백업 키2개를 private JSON1개/295bytes로 생성·flush·재열람·ACL·link count 검증. 기존 서비스 키 읽기/변경0 |
+| 위치/증거 | [결과와 정확한 파일 위치](reports/RELEASE-004-PC-PHONE-KEY-PREP-RESULT.md) · [구조화 증거](reports/RELEASE-004-PC-PHONE-KEY-PREP-EVIDENCE.json). 키 본문·키 해시·키 파일 Git 저장0 |
+| 검증 | PS7 합성27 PASS, 독립 검토의 no-follow 경계 수정 완료. 전송 도구17개 오프라인 guard PASS. 정본 workspace·구문·diff PASS |
+| 전송 준비 | 공식 Magic-Wormhole0.24.0 새 전용 venv 실행안 준비. **자동 승인 검토가 기존 설치·다운로드 금지를 이유로 실행 전 거부**. 다운로드/설치/전송0, 우회/재시도0, 명시 범위 확인 요청 |
+| 남은 단계 | 위 키 파일을 휴대폰 잠금 공간에 별도 보관·회수 검증. 전송 도구 준비/합성 전송, 전체 inventory·writer 정지·정비창·실제 암호화 백업·격리 복원 후 단일 비용 권한 연결 |
+| 한계 | PC 키 파일은 ACL로 보호한 평문 JSON·아직 백업에 미결속. 휴대폰 복사0, 실제 서버 백업/복원0. 운영 DB·기존 보호 키·Render/Play·유료 AI·기기·기존 삭제0 |
+| 보류 | PHONE_COPY_VERIFIED=false/BACKUP_READY=false/RESTORE_READY=false/PUBLIC_COST_CLOSURE=false. TASK026/028·Track B HOLD, 다음 TASK 자동 발행0 |
+
+## 직전 작업 기록 — 원문 보존
+
+# 매일 오픽 — 현재 작업 (2026-11-16 KST)
+
 ## RELEASE-004 — 운영 연결·실제 복구 준비 REVIEW
 
 | 항목 | 현재 |
