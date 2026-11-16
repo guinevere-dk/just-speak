@@ -64,6 +64,49 @@ def public_kit(expected):
     return root
 
 
+def new_capture_work():
+    """Normalize only this call's new empty directory, never an input path.
+
+    A setgid temporary parent can add setgid despite mkdtemp's 0700 request.
+    Keep the no-follow descriptor through the capture and change only its mode.
+    Failed/partial directories remain in place for review.
+    """
+    work = Path(tempfile.mkdtemp(prefix="myopic-account-capture-"))
+    descriptor = None
+    try:
+        for directory in (work, *work.parents):
+            if not stat.S_ISDIR(directory.lstat().st_mode):
+                stop("WORK_DIRECTORY")
+        before = work.lstat()
+        if before.st_uid != os.getuid() or stat.S_IMODE(before.st_mode) not in (0o700, 0o2700):
+            stop("WORK_MODE")
+        descriptor = os.open(work, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        opened = os.fstat(descriptor)
+        if (not stat.S_ISDIR(opened.st_mode) or opened.st_uid != os.getuid()
+                or stat.S_IMODE(opened.st_mode) not in (0o700, 0o2700)
+                or (before.st_dev, before.st_ino) != (opened.st_dev, opened.st_ino)
+                or os.listdir(descriptor)):
+            stop("WORK_CHANGED")
+        os.fchmod(descriptor, 0o700)
+        assert_capture_work(work, descriptor)
+        return work, descriptor
+    except BaseException:
+        if descriptor is not None:
+            os.close(descriptor)
+        raise
+
+
+def assert_capture_work(work, descriptor):
+    opened, named = os.fstat(descriptor), work.lstat()
+    for observed in (opened, named):
+        if (not stat.S_ISDIR(observed.st_mode) or observed.st_uid != os.getuid()
+                or stat.S_IMODE(observed.st_mode) != 0o700):
+            stop("WORK_MODE")
+    if ((opened.st_dev, opened.st_ino) != (named.st_dev, named.st_ino)
+            or os.listdir(descriptor)):
+        stop("WORK_CHANGED")
+
+
 def bounded_child(command, payload, env):
     child = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                              cwd="/opt/render/project/src", env=env)
@@ -126,7 +169,7 @@ def main_entry():
     spec.loader.exec_module(bridge)
     generation = "pc-bridge-test-20261116" if mode == "synthetic" else GENERATION
     binding = {"generation": generation, "role": "account", "serviceId": TARGET, "sourceSha": SHA}
-    work = None
+    work, work_descriptor = (new_capture_work() if mode == "account" else (None, None))
     receipt = None
     phase = {"keysReceived": False, "captureChildStarted": False, "protectedReads": False}
 
@@ -137,7 +180,7 @@ def main_entry():
                 stop("FIXTURE")
             return True
         phase["keysReceived"] = True
-        work = Path(tempfile.mkdtemp(prefix="myopic-account-capture-"))
+        assert_capture_work(work, work_descriptor)
         payload = json.dumps({"generation": generation, "workingDirectory": str(work),
                               "snapshotKeyBase64": base64.b64encode(keys.snapshot).decode("ascii"),
                               "wrappingKeyBase64": base64.b64encode(keys.wrapping).decode("ascii")}).encode()
@@ -196,7 +239,11 @@ def main_entry():
                 code = "ACCOUNT_RECEIVER_FAILURE"
             print(json.dumps({"status": "STOP", "code": code, "partialPreserved": True, "phase": phase}), flush=True)
             raise SystemExit(1)
-    task.react(run)
+    try:
+        task.react(run)
+    finally:
+        if work_descriptor is not None:
+            os.close(work_descriptor)
 
 
 if __name__ == "__main__":
