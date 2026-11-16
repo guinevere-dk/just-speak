@@ -1,0 +1,64 @@
+{
+  "kind": "ops-recovery-connection-followup-v1",
+  "dateKst": "2026-11-16",
+  "status": "REVIEW_PARTIAL",
+  "implementationSha": "d9e6bb85fdcb9db55f23be3cf1f3bdd27f8cafde",
+  "branch": "codex/account-recovery-01",
+  "accountObserved": {
+    "atUtc": "2026-11-16T00:22:33.244Z",
+    "serviceId": "srv-db9j7ndg1s2s738ts8mg",
+    "deployedSha": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+    "node": "v24.22.1", "abi": "137", "arch": "x64",
+    "managedEnabled": false, "operationsEnabled": true, "aiApproved": true, "creditPacks": true,
+    "present": {
+      "OPENAI_API_KEY": true, "OPENAI_COSTS_ADMIN_KEY": true, "OPENAI_COSTS_PROJECT_ID": true,
+      "VERORY_OPERATIONS_ADMIN_IDENTITIES_SHA256_JSON": true,
+      "VERORY_OPERATIONS_OWNER_IDENTITY_SHA256": false, "VERORY_MANAGED_AI_BUDGET_JSON": false,
+      "VERORY_MANAGED_INFRASTRUCTURE_JSON": false, "RENDER_READONLY_API_TOKEN": false,
+      "VERORY_BUDGET_GMAIL_OAUTH_JSON": false
+    },
+    "environmentValuesExposed": false, "providerPermissionsVerified": false
+  },
+  "gatewayObserved": {
+    "atUtc": "2026-11-16T00:41:26.741Z",
+    "serviceId": "srv-dapr62s9v7es739l8ejg",
+    "deployedSha": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+    "node": "v24.21.0", "upstreamLive": true, "liveAuthorized": true,
+    "inferenceKeyPresent": true, "managedEnabled": false, "productionEnvironment": false,
+    "actualProviderRequestTested": false,
+    "finding": "INDEPENDENT_PAID_ROUTE_CONFIGURED_NO_COMMON_BUDGET"
+  },
+  "services": {"instancesEach": 1, "diskGbEach": 1, "mountPath": "/var/data", "autoDeployEach": "off"},
+  "ffmpegObserved": {
+    "atUtc": "2026-11-16T00:24:13.619Z", "bytes": 293288,
+    "sha256": "0dafc1360bb07743f76abeb1e4ae16b0aaa1331e9041a0e8d6a8524111dc0cbb",
+    "version": "5.1.9-0+deb12u1", "packageVersion": "7:5.1.9-0+deb12u1", "versionExit": 0,
+    "integrity": "FIRST_OBSERVED_NOT_INDEPENDENTLY_VERIFIED", "audioDecodeExecuted": false
+  },
+  "pcDestination": {
+    "path": "C:\\MyOPIcBackups\\server", "createdAtUtc": "2026-11-16T00:31:40.2604134Z",
+    "status": "PRIVATE_EMPTY_DESTINATION_PREPARED", "createdDirectories": 2,
+    "allowedPrincipals": ["CURRENT_USER", "SYSTEM", "ADMINISTRATORS"],
+    "probeBytes": 44, "probeSha256": "0e2f9a680fe63a062cc52b2b26b7d7c288cc8f655ca7201e8b315664637132d5",
+    "aclReverifiedAfterExclusiveCreateFix": true, "existingAclChanges": 0,
+    "initialCreationUsedPreExclusiveFix": true,
+    "backupFilesReceived": 0, "keysGenerated": 0, "sameUserIsolation": false,
+    "syncExclusion": "OWNER_CONFIRMATION_REQUIRED", "vaultProduct": "UNKNOWN"
+  },
+  "transfer": {"sshAttempts": 1, "strictHostKeyChecking": true, "batchMode": true, "port": 22, "result": "CONNECTION_TIMEOUT", "hostTrustChanges": 0, "newKeysRegistered": 0, "filesTransferred": 0},
+  "tests": {
+    "final": {"suites": 9, "passed": 183, "failed": 0, "skipped": 2, "skipReason": "LINUX_ONLY_ON_WINDOWS", "raw": "artifacts/ops-connect-20261116/final-r2-tests.json", "sha256": "a9f8be7abb9f4bb17e22534695c757fab143bf2e7b74fe5acf31fe1cb77b13a9"},
+    "additionalRuntimeConfig": {"suites": 6, "passed": 111, "failed": 0, "skipped": 0, "overlapsFinal": true, "raw": "artifacts/managed-local-operator-final-results.json", "sha256": "8f5069cde7f8d76789a174e4fc349719a02943c65c1e52ecc64c0e8aeb2d43a0"},
+    "nativeAclAssertions": 7, "typeScript": "PASS", "syntax": "PASS", "diffCheck": "PASS", "secretPatternScan": "NO_MATCH",
+    "canonicalWorkspace": {"status": "PASS", "head": "a7c9202c9032e6a523708ef6e3e35448ebc81fd7", "version": "1.1.9", "versionCode": 88},
+    "actualLinuxNewEntrypointExecuted": false
+  },
+  "packages": {
+    "accountCandidate": {"artifactId": "2ac384dc53129dd6bfb25cbe8ecccac62d4dc914f12915f5935b2d6eaca6852a", "files": 181, "check": "artifact_runtime_ok", "node": "24.15.0", "environment": "LOCAL_WINDOWS_EXISTING_PUBLIC_DEPENDENCIES_NOT_FULL_AI_RUNTIME"},
+    "coldAccount": {"artifactId": "7a3ce6ba2e178c6b084d65c9e48f42a7d7b0011cc6a3aafc7851e3fb1db9b8e7", "files": 129, "bytes": 1346622, "filesWritten": 0, "status": "SOURCE_PACKAGE_VERIFIED_NOT_DEPLOYED"},
+    "coldGateway": {"artifactId": "55f81d274ab38e49f7753adf0932a4990bdaf80012dc035b2c1967508aadd38f", "files": 56, "bytes": 418538, "filesWritten": 0, "status": "SOURCE_PACKAGE_VERIFIED_NOT_DEPLOYED"}
+  },
+  "execution": {"renderDeploys": 0, "productionConfigurationChanges": 0, "productionDbReads": 0, "protectedKeyFileReads": 0, "environmentPresenceChecks": true, "secretValuesExposed": 0, "productionBackupGenerations": 0, "productionRestores": 0, "paidAiCalls": 0, "payments": 0, "androidBuilds": 0, "playChanges": 0, "newCiRuns": 0, "existingFilesDeleted": 0},
+  "preservedRefs": {"app88": "0e632c59d775e072936044d5dce247ae74fb8cc2", "runner": "b48b187cc959e177dea71d8363c3daacdee7bfad", "server": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf"},
+  "gates": {"PUBLIC_COST_CLOSURE": false, "BACKUP_READY": false, "RESTORE_READY": false, "production": "NO_GO"}
+}
