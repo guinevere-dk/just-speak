@@ -1,3 +1,17 @@
+# 최신 진행 — 2026-11-16 Gateway 및 휴대폰 준비 REVIEW
+
+Account와 Gateway 실제 암호화 백업·PC 별도 SQLite 복원은 완료됐다. [결과와 남은 단계](../coordination/reports/RELEASE-004-GATEWAY-BACKUP-AND-PHONE-RESULT.md). 기존 키 세대는 `pc-20261116t020530-451a828b`이며 재생성하지 않는다.
+
+후속 사용자 진행 지시에 따라 고정 Flip5로 새 전용 폴더에 키를 복사하고 회수 바이트만으로 인증하는 도구를 준비했다. 모의 ADB/실제 암호화15개 시험 통과. 현재 소유자의 PIN·패턴·비밀번호 잠금 확인 답변을 기다리며 실제 복사0회다. 잠금 확인 전 아래 명령은 실행하지 않는다.
+
+```powershell
+pwsh -NoProfile -File scripts/recovery/copyAndVerifyPhoneRecoveryKeys.ps1 -ExecutionMode windows-private -OwnerConfirmedSecureLock
+```
+
+이 도구는 파일 기반 암호화된 사용자 공유 저장소를 사용한다. 앱 전용 격리가 아니며 잠금 해제 후 권한 있는 ADB/전체파일 접근 앱의 읽기를 차단한다고 주장하지 않는다. 원문·키 해시·키 화면을 보고서나 채팅에 남기지 않는다. PC 버퍼를 지운 후 폰에서 회수한 키로 Account 암호문/데이터 키 봉투를 인증하며 실제 SQLite 복원 재실행과 구분한다. 기존 앱·녹음·DB·다른 파일은 변경하지 않는다.
+
+## 이전 단계 기록 — 원문 보존
+
 # PC·휴대폰 분리 보관 — 복구 키 전달
 
 2026-11-16 사용자 정정: 기존 비밀번호 관리자는 없으며 외부 서비스 가입을 요구하지 않는다. PC에 먼저 보관하고 위치를 안내한 뒤 휴대폰에 별도 보관한다. 기존 비밀번호 관리자 선택을 전제로 한 과거 문서는 역사적 기록으로만 유지한다.

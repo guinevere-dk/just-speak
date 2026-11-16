@@ -1,3 +1,25 @@
+# 매일 오픽 — 현재 작업 (2026-11-16 KST)
+
+## RELEASE-004 — Gateway 실제 백업·복원 완료 / 휴대폰 키 확인 대기
+
+| 항목 | 현재 |
+|---|---|
+| 지시/상태 | 남은 복구 작업 진행. **REVIEW / GATEWAY_BACKUP_AND_RESTORE_VERIFIED / PHONE_PENDING**. 최종 PASS·공개 GO 아님 |
+| 구현 | 후보 `codex/account-recovery-01`: 최초 `9b7b2ad747461afb74c10d83cf7e42c102d54a8e`, Linux 링크 수 수정 `aa32927f765d3cdb23b7a9f796e2e23a67b67916`, 인증 도구 `43935d2d72337fc9a673023dd671b500c6e9faaa` |
+| 결과 | [실제 Gateway 결과](reports/RELEASE-004-GATEWAY-BACKUP-AND-PHONE-RESULT.md) · [구조화 증거](reports/RELEASE-004-GATEWAY-BACKUP-AND-PHONE-EVIDENCE.json) |
+| 실제 백업 | 고정 Gateway SHA `2c7e5c970cdf95a587178ed988dee1d6b2ada609`, DB1·97행·372,736bytes. 추가 보존4파일·65,880bytes. ZIP446,034bytes 양쪽 SHA·exit0 |
+| 실제 복원 | 19.587초·exit0, SQLite/기준선/완료 영수증 검증. 영수증 `9178013505df306531e3bd34e7275d0ede2ffb6775c0fc2c1cf5381a1586a0aa` |
+| 보존물 인증 | 22.665초·exit0, 4파일 암호문 복호화·해시 대조 후 메모리 폐기. `owner09a.enc` 의미 UNKNOWN 유지, 보존 완료 |
+| 기존 Account | 실제 DB11/키3 백업·복원 및 영수증 유지. 재캡처·재복원0 |
+| PC 보관 | `C:\MyOPIcBackups\server\pc-20261116t020530-451a828b\gateway`; 별도 복원 `C:\MyOPIcRestoreChecks\pc-20261116t020530-451a828b\gateway\data` |
+| 원인 수정 | Linux 하위 디렉터리 생성 시 nlink 증가를 새 출력 폴더 검사에서만 처리. 수정 전 재현2개·수정 후 회귀 통과, 원본 검사 유지 |
+| 남은 하나 | Flip5 PIN·패턴·비밀번호 잠금 여부 소유자 확인 후 실제 키 복사·회수 인증. 도구 합성15 PASS, 실제폰 키 읽기/쓰기0. 키 원문 응답 불필요 |
+| 한정 판정 | Account/Gateway 백업·SQLite 복원 VERIFIED, Gateway 보존 암호문 인증 VERIFIED. **PHONE_COPY_VERIFIED=false / 통합 BACKUP_READY=false / RESTORE_READY=false / PRODUCTION_NO_GO** |
+| 횟수/보존 | Gateway 캡처2회(실패1·성공1), PC수신/intake/복원/보존물인증 각1회. 성공 후 캡처 재실행0, 기존 자료 삭제0 |
+| 검증/종료 | TypeScript·정본 workspace·회귀·민감정보 검사 통과. 운영 배포/복원·유료AI·실결제·Play0. 고정 비용 범위·v89 내부 후보 유지, TASK026/028·Track B HOLD, 다음 TASK 자동 시작0. ChatGPT 검토 대기 |
+
+## 직전 작업 기록 — 원문 보존
+
 # 매일 오픽 — 현재 작업 (2026-11-15 KST)
 
 ## RELEASE-004-AI-BUDGET-AUTO-01 — REVIEW

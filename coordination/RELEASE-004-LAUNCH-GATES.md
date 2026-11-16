@@ -1,3 +1,15 @@
+# RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
+
+**REVIEW / GATEWAY_BACKUP_AND_RESTORE_VERIFIED / PHONE_PENDING / PRODUCTION_NO_GO.** 기존 Account DB11개·키3개 실제 백업/복원에 이어 Gateway DB1개·97행·372,736bytes의 암호화 백업·PC 수신·별도 SQLite 복원도 완료했다. 추가 보존4파일·65,880bytes는 별도 암호문 인증까지 완료했으며 의미를 알 수 없는 파일은 UNKNOWN으로 보존한다.
+
+[실제 결과](reports/RELEASE-004-GATEWAY-BACKUP-AND-PHONE-RESULT.md) · [검증 증거](reports/RELEASE-004-GATEWAY-BACKUP-AND-PHONE-EVIDENCE.json). 후보 구현 `9b7b2ad` / Linux nlink 수정 `aa32927` / 인증 도구 `43935d2`. Gateway 복원19.587초·exit0, 보존물 인증22.665초·exit0. 기존 Account 완료 영수증 유지.
+
+L5의 현재 서버 DB 백업·SQLite 복원 증거는 두 서비스 모두 확보했다. **최우선 남은 입력은 소유자의 Flip5 화면 잠금 확인**이다. 확인 후 준비된 도구로 휴대폰 키 복사·회수 인증을 수행할 수 있다. 합성15 PASS이며 실제 휴대폰 키 읽기/쓰기0, `PHONE_COPY_VERIFIED=false`다. 잠금 확인 없이 비밀키를 공유 저장소에 복사하지 않는다. 통합 `BACKUP_READY=false / RESTORE_READY=false`는 이 남은 독립 키 회수와 검토 전까지 유지한다.
+
+관측상 조용한 서비스별 사본이며 공통 원자적 시점·전체 writer fence·OS 격리·앱 전체 활성 복구를 증명하지 않는다. 보존 파일의 암호문 인증과 의미 검증도 구분한다. 이를 새 출시 전 과제로 자동 확대하지 않으며, 이미 합의한 L1/L2/L3/L6·v89 내부 후보·고정 비용 통제 범위는 유지한다. 실제 공개 게시·운영 복원·배포·유료 AI·실결제0, 기존 삭제0, TASK026/028·Track B HOLD, 다음 TASK 자동 시작0이다.
+
+## 직전 관문 — 원문 보존
+
 # RELEASE-004 — 최신 출시 관문 (2026-11-15 KST)
 
 **REVIEW / PUBLIC_COST_CLOSURE=false / PRODUCTION_NO_GO**. 이번 후보는 실제 운영 설정을 변경하지 않았다.

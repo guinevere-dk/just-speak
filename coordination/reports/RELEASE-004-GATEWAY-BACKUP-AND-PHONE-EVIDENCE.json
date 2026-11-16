@@ -1,0 +1,330 @@
+{
+  "version": 1,
+  "status": "REVIEW",
+  "result": "GATEWAY_BACKUP_AND_RESTORE_VERIFIED_PHONE_PENDING",
+  "dateKst": "2026-11-16",
+  "implementationCommits": [
+    "9b7b2ad747461afb74c10d83cf7e42c102d54a8e",
+    "aa32927f765d3cdb23b7a9f796e2e23a67b67916",
+    "43935d2d72337fc9a673023dd671b500c6e9faaa"
+  ],
+  "generation": "pc-20261116t020530-451a828b",
+  "previousAccountReportSha": "d436413e62e76d8c91972c3d2485e17c28f012ed",
+  "gatewaySourceSha": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+  "runtime": {
+    "server": "Render Linux existing service",
+    "node": "24.21.0",
+    "betterSqlite3": "13.0.3",
+    "serverWormhole": "0.12.0",
+    "pcWormhole": "0.24.0",
+    "restore": "Windows private ACL, not OS isolation"
+  },
+  "attempt1": {
+    "status": "STOP",
+    "code": "RECOVERY_BRIDGE_TRANSPORT_OR_CONSUMER",
+    "partialPreserved": true,
+    "phase": {
+      "keysReceived": true,
+      "captureChildAttempted": true,
+      "captureChildStarted": true,
+      "protectedReads": "UNKNOWN_UNTIL_SUCCESS"
+    },
+    "childFailure": {
+      "code": "GATEWAY_RECEIVER_CAPTURE_CHILD",
+      "exit": 1,
+      "nodeStop": {
+        "stage": "PACKAGE",
+        "code": "GATEWAY_PACKAGE_STAGING_CHANGED"
+      }
+    },
+    "remoteWork": "/tmp/myopic-gateway-capture-58a9bhe3",
+    "metadataObservation": {
+      "rootNlink": 5,
+      "rootEntries": [
+        "capture",
+        "gateway",
+        "supplemental-inputs"
+      ],
+      "gatewayNlink": 4,
+      "gatewayEntries": [
+        "snapshot",
+        "supplemental"
+      ],
+      "bodyReads": 0,
+      "mutations": 0
+    },
+    "ciphertextTransferred": false,
+    "pcRestoreAttempted": false
+  },
+  "attempt2": {
+    "serverReceipt": {
+      "status": "GATEWAY_PACKAGE_ENCRYPTED",
+      "generation": "pc-20261116t020530-451a828b",
+      "sourceSha": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+      "metadataSha256": "4fa7a84bb65f53635507c3039ced444afcff469c2ab90a335b18c771c8d070fc",
+      "captureReceiptSha256": "a4de578fe96986b5731c661e4d87fa50d967265bea08d513290f8f35ff45bf10",
+      "baselineSha256": "e318a4fef4dcaa2417ef1dfeeef8f4755ddd7652cf738827519e6eaa11f31d25",
+      "snapshotReceiptSha256": "08488ba66bdec40595467ef417034918f333064c3bedc46da8e88a8ec938cb22",
+      "supplementalReceiptSha256": "0a7b4291f6d50bb6f1ff9c0cf0b7642a183f25784a1f8df7c6015dd5314f3c20",
+      "databaseCount": 1,
+      "dataKeyCount": 0,
+      "bytes": 372736,
+      "rows": 97,
+      "supplementalFileCount": 4,
+      "supplementalBytes": 65880,
+      "archiveBytes": 446034,
+      "archiveSha256": "ce6aef808178451f46c9b9e02d56e3f30255c48d26937f5c91071a33645027ef"
+    },
+    "serverReceiptFileSha256": "e89fc181025b904460802ed0792ebb91ece6ec2ff2f99df294d4d8ce31a84af9",
+    "intake": {
+      "status": "GATEWAY_CIPHERTEXT_RECEIVED_HASH_VERIFIED",
+      "generation": "pc-20261116t020530-451a828b",
+      "databaseCount": 1,
+      "dataKeyCount": 0,
+      "supplementalFileCount": 4,
+      "supplementalBytes": 65880,
+      "supplementalAuthenticated": false,
+      "supplementalSemanticRecoveryVerified": false,
+      "existingAccountPreserved": true,
+      "archiveSha256": "ce6aef808178451f46c9b9e02d56e3f30255c48d26937f5c91071a33645027ef",
+      "requestFile": "C:\\MyOPIcBackups\\server\\pc-20261116t020530-451a828b\\gateway-restore-request.json",
+      "requestSha256": "e5e86276b5926828a62faba94d0cbdbe2060aae73e37fe30a08c0e38efcca726",
+      "executionMode": "windows-private",
+      "restoreExecuted": false,
+      "keysRead": false,
+      "applicationStarted": false,
+      "osIsolation": false
+    },
+    "restore": {
+      "status": "OFFLINE_SQLITE_RESTORE_VERIFIED",
+      "receiptSha256": "9178013505df306531e3bd34e7275d0ede2ffb6775c0fc2c1cf5381a1586a0aa",
+      "baselineSha256": "e318a4fef4dcaa2417ef1dfeeef8f4755ddd7652cf738827519e6eaa11f31d25",
+      "fileCount": 1,
+      "plaintextBytes": 372736,
+      "restoreExecuted": true,
+      "privacy": "WINDOWS_ACL_VERIFIED_NOT_OS_ISOLATION",
+      "productionApproval": false,
+      "applicationStarted": false,
+      "independentFreshnessVerified": false,
+      "role": "gateway",
+      "sourceSha": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+      "keyEnvelopeAuthenticated": false,
+      "keyCount": 0,
+      "executionMode": "windows-private",
+      "osIsolation": false,
+      "networkOsEnforced": false
+    },
+    "restoreTiming": {
+      "exit": 0,
+      "elapsedSeconds": 19.5872943
+    },
+    "supplemental": {
+      "status": "GATEWAY_SUPPLEMENTAL_AUTHENTICATED",
+      "generation": "pc-20261116t020530-451a828b",
+      "sourceSha": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+      "supplementalReceiptSha256": "0a7b4291f6d50bb6f1ff9c0cf0b7642a183f25784a1f8df7c6015dd5314f3c20",
+      "fileCount": 4,
+      "plaintextBytes": 65880,
+      "plaintextFilesCreated": 0,
+      "supplementalSemanticRecoveryVerified": false,
+      "restoreExecuted": false,
+      "applicationStarted": false,
+      "osIsolation": false
+    },
+    "supplementalTiming": {
+      "elapsedSeconds": 22.6652792,
+      "exit": 0
+    },
+    "completion": {
+      "status": "RESTORE_COMPLETION_METADATA_VERIFIED",
+      "accountReceiptSha256": "7f2ba0cdacdaf11283855edbc73c4d3aaf11c6f5a19a6f9ab8973dc144d7afed",
+      "gatewayReceiptSha256": "9178013505df306531e3bd34e7275d0ede2ffb6775c0fc2c1cf5381a1586a0aa",
+      "gatewayDatabaseCount": 1,
+      "gatewayBytes": 372736.0,
+      "accountPreserved": true,
+      "gatewayReceiptMatches": true,
+      "dbBodiesRead": false,
+      "filesDeleted": 0,
+      "freeBytes": 19889872896
+    }
+  },
+  "publicTools": [
+    {
+      "implementationSha": "9b7b2ad747461afb74c10d83cf7e42c102d54a8e",
+      "archiveBytes": 42242,
+      "archiveSha256": "3d0cc38aeb594edfa4e58c31368fd0197a8ee002583713ddd98377e4186b6aa0",
+      "manifestSha256": "5245d360879266e9625f1ad50d26c80f98dcc80a5f6ca30330abc0022c9fc349",
+      "files": {
+        "gateway-backup.cjs": {
+          "bytes": 45908,
+          "sha256": "ba379f629f2f0d8501963a27d505ec3c223d9ec7c3008e4cc0c19d319b104d1f"
+        },
+        "runGatewayBackupReceiver.py": {
+          "bytes": 18470,
+          "sha256": "73c34b5fd4af6d179dccb8094adc62d7c6718063a0d38adda3a2cf93283a3d58"
+        },
+        "wormholeMemoryBridge.py": {
+          "bytes": 11530,
+          "sha256": "492568e69af8871bb71efffbc4ba4b28eb08759f6be5977a382e4e1baec4ea96"
+        },
+        "toolkit-manifest.json": {
+          "bytes": 301,
+          "sha256": "5245d360879266e9625f1ad50d26c80f98dcc80a5f6ca30330abc0022c9fc349"
+        }
+      },
+      "keysOrDbRead": false
+    },
+    {
+      "implementationSha": "aa32927f765d3cdb23b7a9f796e2e23a67b67916",
+      "archiveBytes": 42393,
+      "archiveSha256": "5e3e616cb843a470a42d8acd4715aab9e519fd9f8a89b196a9b8db2a641d0599",
+      "manifestSha256": "5d4936e6789ff0d4a2f22e1da4294dfe367d2464366537b0345d6347dd17e69c",
+      "files": {
+        "gateway-backup.cjs": {
+          "bytes": 46116,
+          "sha256": "7aca5f2cfa38aeb0b1389cb07b6a368255c92154633b67f5fd2db7bf1c1826b3"
+        },
+        "runGatewayBackupReceiver.py": {
+          "bytes": 18470,
+          "sha256": "73c34b5fd4af6d179dccb8094adc62d7c6718063a0d38adda3a2cf93283a3d58"
+        },
+        "wormholeMemoryBridge.py": {
+          "bytes": 11530,
+          "sha256": "492568e69af8871bb71efffbc4ba4b28eb08759f6be5977a382e4e1baec4ea96"
+        },
+        "toolkit-manifest.json": {
+          "bytes": 301,
+          "sha256": "5d4936e6789ff0d4a2f22e1da4294dfe367d2464366537b0345d6347dd17e69c"
+        }
+      },
+      "keysOrDbRead": false
+    }
+  ],
+  "publicTransfers": [
+    {
+      "status": "PUBLIC_TOOLKIT_SENT",
+      "exit": 0,
+      "elapsedSeconds": 36.75,
+      "bytes": 42242,
+      "sha256": "3d0cc38aeb594edfa4e58c31368fd0197a8ee002583713ddd98377e4186b6aa0",
+      "sensitiveFiles": false
+    },
+    {
+      "status": "PUBLIC_TOOLKIT_SENT",
+      "exit": 0,
+      "elapsedSeconds": 35.132,
+      "bytes": 42393,
+      "sha256": "5e3e616cb843a470a42d8acd4715aab9e519fd9f8a89b196a9b8db2a641d0599",
+      "sensitiveFiles": false
+    }
+  ],
+  "syntheticBridge": {
+    "serverStatus": "SYNTHETIC_MEMORY_BRIDGE_PASS",
+    "transport": "PAKE_ENCRYPTED_MESSAGES",
+    "actualKeys": false,
+    "serverObservedVia": "Render dedicated Shell",
+    "localHarnessExit": 1,
+    "localHarnessIssue": "Expected invented MEMORY_KEYS_DELIVERED instead of protocol KEYS_CONSUMED_ACKNOWLEDGED; assertion after transfer. Server confirmed successful consumption. No repeat performed.",
+    "syntheticSessions": 1
+  },
+  "counts": {
+    "gatewayCaptureAttempts": 2,
+    "successfulGatewayPackages": 1,
+    "memoryKeyTransfersAttempted": 2,
+    "ciphertextReceives": 1,
+    "intakes": 1,
+    "gatewaySqliteRestores": 1,
+    "supplementalAuthentications": 1,
+    "actualPhoneKeyCopies": 0,
+    "actualPhoneKeyReadbacks": 0,
+    "accountRecaptures": 0,
+    "sourceDeletes": 0,
+    "productionRestores": 0,
+    "deploys": 0,
+    "paidAiCalls": 0,
+    "playChanges": 0
+  },
+  "phone": {
+    "status": "OWNER_SECURE_LOCK_CONFIRMATION_PENDING",
+    "existingFbeMetadata": "encrypted/file/current-user0",
+    "credentialPresenceVerified": false,
+    "syntheticTestsPassed": 15,
+    "actualKeyReadsByPhoneHelper": 0,
+    "copyVerified": false,
+    "futureStorage": "Owner-confirmed secure-lock FBE shared storage; not app-private isolation",
+    "helperSha256": "36c1f2503c1cab4de88b86516b9021f31f55fe0c2f3d94e06b3f3dbdd54f5a64",
+    "authenticatorSha256": "148c21379fa905adf58f2529a681febcff1ced7a7fc8d7769fd4ecf87919cc3c"
+  },
+  "tests": {
+    "gatewayPackageInitial": {
+      "pass": 17,
+      "note": "Hardlink privilege case rerun with appropriate permission and passed"
+    },
+    "gatewayPackageAfterPosixFix": {
+      "pass": 19,
+      "filtered": 1,
+      "filteredCase": "Prior native hardlink case already passed",
+      "regressions": 3,
+      "redBeforeFix": 2
+    },
+    "quietWindowPass": 48,
+    "accountPackagePass": 11,
+    "builderPass": 9,
+    "pythonCoordinatorPass": 76,
+    "pythonCiphertextPass": 17,
+    "powershellCiphertextPass": 7,
+    "gatewayPreparationChecksPass": 23,
+    "gatewayIntakeCasesPass": 42,
+    "supplementalCryptoPass": 5,
+    "supplementalStalledInputDeadlinePass": 1,
+    "phoneSyntheticPass": 15,
+    "typescript": "PASS",
+    "canonicalWorkspace": "PASS",
+    "sourceDiffAndSensitiveLiteralScan": "PASS",
+    "gatewayPublicLiveTransfer": {
+      "pass": true,
+      "bytes": 49,
+      "realKeys": false
+    }
+  },
+  "limitations": {
+    "allWriterFenceProven": false,
+    "twoServiceAtomicSnapshot": false,
+    "osIsolation": false,
+    "networkOsEnforced": false,
+    "applicationRestoreVerified": false,
+    "supplementalSemanticRecoveryVerified": false,
+    "providerCredentialsFullyBackedUp": false,
+    "phoneCopyVerified": false,
+    "productionApproval": false
+  },
+  "storage": {
+    "deletedFiles": 0,
+    "areas": [
+      {
+        "bytes": 96242.0,
+        "delete": false,
+        "classification": "C_PROTECTED_EVIDENCE",
+        "fileCount": 11,
+        "path": "artifacts/recovery-live-gateway-20261116"
+      },
+      {
+        "bytes": 98082.0,
+        "delete": false,
+        "classification": "C_PROTECTED_EVIDENCE",
+        "fileCount": 16,
+        "path": "artifacts/recovery-live-gateway-20261116-r2"
+      },
+      {
+        "bytes": 797.0,
+        "delete": false,
+        "classification": "C_PROTECTED_EVIDENCE",
+        "fileCount": 1,
+        "path": "artifacts/gateway-intake-ready-20261116"
+      }
+    ],
+    "recursiveScan": false,
+    "volumeFreeBytes": 19891941376,
+    "scope": "Only explicitly-created public evidence areas; does not claim entire-task disk usage"
+  }
+}
