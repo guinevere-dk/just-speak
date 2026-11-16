@@ -1,5 +1,17 @@
 # RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
 
+**REVIEW / ACCOUNT_BACKUP_AND_RESTORE_VERIFIED.** R3 실패 원인인 닫힌 WAL DB의 sidecar 부재를 원본 비변경 사본 경로로 수정하고, R4에서 실제 Account DB11개·135행과 데이터 키3개의 암호화 백업·PC 수신·별도 복원을 완료했다. ZIP642,485bytes/양쪽 SHA 일치, 실제 복원98.143622초·exit0·기준선 및 완료 영수증 hash 독립 대조 성공이다.
+
+후보 보고 **d436413e62e76d8c91972c3d2485e17c28f012ed** 일반 push·원격 일치. [결과](reports/RELEASE-004-BACKUP-EXECUTION-R3-R4-RESULT.md) · [증거](reports/RELEASE-004-BACKUP-EXECUTION-R3-R4-EVIDENCE.json) · [보관 위치와 실행안](../docs/ACCOUNT_BACKUP_TRANSFER_EXECUTION.md).
+
+L5의 **Account 현재 DB/데이터 키 백업 및 SQLite 복원 증거는 확보**했다. `ACCOUNT_BACKUP_READY=true / ACCOUNT_RESTORE_VERIFIED=true`. 단일 서비스 관측상 조용한 창이며 모든 writer 정지·Account/Gateway 공통시점·전체 앱 복구를 증명하지 않는다. Gateway 보존 범위와 휴대폰 키 회수는 별도 미완료이므로 통합 `BACKUP_READY=false / RESTORE_READY=false / PHONE_COPY_VERIFIED=false / PRODUCTION_NO_GO`는 유지한다.
+
+사용자 재시도 무제한 승인 범위에서 이번 실제 캡처2회(실패1·성공1), PC 수신/intake/복원 각1회. 성공 후 재실행0, 기존 파일 삭제·운영 복원·배포·유료 AI·Play·기기0. L1/L2/L3/L6, v89 내부 후보, `FIXED_CAP_SCOPE_VERIFIED=true`의 기존 증거는 유지한다. TASK026/028·Track B HOLD, 다음 TASK 자동 발행0. 최종 PASS는 검토자 판단이다.
+
+## 직전 관문 — 원문 보존
+
+# RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
+
 **REVIEW / PARTIAL / CAPTURE_CHILD_FAILED / PRODUCTION_NO_GO.** R2에서 새 임시 폴더0700·공개 도구41,309bytes 전송·파일 SHA 및 실제 가짜 키 메모리 PAKE를 통과했다. 이어 실제 PC 키 전달 후 Account 캡처1회가 실패했다. 서버 오류는 `RECOVERY_BRIDGE_TRANSPORT_OR_CONSUMER`, 작업 폴더는0700·비어 있음이었다. 기존 조정기가 자식 stage/code를 버렸으므로 정확한 원인과 운영 DB/데이터 키 읽기 범위는 UNKNOWN이다. 이전 권한 차단이나 읽기0으로 분류하지 않는다.
 
 후속 로컬 오류 계측 구현 **f7213fb3d695c44b4517713e1fc2651e95cc3844**, 후보 보고 **0199ae432f9171316eccf86cc51700ea696b1a12** 원격 일치. 고정 오류 필드/코드만 전달하고 raw stdout/stderr는 숨기며 모의38 PASS·AST/diff/공개 정보 검사 통과. 수정본 원격 재실행0. [결과](reports/RELEASE-004-BACKUP-EXECUTION-R2-RESULT.md) · [증거](reports/RELEASE-004-BACKUP-EXECUTION-R2-EVIDENCE.json) · [추가1회 재개 범위](../docs/ACCOUNT_BACKUP_TRANSFER_EXECUTION.md).

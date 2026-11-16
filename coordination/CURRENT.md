@@ -1,5 +1,27 @@
 # 매일 오픽 — 현재 작업 (2026-11-16 KST)
 
+## RELEASE-004 — Account 실제 백업·PC 복원 완료 REVIEW
+
+| 항목 | 현재 |
+|---|---|
+| 승인 | 사용자 “회수 무제한 승인. 성공할때까지 진행해”. 기존 Account 백업·PC 수신·별도 복원 범위의 재시도 한도 해제, 기존 입력·실패 증거 보존 |
+| 상태 | **REVIEW / ACCOUNT_BACKUP_AND_RESTORE_VERIFIED**. Codex 최종 PASS·전체 출시 GO 판정 아님 |
+| 구현/보고 | 후보 `codex/account-recovery-01`: closed-WAL 수정 **3e259c80269aebd2459ee82280853810824a587d**, PC 실행기 **71dfd270117cf09a56680220e04fe97f1bc453e8**, 보고 **d436413e62e76d8c91972c3d2485e17c28f012ed** 일반 push·원격 일치 |
+| 결과 | [실제 백업·복원 결과](reports/RELEASE-004-BACKUP-EXECUTION-R3-R4-RESULT.md) · [구조화 증거](reports/RELEASE-004-BACKUP-EXECUTION-R3-R4-EVIDENCE.json) · [실행안/보관 위치](../docs/ACCOUNT_BACKUP_TRANSFER_EXECUTION.md) |
+| 원인 해결 | R3 `QUIET_CAPTURE_WAL_SIDECARS_REQUIRED`: 닫힌 WAL DB1개의 보조 파일 부재. 원본 대신 no-follow·hash 검증한 private 사본만 정규화. DB/WAL 원본 전후 불변 검증 성공 |
+| 실제 백업 | 고정 Account 배포 `4e1b54c6ebf53bd7ef6f347be3e65441c829563e`, DB11개·135행·626,688bytes, 데이터 키3개 암호화. ZIP642,485bytes·서버/PC SHA256 일치 |
+| 실제 복원 | **98.143622초·exit0**, `OFFLINE_SQLITE_RESTORE_VERIFIED`, DB11/키봉투3 인증·기준선 일치. 완료 영수증 `7f2ba0cdacdaf11283855edbc73c4d3aaf11c6f5a19a6f9ab8973dc144d7afed` 독립 대조 |
+| PC 위치 | 암호화 백업 `C:\MyOPIcBackups\server\pc-20261116t020530-451a828b\account`, 복원 검증본 `C:\MyOPIcRestoreChecks\pc-20261116t020530-451a828b\account\data` |
+| 검증 | closed-WAL58 PASS, 요청23+15 checks, intake31 PASS/1 환경 SKIP, Windows5 PASS+출력6 PASS, 수신13 mock+2 공개 CLI PASS. TypeScript/workspace/diff·민감정보 검사 PASS |
+| 횟수/보존 | 이번 실제 캡처2회(실패1·성공1), 키 메모리 전달2회, 암호문 수신/intake/실제 복원 각1회. R2 포함 누적 캡처3회. 성공 후 재실행0·기존 삭제0·배포/운영복원/유료AI/Play/기기0 |
+| 한정 판정 | **ACCOUNT_BACKUP_READY=true / ACCOUNT_RESTORE_VERIFIED=true**. 관측상 조용한 단일 서비스 사본이며 전체 writer fence·OS격리·전체 앱 복구 증명 아님 |
+| 남은 범위 | Gateway 보존 범위, 휴대폰 키 회수, 전체 앱 운영 복원 미검증. 통합 BACKUP_READY=false / RESTORE_READY=false / PHONE_COPY_VERIFIED=false / PRODUCTION_NO_GO 유지 |
+| 종료/검토 | ChatGPT 검토 대기. 기존 고정 비용 증거·v89 내부 후보 유지. TASK026/028·Track B HOLD. 다음 TASK 자동 시작0 |
+
+## 직전 작업 기록 — 원문 보존
+
+# 매일 오픽 — 현재 작업 (2026-11-16 KST)
+
 ## RELEASE-004 — Account 백업 R2 실행 REVIEW
 
 | 항목 | 현재 |
