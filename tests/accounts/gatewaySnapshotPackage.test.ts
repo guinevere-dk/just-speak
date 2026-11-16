@@ -1,6 +1,6 @@
 import Database from 'better-sqlite3';
 import {createHash} from 'crypto';
-import {existsSync,linkSync,mkdirSync,mkdtempSync,promises as fs,readFileSync,readdirSync,writeFileSync} from 'fs';
+import {existsSync,linkSync,lstatSync,mkdirSync,mkdtempSync,promises as fs,readFileSync,readdirSync,writeFileSync} from 'fs';
 import {join,resolve} from 'path';
 import {createGatewaySnapshotPackage} from '../../scripts/recovery/gatewaySnapshotPackage';
 import {restoreEncryptedSnapshot,snapshotRestoreBaselineSha256,verifyEncryptedSnapshot} from '../../scripts/recovery/encryptedSnapshot';
@@ -84,4 +84,31 @@ test('scope, key and extra wrapping-key inputs fail before reads',async()=>{
   await expect(createGatewaySnapshotPackage({...f.input,mode:'linux-private'})).rejects.toThrow('GATEWAY_PACKAGE_BINDING');
   await expect(createGatewaySnapshotPackage({...f.input,workingDirectory:f.source})).rejects.toThrow('GATEWAY_PACKAGE_WORK_OVERLAP');
   expect(readdirSync(f.work)).toEqual([]);
+});
+
+test.each([false,true])('POSIX directory link counts grow with owned children, closed=%s',async closed=>{
+  const f=fixture(closed),original=fs.lstat,observed=new Map<string,Set<number>>();
+  jest.spyOn(fs,'lstat').mockImplementation((async(...args:any[])=>{
+    const s=await (original as any)(...args),p=String(args[0]);
+    if(s.isDirectory()&&(p===f.work||p===join(f.work,'gateway'))){
+      // Linux directories account for '.' plus their parent's entry and each
+      // immediate child directory. Windows fixture stat does not expose this.
+      s.nlink=2+readdirSync(p).filter(n=>lstatSync(join(p,n)).isDirectory()).length;
+      const counts=observed.get(p)??new Set<number>();counts.add(s.nlink);observed.set(p,counts);
+    }
+    return s;
+  }) as any);
+  await expect(createGatewaySnapshotPackage(f.input)).resolves.toMatchObject({status:'GATEWAY_PACKAGE_ENCRYPTED',databaseCount:1,supplementalFileCount:4});
+  expect(observed.get(f.work)?.has(2)).toBe(true);expect(observed.get(f.work)?.has(closed?6:5)).toBe(true);
+  expect(observed.get(join(f.work,'gateway'))?.has(2)).toBe(true);expect(observed.get(join(f.work,'gateway'))?.has(4)).toBe(true);
+});
+
+test('source directory link-count change is still rejected',async()=>{
+  const f=fixture(),originalStat=fs.lstat,originalBackup=Database.prototype.backup;let changed=false;
+  jest.spyOn(fs,'lstat').mockImplementation((async(...args:any[])=>{
+    const s=await (originalStat as any)(...args);if(String(args[0])===f.source&&changed)s.nlink+=1;return s;
+  }) as any);
+  jest.spyOn(Database.prototype,'backup').mockImplementation(function(this:Database.Database,...args:Parameters<typeof originalBackup>){return originalBackup.apply(this,args).then(r=>{changed=true;return r;});});
+  await expect(createGatewaySnapshotPackage(f.input)).rejects.toThrow(/^(GATEWAY_PACKAGE_INPUT_CHANGED|QUIET_CAPTURE_SOURCE_SET_CHANGED)$/);
+  expect(existsSync(join(f.work,'gateway','metadata.json'))).toBe(false);
 });

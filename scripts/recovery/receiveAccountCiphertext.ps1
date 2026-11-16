@@ -19,6 +19,7 @@ try {
     $workspace=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
     $backupRoot='C:\MyOPIcBackups\server'
     $approvedPreparation=if($Role -ceq 'account'){Join-Path $workspace 'artifacts/recovery-live-account-r4-20261116/actual-transfer-preparation.json'}else{Join-Path $workspace 'artifacts/recovery-live-gateway-20261116/actual-transfer-preparation.json'}
+    if($Role -ceq 'gateway' -and $PreparationFile -ceq (Join-Path $workspace 'artifacts/recovery-live-gateway-20261116-r2/actual-transfer-preparation.json')){$approvedPreparation=$PreparationFile}
     $roleUpper=$Role.ToUpperInvariant();$archiveName=$Role+'-backup.zip'
     function Canonical([string]$path) {
         if ($path -cnotmatch '^[A-Z]:\\' -or $path -cne [IO.Path]::GetFullPath($path) -or $path.Substring(3).Contains(':') -or

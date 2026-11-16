@@ -18,6 +18,10 @@ type Input = {mode:'linux-private'|'synthetic-only';generation:string;workingDir
 const hash = (value:Buffer|string) => createHash('sha256').update(value).digest('hex');
 function fail(code:string):never {throw Error('GATEWAY_PACKAGE_'+code);}
 const identical = (a:Stats,b:Stats) => a.dev===b.dev&&a.ino===b.ino&&a.mode===b.mode&&a.nlink===b.nlink&&a.uid===b.uid&&a.gid===b.gid;
+// Only newly owned output directories grow child directories during packaging.
+// POSIX nlink grows with those children; exact child sets are checked separately.
+// Source directories and every file retain the stricter nlink/stable checks.
+const ownedDirectoryIdentity = (a:Stats,b:Stats) => a.dev===b.dev&&a.ino===b.ino&&a.mode===b.mode&&a.uid===b.uid&&a.gid===b.gid;
 const stable = (a:Stats,b:Stats) => identical(a,b)&&a.size===b.size&&a.mtimeMs===b.mtimeMs&&a.ctimeMs===b.ctimeMs;
 const equal = (a:unknown,b:unknown) => JSON.stringify(a)===JSON.stringify(b);
 const within = (child:string,parent:string) => {const r=relative(parent,child);return !r||!isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+sep);};
@@ -97,7 +101,7 @@ export async function createGatewaySnapshotPackage(input:Input) {
     }
     const files=AUXILIARY.map((a,i)=>({...a,sha256:originals[i].sha256}));
     const assertStaging=async()=>{
-      if(!identical(stageIdentity,await checked(stage,true,mode))||!equal(await names(stage),files.map(f=>f.file).sort()))fail('STAGING_CHANGED');
+      if(!ownedDirectoryIdentity(stageIdentity,await checked(stage,true,mode))||!equal(await names(stage),files.map(f=>f.file).sort()))fail('STAGING_CHANGED');
       for(const [i,f]of files.entries()){const r=await readBounded(join(stage,f.file),f.bytes,mode);try{if(r.sha256!==f.sha256||!stable(stagedStats[i],r.stat))fail('STAGING_CHANGED');}finally{r.raw.fill(0);}}
     };
     await assertSource();await assertStaging();
@@ -135,8 +139,8 @@ export async function createGatewaySnapshotPackage(input:Input) {
     await assertSource();await assertStaging();
     const expectedWork=['capture','gateway','supplemental-inputs'];
     if(captured.receipt.observedVersions.some(v=>v.readerProvenance==='VERIFIED_PRIVATE_COPY'))expectedWork.push('capture-closed-wal-inputs');
-    if(!identical(workIdentity,await checked(work,true,mode))||!equal(await names(work),expectedWork.sort())
-      ||!identical(roleIdentity,await checked(roleDir,true,mode))||!equal(await names(roleDir),['snapshot','supplemental']))fail('STAGING_CHANGED');
+    if(!ownedDirectoryIdentity(workIdentity,await checked(work,true,mode))||!equal(await names(work),expectedWork.sort())
+      ||!ownedDirectoryIdentity(roleIdentity,await checked(roleDir,true,mode))||!equal(await names(roleDir),['snapshot','supplemental']))fail('STAGING_CHANGED');
     const supplemental={version:1,classification:'OPAQUE_BYTES_PRESERVED_NOT_SEMANTIC_RECOVERY',trustedReceiptSha256:supplementalEncrypted.receiptSha256,
       fileCount:files.length,plaintextBytes:supplementalEncrypted.plaintextBytes,files};
     const metadata={version:1,role:'gateway',generation,sourceSha:SOURCE_SHA,capture:captured,baseline,
