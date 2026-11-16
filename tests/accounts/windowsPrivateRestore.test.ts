@@ -16,9 +16,9 @@ function pwsh(code: string) {
   return result.stdout.trim();
 }
 const quote = (text: string) => "'" + text.replace(/'/g, "''") + "'";
-function run(request: string) {
+function run(request: string, timeout = 150000) {
   return spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-File', script, '-RequestFile', request,
-    '-TrustedRequestSha256', sha(readFileSync(request)), '-ExecutionMode', 'synthetic-only'], {encoding: 'utf8', timeout: 150000, maxBuffer: 8192, windowsHide: true});
+    '-TrustedRequestSha256', sha(readFileSync(request)), '-ExecutionMode', 'synthetic-only'], {encoding: 'utf8', timeout, maxBuffer: 8192, windowsHide: true});
 }
 windows('real Windows private ACL wrapper restores synthetic SQLite only and retains exclusive receipt boundary', async () => {
   const area = mkdtempSync(resolve('artifacts/windows-restore-')), source = join(area, 'source'), cipher = join(area, 'cipher'); mkdirSync(source);
@@ -64,7 +64,7 @@ windows('changed helper pin and broad inherited directory fail before plaintext 
   expect(existsSync(join(root, 'data'))).toBe(false);
 });
 
-windows('role restore binds deployed sources, authenticates Account keys first, and preserves separate Gateway output', async () => {
+windows('role restore verifies eleven Account databases and three keys within the PC deadline, preserving separate Gateway output', async () => {
   const area = mkdtempSync(resolve('artifacts/windows-role-restore-')), generation = 'pc-role-test';
   const cipherRoot = join(area, 'received'), generationRoot = join(cipherRoot, generation), keyParent = join(area, 'keys');
   const root = join(area, 'private-restore'), keyFile = join(keyParent, 'recovery-keys.json');
@@ -76,26 +76,31 @@ windows('role restore binds deployed sources, authenticates Account keys first, 
   for (const role of ['account', 'gateway'] as const) {
     const source = join(area, 'source-' + role), roleDirectory = join(generationRoot, role), directory = join(roleDirectory, 'snapshot'); mkdirSync(source);
     pwsh(`. ${quote(resolve('scripts/recovery/preparePcRecoveryKeys.ps1'))}; New-RecoveryPrivateDirectory ${quote(roleDirectory)}`);
-    const dbPath = join(source, 'gateway.sqlite'), db = new Database(dbPath);
-    db.exec('CREATE TABLE sample(id INTEGER PRIMARY KEY); INSERT INTO sample VALUES(1);');
-    const schema = sha(JSON.stringify({applicationId: db.pragma('application_id', {simple: true}), userVersion: db.pragma('user_version', {simple: true}),
-      rows: db.prepare('SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY type,name LIMIT 4097').all()})); db.close();
-    const file = {file: 'gateway.sqlite', bytes: readFileSync(dbPath).length, sha256: sha(readFileSync(dbPath))};
+    const names = role === 'account' ? ['account-ai','account-deletions','account-service','accounts','ai-reports','allowances','credit-packs','gateway','operations','subscription-sales','subscriptions'] : ['gateway'];
+    const files = names.map(name => {
+      const dbPath = join(source, name + '.sqlite'), db = new Database(dbPath);
+      db.exec('CREATE TABLE sample(id INTEGER PRIMARY KEY); INSERT INTO sample VALUES(1);');
+      const schemaSha256 = sha(JSON.stringify({applicationId: db.pragma('application_id', {simple: true}), userVersion: db.pragma('user_version', {simple: true}),
+        rows: db.prepare('SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY type,name LIMIT 4097').all()})); db.close();
+      return {file: name + '.sqlite', bytes: readFileSync(dbPath).length, sha256: sha(readFileSync(dbPath)), schemaSha256, tables: [{table: 'sample', rows: 1}]};
+    });
     const sourceSha = role === 'account' ? '4e1b54c6ebf53bd7ef6f347be3e65441c829563e' : '2c7e5c970cdf95a587178ed988dee1d6b2ada609';
-    const encrypted = await encryptSnapshot({sourceDirectory: source, outputDirectory: directory, key: snapshotKey, generation, sourceSha, files: [file]});
+    const encrypted = await encryptSnapshot({sourceDirectory: source, outputDirectory: directory, key: snapshotKey, generation, sourceSha,
+      files: files.map(({file, bytes, sha256}) => ({file, bytes, sha256}))});
     const baseline: SnapshotRestoreBaseline = {version: 1, generation, sourceSha, snapshotReceiptSha256: encrypted.receiptSha256,
-      files: [{...file, schemaSha256: schema, tables: [{table: 'sample', rows: 1}]}]};
+      files};
     const outputDirectory = join(root, generation, role), requestFile = join(area, role + '-request.json'); outputs.push(outputDirectory);
     let keyEnvelope: object | undefined;
     if (role === 'account') {
       const envelopeFile = join(roleDirectory, 'keys.enc'), binding = {generation, sourceSha, inventorySha256: 'e'.repeat(64)};
+      const expectedKeys = (['billing','reports','results'] as const).map(family => ({family, generation: 'synthetic-data-k1'}));
       const sealed = await sealRecoveryKeyEnvelope({file: envelopeFile, wrappingKey, binding, mode: 'synthetic-only',
-        keys: [{family: 'billing', generation: 'synthetic-data-k1', key: dataKey}]});
-      keyEnvelope = {file: envelopeFile, binding, expectedKeys: [{family: 'billing', generation: 'synthetic-data-k1'}], trustedSha256: sealed.sha256};
+        keys: expectedKeys.map(value => ({...value, key: dataKey}))});
+      keyEnvelope = {file: envelopeFile, binding, expectedKeys, trustedSha256: sealed.sha256};
     }
     const request = {generation, role, directory, outputDirectory, root, keyFile, baseline,
       trustedBaselineSha256: snapshotRestoreBaselineSha256(baseline), trustedReceiptSha256: encrypted.receiptSha256,
-      limits: {maxFileBytes: 1024 ** 2, maxTotalBytes: 1024 ** 2, timeoutMs: 90000}, ...(keyEnvelope ? {keyEnvelope} : {})};
+      limits: {maxFileBytes: 1024 ** 2, maxTotalBytes: 1024 ** 2, timeoutMs: 300000}, ...(keyEnvelope ? {keyEnvelope} : {})};
     const attempt = (suffix: string, value: object) => {const name = join(area, role + '-' + suffix + '.json'); writeFileSync(name, JSON.stringify(value), {flag: 'wx'}); return run(name);};
     const wrongSha = attempt('wrong-sha', {...request, baseline: {...baseline, sourceSha: '0'.repeat(40)}});
     expect(wrongSha.status).toBe(1); expect(existsSync(outputDirectory)).toBe(false);
@@ -110,15 +115,17 @@ windows('role restore binds deployed sources, authenticates Account keys first, 
       expect(attempt('unexpected-envelope', {...request, keyEnvelope: {}}).status).toBe(1);
     }
     writeFileSync(requestFile, JSON.stringify(request), {flag: 'wx'});
-    const result = run(requestFile);
+    const result = run(requestFile, 380000);
     expect({status: result.status, stderr: result.stderr}).toEqual({status: 0, stderr: ''});
     expect(JSON.parse(result.stdout)).toMatchObject({status: 'OFFLINE_SQLITE_RESTORE_VERIFIED', role, sourceSha,
-      keyEnvelopeAuthenticated: role === 'account', keyCount: role === 'account' ? 1 : 0, executionMode: 'synthetic-only', osIsolation: false});
+      keyEnvelopeAuthenticated: role === 'account', keyCount: role === 'account' ? 3 : 0, fileCount: files.length,
+      executionMode: 'synthetic-only', osIsolation: false});
     for (const secret of [snapshotKey, wrappingKey, dataKey]) expect(result.stdout + result.stderr).not.toContain(secret.toString('base64'));
-    expect(readFileSync(join(outputDirectory, 'data', file.file))).toEqual(readFileSync(dbPath));
+    for (const file of files) expect(readFileSync(join(outputDirectory, 'data', file.file))).toEqual(readFileSync(join(source, file.file)));
+    expect(sha(readFileSync(join(outputDirectory, 'restore-complete.json')))).toBe(JSON.parse(result.stdout).receiptSha256);
   }
   expect(outputs.every(path => existsSync(join(path, 'restore-complete.json')))).toBe(true);
-}, 300000);
+}, 460000);
 
 windows('key-envelope Windows mode requires real ACL adapter and backup root cannot create directories', async () => {
   await expect(verifyRecoveryKeyEnvelope({mode: 'windows-private', binding: {generation: 'pc-test', sourceSha: 'a'.repeat(40), inventorySha256: 'b'.repeat(64)}} as any))

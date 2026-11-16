@@ -15,7 +15,7 @@ canonical = ['snapshot-restore-baseline-v1', generation, source, baseline['snaps
 baseline_sha = sha(raw(canonical))
 capture = {'version':1,'provenance':'OBSERVED_SINGLE_SERVICE_QUIET_WINDOW','mode':'synthetic-only','role':'account','generation':generation,'serviceId':'srv-db9j7ndg1s2s738ts8mg','deploymentSha':source,'instanceId':None,
            'files':[{k:f[k] for k in ['file','bytes','sha256','schemaSha256']} for f in baseline['files']],
-           'observedVersions':[{'file':n+'.sqlite','before':1,'after':1} for n in dbs],
+           'observedVersions':[{'file':n+'.sqlite','before':1,'after':1,'readerProvenance':'SOURCE_CONNECTION'} for n in dbs],
            'sourceDbWalBytesUnchanged':True,'shmBytesUnchanged':'NOT_ASSERTED_READER_MARKS_MAY_CHANGE','protectedContainersExcluded':['secrets'],
            'auxiliaryNotBackedUp':[{'name':n,'kind':'file','bytes':0,'sha256':sha(b''),'inPlacePreserved':True,'observation':'BYTES_AND_METADATA_UNCHANGED','backedUp':False} for n in ['closed-beta-rollback-20261019.json','closed-beta-verification-20261019.json']] + [{'name':'credit-pack-backup-20261025-1792914986633','kind':'directory','immediateChildren':0,'metadataSha256':'d'*64,'inPlacePreserved':True,'observation':'IMMEDIATE_METADATA_UNCHANGED_ONLY','contentsRead':False,'recursiveScan':False,'recursiveContentsUnchanged':'NOT_ASSERTED','backedUp':False}],
            **{n:False for n in ['allWriterFenceProven','externalSettlementProven','twoServiceBarrierProven','fullDataAndKeyBackupComplete','restoreActivationAuthorized','productionApproval']}}
@@ -40,7 +40,12 @@ if case == 'key-extra': metadata['keyEnvelope']['expectedKeys'][0]['unexpected']
 if case == 'capture-extra': capture['unexpected'] = True
 if case == 'capture-hash': capture['observedVersions'][0]['before'] = 9
 if case == 'capture-flag': capture['productionApproval'] = True
-if case in ['capture-extra','capture-flag']:
+if case == 'good-mixed-provenance':
+    next(v for v in capture['observedVersions'] if v['file']=='subscription-sales.sqlite')['readerProvenance']='VERIFIED_PRIVATE_COPY'
+if case == 'reader-provenance-missing': del capture['observedVersions'][0]['readerProvenance']
+if case == 'reader-provenance-unknown': capture['observedVersions'][0]['readerProvenance']='SOURCE_CONNECTION_FORGED'
+if case == 'reader-provenance-type': capture['observedVersions'][0]['readerProvenance']=['SOURCE_CONNECTION']
+if case in ['capture-extra','capture-flag','good-mixed-provenance','reader-provenance-missing','reader-provenance-unknown','reader-provenance-type']:
     capture_sha=sha(raw(capture))
     metadata['capture']['receiptSha256']=capture_sha
 if case == 'limitations': metadata['limitations']['restoreActivationAuthorized'] = True

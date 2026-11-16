@@ -161,7 +161,7 @@ process.stdin.on('end',()=>{try{
  list(c.files,11);ok(c.files.length===11);equal(c.files.map(f=>f.file).sort(),dbs);
  for(const f of c.files){exact(f,['file','bytes','sha256','schemaSha256']);const expected=b.files.find(x=>x.file===f.file);ok(expected&&f.bytes===expected.bytes&&f.sha256===expected.sha256&&f.schemaSha256===expected.schemaSha256)}
  list(c.observedVersions,11);ok(c.observedVersions.length===11);equal(c.observedVersions.map(v=>v.file).sort(),dbs);
- for(const v of c.observedVersions){exact(v,['file','before','after']);integer(v.before);ok(v.before===v.after)}
+ for(const v of c.observedVersions){exact(v,['file','before','after','readerProvenance']);integer(v.before);ok(v.before===v.after);ok(['SOURCE_CONNECTION','VERIFIED_PRIVATE_COPY'].includes(v.readerProvenance))}
  list(c.auxiliaryNotBackedUp,3);ok(c.auxiliaryNotBackedUp.length===3);
  equal(c.auxiliaryNotBackedUp.map(a=>a.name).sort(),['closed-beta-rollback-20261019.json','closed-beta-verification-20261019.json','credit-pack-backup-20261025-1792914986633']);
  for(const a of c.auxiliaryNotBackedUp){ok(a.inPlacePreserved===true&&a.backedUp===false);if(a.name==='credit-pack-backup-20261025-1792914986633'){
@@ -187,7 +187,7 @@ process.stdin.on('end',()=>{try{
     # The committed restore wrapper authenticates the key envelope and complete
     # encrypted snapshot separately. This intake never reads keys or plaintext.
     $roleDirectory=Join-Path $destination 'account'; $snapshotDirectory=Join-Path $roleDirectory 'snapshot'
-    $request=[ordered]@{generation=$generation;role='account';directory=$snapshotDirectory;outputDirectory=(Join-Path (Join-Path $restoreRoot $generation) 'account');root=$restoreRoot;keyFile=$keyFile;baseline=$baseline;trustedBaselineSha256=$receipt.baselineSha256;trustedReceiptSha256=$receipt.snapshotReceiptSha256;limits=@{maxFileBytes=16MB;maxTotalBytes=64MB;timeoutMs=90000};keyEnvelope=@{file=(Join-Path $roleDirectory 'keys.enc');binding=$envelope.binding;expectedKeys=$envelope.expectedKeys;trustedSha256=$receipt.keyEnvelopeSha256}}
+    $request=[ordered]@{generation=$generation;role='account';directory=$snapshotDirectory;outputDirectory=(Join-Path (Join-Path $restoreRoot $generation) 'account');root=$restoreRoot;keyFile=$keyFile;baseline=$baseline;trustedBaselineSha256=$receipt.baselineSha256;trustedReceiptSha256=$receipt.snapshotReceiptSha256;limits=@{maxFileBytes=16MB;maxTotalBytes=64MB;timeoutMs=300000};keyEnvelope=@{file=(Join-Path $roleDirectory 'keys.enc');binding=$envelope.binding;expectedKeys=$envelope.expectedKeys;trustedSha256=$receipt.keyEnvelopeSha256}}
     $requestBytes=[Text.UTF8Encoding]::new($false).GetBytes(($request|ConvertTo-Json -Depth 32 -Compress))
     if ($requestBytes.Length -gt 131072) {throw 'REQUEST_SIZE'}
     $phase = 'CREATE_NEW'

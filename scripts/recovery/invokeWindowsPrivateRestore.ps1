@@ -4,6 +4,9 @@ $ErrorActionPreference = 'Stop'
 $leases = [Collections.Generic.List[Microsoft.Win32.SafeHandles.SafeFileHandle]]::new()
 $keyBytes = $null; $snapshot = $null; $wrapping = $null; $process = $null
 $started = $false; $phase = 'REQUEST'
+# Local verification only: includes ACL subprocesses and bounded output drain.
+# This does not change the server capture or memory-key-transfer deadlines.
+$childDeadlineMs = 360000
 try {
     . (Join-Path $PSScriptRoot 'preparePcRecoveryKeys.ps1')
     if (-not $IsWindows -or $PSVersionTable.PSVersion.Major -lt 7 -or $ExecutionMode -cnotin @('synthetic-only', 'windows-private') -or $TrustedRequestSha256 -cnotmatch '^[a-f0-9]{64}$') {throw 'RESTORE_INPUT'}
@@ -115,13 +118,34 @@ process.stdin.on('end',async()=>{let key,wrapping,raw;try{
     $start.ArgumentList.Add('--max-old-space-size=256'); $start.ArgumentList.Add('-e'); $start.ArgumentList.Add($program)
     $start.Environment.Clear(); $start.Environment['SystemRoot'] = [Environment]::GetFolderPath('Windows'); $start.Environment['WINDIR'] = $start.Environment['SystemRoot']
     $start.Environment['PATH'] = [IO.Path]::GetDirectoryName($node) + ';' + (Join-Path $start.Environment['SystemRoot'] 'System32')
+    if (-not ('MyOPIc.RestoreBoundedReadV1' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;using System.IO;using System.Text;using System.Threading.Tasks;
+namespace MyOPIc { public static class RestoreBoundedReadV1 {
+ public static async Task<string> Read(StreamReader reader,int maximum) {
+  var result=new StringBuilder();var block=new char[256];int n;
+  while((n=await reader.ReadAsync(block,0,block.Length))!=0){if(result.Length+n>maximum)throw new InvalidOperationException("RESTORE_OUTPUT_LIMIT");result.Append(block,0,n);}
+  return result.ToString();
+ }
+}}
+'@
+    }
     $phase = 'START_CHILD'
     $process = [Diagnostics.Process]::new(); $process.StartInfo = $start
+    $timer = [Diagnostics.Stopwatch]::StartNew()
     $started = $process.Start(); if (-not $started) {throw 'RESTORE_CHILD_START'}
     $phase = 'RESTORE_CHILD'
-    $stdout = $process.StandardOutput.ReadToEndAsync(); $stderr = $process.StandardError.ReadToEndAsync()
+    $stdout = [MyOPIc.RestoreBoundedReadV1]::Read($process.StandardOutput,4096)
+    $stderr = [MyOPIc.RestoreBoundedReadV1]::Read($process.StandardError,1024)
     $process.StandardInput.Write(($payload | ConvertTo-Json -Depth 16 -Compress)); $process.StandardInput.Close()
-    if (-not $process.WaitForExit(120000)) {$process.Kill($true); $process.WaitForExit(); throw 'RESTORE_TIMEOUT'}
+    while (-not $process.WaitForExit(25)) {
+        if ($stdout.IsFaulted -or $stderr.IsFaulted) {throw 'RESTORE_OUTPUT_LIMIT'}
+        if ($timer.ElapsedMilliseconds -ge $childDeadlineMs) {throw 'RESTORE_TIMEOUT'}
+    }
+    # Descendants may retain inherited pipes after the Node process exits.
+    # Draining shares the same deadline; never wait indefinitely on GetResult.
+    $remaining = [Math]::Max(0,$childDeadlineMs-[int]$timer.ElapsedMilliseconds)
+    if (-not [Threading.Tasks.Task]::WaitAll([Threading.Tasks.Task[]]@($stdout,$stderr),$remaining)) {throw 'RESTORE_OUTPUT_TIMEOUT'}
     $text = $stdout.GetAwaiter().GetResult(); $errorText = $stderr.GetAwaiter().GetResult()
     if ($process.ExitCode -ne 0 -or $text.Length -gt 4096 -or $errorText.Length -ne 0) {throw 'RESTORE_CHILD_FAILED'}
     $result = $text | ConvertFrom-Json -AsHashtable
@@ -134,7 +158,7 @@ process.stdin.on('end',async()=>{let key,wrapping,raw;try{
     [ordered]@{status='STOP';code='WINDOWS_PRIVATE_RESTORE_FAILED';phase=$phase;partialPreserved=$true;osIsolation=$false;networkOsEnforced=$false} | ConvertTo-Json -Compress
     exit 1
 } finally {
-    if ($null -ne $process) {if ($started -and -not $process.HasExited) {$process.Kill($true); $process.WaitForExit()}; $process.Dispose()}
+    if ($null -ne $process) {if ($started -and -not $process.HasExited) {$process.Kill($true); [void]$process.WaitForExit(5000)}; $process.Dispose()}
     for ($i = $leases.Count - 1; $i -ge 0; $i--) {$leases[$i].Dispose()}
     foreach ($buffer in @($keyBytes, $snapshot, $wrapping)) {if ($null -ne $buffer) {[Array]::Clear($buffer)}}
 }

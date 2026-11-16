@@ -15,7 +15,7 @@ try {
     $privateDirectory = [IO.Path]::GetDirectoryName($full)
     if ($ExecutionMode -ceq 'windows-private') {
         if ($privateDirectory -cnotmatch '^C:\\MyOPIcRecoveryKeys\\pc-[a-z0-9-]{1,60}$' -or
-            [IO.Path]::GetFileName($full) -cnotmatch '^transfer-request-(account|gateway)\.json$') {throw 'TRANSFER_REQUEST_SCOPE'}
+            [IO.Path]::GetFileName($full) -cnotmatch '^transfer-request-(account|gateway)(?:-[a-f0-9]{32})?\.json$') {throw 'TRANSFER_REQUEST_SCOPE'}
     } elseif (-not $full.StartsWith((Join-Path $root 'artifacts') + '\', [StringComparison]::OrdinalIgnoreCase)) {throw 'TRANSFER_SYNTHETIC_SCOPE'}
     $parents = [Collections.Generic.List[string]]::new(); $at = $privateDirectory
     while ($null -ne $at) {$parents.Add($at); $at = [IO.Path]::GetDirectoryName($at)}
@@ -34,7 +34,7 @@ try {
         $request.generation -cnotmatch '^pc-[a-z0-9-]{1,60}$' -or $request.role -cnotin @('account','gateway') -or
         $request.code -cnotmatch '^[0-9]{1,10}(?:-[a-z]{2,24}){6}$' -or
         [IO.Path]::GetFileName($privateDirectory) -cne $request.generation -or
-        [IO.Path]::GetFileName($full) -cne ('transfer-request-' + $request.role + '.json')) {throw 'TRANSFER_REQUEST_FIELDS'}
+        [IO.Path]::GetFileName($full) -cnotmatch ('^transfer-request-' + $request.role + '(?:-[a-f0-9]{32})?\.json$')) {throw 'TRANSFER_REQUEST_FIELDS'}
     $service = if ($request.role -ceq 'account') {'srv-db9j7ndg1s2s738ts8mg'} else {'srv-dapr62s9v7es739l8ejg'}
     $source = if ($request.role -ceq 'account') {'4e1b54c6ebf53bd7ef6f347be3e65441c829563e'} else {'2c7e5c970cdf95a587178ed988dee1d6b2ada609'}
     if ($request.serviceId -cne $service -or $request.sourceSha -cne $source) {throw 'TRANSFER_BINDING'}
