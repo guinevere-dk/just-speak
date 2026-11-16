@@ -36,7 +36,7 @@ def read_frame(stream):
     if (type(value) is not dict or set(value) != {"file", "bytes", "sha256"}
             or type(value["file"]) is not str or not os.path.isabs(value["file"])
             or os.path.abspath(value["file"]) != value["file"]
-            or os.path.basename(value["file"]) != "account-backup.zip"
+            or os.path.basename(value["file"]) not in ("account-backup.zip", "gateway-backup.zip")
             or type(value["bytes"]) is not int or not 1 <= value["bytes"] <= MAX_BYTES
             or type(value["sha256"]) is not str or not re.fullmatch("[a-f0-9]{64}", value["sha256"])):
         reject()
@@ -66,14 +66,14 @@ def install_guards(module, expected):
     original_file = module.Receiver._handle_file
 
     def decide(self, mode, name):
-        if mode != "file" or name != "account-backup.zip" or os.path.lexists(destination) or os.path.lexists(temporary):
+        if mode != "file" or name != os.path.basename(destination) or os.path.lexists(destination) or os.path.lexists(temporary):
             reject()
         return destination
 
     def handle_file(self, offer):
         if (type(offer) is not dict or "file" not in offer or type(offer["file"]) is not dict
                 or set(offer["file"]) != {"filename", "filesize"}
-                or offer["file"]["filename"] != "account-backup.zip"
+                or offer["file"]["filename"] != os.path.basename(destination)
                 or type(offer["file"]["filesize"]) is not int or offer["file"]["filesize"] != maximum):
             reject()
         return original_file(self, offer)

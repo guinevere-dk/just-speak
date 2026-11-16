@@ -20,7 +20,9 @@ const REVIEWED_PRESERVED: Readonly<Record<keyof typeof TARGETS, Readonly<Record<
     'closed-beta-verification-20261019.json': 'file',
     'credit-pack-backup-20261025-1792914986633': 'directory',
   }),
-  gateway: Object.freeze({}),
+  // The outer Gateway package separately encrypts these exact ancillary bytes.
+  // This SQLite-only capture still reports them as NOT backed up by this layer.
+  gateway: Object.freeze({'owner09a.enc': 'file', 'backups': 'directory'}),
 });
 type Mode = 'linux-private' | 'synthetic-only';
 /** Public binding check only, never activation or access authorization. */

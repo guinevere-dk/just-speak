@@ -15,9 +15,10 @@ receiver=importlib.util.module_from_spec(spec);spec.loader.exec_module(receiver)
 
 
 class Guards(unittest.TestCase):
+    filename='account-backup.zip'
     def setUp(self):
         self.body=b'synthetic-ciphertext'
-        self.expected={'file':r'C:\Synthetic\account-backup.zip','bytes':len(self.body),'sha256':hashlib.sha256(self.body).hexdigest()}
+        self.expected={'file':str(Path(r'C:\Synthetic')/self.filename),'bytes':len(self.body),'sha256':hashlib.sha256(self.body).hexdigest()}
         self.module=types.SimpleNamespace()
         module=self.module
         class FakeReceiver:
@@ -86,5 +87,21 @@ class Guards(unittest.TestCase):
             with self.assertRaises(RuntimeError):self.finish(body,existing,links)
             self.rename.assert_not_called()
 
+
+class GatewayGuards(Guards):
+    filename='gateway-backup.zip'
+
+    def test_exclusive_temp_and_prewrite_bound(self):
+        raw=io.BytesIO()
+        with mock.patch.object(receiver.os.path,'lexists',return_value=False),mock.patch.object(receiver.builtins,'open',return_value=raw) as opened:
+            output=self.module.Receiver()._handle_file({'file':{'filename':'gateway-backup.zip','filesize':len(self.body)}})
+            opened.assert_called_once_with(self.expected['file']+'.tmp','x+b')
+            output.write(self.body)
+            with self.assertRaises(RuntimeError):output.write(b'x')
+
+    def test_account_offer_refused_for_gateway_request(self):
+        with mock.patch.object(receiver.builtins,'open') as opened:
+            with self.assertRaises(RuntimeError):self.module.Receiver()._handle_file({'file':{'filename':'account-backup.zip','filesize':len(self.body)}})
+            opened.assert_not_called()
 
 if __name__=='__main__':unittest.main()

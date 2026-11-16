@@ -1,5 +1,6 @@
 [CmdletBinding()]
 param(
+    [ValidateSet('account','gateway')][string]$Role='account',
     [Parameter(Mandatory)][string]$PreparationFile,
     [Parameter(Mandatory)][long]$ExpectedBytes,
     [Parameter(Mandatory)][string]$ExpectedSha256,
@@ -17,7 +18,8 @@ try {
     if (-not $IsWindows -or $PSVersionTable.PSVersion.Major -lt 7 -or $ExpectedBytes -lt 1 -or $ExpectedBytes -gt 64MB -or $ExpectedSha256 -cnotmatch '^[a-f0-9]{64}$') {throw 'INPUT'}
     $workspace=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
     $backupRoot='C:\MyOPIcBackups\server'
-    $approvedPreparation=Join-Path $workspace 'artifacts/recovery-live-account-r4-20261116/actual-transfer-preparation.json'
+    $approvedPreparation=if($Role -ceq 'account'){Join-Path $workspace 'artifacts/recovery-live-account-r4-20261116/actual-transfer-preparation.json'}else{Join-Path $workspace 'artifacts/recovery-live-gateway-20261116/actual-transfer-preparation.json'}
+    $roleUpper=$Role.ToUpperInvariant();$archiveName=$Role+'-backup.zip'
     function Canonical([string]$path) {
         if ($path -cnotmatch '^[A-Z]:\\' -or $path -cne [IO.Path]::GetFullPath($path) -or $path.Substring(3).Contains(':') -or
             $path.Contains('/') -or @($path.Substring(3).Split('\')|Where-Object {$_ -eq '' -or $_ -match '[. ]$'}).Count) {throw 'PATH'}
@@ -42,10 +44,10 @@ try {
         $bytes=[byte[]]::new($reader.Length);$reader.ReadExactly($bytes,0,$bytes.Length)
         $prepared=[Text.UTF8Encoding]::new($false,$true).GetString($bytes)|ConvertFrom-Json -AsHashtable
     } finally {$reader.Dispose()}
-    if($prepared.status -cne 'ACCOUNT_TRANSFER_REQUEST_PREPARED' -or $prepared.generation -cne 'pc-20261116t020530-451a828b' -or
+    if($prepared.status -cne ($roleUpper+'_TRANSFER_REQUEST_PREPARED') -or $prepared.generation -cne 'pc-20261116t020530-451a828b' -or
         $prepared.attemptId -cnotmatch '^[a-f0-9]{32}$' -or $prepared.executionMode -cne $ExecutionMode){throw 'PREPARATION_BINDING'}
-    $incoming=Join-Path $backupRoot ('incoming-account-'+$prepared.attemptId)
-    $archive=Join-Path $incoming 'account-backup.zip';$temporary=$archive+'.tmp'
+    $incoming=Join-Path $backupRoot ('incoming-'+$Role+'-'+$prepared.attemptId)
+    $archive=Join-Path $incoming $archiveName;$temporary=$archive+'.tmp'
     if($prepared.incomingDirectory -cne $incoming -or $prepared.archiveFile -cne $archive){throw 'PREPARATION_PATH'}
     $phase='PRIVATE_BOUNDARY'
     Lock-Chain $incoming
@@ -54,7 +56,7 @@ try {
     if((Test-Path -LiteralPath $archive) -or (Test-Path -LiteralPath $temporary) -or @(Get-ChildItem -LiteralPath $incoming -Force).Count){throw 'DESTINATION_EXISTS'}
     $python=Join-Path $workspace 'artifacts/wormhole-client-20261116-110432-40568/venv/Scripts/python.exe'
     $helper=Join-Path $PSScriptRoot 'receiveAccountCiphertext.py'
-    $helperSha='08019bec1ec3f4fcc9085c7b86ec4b16f88cd30d1d75b88f5488639e13dd386f'
+    $helperSha='a9d992c0e5747a974735d71c3f20536d59b2f083fb3dc731a9cf5b5540ad7150'
     if($MockReceiver){$helper=Join-Path $SyntheticArea 'mock-receiver.py';$helperSha=(Get-FileHash -LiteralPath $helper).Hash.ToLowerInvariant()}
     if(-not ('MyOPIc.CiphertextToolReadV1' -as [type])) {
         Add-Type -TypeDefinition @'
@@ -109,11 +111,11 @@ namespace MyOPIc { public static class CiphertextToolReadV1 {
     Assert-PcRecoveryKeyFileAcl $verified
     if($verified.Length -ne $ExpectedBytes -or [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($verified)).ToLowerInvariant() -cne $ExpectedSha256){throw 'ARCHIVE_HASH'}
     Assert-RecoveryPrivateDirectory $incoming;Assert-RecoveryPrivateDirectory $backupRoot
-    if((@(Get-ChildItem -LiteralPath $incoming -Force).Name -join '|') -cne 'account-backup.zip'){throw 'FILE_SET'}
-    [ordered]@{status='ACCOUNT_CIPHERTEXT_RECEIVED_HASH_VERIFIED';archiveFile=$archive;archiveBytes=$ExpectedBytes;archiveSha256=$ExpectedSha256;
+    if((@(Get-ChildItem -LiteralPath $incoming -Force).Name -join '|') -cne $archiveName){throw 'FILE_SET'}
+    [ordered]@{status=($roleUpper+'_CIPHERTEXT_RECEIVED_HASH_VERIFIED');archiveFile=$archive;archiveBytes=$ExpectedBytes;archiveSha256=$ExpectedSha256;
         rawOutputExposed=$false;keysRead=$false;archiveExtracted=$false;existingFilesOverwritten=$false;executionMode=$ExecutionMode}|ConvertTo-Json -Compress
 } catch {
-    [ordered]@{status='STOP';code='ACCOUNT_CIPHERTEXT_RECEIVE_FAILED';phase=$phase;partialPreserved=$true;rawOutputExposed=$false;keysRead=$false;archiveExtracted=$false}|ConvertTo-Json -Compress
+    [ordered]@{status='STOP';code=($Role.ToUpperInvariant()+'_CIPHERTEXT_RECEIVE_FAILED');phase=$phase;partialPreserved=$true;rawOutputExposed=$false;keysRead=$false;archiveExtracted=$false}|ConvertTo-Json -Compress
     exit 1
 } finally {
     if($null -ne $process){if($started -and -not $process.HasExited){$process.Kill($true);[void]$process.WaitForExit(5000)};$process.Dispose()}

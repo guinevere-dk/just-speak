@@ -16,6 +16,9 @@ import time
 
 
 def main():
+    role=sys.argv[2] if len(sys.argv)==3 else 'account'
+    if role not in ('account','gateway') or len(sys.argv) not in (2,3): raise RuntimeError('ROLE')
+    filename=role+'-backup.zip'
     root=Path(sys.argv[1]).absolute()
     artifacts=Path(__file__).absolute().parents[2]/'artifacts'
     if not root.is_relative_to(artifacts) or set(p.name for p in root.iterdir())!={'source','incoming'}:
@@ -23,9 +26,9 @@ def main():
     if any((root/name).is_symlink() or list((root/name).iterdir()) for name in ('source','incoming')):
         raise RuntimeError('SCOPE')
     body=b'public synthetic ciphertext transport fixture v1\n'
-    source=root/'source'/'account-backup.zip'
+    source=root/'source'/filename
     with source.open('xb') as output:output.write(body)
-    destination=root/'incoming'/'account-backup.zip'
+    destination=root/'incoming'/filename
     expected={'file':str(destination),'bytes':len(body),'sha256':hashlib.sha256(body).hexdigest()}
     processes=[];buffers={};threads=[];exceeded=threading.Event();code_ready=threading.Event()
     started=time.monotonic();phase='SENDER';code=None
@@ -69,8 +72,8 @@ def main():
         if exceeded.is_set() or any(t.is_alive() for t in threads) or any(p.returncode!=0 for p in processes):raise RuntimeError('EXIT')
         phase='VERIFY'
         actual=destination.read_bytes()
-        if actual!=body or source.read_bytes()!=body or destination.stat().st_nlink!=1 or set(p.name for p in destination.parent.iterdir())!={'account-backup.zip'}:raise RuntimeError('VERIFY')
-        result={'status':'LIVE_SYNTHETIC_CIPHERTEXT_PASS','bytes':len(body),'sha256':expected['sha256'],'senderExit':sender.returncode,'receiverExit':receive.returncode,
+        if actual!=body or source.read_bytes()!=body or destination.stat().st_nlink!=1 or set(p.name for p in destination.parent.iterdir())!={filename}:raise RuntimeError('VERIFY')
+        result={'status':'LIVE_SYNTHETIC_CIPHERTEXT_PASS','role':role,'bytes':len(body),'sha256':expected['sha256'],'senderExit':sender.returncode,'receiverExit':receive.returncode,
                 'elapsedSeconds':round(time.monotonic()-started,3),'realKeysRead':False,'productionServiceAccess':False,'rawOutputExposed':False,'filesDeleted':0}
     except Exception:
         raw=b'\n'.join(buffers.values())

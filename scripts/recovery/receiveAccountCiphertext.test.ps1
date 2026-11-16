@@ -4,11 +4,12 @@ $workspace=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $area=Join-Path $workspace ('artifacts/ciphertext-receiver-test-'+[Guid]::NewGuid().ToString('N'));New-RecoveryPrivateDirectory $area
 $body=[Text.Encoding]::ASCII.GetBytes('synthetic-ciphertext');$sha=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($body)).ToLowerInvariant()
 $helper=Join-Path $PSScriptRoot 'receiveAccountCiphertext.ps1';$results=@()
-foreach($case in @('good','existing-final','existing-partial','wrong-hash','raw-output-overflow')){
+foreach($case in @('good','gateway-good','gateway-wrong-role','existing-final','existing-partial','wrong-hash','raw-output-overflow')){
     $root=Join-Path $area $case;New-RecoveryPrivateDirectory $root
-    $attempt='a'*32;$incoming=Join-Path $root ('incoming-account-'+$attempt);New-RecoveryPrivateDirectory $incoming
-    $archive=Join-Path $incoming 'account-backup.zip';$preparation=Join-Path $root 'preparation.json'
-    $prepared=@{status='ACCOUNT_TRANSFER_REQUEST_PREPARED';generation='pc-20261116t020530-451a828b';attemptId=$attempt;executionMode='synthetic-only';incomingDirectory=$incoming;archiveFile=$archive}
+    $role=if($case.StartsWith('gateway')){'gateway'}else{'account'}
+    $attempt='a'*32;$incoming=Join-Path $root ('incoming-'+$role+'-'+$attempt);New-RecoveryPrivateDirectory $incoming
+    $archive=Join-Path $incoming ($role+'-backup.zip');$preparation=Join-Path $root 'preparation.json'
+    $prepared=@{status=($role.ToUpperInvariant()+'_TRANSFER_REQUEST_PREPARED');generation='pc-20261116t020530-451a828b';attemptId=$attempt;executionMode='synthetic-only';incomingDirectory=$incoming;archiveFile=$archive}
     [IO.File]::WriteAllText($preparation,($prepared|ConvertTo-Json -Compress),[Text.UTF8Encoding]::new($false))
     $mock=@'
 import json,os,struct,sys
@@ -24,11 +25,12 @@ print('SYNTHETIC_SECRET_STDOUT');print('SYNTHETIC_SECRET_STDERR',file=sys.stderr
     if($case -eq 'existing-final'){[IO.File]::WriteAllBytes($archive,[Text.Encoding]::ASCII.GetBytes('KEEP'))}
     if($case -eq 'existing-partial'){[IO.File]::WriteAllBytes($archive+'.tmp',[Text.Encoding]::ASCII.GetBytes('KEEP'))}
     $expected=if($case -eq 'wrong-hash'){'0'*64}else{$sha}
-    $text=& pwsh -NoProfile -NonInteractive -File $helper -PreparationFile $preparation -ExpectedBytes $body.Length -ExpectedSha256 $expected -ExecutionMode synthetic-only -SyntheticArea $root -SyntheticCode '71-accept-billion-captive-direct-elder-factory' -MockReceiver
+    $invokedRole=if($case -eq 'gateway-wrong-role'){'account'}else{$role}
+    $text=& pwsh -NoProfile -NonInteractive -File $helper -Role $invokedRole -PreparationFile $preparation -ExpectedBytes $body.Length -ExpectedSha256 $expected -ExecutionMode synthetic-only -SyntheticArea $root -SyntheticCode '71-accept-billion-captive-direct-elder-factory' -MockReceiver
     $code=$LASTEXITCODE;$raw=$text|Out-String;$result=$raw|ConvertFrom-Json
     if($raw.Contains('SYNTHETIC_SECRET') -or $raw.Contains('71-accept')){throw 'OUTPUT_LEAK'}
-    if($case -eq 'good'){
-        if($code -ne 0 -or $result.status -cne 'ACCOUNT_CIPHERTEXT_RECEIVED_HASH_VERIFIED' -or $result.archiveSha256 -cne $sha){throw ('GOOD_FAILED_'+$result.phase)}
+    if($case -in @('good','gateway-good')){
+        if($code -ne 0 -or $result.status -cne ($role.ToUpperInvariant()+'_CIPHERTEXT_RECEIVED_HASH_VERIFIED') -or $result.archiveSha256 -cne $sha){throw ('GOOD_FAILED_'+$result.phase)}
     }else{
         if($code -ne 1 -or $result.status -cne 'STOP'){throw ('NEGATIVE_FAILED_'+$case)}
         if($case -in @('existing-final','existing-partial')){

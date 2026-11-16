@@ -85,6 +85,20 @@ test('protected secrets container is identified but never entered or included', 
 const reviewedFile = 'closed-beta-rollback-20261019.json';
 const reviewedVerification = 'closed-beta-verification-20261019.json';
 const reviewedDirectory = 'credit-pack-backup-20261025-1792914986633';
+
+test('Gateway explicit ancillary preservation remains outside SQLite capture and is never a wildcard', async () => {
+  const f=fixture('gateway');writeFileSync(join(f.source,'owner09a.enc'),'SYNTHETIC_OPAQUE');mkdirSync(join(f.source,'backups'));
+  writeFileSync(join(f.source,'backups','historical.sqlite'),'SYNTHETIC_NOT_OPENED');
+  await expect(captureQuietWindowSqlite(f.input)).rejects.toThrow('FILE_SET_MISMATCH');
+  f.input.reviewedPreservedEntries=['owner09a.enc','backups'];
+  const result=await captureQuietWindowSqlite(f.input);
+  expect(result.receipt.files.map(f=>f.file)).toEqual(['gateway.sqlite']);
+  expect(result.receipt.auxiliaryNotBackedUp.map(e=>[e.name,e.backedUp])).toEqual([['backups',false],['owner09a.enc',false]]);
+  const a=fixture('account');a.input.reviewedPreservedEntries=['owner09a.enc'];
+  await expect(captureQuietWindowSqlite(a.input)).rejects.toThrow('PRESERVED_SET_INVALID');
+  const g=fixture('gateway');g.input.reviewedPreservedEntries=['other.enc'];
+  await expect(captureQuietWindowSqlite(g.input)).rejects.toThrow('PRESERVED_SET_INVALID');
+});
 function auxiliaryFixture() {
   const f = fixture();
   writeFileSync(join(f.source, reviewedFile), 'SYNTHETIC_ROLLBACK_PRIVATE_VALUE', {mode: 0o600});
