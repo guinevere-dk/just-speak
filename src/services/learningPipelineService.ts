@@ -1,3 +1,4 @@
+import { getVaultLearning, getScopedRecording } from '../accounts/learningAccess';
 /**
  * learningPipelineService.ts
  * End-to-End Vertical Slice Pipeline Service (v1.0)
@@ -174,6 +175,8 @@ export async function executeLearningPipeline(
     onProgress,
   } = params;
 
+  const scoped=getVaultLearning(db,userId);
+  if(scoped){const {db:_db,userId:_user,audioAsset:_audio,...input}=params;return scoped.executeNewAnswer({...input,recording:getScopedRecording(db,audioAsset)});}
   // Reject incompatible question/answer intent before any provider is invoked.
   assertVariantFamily(family.id, variant);
   await assertStoredVariantFamily(db, family.id, variant.id);
@@ -452,7 +455,7 @@ export async function executeLearningPipeline(
     });
 
     await completeBetaAnswer(db,result.learningRecord.id,answerGenOutput);
-    void uploadQualityCaseIfConsented(db,userId,result.learningRecord.id);
+    void uploadQualityCaseIfConsented(db,userId,result.learningRecord.id).catch(()=>{});
     onProgress?.('completed', '학습 결과가 성공적으로 저장되었습니다.');
     return result;
   } catch (err: any) {

@@ -8,7 +8,7 @@ services:
     plan: 0.5c-512mb
     numInstances: 1
     autoDeployTrigger: 'off'
-    buildCommand: npm ci --omit=dev --ignore-scripts --no-audit --no-fund && node check.cjs
+    buildCommand: npm ci --omit=dev --omit=optional --ignore-scripts --no-audit --no-fund && node check.cjs
     startCommand: umask 077 && exec node app/src/server/runGateway.js
     healthCheckPath: /readiness
     disk:

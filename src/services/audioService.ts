@@ -58,6 +58,8 @@ export function resolvePlatformRecordingOptions(options: RecordingOptions): any 
 }
 
 export class AudioService {
+  private static scopedRecorders = new Set<object>();
+  static setScopedRecordingBusy(owner:object,busy:boolean) {if(busy)this.scopedRecorders.add(owner);else this.scopedRecorders.delete(owner);}
   private static recorder: any = null;
   private static activePlayer: AudioPlayer | null = null;
   private static recordingStartTime: number = 0;
@@ -244,10 +246,10 @@ export class AudioService {
 
   static async playAudio(fileUri: string, beforeLoad?: (player: AudioPlayer) => boolean,
     canStart: () => boolean = () => true): Promise<AudioPlayer> {
-    if (this.recorder || this.recordingStarting) throw new Error('RECORDING_IN_PROGRESS');
+    if (this.recorder || this.recordingStarting || this.scopedRecorders.size) throw new Error('RECORDING_IN_PROGRESS');
     if (!canStart()) throw new Error('PLAYBACK_CANCELLED');
     const generation = ++this.playbackGeneration;
-    const eligible = () => generation === this.playbackGeneration && canStart() && !this.recorder && !this.recordingStarting;
+    const eligible = () => generation === this.playbackGeneration && canStart() && !this.recorder && !this.recordingStarting && !this.scopedRecorders.size;
     const assertEligible = () => { if (!eligible()) throw new Error('PLAYBACK_CANCELLED'); };
 
     const exists = await FileStorageService.checkFileExists(fileUri);

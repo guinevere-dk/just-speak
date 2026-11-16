@@ -1,0 +1,120 @@
+jest.mock('expo-file-system/legacy',()=>({createUploadTask:jest.fn()}));
+import { vaultFixture, accountA, accountB } from './fixture';
+import { createVaultDatabase } from '../../src/accounts/learningAccess';
+import { VaultAccountController } from '../../src/accounts/vaultAccountController';
+import type { AuthProvider, AuthenticatedAccount } from '../../src/accounts/authProvider';
+import { getAnswerItems, getDefaultPracticeScript } from '../../src/data/answerLearning';
+import { getAudioAssetById, getLearningRecordById } from '../../src/data/repository';
+import { getFeedbackRevealState } from '../../src/services/feedbackRevealService';
+import { getQualityConsent, uploadQualityCaseIfConsented } from '../../src/services/qualitySignalService';
+import { syncBetaCompletions } from '../../src/services/betaParticipationService';
+import { GatewayTransport } from '../../src/ai/adapters/gatewayTransport';
+
+let f:Awaited<ReturnType<typeof vaultFixture>>;
+let controller:VaultAccountController;
+const a={...accountA,email:'synthetic-a@example.invalid'},b={...accountB,email:'synthetic-b@example.invalid'};
+function authFixture(configured=true) {
+  let account:AuthenticatedAccount|null=null;let next:AuthenticatedAccount=a;
+  const listeners=new Set<(account:AuthenticatedAccount|null)=>void>();
+  const auth:AuthProvider={configured:jest.fn(async()=>configured),current:jest.fn(async()=>account),
+    signInEmail:jest.fn(async()=>account=next),signInGoogle:jest.fn(async()=>account=next),signOut:jest.fn(async()=>{account=null;}),
+    getIdToken:jest.fn(async()=> 'synthetic-token'),onAuthChanged:listener=>{listeners.add(listener);return()=>{listeners.delete(listener);};}};
+  return {auth,choose:(value:AuthenticatedAccount)=>{next=value;},emit:(value:AuthenticatedAccount|null)=>{account=value;listeners.forEach(l=>l(value));}};
+}
+beforeEach(async()=>{f=await vaultFixture();});
+afterEach(async()=>{controller?.dispose();f.close();});
+function start(auth:AuthProvider,cleanup=async()=>{}) {return controller=new VaultAccountController(f.storage.registry,f.coordinator,auth,cleanup);}
+
+test('unconfigured provider preserves guest practice and scoped UI rejects all arbitrary SQL',async()=>{
+  const provider=authFixture(false);start(provider.auth);await controller.restore();
+  expect(provider.auth.current).not.toHaveBeenCalled();expect(controller.snapshot().account).toBeNull();
+  const db=createVaultDatabase(controller.snapshot().session!);
+  expect((await getAnswerItems(db,f.f.note.user_id))[0].id).toBe('baseline');
+  await expect(db.getAllAsync('SELECT * FROM user_question_notes')).rejects.toThrow('VAULT_RAW_DATABASE_DENIED');
+  await expect(db.runAsync('DELETE FROM user_question_notes')).rejects.toThrow('VAULT_RAW_DATABASE_DENIED');
+  await expect(getAnswerItems(db,'foreign-profile')).rejects.toThrow('VAULT_ACCESS_DENIED');
+});
+test('first real-provider identity needs explicit record connection; logout hides, B stays separate and A returns',async()=>{
+  const provider=authFixture();start(provider.auth);await controller.restore();const before=await f.snapshot(),hash=f.hash();
+  const old=createVaultDatabase(controller.snapshot().session!);await controller.signInGoogle();
+  expect(controller.snapshot().phase).toBe('connection');expect(controller.snapshot().connection?.expectedRecordCount).toBe(1);
+  expect(await f.storage.registry.account(a)).toBeNull();await expect(getLearningRecordById(old,'baseline')).rejects.toThrow('VAULT_SESSION_STALE');
+  await controller.connect('connect');const aDb=createVaultDatabase(controller.snapshot().session!);
+  expect((await getLearningRecordById(aDb,'baseline'))!.note_id).toBe(f.f.note.id);
+  expect(await getAudioAssetById(aDb,f.f.audio.id)).toMatchObject({file_uri:f.f.audio.file_uri});
+  expect((await getFeedbackRevealState(aDb,'baseline'))!.progress_index).toBe(2);
+  const record=(await getLearningRecordById(aDb,'baseline'))!;expect((await getDefaultPracticeScript(aDb,record))!.id).toBe(f.f.answer.id);
+  await controller.logout();expect(await getAnswerItems(createVaultDatabase(controller.snapshot().session!),controller.snapshot().session!.snapshot.profileId)).toEqual([]);
+  provider.choose(b);await controller.signInGoogle();expect(controller.snapshot().account?.subject).toBe(b.subject);
+  const bDb=createVaultDatabase(controller.snapshot().session!);await expect(getLearningRecordById(bDb,'baseline')).rejects.toThrow('VAULT_ACCESS_DENIED');
+  await expect(getAudioAssetById(bDb,f.f.audio.id)).rejects.toThrow('VAULT_ACCESS_DENIED');
+  await expect(uploadQualityCaseIfConsented(bDb,controller.snapshot().session!.snapshot.profileId,'baseline')).rejects.toThrow('VAULT_ACCESS_DENIED');
+  provider.choose(a);await controller.signInGoogle();expect((await getAnswerItems(createVaultDatabase(controller.snapshot().session!),f.f.note.user_id))[0].id).toBe('baseline');
+  expect(await f.snapshot()).toBe(before);expect(f.hash()).toBe(hash);
+});
+test('declining or cancelling a connection preserves guest rows and never claims another vault',async()=>{
+  const provider=authFixture();start(provider.auth);await controller.restore();await controller.signInGoogle();await controller.connect('separate');
+  expect(await controller.snapshot().session!.learning.getAnswerItems()).toEqual([]);await controller.logout();
+  expect((await controller.snapshot().session!.learning.getAnswerItems())[0].id).toBe('baseline');
+  provider.choose(b);await controller.signInGoogle();expect(controller.snapshot().phase).toBe('connection');await controller.logout();
+  expect(await f.storage.registry.account(b)).toBeNull();expect((await controller.snapshot().session!.learning.getAnswerItems())[0].id).toBe('baseline');
+});
+test('SDK auth changes invalidate UI synchronously before asynchronous cleanup or restore',async()=>{
+  const provider=authFixture();let release!:()=>void,block=false;const gate=new Promise<void>(resolve=>{release=resolve;});
+  start(provider.auth,async()=>{if(block)await gate;});await controller.restore();await controller.signInGoogle();await controller.connect('connect');
+  const old=controller.snapshot().session!;block=true;provider.emit(null);
+  expect(controller.snapshot().session).toBeNull();expect(()=>old.assertActive()).toThrow('VAULT_SESSION_STALE');
+  release();await new Promise(resolve=>setTimeout(resolve,20));expect(controller.snapshot().account).toBeNull();
+});
+test('logout cancels held account-token work and suppresses its late success',async()=>{
+  const provider=authFixture();start(provider.auth);await controller.restore();await controller.signInGoogle();await controller.connect('connect');
+  let release!:(token:string)=>void;provider.auth.getIdToken=jest.fn(()=>new Promise<string>(resolve=>{release=resolve;}));
+  const token=controller.getIdToken(),denied=expect(token).rejects.toThrow('VAULT_SESSION_STALE');
+  await new Promise(resolve=>setTimeout(resolve,0));await controller.logout();release('synthetic-late-token');await denied;
+});
+test('account requests cannot dispatch through installation-only gateway; scoped beta reads do not scan foreign data',async()=>{
+  const provider=authFixture();start(provider.auth);await controller.restore();await controller.signInGoogle();await controller.connect('connect');
+  const fetchSpy=jest.spyOn(global,'fetch');
+  try{await expect(new GatewayTransport({gatewayBaseUrl:'https://example.invalid',getAccessToken:async()=>null}).json('/api/v1/access')).rejects.toMatchObject({code:'SERVICE_NOT_READY'});expect(fetchSpy).not.toHaveBeenCalled();
+    await syncBetaCompletions(createVaultDatabase(controller.snapshot().session!));
+    expect(fetchSpy).not.toHaveBeenCalled();expect((await getQualityConsent(createVaultDatabase(controller.snapshot().session!),f.f.note.user_id)).text_allowed).toBe(0);
+  }finally{fetchSpy.mockRestore();}
+});
+
+test('SDK switch during registry restore cannot publish A after the provider has become B',async()=>{
+  const provider=authFixture();start(provider.auth);await controller.restore();await controller.signInGoogle();await controller.connect('connect');
+  let started!:()=>void,release!:()=>void;
+  const ready=new Promise<void>(resolve=>{started=resolve;}),gate=new Promise<void>(resolve=>{release=resolve;});
+  const original=f.storage.registry.account.bind(f.storage.registry);
+  const spy=jest.spyOn(f.storage.registry,'account').mockImplementationOnce(async value=>{const result=await original(value);started();await gate;return result;});
+  const restoring=controller.restore(),denied=expect(restoring).rejects.toThrow('VAULT_SESSION_STALE');
+  await ready;provider.emit(b);expect(controller.snapshot().session).toBeNull();release();await denied;
+  await new Promise(resolve=>setTimeout(resolve,20));spy.mockRestore();
+  expect(controller.snapshot().account?.subject).toBe(b.subject);
+  expect(await controller.snapshot().session!.learning.getAnswerItems()).toEqual([]);
+});
+
+test('a transport retained from before account activation cannot become an unscoped bypass',async()=>{
+  const old=new GatewayTransport({gatewayBaseUrl:'https://example.invalid',getAccessToken:async()=>null});
+  const provider=authFixture();start(provider.auth);await controller.restore();await controller.signInGoogle();await controller.connect('connect');
+  await expect(old.json('/api/v1/access')).rejects.toThrow('VAULT_SESSION_STALE');
+});
+test('guest JSON requests abort and cannot publish a late response after logout',async()=>{
+  const provider=authFixture(false);start(provider.auth);await controller.restore();
+  let release!:(value:Response)=>void,signal!:AbortSignal;
+  const fetchSpy=jest.spyOn(global,'fetch').mockImplementation((_url,options)=>{signal=options!.signal as AbortSignal;return new Promise<Response>(resolve=>{release=resolve;});});
+  try{
+    const transport=new GatewayTransport({gatewayBaseUrl:'https://example.invalid',getAccessToken:async()=> 'jmb_'+'s'.repeat(43)});
+    const request=transport.json('/api/v1/access'),denied=expect(request).rejects.toThrow('VAULT_SESSION_STALE');
+    await new Promise(resolve=>setTimeout(resolve,0));await controller.logout();expect(signal.aborted).toBe(true);
+    release({status:200,text:async()=>JSON.stringify({synthetic:true})} as Response);await denied;
+  }finally{fetchSpy.mockRestore();}
+});
+
+test('guest uploads cannot open audio claimed by another account',async()=>{
+  const provider=authFixture();start(provider.auth);await controller.restore();await controller.signInGoogle();await controller.connect('connect');await controller.logout();
+  const native=require('expo-file-system/legacy');
+  const transport=new GatewayTransport({gatewayBaseUrl:'https://example.invalid',getAccessToken:async()=> 'jmb_'+'s'.repeat(43),getAcknowledgedDisclosureVersion:async()=>2});
+  await expect(transport.upload('/api/v1/transcription',f.f.audio.file_uri,{},'audio/m4a')).rejects.toMatchObject({code:'CONNECTION_ERROR'});
+  expect(native.createUploadTask).not.toHaveBeenCalled();
+});

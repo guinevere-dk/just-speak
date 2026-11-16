@@ -1,19 +1,22 @@
+import { getVaultLearning, getInternalServiceSession } from '../accounts/learningAccess';
 import { AnswerGenerationOutput } from '../ai/contracts';
 import { GatewayTransport } from '../ai/adapters/gatewayTransport';
 import { GATEWAY_BASE_URL } from '../config/gateway';
 import { QualityConsentState, QualitySignalReason, QualitySignalState } from '../config/qualitySignal';
 import { IDatabase } from '../data/databaseInterface';
 
-const transport=()=>new GatewayTransport({gatewayBaseUrl:GATEWAY_BASE_URL});
+const transport=(session?:import('../accounts/localVaultCoordinator').VaultSession|null)=>new GatewayTransport({gatewayBaseUrl:GATEWAY_BASE_URL,session:session??undefined});
 const now=()=>new Date().toISOString();
 
 export async function getQualityConsent(db:IDatabase,userId:string):Promise<QualityConsentState> {
+  const scoped=getVaultLearning(db,userId);if(scoped)return scoped.getQualityConsent();
   const row=await db.getFirstAsync<QualityConsentState>('SELECT * FROM quality_improvement_consents WHERE user_id=?',[userId]);
   return row??{user_id:userId,text_allowed:0,audio_allowed:0,first_prompt_state:'pending',updated_at:''};
 }
 
 /** Local state is canonical for stopping uploads; remote sync is best effort and never gates VERORY. */
 export async function setQualityConsent(db:IDatabase,userId:string,textAllowed:boolean,audioAllowed:boolean,firstPromptState?:QualityConsentState['first_prompt_state']) {
+  const scoped=getVaultLearning(db,userId);if(scoped){await scoped.setQualityConsent(textAllowed,audioAllowed,firstPromptState);return scoped.getQualityConsent();}
   if(audioAllowed&&!textAllowed) throw new Error('AUDIO_CONSENT_REQUIRES_TEXT_CONSENT');
   const current=await getQualityConsent(db,userId),updated=now();
   const prompt=firstPromptState??(textAllowed?'allowed':current.first_prompt_state);
@@ -30,6 +33,7 @@ export async function dismissQualityConsentPrompt(db:IDatabase,userId:string) {
 }
 
 export async function getQualitySignal(db:IDatabase,recordId:string) {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getQualitySignal(recordId);
   return db.getFirstAsync<QualitySignalState>('SELECT * FROM quality_signals WHERE submitted_answer_id=?',[recordId]);
 }
 
@@ -71,11 +75,13 @@ async function qualityCasePayload(db:IDatabase,recordId:string) {
 }
 
 export async function uploadQualityCaseIfConsented(db:IDatabase,userId:string,recordId:string):Promise<boolean> {
+  const scoped=getVaultLearning(db,userId);if(scoped){await scoped.prepareQualityCase(recordId);return false;} // Remote account collection requires verified account transport.
   const consent=await getQualityConsent(db,userId);if(!consent.text_allowed)return false;
-  try{await transport().json('/api/v1/quality/case',await qualityCasePayload(db,recordId));return true;}catch{return false;}
+  try{const session=getInternalServiceSession(db);const payload=await qualityCasePayload(db,recordId);session?.assertActive();await transport(session).json('/api/v1/quality/case',payload);session?.assertActive();return true;}catch{return false;}
 }
 
 export async function saveQualitySignal(db:IDatabase,userId:string,recordId:string,helpful:boolean,reason:QualitySignalReason|null) {
+  const scoped=getVaultLearning(db,userId);if(scoped)return scoped.saveQualitySignal(recordId,helpful,reason);
   if(helpful&&reason)throw new Error('HELPFUL_SIGNAL_HAS_REASON');
   const timestamp=now();
   await db.runAsync(`INSERT INTO quality_signals VALUES(?,?,?,?,?) ON CONFLICT(submitted_answer_id) DO UPDATE SET
@@ -90,6 +96,7 @@ export async function saveQualitySignal(db:IDatabase,userId:string,recordId:stri
 }
 
 export async function reportQualityPractice(db:IDatabase,userId:string,recordId:string) {
+  const scoped=getVaultLearning(db,userId);if(scoped){await scoped.getPracticeReportingData(recordId);return;}
   const consent=await getQualityConsent(db,userId);if(!consent.text_allowed)return;
   try{
     if(!await uploadQualityCaseIfConsented(db,userId,recordId))return;

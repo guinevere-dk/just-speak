@@ -29,9 +29,15 @@ import {
 } from '../../src/ai/benchmark/stage1Runner.v1';
 import { validateTelemetryLog, TelemetryLog } from '../../src/ai/contracts/telemetry.v1';
 import { BENCHMARK_FIXTURES } from './fixtures/benchmarkCorpus';
+import { createStage1TestCorpus } from '../helpers/stage1Corpus';
+
+jest.mock('../../src/ai/benchmark/benchmarkEnv', () => ({ loadBenchmarkEnv: jest.fn() }));
 
 describe('JM-P1B-MISTRAL-QWEN-TARGETED-RETEST-PREP: Guardrails & Configuration', () => {
   const originalEnv = { ...process.env };
+  let corpus: ReturnType<typeof createStage1TestCorpus>;
+  beforeAll(() => { corpus = createStage1TestCorpus(); });
+  afterAll(() => { corpus.dispose(); });
 
   afterEach(() => {
     process.env = { ...originalEnv };
@@ -206,6 +212,7 @@ describe('JM-P1B-MISTRAL-QWEN-TARGETED-RETEST-PREP: Guardrails & Configuration',
   describe('4. Preflight & Budget Safeguards', () => {
     test('Preflight succeeds in dry-run mode and returns TARGETED_RETEST_DRY_RUN_READY', async () => {
       const summary = await runStage1TargetedRetestPreflightBenchmark({
+        audioDir: corpus.audioDir,
         dryRun: true,
         userBudgetApproved: true,
         dataHandlingApproved: true,

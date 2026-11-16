@@ -1,0 +1,59 @@
+import org.gradle.api.DefaultTask
+import org.gradle.api.GradleException
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.tasks.*
+import org.gradle.process.ExecOperations
+import org.gradle.work.DisableCachingByDefault
+import javax.inject.Inject
+
+@DisableCachingByDefault(because = 'External client config is validated locally on every resource build')
+abstract class GenerateVeroryFirebaseClientResources extends DefaultTask {
+    @InputFile @PathSensitive(PathSensitivity.RELATIVE)
+    abstract RegularFileProperty getGeneratorScript()
+    @Optional @InputFile @PathSensitive(PathSensitivity.ABSOLUTE)
+    abstract RegularFileProperty getExternalConfigFile()
+    @Optional @Input abstract Property<String> getConfigPath()
+    @Input abstract Property<String> getApplicationPackage()
+    @Internal abstract DirectoryProperty getRepositoryRoot()
+    @OutputDirectory abstract DirectoryProperty getOutputDirectory()
+    @Inject abstract ExecOperations getExecOperations()
+
+    @TaskAction void generate() {
+        def command = ['node', generatorScript.get().asFile.absolutePath,
+            '--package', applicationPackage.get(), '--output-directory', outputDirectory.get().asFile.absolutePath]
+        if (configPath.isPresent()) command.addAll(['--input', configPath.get()])
+        // Capture process output; never include config values or subprocess errors in logs.
+        try {
+            def result = execOperations.exec {
+                commandLine command
+                workingDir repositoryRoot.get().asFile
+                standardOutput = new ByteArrayOutputStream()
+                errorOutput = new ByteArrayOutputStream()
+                ignoreExitValue = true
+            }
+            if (result.exitValue != 0) throw new GradleException('FIREBASE_CLIENT_CONFIG_INVALID')
+        } catch (Exception ignored) {
+            throw new GradleException('FIREBASE_CLIENT_CONFIG_INVALID')
+        }
+    }
+}
+
+def veroryRepoRoot = rootProject.projectDir.parentFile
+def veroryClientPath = providers.gradleProperty('veroryFirebaseConfigFile')
+def veroryClientResources = tasks.register('generateVeroryFirebaseClientResources', GenerateVeroryFirebaseClientResources) {
+    generatorScript.set(new File(veroryRepoRoot, 'scripts/firebaseAndroidClientConfig.cjs'))
+    repositoryRoot.set(veroryRepoRoot)
+    applicationPackage.set(android.defaultConfig.applicationId)
+    configPath.set(veroryClientPath)
+    externalConfigFile.set(layout.file(veroryClientPath.map { new File(it) }))
+    outputDirectory.set(layout.buildDirectory.dir('generated/res/veroryFirebaseClient'))
+    // Recheck path safety even when a link changes but its content fingerprint does not.
+    // The helper preserves XML timestamps when content is unchanged, allowing AGP reuse.
+    outputs.upToDateWhen { false }
+    mustRunAfter(tasks.matching { it.name == 'clean' })
+    mustRunAfter(rootProject.tasks.matching { it.name == 'clean' })
+}
+android.sourceSets.main.res.srcDir(veroryClientResources.flatMap { it.outputDirectory })
+tasks.named('preBuild').configure { dependsOn(veroryClientResources) }

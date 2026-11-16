@@ -87,6 +87,17 @@ export class BetaStore {
     if (!allowRevokedStatus) this.assertSessionActive(row.id);
     return row;
   }
+  /** Account exchange requires an actual verified Play installation, rather
+   * than a manual beta/invitation token. Read-only; no operating DB migration. */
+  accountInstallProof(header?: string) {
+    const token = this.authenticate(header);
+    const row = this.db.prepare('SELECT session_id,expires_at,package_name FROM beta_play_install_sessions WHERE token_id=?')
+      .get(token.id) as { session_id: string; expires_at: string; package_name: string } | undefined;
+    if (!row || row.package_name !== 'com.justspeak.app') throw new GatewayError('PLAY_VERIFICATION_FAILED');
+    const expiresAtMs = Date.parse(row.expires_at);
+    if (!Number.isSafeInteger(expiresAtMs) || expiresAtMs <= this.now().getTime()) throw new GatewayError('AUTH_EXPIRED');
+    return Object.freeze({ tokenId: token.id, sessionId: row.session_id, expiresAtMs });
+  }
   private assertSessionActive(id: string) {
     const session = this.db.prepare('SELECT expires_at FROM beta_install_sessions WHERE token_id=?').get(id) as { expires_at: string } | undefined;
     if (session && session.expires_at <= this.now().toISOString()) throw new GatewayError('AUTH_EXPIRED');

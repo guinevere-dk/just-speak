@@ -3,7 +3,7 @@ import { getMeasuredAnchorScrollTarget, getTranscriptScrollTarget, speakingRevea
 
 const modal = readFileSync('src/features/story/SpeakingFeedbackRevealModal.tsx', 'utf8');
 const stage = readFileSync('src/features/notes/TranscriptStage.tsx', 'utf8');
-const card = readFileSync('src/features/notes/FloatingCoachingCard.tsx', 'utf8');
+const card = readFileSync('src/features/notes/FloatingCoachingCard.tsx', 'utf8').replace(/\r\n/g, '\n');
 const noteDetail = readFileSync('src/features/notes/NoteDetailScreen.tsx', 'utf8');
 
 test('mandatory reveal keeps one persistent transcript stage and floats the active coaching card', () => {

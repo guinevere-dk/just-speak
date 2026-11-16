@@ -11,6 +11,8 @@ import { mockRecallAnalysis, MOCK_RECALL_TRANSCRIPT } from './mockRecallAnalysis
 import { validateTranscriptionOutput, validateAnswerGenerationOutput, validatePracticeAnalysisOutput } from '../ai/contracts';
 import { ANSWER_GENERATION_SYSTEM_PROMPT, ServerOpenAiGptTranscribeProvider, ServerOpenAiTerraAnswerGenerationProvider, ServerOpenAiLunaPracticeAnalysisProvider } from './serverOpenAiAdapters';
 import { defaultPlayIntegrityPolicy, evaluatePlayIntegrityVerdict, PlayIntegrityDecodeError, PlayIntegrityPolicy, PlayIntegrityVerifier } from './playIntegrity';
+import { createAccountRouteHandler, isAccountRoute } from './accounts/accountRoutes';
+import type { AccountSessionService } from './accounts/accountSessionService';
 
 export interface GatewayServerOptions {
   upstreamMode: 'mock' | 'live'; safety?: BetaSafetyConfig; store?: BetaStore;
@@ -19,6 +21,9 @@ export interface GatewayServerOptions {
   appLinkFingerprints?: string[];
   playIntegrityVerifier?: PlayIntegrityVerifier;
   playIntegrityPolicy?: PlayIntegrityPolicy;
+  /** Optional, owner-configured Firebase account authority. Never replaces
+   * install/Integrity/quota checks or grants AI/subscription entitlement. */
+  accountSessions?: AccountSessionService;
   /** MOCK mode only; tests must honor cancellation. Never accepted by live readiness. */
   mockUpstream?: (operation: BetaOperation, request: any, signal: AbortSignal) => Promise<any>;
 }
@@ -45,6 +50,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
   const minuteCounts = new Map<string,{ minute:number; count:number }>();
   let activationMinute = -1, activationCount = 0, activationActive = 0;
   let bootstrapMinute = -1, bootstrapCount = 0, bootstrapActive = 0;
+  const accountHandler = options.accountSessions && createAccountRouteHandler(options.accountSessions);
   const handle = async (req: http.IncomingMessage,res: http.ServerResponse) => {
     const requestId='gw_'+randomUUID(), started=Date.now();
     let tokenId: string | undefined, operation: BetaOperation | undefined, acquired=false, dispatched=false, bytes=0;
@@ -111,6 +117,19 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
           logPlay('credential_issued',{internalFailureCode:null});
           send(200,session);outcome='success';return;
         }finally{bootstrapActive--;}
+      }
+      if (isAccountRoute(path)) {
+        if (!ready() || !accountHandler) throw new GatewayError('SERVICE_NOT_READY');
+        tokenId = store!.accountInstallProof(req.headers.authorization).tokenId;
+        const minute = Math.floor(Date.now() / 60_000);
+        for (const [id, value] of minuteCounts) if (value.minute !== minute) minuteCounts.delete(id);
+        const rate = minuteCounts.get(tokenId) || { minute, count: 0 };
+        if (rate.count >= config!.requestsPerMinute) throw new GatewayError('RATE_LIMITED');
+        rate.count++; minuteCounts.set(tokenId, rate);
+        if (globalActive >= config!.globalConcurrency || (active.get(tokenId) || 0) >= config!.perTokenConcurrency)
+          throw new GatewayError('CONCURRENCY_LIMIT');
+        globalActive++; active.set(tokenId, (active.get(tokenId) || 0) + 1); acquired = true;
+        await accountHandler(req, res); outcome = 'success'; return;
       }
       if (req.method === 'POST' && path === '/api/v1/activate') {
         if (!ready()) throw new GatewayError('SERVICE_NOT_READY');
