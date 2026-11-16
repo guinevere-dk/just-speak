@@ -9,7 +9,7 @@ import { loadTopicPreferences } from '../src/data/topicPreferences';
 import { completeFeedbackReveal } from '../src/services/feedbackRevealService';
 
 jest.mock('react', () => ({ ...jest.requireActual('react'), useState: jest.fn(), useRef: jest.fn(), useEffect: jest.fn(), useCallback: (fn: unknown) => fn }));
-jest.mock('react-native', () => ({ StyleSheet: { create: (styles: unknown) => styles }, useWindowDimensions: () => ({ width: 390, height: 844, fontScale: 1 }), ActivityIndicator: 'ActivityIndicator', StatusBar: 'StatusBar', Text: 'Text', TouchableOpacity: 'TouchableOpacity', View: 'View', BackHandler: { addEventListener: jest.fn(() => ({ remove() {} })), exitApp: jest.fn() } }));
+jest.mock('react-native', () => ({ Platform:{OS:'web'},NativeModules:{}, StyleSheet: { create: (styles: unknown) => styles }, useWindowDimensions: () => ({ width: 390, height: 844, fontScale: 1 }), ActivityIndicator: 'ActivityIndicator', StatusBar: 'StatusBar', Text: 'Text', TouchableOpacity: 'TouchableOpacity', View: 'View', BackHandler: { addEventListener: jest.fn(() => ({ remove() {} })), exitApp: jest.fn() } }));
 jest.mock('react-native-safe-area-context', () => ({ SafeAreaProvider: 'SafeAreaProvider' }));
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
 jest.mock('@expo/vector-icons/Feather', () => ({ font: {} }));
@@ -266,4 +266,12 @@ test('Settings displays failed topic application, enables explicit retry and cle
   settings.id('settings-topic-music')!.props.onPress(); await settings.settle();
   expect(onPreferenceChange).toHaveBeenCalledTimes(2);
   expect(settings.all().some(node => node.props.children === '주제 선택을 적용하지 못했어요. 다시 시도해 주세요.')).toBe(false);
+});
+
+test('Android startup with unavailable ownership probe fails before any legacy database read',async()=>{
+  const platform=require('react-native').Platform;platform.OS='android';
+  try{
+    (getDatabase as jest.Mock).mockClear();await new AppHarness().render().settle();
+    expect(getDatabase).not.toHaveBeenCalled();
+  }finally{platform.OS='web';}
 });

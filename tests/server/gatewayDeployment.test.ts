@@ -41,7 +41,11 @@ test('graceful shutdown stops HTTP admission, closes the store after drain, and 
 test('deterministic artifact has a locked server-only dependency closure and no verification server/mobile/secret files', () => {
   const manifest = JSON.parse(readFileSync(join(artifact, 'artifact.json'), 'utf8'));
   const lock = JSON.parse(readFileSync(join(artifact, 'package-lock.json'), 'utf8'));
-  expect(Object.keys(lock.packages)).toEqual(['', 'node_modules/better-sqlite3', 'node_modules/node-addon-api']);
+  expect(Object.keys(lock.packages)).toEqual(expect.arrayContaining(['', 'node_modules/better-sqlite3', 'node_modules/node-addon-api', 'node_modules/firebase-admin']));
+  expect(lock.packages['node_modules/firebase-admin'].version).toBe('14.5.0');
+  expect(Object.keys(lock.packages).some(name => /node_modules\/(?:expo|react-native|react)(?:\/|$)/.test(name))).toBe(false);
+  expect(readFileSync(join(artifact, '.npmrc'), 'utf8')).toContain('ignore-scripts=true');
+  expect(readFileSync(join(artifact, '.npmrc'), 'utf8')).toContain('omit=optional');
   expect(lock.packages['node_modules/better-sqlite3'].dev).toBeUndefined();
   expect(lock.packages['node_modules/better-sqlite3'].version).toBe('13.0.3');
   const names = Object.keys(manifest.files);
@@ -57,7 +61,7 @@ test('deterministic artifact has a locked server-only dependency closure and no 
   const blueprint=readFileSync(join(artifact,'render.yaml'),'utf8');
   for (const expected of ['type: web','runtime: node','region: singapore','plan: 0.5c-512mb','numInstances: 1',
     'mountPath: /var/data','sizeGB: 1','healthCheckPath: /readiness','BETA_PERSISTENT_ROOT','BETA_STORE_PATH']) expect(blueprint).toContain(expected);
-  expect(blueprint).toContain('npm ci --omit=dev --ignore-scripts');
+  expect(blueprint).toContain('npm ci --omit=dev --omit=optional --ignore-scripts');
   expect(blueprint).toContain('OPENAI_API_KEY\n        sync: false');
   expect(blueprint).not.toMatch(/sk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{20,}|jmb_[A-Za-z0-9_-]{43}/);
   const checked = JSON.parse(execFileSync(process.execPath, ['check.cjs'], { cwd: artifact, encoding: 'utf8' }));

@@ -1,5 +1,10 @@
+import { hasNativeVaultOwnershipMetadata } from './src/accounts/nativeVaultStorage';
+import { ACCOUNT_VAULT_ENABLED } from './src/accounts/contracts';
+import { AccountAppBoundary } from './src/accounts/AccountAppBoundary';
+import { createVaultDatabase } from './src/accounts/learningAccess';
+import type { VaultSession } from './src/accounts/localVaultCoordinator';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, StatusBar, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Platform, StatusBar, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
 import Feather from '@expo/vector-icons/Feather';
@@ -8,7 +13,7 @@ import { colors } from './src/ui/theme';
 import { getAnswerItems, VocabularySource } from './src/data/answerLearning';
 import { IDatabase } from './src/data/databaseInterface';
 import { getDatabase } from './src/data/database';
-import { getOrCreateLocalProfile, reconcileAudioAssets } from './src/data/repository';
+import { getOrCreateLocalProfile, getLearningRecordForNote, reconcileAudioAssets } from './src/data/repository';
 import { FileStorageService } from './src/services/fileStorage';
 import { LocalProfile } from './src/domain/types';
 import { ACTIVE_QUESTION_FAMILIES, QUESTION_CATALOG } from './src/data/seedData';
@@ -35,9 +40,9 @@ const destinations: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'vocabulary', label: '단어장', icon: 'bookmark' }, { id: 'settings', label: '설정', icon: 'settings' },
 ];
 export default function App() {
-  return <SafeAreaProvider initialMetrics={initialWindowMetrics}><SafeWindow><AppContent /></SafeWindow></SafeAreaProvider>;
+  return <SafeAreaProvider initialMetrics={initialWindowMetrics}><SafeWindow><>{ACCOUNT_VAULT_ENABLED?<AccountAppBoundary render={(session,accountSection,generation)=><AppContent key={generation} vault={session} accountSection={accountSection}/>}/>:<AppContent/>}</></SafeWindow></SafeAreaProvider>;
 }
-export function AppContent() {
+export function AppContent({vault,accountSection}:{vault?:VaultSession;accountSection?:React.ReactNode}={}) {
   const betaNotice = useBetaActivation();
   const [iconsLoaded, iconError] = useFonts(Feather.font);
   const [db, setDb] = useState<IDatabase | null>(null), [profile, setProfile] = useState<LocalProfile | null>(null);
@@ -63,12 +68,13 @@ export function AppContent() {
   useEffect(() => {
     void (async () => {
       try {
-        const database = await getDatabase();
-        const existing = await database.getFirstAsync<LocalProfile>('SELECT * FROM local_profiles LIMIT 1;');
+        if(!vault&&Platform.OS==='android'&&await hasNativeVaultOwnershipMetadata())throw Error('VAULT_ACTIVATION_REQUIRED');
+        const database = vault?createVaultDatabase(vault):await getDatabase();
+        const existing = vault?(await vault.learning.getAnswerItems()).length>0:await database.getFirstAsync<LocalProfile>('SELECT * FROM local_profiles LIMIT 1;');
         const user = await getOrCreateLocalProfile(database);
         const stored = await loadTopicPreferences(database, user.id);
         const pendingReveal = await getPendingFeedbackRevealAnswer(database, user.id);
-        await reconcileAudioAssets(database, uri => FileStorageService.checkFileExists(uri));
+        if(!vault)await reconcileAudioAssets(database, uri => FileStorageService.checkFileExists(uri));
         setPreferences(stored);
         const session = new QuestionDiscoverySession(database, user.id, QUESTION_CATALOG, undefined, undefined, !existing);
         discoverySession.current = session;
@@ -80,7 +86,7 @@ export function AppContent() {
         void syncBetaCompletions(database).catch(()=>{});
       } catch { setInitError(true); }
     })();
-  }, []);
+  }, [vault]);
   const updateDiscovery = async (next: TopicPreferences = preferences, skip = false, persistPreferences = false) => {
     if (discoveryTransition.current || pendingFeedbackReveal || !discoverySession.current) return;
     discoveryTransition.current = true; setDiscoveryBusy(true);
@@ -133,6 +139,7 @@ export function AppContent() {
   const openAnswer = async (noteId: string, recordId: string | null, contextIds?: string[]) => {
     if (pendingFeedbackReveal) return;
     if (recordId) {
+      if(vault&&!await getLearningRecordForNote(db,noteId,recordId))throw Error('VAULT_ACCESS_DENIED');
       const reveal = await getFeedbackRevealState(db, recordId);
       if (reveal && !reveal.feedback_reveal_completed_at) {
         setNote(null);
@@ -204,7 +211,7 @@ export function AppContent() {
         onDataChange={() => setRefresh(value => value + 1)} onBack={backFromAnswer} backLabel={wordbookReturn ? '단어장으로 돌아가기' : undefined} /> : null}
     </View>
     <View style={panel('vocabulary')}><ExpressionsScreen db={db} userId={profile.id} active={tab === 'vocabulary'} refresh={refresh} onOpenSource={source => void openWordbookSource(source)} sourceError={sourceError} /></View>
-    <View style={panel('settings')}><SettingsScreen active={tab === 'settings'} db={db} userId={profile.id} onBack={() => changeTab('speaking')} preferences={preferences}
+    <View style={panel('settings')}><SettingsScreen accountSection={accountSection} active={tab === 'settings'} db={db} userId={profile.id} onBack={() => changeTab('speaking')} preferences={preferences}
       activeFamilies={ACTIVE_QUESTION_FAMILIES} onPreferenceChange={applyPreferences} /></View>
     <View testID="primary-navigation" style={styles.tabBar}>
       {destinations.map(destination => {

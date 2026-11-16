@@ -1,3 +1,4 @@
+import { getVaultLearning, getScopedRecording } from '../accounts/learningAccess';
 import { IDatabase } from './databaseInterface';
 import { assertQuestionForNote, assertStoredVariantFamily } from './questionProvenance';
 import {
@@ -34,6 +35,8 @@ function generateId(prefix: string): string {
 }
 
 export async function getOrCreateLocalProfile(db: IDatabase): Promise<LocalProfile> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getLocalProfile().then(profile=>{if(!profile)throw Error("VAULT_PROFILE_REFERENCE_MISSING");return profile;});
+
   const existing = await db.getFirstAsync<LocalProfile>('SELECT * FROM local_profiles LIMIT 1;');
   if (existing) {
     const now = new Date().toISOString();
@@ -51,10 +54,14 @@ export async function getOrCreateLocalProfile(db: IDatabase): Promise<LocalProfi
 }
 
 export async function getQuestionFamilies(db: IDatabase): Promise<QuestionFamily[]> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getQuestionFamilies();
+
   return await db.getAllAsync<QuestionFamily>('SELECT * FROM question_families ORDER BY id ASC;');
 }
 
 export async function getQuestionVariantsByFamily(db: IDatabase, familyId: string): Promise<QuestionVariant[]> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getQuestionVariantsByFamily(familyId);
+
   return await db.getAllAsync<QuestionVariant>(
     'SELECT * FROM question_variants WHERE family_id = ? ORDER BY id ASC;',
     [familyId]
@@ -66,6 +73,8 @@ export async function getUserNoteByFamily(
   userId: string,
   familyId: string
 ): Promise<UserQuestionNote | null> {
+  const scoped=getVaultLearning(db,userId);if(scoped)return scoped.getUserNoteByFamily(familyId);
+
   return await db.getFirstAsync<UserQuestionNote>(
     'SELECT * FROM user_question_notes WHERE user_id = ? AND family_id = ?;',
     [userId, familyId]
@@ -76,6 +85,8 @@ export async function getNoteCurrentAnswer(
   db: IDatabase,
   noteId: string
 ): Promise<AnswerVersion | null> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getNoteCurrentAnswer(noteId);
+
   return await db.getFirstAsync<AnswerVersion>(
     `SELECT av.* FROM note_current_answers nca
      JOIN answer_versions av ON av.id = nca.answer_version_id AND av.note_id = nca.note_id
@@ -88,6 +99,8 @@ export async function getAnswerVersionsByNote(
   db: IDatabase,
   noteId: string
 ): Promise<AnswerVersion[]> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getAnswerVersionsByNote(noteId);
+
   return await db.getAllAsync<AnswerVersion>(
     'SELECT * FROM answer_versions WHERE note_id = ? ORDER BY version_number ASC;',
     [noteId]
@@ -98,6 +111,8 @@ export async function getInitialStoryByNote(
   db: IDatabase,
   noteId: string
 ): Promise<InitialStory | null> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getInitialStoryByNote(noteId);
+
   return await db.getFirstAsync<InitialStory>(
     'SELECT * FROM initial_stories WHERE note_id = ?;',
     [noteId]
@@ -108,6 +123,8 @@ export async function getPracticeSummaryByNote(
   db: IDatabase,
   noteId: string
 ): Promise<PracticeSummary> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getPracticeSummaryByNote(noteId);
+
   const attempts = await db.getAllAsync<{ round_number: number; completed_at: string; session_type: SessionType }>(
     `SELECT pa.round_number, pa.completed_at, ps.type as session_type
      FROM practice_attempts pa
@@ -123,6 +140,8 @@ export async function getNotePracticeAttempts(
   db: IDatabase,
   noteId: string
 ): Promise<PracticeAttempt[]> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getNotePracticeAttempts(noteId);
+
   return await db.getAllAsync<PracticeAttempt>(
     `SELECT pa.* FROM practice_attempts pa
      JOIN practice_sessions ps ON ps.id = pa.session_id
@@ -141,6 +160,8 @@ export async function getAllUserNotesWithSummary(
   currentAnswer: AnswerVersion | null;
   summary: PracticeSummary;
 }>> {
+  const scoped=getVaultLearning(db,userId);if(scoped)return scoped.getAllUserNotesWithSummary();
+
   const notes = await db.getAllAsync<UserQuestionNote>(
     'SELECT * FROM user_question_notes WHERE user_id = ? ORDER BY updated_at DESC;',
     [userId]
@@ -176,6 +197,8 @@ export async function saveInitialStoryAndNote(
   },
   onCleanupAudio?: (uri: string) => Promise<void>
 ): Promise<{ note: UserQuestionNote; story: InitialStory; answerVersion?: AnswerVersion }> {
+  const scoped=getVaultLearning(db,params.userId);if(scoped)return scoped.saveInitialStoryAndNote((({userId,audioAsset,audioAssetId,...rest})=>({...rest,recording:audioAsset?getScopedRecording(db,audioAsset):undefined}))(params));
+
   const effectiveAudioId = params.audioAsset?.id || params.audioAssetId || null;
   const validation = validateStoryPayload(params.inputType, params.storyText, effectiveAudioId);
   if (!validation.valid) {
@@ -313,6 +336,8 @@ export async function createAnswerVersion(
   style: AnswerStyle = 'simple',
   setAsCurrent = false
 ): Promise<AnswerVersion> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.createAnswerVersion(noteId,content,sourceType,style,setAsCurrent);
+
   return await db.withExclusiveTransactionAsync(async (txn) => {
     const maxRow = await txn.getFirstAsync<{ max_ver: number }>(
       'SELECT COALESCE(MAX(version_number), 0) as max_ver FROM answer_versions WHERE note_id = ?;',
@@ -353,6 +378,8 @@ export async function switchCurrentAnswerVersion(
   noteId: string,
   answerVersionId: string
 ): Promise<void> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.switchCurrentAnswerVersion(noteId,answerVersionId);
+
   await db.withExclusiveTransactionAsync(async (txn) => {
     const av = await txn.getFirstAsync<AnswerVersion>(
       'SELECT * FROM answer_versions WHERE id = ? AND note_id = ?;',
@@ -376,6 +403,8 @@ export async function getOrCreateReadingSession(
   noteId: string,
   answerVersionId: string
 ): Promise<PracticeSession> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getOrCreateReadingSession(noteId,answerVersionId);
+
   return await db.withExclusiveTransactionAsync(async (txn) => {
     const active = await txn.getFirstAsync<PracticeSession>(
       `SELECT * FROM practice_sessions
@@ -409,6 +438,8 @@ export async function getSessionAttempts(
   db: IDatabase,
   sessionId: string
 ): Promise<PracticeAttempt[]> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getSessionAttempts(sessionId);
+
   return await db.getAllAsync<PracticeAttempt>(
     'SELECT * FROM practice_attempts WHERE session_id = ? ORDER BY round_number ASC;',
     [sessionId]
@@ -420,6 +451,8 @@ export async function getActiveReadingSession(
   noteId: string,
   answerVersionId: string
 ): Promise<{ session: PracticeSession; completedCount: number } | null> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getActiveReadingSession(noteId,answerVersionId);
+
   const active = await db.getFirstAsync<PracticeSession>(
     `SELECT * FROM practice_sessions
      WHERE note_id = ? AND answer_version_id = ? AND type = 'reading' AND status IN ('in_progress', 'paused');`,
@@ -449,6 +482,8 @@ export async function completeReadingRound(
     selfConfirmed?: boolean;
   }
 ): Promise<PracticeAttempt> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.completeReadingRound(params);
+
   if (!validateRoundNumber('reading', params.roundNumber)) {
     throw new Error(`Invalid reading round number: ${params.roundNumber}`);
   }
@@ -571,6 +606,8 @@ export async function completeSpeakingAttempt(
   },
   onCleanupAudio?: (uri: string) => Promise<void>
 ): Promise<{ session: PracticeSession; attempt: PracticeAttempt }> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.completeSpeakingAttempt((({audioAsset,...rest})=>({...rest,recording:getScopedRecording(db,audioAsset)}))(params));
+
   const idempotencyKey = makeSpeakingIdempotencyKey(
     params.noteId,
     params.answerVersionId,
@@ -693,6 +730,8 @@ export async function reconcileAudioAssets(
   db: IDatabase,
   fileExistsChecker: (uri: string) => Promise<boolean>
 ): Promise<{ checkedCount: number; missingCount: number }> {
+  const scoped=getVaultLearning(db);if(scoped)return Promise.reject(Error("VAULT_GLOBAL_MAINTENANCE_DENIED"));
+
   const verifiedAssets = await db.getAllAsync<AudioAsset>(
     `SELECT * FROM audio_assets WHERE state = 'verified';`
   );
@@ -716,6 +755,8 @@ export async function getAudioAssetById(
   db: IDatabase,
   assetId: string
 ): Promise<AudioAsset | null> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getAudioAssetById(assetId);
+
   return await db.getFirstAsync<AudioAsset>(
     'SELECT * FROM audio_assets WHERE id = ?;',
     [assetId]
@@ -726,6 +767,8 @@ export async function createAudioAsset(
   db: IDatabase,
   asset: AudioAsset
 ): Promise<AudioAsset> {
+  const scoped=getVaultLearning(db);if(scoped)return Promise.reject(Error("VAULT_ORPHAN_AUDIO_DENIED"));
+
   await db.runAsync(
     `INSERT INTO audio_assets (
       id, file_uri, relative_path, duration_ms, file_size_bytes, mime_type, category, state, created_at
@@ -749,6 +792,8 @@ export async function saveQuestionLearningRecord(
   db: IDatabase,
   record: QuestionLearningRecord
 ): Promise<QuestionLearningRecord> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.saveQuestionLearningRecord(record);
+
   await assertQuestionForNote(db, record.note_id, record.question_variant_id, record.answer_version_id);
   await db.runAsync(
     `INSERT INTO question_learning_records (
@@ -778,6 +823,8 @@ export async function getLatestLearningRecordByNote(
   db: IDatabase,
   noteId: string
 ): Promise<QuestionLearningRecord | null> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getLatestLearningRecordByNote(noteId);
+
   return await db.getFirstAsync<QuestionLearningRecord>(
     `SELECT * FROM question_learning_records
      WHERE note_id = ?
@@ -792,6 +839,8 @@ export async function getLearningRecordForNote(
   noteId: string,
   recordId: string
 ): Promise<QuestionLearningRecord | null> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getLearningRecordForNote(noteId,recordId);
+
   return await db.getFirstAsync<QuestionLearningRecord>(
     'SELECT * FROM question_learning_records WHERE id = ? AND note_id = ?;',
     [recordId, noteId]
@@ -802,6 +851,8 @@ export async function getLearningRecordsByNote(
   db: IDatabase,
   noteId: string
 ): Promise<QuestionLearningRecord[]> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getLearningRecordsByNote(noteId);
+
   return await db.getAllAsync<QuestionLearningRecord>(
     `SELECT * FROM question_learning_records
      WHERE note_id = ?
@@ -814,6 +865,8 @@ export async function getLearningRecordById(
   db: IDatabase,
   id: string
 ): Promise<QuestionLearningRecord | null> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getLearningRecordById(id);
+
   return await db.getFirstAsync<QuestionLearningRecord>(
     `SELECT * FROM question_learning_records WHERE id = ?;`,
     [id]
@@ -822,6 +875,8 @@ export async function getLearningRecordById(
 
 /** Insert-only: a repeated start must never erase a successful stage. */
 export async function savePracticeAttemptAnalysis(db: IDatabase, a: PracticeAttemptAnalysis): Promise<PracticeAttemptAnalysis> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.savePracticeAttemptAnalysis(a);
+
   await db.runAsync(
     `INSERT INTO practice_attempt_analyses
      (id,practice_attempt_id,answer_version_id,recall_transcript_raw,transcription_schema_version,
@@ -834,11 +889,15 @@ export async function savePracticeAttemptAnalysis(db: IDatabase, a: PracticeAtte
 }
 
 export async function getPracticeAttemptAnalysis(db: IDatabase, attemptId: string, version = '1.1'): Promise<PracticeAttemptAnalysis | null> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getPracticeAttemptAnalysis(attemptId,version);
+
   return db.getFirstAsync<PracticeAttemptAnalysis>(
     'SELECT * FROM practice_attempt_analyses WHERE practice_attempt_id = ? AND analysis_schema_version = ?;', [attemptId,version]);
 }
 
 export async function getPracticeAttemptAnalysesForNote(db: IDatabase, noteId: string): Promise<PracticeAttemptAnalysis[]> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getPracticeAttemptAnalysesForNote(noteId);
+
   return db.getAllAsync<PracticeAttemptAnalysis>(
     `SELECT pa.* FROM practice_attempt_analyses pa JOIN practice_attempts a ON pa.practice_attempt_id = a.id
      JOIN practice_sessions s ON a.session_id = s.id WHERE s.note_id = ? AND pa.analysis_schema_version = '1.1'
@@ -850,6 +909,8 @@ export async function updatePracticeAttemptAnalysisStatus(
   updates: Partial<Pick<PracticeAttemptAnalysis, 'recall_transcript_raw' | 'practice_analysis_json' |
     'error_message' | 'error_stage' | 'completed_at' | 'transcription_schema_version'>> = {}
 ): Promise<void> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.updatePracticeAttemptAnalysisStatus(attemptId,status,updates);
+
   const keys = Object.keys(updates) as (keyof typeof updates)[];
   const allowed = ['recall_transcript_raw','practice_analysis_json','error_message','error_stage','completed_at','transcription_schema_version'];
   if (keys.some(k => !allowed.includes(k))) throw new Error('Unsupported analysis update');

@@ -1,3 +1,5 @@
+import { getVaultSession, authorizeVaultAudio, isVaultDatabaseActive } from '../../accounts/learningAccess';
+import type { RecordingPort } from '../../services/recordingDraft';
 import { ActionButton, Icon, PageScroll, SafeWindow, Screen, ScreenHeader, ui } from '../../ui/primitives';
 import { colors, radius, space, type } from '../../ui/theme';
 import React, { useState, useEffect, useRef } from 'react';
@@ -8,6 +10,7 @@ import {
   TouchableOpacity,
   Alert,
   ActivityIndicator,
+  AppState,
 } from 'react-native';
 import { IDatabase } from '../../data/databaseInterface';
 import {
@@ -38,6 +41,11 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
   onFinishSpeaking,
   onExit,
 }) => {
+  const portRef=useRef<RecordingPort|null>(null);
+  if(!portRef.current){const session=getVaultSession(db);portRef.current=session?require('../../accounts/nativeVaultRecording').createScopedRecordingPort(session):AudioService;}
+  const recording=portRef.current!;
+  const scopedRecording=Boolean(getVaultSession(db));
+  const removeDraft=(uri:string)=>scopedRecording?Promise.resolve():FileStorageService.deleteFileSafe(uri);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [answerVersion, setAnswerVersion] = useState<AnswerVersion | null>(null);
@@ -63,6 +71,15 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
   const persistedRef = useRef<boolean>(false);
   const currentAudioUriRef = useRef<string | null>(null);
 
+  const captureVerifiedDraft = async (asset: AudioAsset) => {
+    if (currentAudioUriRef.current && currentAudioUriRef.current !== asset.file_uri) {
+      await removeDraft(currentAudioUriRef.current);
+    }
+    currentAudioUriRef.current = asset.file_uri;
+    actionIdRef.current = 'act_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 7);
+    setRecordedAsset(asset);
+  };
+
   useEffect(() => {
     async function loadData() {
       try {
@@ -81,11 +98,24 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
       AudioService.stopPlayback();
+      void recording.discardRecording();
       if (!persistedRef.current && currentAudioUriRef.current) {
-        FileStorageService.deleteFileSafe(currentAudioUriRef.current);
+        removeDraft(currentAudioUriRef.current);
       }
     };
   }, [noteId, answerVersionId, questionOverride]);
+
+  useEffect(()=>{
+    if(!scopedRecording)return;
+    const listener=AppState.addEventListener('change',next=>{
+      if(next==='active'||!isRecording)return;
+      if(timerRef.current)clearInterval(timerRef.current);setIsRecording(false);
+      // Background interruption finalizes only a local draft. It never counts
+      // practice or resumes the microphone automatically on foreground.
+      void recording.stopRecordingAndVerify('practice_speaking').then(captureVerifiedDraft).catch(()=>{});
+    });
+    return()=>listener.remove();
+  },[recording,isRecording,scopedRecording]);
 
   const handleToggleScript = () => {
     if (!showScript) {
@@ -98,7 +128,7 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
     if (isRecording || isRecordingStarting) return;
     setIsRecordingStarting(true);
     try {
-      await AudioService.startRecording();
+      await recording.startRecording();
       setIsRecording(true);
       setRecordSeconds(0);
       timerRef.current = setInterval(() => {
@@ -123,13 +153,8 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
     setIsRecording(false);
 
     try {
-      const asset = await AudioService.stopRecordingAndVerify('practice_speaking');
-      if (currentAudioUriRef.current && currentAudioUriRef.current !== asset.file_uri) {
-        await FileStorageService.deleteFileSafe(currentAudioUriRef.current);
-      }
-      currentAudioUriRef.current = asset.file_uri;
-      actionIdRef.current = 'act_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 7);
-      setRecordedAsset(asset);
+      const asset = await recording.stopRecordingAndVerify('practice_speaking');
+      await captureVerifiedDraft(asset);
     } catch (err: any) {
       Alert.alert('녹음을 저장하지 못했어요', '한 번 더 녹음해 주세요.');
     }
@@ -149,7 +174,8 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
       setIsPlayingAudio(false);
     } else {
       try {
-        await AudioService.playAudio(recordedAsset.file_uri);
+        await authorizeVaultAudio(db,recordedAsset);
+        await AudioService.playAudio(recordedAsset.file_uri,undefined,()=>isVaultDatabaseActive(db));
         setIsPlayingAudio(true);
       } catch {
         Alert.alert('녹음을 재생하지 못했어요', '잠시 후 다시 시도해 주세요.');
@@ -170,7 +196,7 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
         clientActionId: actionIdRef.current,
         scriptOpened,
       }, async (uri) => {
-        await FileStorageService.deleteFileSafe(uri);
+        await removeDraft(uri);
       });
 
       persistedRef.current = true;

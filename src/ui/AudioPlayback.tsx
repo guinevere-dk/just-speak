@@ -13,8 +13,8 @@ export const audioTime = (seconds: number) => {
   return `${m}:${s.toString().padStart(2, '0')}`;
 };
 
-export function AudioPlayback({ asset, active = true, compactActions, leadingCompactAction }: {
-  asset: AudioAsset; active?: boolean; compactActions?: React.ReactNode; leadingCompactAction?: React.ReactNode;
+export function AudioPlayback({ asset, active = true, compactActions, leadingCompactAction, authorize }: {
+  asset: AudioAsset; authorize?:(asset:AudioAsset)=>Promise<AudioAsset>; active?: boolean; compactActions?: React.ReactNode; leadingCompactAction?: React.ReactNode;
 }) {
   const player = useRef<AudioPlayer | null>(null);
   const lock = useRef(false);
@@ -24,14 +24,14 @@ export function AudioPlayback({ asset, active = true, compactActions, leadingCom
 
   useEffect(() => {
     generation.current++;
-    if (!active) { AudioService.stopPlayback(); player.current = null; setPlaying(false); }
+    if (!active) { if(player.current)AudioService.stopPlayback(player.current); player.current = null; setPlaying(false); }
     setTime(0);
     const timer = setInterval(() => {
       try {
         if (player.current) { setTime(player.current.currentTime); setPlaying(player.current.playing); }
       } catch { player.current = null; setPlaying(false); }
     }, 200);
-    return () => { generation.current++; clearInterval(timer); if (player.current) AudioService.stopPlayback(); player.current = null; };
+    return () => { generation.current++; clearInterval(timer); if (player.current) AudioService.stopPlayback(player.current); player.current = null; };
   }, [asset.id, active]);
 
   const toggle = async () => {
@@ -39,10 +39,12 @@ export function AudioPlayback({ asset, active = true, compactActions, leadingCom
     lock.current = true;
     const run = generation.current;
     try {
-      if (!player.current) player.current = await AudioService.playAudio(asset.file_uri);
+      const owned=authorize?await authorize(asset):asset;
+      if(run!==generation.current)return;
+      if (!player.current) player.current = await AudioService.playAudio(owned.file_uri,undefined,()=>run===generation.current);
       else if (player.current.playing) player.current.pause();
-      else { if (player.current.currentTime >= duration - 0.1) await player.current.seekTo(0); player.current.play(); }
-      if (run !== generation.current) { AudioService.stopPlayback(); player.current = null; return; }
+      else { if (player.current.currentTime >= duration - 0.1) await player.current.seekTo(0); if(run!==generation.current)return; player.current.play(); }
+      if (run !== generation.current) { if(player.current)AudioService.stopPlayback(player.current); player.current = null; return; }
       setPlaying(player.current.playing);
     } catch { player.current = null; setPlaying(false); Alert.alert('녹음을 재생하지 못했어요', '이 기기에 녹음 파일이 있는지 확인해 주세요.'); }
     finally { lock.current = false; }

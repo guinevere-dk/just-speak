@@ -1,0 +1,146 @@
+import { AccountAuthError } from '../../src/accounts/authProvider';
+import { AuthEvents, createFirebaseAuthProvider, NativeAccountAuth } from '../../src/accounts/firebaseAuthProvider';
+
+// All identities, tokens and UI inputs below are synthetic. No Firebase project,
+// user, provider network request or persisted credential is used by these tests.
+const a = { issuer: 'https://securetoken.google.com/synthetic-project', subject: 'synthetic-a', email: 'a@example.invalid' };
+const b = { ...a, subject: 'synthetic-b', email: a.email };
+const input = () => ['synthetic', 'input'].join('-');
+function fixture() {
+  let listener: ((account: unknown) => void) | undefined;
+  const unsubscribe = jest.fn(() => { listener = undefined; });
+  const events: AuthEvents = { subscribe: jest.fn(callback => { listener = callback; return unsubscribe; }) };
+  const native: NativeAccountAuth = {
+    configured: jest.fn(async () => true), current: jest.fn(async () => a),
+    signInEmail: jest.fn(async () => a), signInGoogle: jest.fn(async () => a),
+    signOut: jest.fn(async () => undefined), getIdToken: jest.fn(async () => 'synthetic-opaque-token'),
+  };
+  return { native, provider: createFirebaseAuthProvider(native, events), events, unsubscribe,
+    emit: (value: unknown) => listener?.(value) };
+}
+const deferred = <T>() => {
+  let resolve!: (value: T) => void, reject!: (reason: unknown) => void;
+  const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; });
+  return { promise, resolve, reject };
+};
+const tick = () => new Promise<void>(resolve => setImmediate(resolve));
+
+describe('Firebase SDK auth adapter offline boundaries', () => {
+  test('missing native module has no identity fallback', async () => {
+    const provider = createFirebaseAuthProvider();
+    expect(await provider.configured()).toBe(false);
+    await expect(provider.current()).rejects.toMatchObject({ code: 'AUTH_NOT_CONFIGURED' });
+    await expect(provider.signInEmail('a@example.invalid', input())).rejects.toMatchObject({ code: 'AUTH_NOT_CONFIGURED' });
+    await expect(provider.signInGoogle()).rejects.toMatchObject({ code: 'AUTH_NOT_CONFIGURED' });
+    await expect(provider.getIdToken()).rejects.toMatchObject({ code: 'AUTH_NOT_CONFIGURED' });
+    await expect(provider.signOut()).resolves.toBeUndefined();
+  });
+  test('configured false prevents all SDK auth calls', async () => {
+    const { native, provider } = fixture();
+    native.configured = jest.fn(async () => false);
+    expect(await provider.configured()).toBe(false);
+    await expect(provider.current()).rejects.toMatchObject({ code: 'AUTH_NOT_CONFIGURED' });
+    await expect(provider.signInEmail('a@example.invalid', input())).rejects.toMatchObject({ code: 'AUTH_NOT_CONFIGURED' });
+    await expect(provider.signInGoogle()).rejects.toMatchObject({ code: 'AUTH_NOT_CONFIGURED' });
+    expect(native.current).not.toHaveBeenCalled();
+    expect(native.signInEmail).not.toHaveBeenCalled();
+    expect(native.signInGoogle).not.toHaveBeenCalled();
+  });
+  test('identity is immutable project+UID; equal email does not merge accounts', async () => {
+    const { native, provider } = fixture();
+    const current = await provider.current();
+    expect(Object.isFrozen(current)).toBe(true);
+    native.current = jest.fn(async () => b);
+    const next = await provider.current();
+    expect(next?.email).toBe(current?.email);
+    expect(next?.subject).not.toBe(current?.subject);
+  });
+  test.each([undefined, {}, { ...a, issuer: 'https://wrong-provider.invalid' }, { ...a, subject: '' },
+    { ...a, subject: 'bad\nuid' }, { ...a, email: 7 }])('rejects malformed bridge identity %#', async value => {
+    const { native, provider } = fixture();
+    native.current = jest.fn(async () => value);
+    await expect(provider.current()).rejects.toMatchObject({ code: 'AUTH_FAILED' });
+  });
+  test('SDK sign-in receives transient UI input and token refresh remains SDK-controlled', async () => {
+    const { native, provider } = fixture();
+    const transient = input();
+    expect(await provider.signInEmail(' a@example.invalid ', transient)).toEqual(a);
+    expect(native.signInEmail).toHaveBeenCalledWith('a@example.invalid', transient);
+    expect(await provider.getIdToken(true)).toBe('synthetic-opaque-token');
+    expect(native.getIdToken).toHaveBeenCalledWith(true);
+    expect(await provider.getIdToken()).toBe('synthetic-opaque-token');
+    expect(native.getIdToken).toHaveBeenLastCalledWith(false);
+    expect(native.getIdToken).toHaveBeenCalledTimes(2);
+  });
+  test('Google follows native SDK and preserves separate unavailable configuration error', async () => {
+    const { native, provider } = fixture();
+    expect(await provider.signInGoogle()).toEqual(a);
+    native.signInGoogle = jest.fn(async () => { throw { code: 'AUTH_GOOGLE_NOT_CONFIGURED' }; });
+    await expect(provider.signInGoogle()).rejects.toMatchObject({ code: 'AUTH_GOOGLE_NOT_CONFIGURED' });
+  });
+  test.each(['resolve', 'reject'] as const)('logout immediately notifies null and rejects late login %s', async settle => {
+    const { native, provider } = fixture();
+    const pending = deferred<unknown>(), cleanup = deferred<void>(), observer = jest.fn();
+    native.signInEmail = jest.fn(() => pending.promise);
+    native.signOut = jest.fn(() => cleanup.promise);
+    provider.onAuthChanged(observer);
+    const login = provider.signInEmail('a@example.invalid', input());
+    const rejected = expect(login).rejects.toMatchObject({ code: 'AUTH_SESSION_STALE' });
+    await tick();
+    const logout = provider.signOut();
+    expect(observer).toHaveBeenLastCalledWith(null);
+    if (settle === 'resolve') pending.resolve(a); else pending.reject(Error('synthetic diagnostic'));
+    await rejected;
+    cleanup.resolve(); await logout;
+  });
+  test('concurrent sign-in is blocked while previous SDK request remains pending', async () => {
+    const { native, provider } = fixture();
+    const pending = deferred<unknown>(); native.signInGoogle = jest.fn(() => pending.promise);
+    const login = provider.signInGoogle(); await tick();
+    await expect(provider.signInEmail('b@example.invalid', input())).rejects.toMatchObject({ code: 'AUTH_BUSY' });
+    expect(native.signInEmail).not.toHaveBeenCalled();
+    pending.resolve(a); await login;
+  });
+  test('SDK external logout invalidates in-flight token and current-user requests', async () => {
+    const { native, provider, emit } = fixture();
+    provider.onAuthChanged(jest.fn()); emit(a);
+    const pendingToken = deferred<string>(), pendingCurrent = deferred<unknown>();
+    native.getIdToken = jest.fn(() => pendingToken.promise);
+    native.current = jest.fn(() => pendingCurrent.promise);
+    const token = provider.getIdToken(), current = provider.current();
+    const tokenRejected = expect(token).rejects.toMatchObject({ code: 'AUTH_SESSION_STALE' });
+    const currentRejected = expect(current).rejects.toMatchObject({ code: 'AUTH_SESSION_STALE' });
+    await tick(); emit(null);
+    pendingToken.resolve('synthetic-opaque-token'); pendingCurrent.resolve(a);
+    await Promise.all([tokenRejected, currentRejected]);
+  });
+  test('initial SDK restoration event does not invalidate matching current request', async () => {
+    const { native, provider, emit } = fixture();
+    provider.onAuthChanged(jest.fn());
+    const pending = deferred<unknown>(); native.current = jest.fn(() => pending.promise);
+    const restored = provider.current(); await tick(); emit(a); pending.resolve(a);
+    await expect(restored).resolves.toEqual(a);
+  });
+  test('external account switch invalidates old requests and observers are released', async () => {
+    const { native, provider, emit, events, unsubscribe } = fixture();
+    const first = jest.fn(), second = jest.fn();
+    const removeFirst = provider.onAuthChanged(first), removeSecond = provider.onAuthChanged(second);
+    emit(a);
+    const pending = deferred<string>(); native.getIdToken = jest.fn(() => pending.promise);
+    const token = provider.getIdToken(), rejected = expect(token).rejects.toMatchObject({ code: 'AUTH_SESSION_STALE' });
+    await tick(); emit(b); pending.resolve('synthetic-opaque-token'); await rejected;
+    expect(first).toHaveBeenLastCalledWith(b);
+    expect(events.subscribe).toHaveBeenCalledTimes(1);
+    removeFirst(); expect(unsubscribe).not.toHaveBeenCalled();
+    removeSecond(); expect(unsubscribe).toHaveBeenCalledTimes(1);
+  });
+  test('unexpected errors expose only safe code and observer failure does not block other observers', async () => {
+    const { native, provider, emit } = fixture();
+    native.signInGoogle = jest.fn(async () => { throw Error('synthetic native diagnostic'); });
+    await expect(provider.signInGoogle()).rejects.toEqual(new AccountAuthError('AUTH_FAILED'));
+    provider.onAuthChanged(() => { throw Error('observer failed'); });
+    const second = jest.fn(); provider.onAuthChanged(second); emit({ ...a, issuer: 'bad' });
+    expect(second).toHaveBeenLastCalledWith(null);
+    expect(await createFirebaseAuthProvider({ ...native, configured: async () => { throw Error('offline'); } }).configured()).toBe(false);
+  });
+});

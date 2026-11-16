@@ -1,3 +1,5 @@
+import { getVaultLearning, authorizeVaultAudio, isVaultDatabaseActive } from '../../accounts/learningAccess';
+import { getAudioAssetById } from '../../data/repository';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { IDatabase } from '../../data/databaseInterface';
@@ -30,11 +32,16 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
 
   const localGuard = useRef<LeaveGuard | null>(null), moving = useRef(false);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
+  const playbackSource=useRef({db,asset:audio});playbackSource.current={db,asset:audio};
   const playback = useRef<NotePlayback | null>(null);
   if (!playback.current) playback.current = new NotePlayback({
     speak: text => QuestionSpeechService.speakQuestion(text),
     stopSpeech: () => QuestionSpeechService.stopQuestionSpeech(),
-    play: (uri, beforeLoad, canStart) => AudioService.playAudio(uri, beforeLoad, canStart), stopAudio: player => AudioService.stopPlayback(player),
+    play: async (uri, beforeLoad, canStart) => {
+      const source=playbackSource.current;
+      if(getVaultLearning(source.db)){if(!source.asset||source.asset.file_uri!==uri)throw Error('VAULT_ACCESS_DENIED');await authorizeVaultAudio(source.db,source.asset);}
+      return AudioService.playAudio(uri,beforeLoad,()=>canStart()&&isVaultDatabaseActive(source.db));
+    }, stopAudio: player => AudioService.stopPlayback(player),
   }, state => {
     setIsSpeakingScript(state.kind === 'script'); setIsPlayingOriginal(state.kind === 'original');
     setPlaybackError(state.error);
@@ -46,7 +53,7 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
     const rows = await getAnswerItems(db, userId); setItems(rows);
     const row = rows.find(item => item.id === learningRecordId) || (!learningRecordId ? rows.find(item => item.note_id === noteId) : null);
     setScript(row ? await getDefaultPracticeScript(db, row) : null);
-    setAudio(row?.audio_asset_id ? await db.getFirstAsync<AudioAsset>('SELECT * FROM audio_assets WHERE id=?', [row.audio_asset_id]) : null);
+    setAudio(row?.audio_asset_id ? await getAudioAssetById(db,row.audio_asset_id) : null);
     setError(false);
   };
 

@@ -1,3 +1,4 @@
+import { getVaultLearning, getScopedRecording } from '../accounts/learningAccess';
 import { IDatabase } from './databaseInterface';
 import { QUESTION_CATALOG } from './questions';
 import { ALL_TOPIC_PREFERENCES, normalizeTopicPreferences, TopicPreferences } from '../domain/topicPreferences';
@@ -8,6 +9,8 @@ interface StoredTopicPreference {
 }
 
 export async function saveTopicPreferences(db: IDatabase, userId: string, preference: TopicPreferences): Promise<TopicPreferences> {
+  const scoped=getVaultLearning(db,userId);if(scoped)return scoped.saveTopicPreferences(preference);
+
   const normalized = normalizeTopicPreferences(preference, QUESTION_CATALOG.families);
   await db.runAsync(`INSERT INTO topic_preferences (user_id, mode, selected_topic_ids_json)
     VALUES (?, ?, ?)
@@ -17,6 +20,8 @@ export async function saveTopicPreferences(db: IDatabase, userId: string, prefer
 }
 
 export async function loadTopicPreferences(db: IDatabase, userId: string): Promise<TopicPreferences> {
+  const scoped=getVaultLearning(db,userId);if(scoped)return scoped.loadTopicPreferences();
+
   const row = await db.getFirstAsync<StoredTopicPreference>(
     'SELECT mode, selected_topic_ids_json FROM topic_preferences WHERE user_id = ?;', [userId]);
   if (!row) return ALL_TOPIC_PREFERENCES;
