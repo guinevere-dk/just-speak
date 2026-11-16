@@ -1,5 +1,27 @@
 # 매일 오픽 — 현재 작업 (2026-11-16 KST)
 
+## RELEASE-004 — 공개 전 최소 비용·복구 범위 REVIEW
+
+| 항목 | 현재 |
+|---|---|
+| 사용자 지시 | 고정 비용 한도와 실제 백업·복원만 먼저 확인. 자동 증액·관리자 v2·정기 백업 자동화·확장 관제는 출시 후로 이관 승인 |
+| 상태 | **REVIEW / FIXED_CAP_SCOPE_VERIFIED / BACKUP_PENDING / PARTIAL / PRODUCTION_NO_GO** |
+| 구현/보고 | 후보 `codex/account-recovery-01`, 구현 **a9b22adea4a5b29e4551796b6ab9ba5a15c32ea1**, 보고 **3d3d1ce2399b4284b2e45db48332342b52f6b316** 일반 push·원격 일치 |
+| 결과 | [결과보고](reports/RELEASE-004-LAUNCH-MINIMUM-20261116-RESULT.md) · [실제 조회 영수증/증거](reports/RELEASE-004-LAUNCH-MINIMUM-20261116-EVIDENCE.json) |
+| 실제 비용 경로 | 11:39–11:40KST Account와 Gateway의 실제 키가 **같은 프로젝트**임을 각각 key metadata·models 응답으로 확인. 현재 소스의 ASR/생성/분석이 해당 키 사용 |
+| 한도/비용 | 프로젝트 월 USD20, 조직 USD15. 공식 공통 프로젝트 UTC 월 게시 비용 **USD0.0151535**. Gateway 중복 비용 GET만429 UNKNOWN 유지. 새 차단/유료 시험0, 과거 실제429·복원 증거 재사용 |
+| 범위 정정 | Gateway 별도 호출도 이 공급자 한도 범위에 있음. 전체 단일 Account 예산 후보 배포를 고정 한도 확인의 선행조건으로 강제하지 않음. 전파/집계 지연과 다른 조직 프로젝트의 영향은 남음 |
+| 복구 구현 | 기존 writer guard 불변인 독립 quiet-window SQLite 사본 후보 + 실제 private ACL 기반 Windows 새 폴더 복원 후보. 단일서비스 관측/파일격리이며 두서비스 writer fence·OS sandbox·egress 강제는 아님 |
+| 검증 | GET helper15, quiet-window22, Windows3, 기존 crypto/restore/envelope96 PASS 및 Linux2 SKIP. TypeScript·PS parser·정본 workspace·diff PASS. 중복 TASK 시험 수 합산0 |
+| 실제 복구 | PC 키/목적지 보존. 서버 기존 wormhole0.12.0 존재 조회. 실제 백업/수신/복원0, 폰 키 회수 미확인 |
+| 최우선 미완료 | 최초 암호화 백업의 PC 수신·실제 복원. PC 전송 도구 설치는 이전 자동 승인 검토 거부 상태를 유지하며 우회0. 설치 후에도 합성 전송·실제 inventory/키 결속·복원이 필요 |
+| 보호/보류 | 실제 운영DB·보호키파일·준비된 PC키 읽기0, 설정/배포/유료AI/Play/기기/기존자료삭제0. TASK026/028·Track B HOLD, 다음 TASK 발행0 |
+| ChatGPT 검토 | 대기. BACKUP_READY=false / RESTORE_READY=false / PHONE_COPY_VERIFIED=false. 공개 배포 실행 또는 최종 PASS 아님 |
+
+## 직전 작업 기록 — 원문 보존
+
+# 매일 오픽 — 현재 작업 (2026-11-16 KST)
+
 ## RELEASE-004 — 실제 PC 복구 키 준비 REVIEW
 
 | 항목 | 현재 |

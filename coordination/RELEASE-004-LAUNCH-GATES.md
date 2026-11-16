@@ -1,5 +1,24 @@
 # RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
 
+**REVIEW / FIXED_CAP_SCOPE_VERIFIED / BACKUP_PENDING / PARTIAL / PRODUCTION_NO_GO.** 사용자 승인으로 공개 전 최소 범위를 고정 비용 한도와 실제 복구 증거로 좁혔다. 자동 예산 증감·관리자 v2·정기 백업 자동화·확장 관제는 출시 후로 이관한다. [결과](reports/RELEASE-004-LAUNCH-MINIMUM-20261116-RESULT.md) · [증거](reports/RELEASE-004-LAUNCH-MINIMUM-20261116-EVIDENCE.json).
+
+| 관문 | 이번 확인 | 남은 조건 |
+|---|---|---|
+| L1 실제 후보 | v89(1.1.10)/내부 release55·서명 증거 유지. 재빌드0 | 내부 제공과 공개 GO 구분 |
+| L2 실사용 | 사용자 운영 화면 확인 유지 | 기존 내부 시험 계획 유지, 이번 반복 기기 시험0 |
+| L3 결제/이용권 | 무료 KST 월3·무기한 구매 횟수권 유지 | 소유자의 예정 내부 구매/이용권 시험 유지 |
+| L4 고정 비용 방어 | **Account·Gateway 실제 키의 같은 프로젝트 귀속 VERIFIED**, 프로젝트 월 USD20/조직 USD15, 공식 공통 프로젝트 비용 USD0.0151535. GET12회·유료/설정변경0. 기존 실제429·복원 증거 재사용 | 공급자 전파·집계 지연, 조직 다른 프로젝트에 의한 가용성 영향. 수동 모니터링 유지. 자동증액·단일 권한 새 서버 배포는 현재 최소 확인의 선행조건으로 두지 않음 |
+| L5 실제 백업/복구 | 독립 quiet-window22, Windows private3, 기존 crypto/restore96 PASS·Linux2 SKIP. PC 키/목적지 보존 | **실제 암호화 백업 PC 수신·복원0**. 전송 도구 설치 검토 차단, 실제 목록·키 결속·복원 및 폰 키 회수 필요. 단순 설치 승인만 남은 상태 아님 |
+| L6 Play 자격 | 사용자 해결 확인 유지 | 이번 공개 게시0 |
+
+최우선 미완료는 **최초 실제 암호화 백업의 PC 수신과 복원 증거**다. 이전 문서의 Gateway 독립 경로 존재를 곧바로 공급자 전체 한도 우회라고 해석하지 않는다. 이번 두 고정 배포의 키와 공식 endpoint 경로를 대조해 같은 한도 적용 범위를 확인했다. 새 코드/키/프로젝트 변경 이후까지 보장하지 않는다.
+
+구현 **a9b22adea4a5b29e4551796b6ab9ba5a15c32ea1**, 후보 보고 **3d3d1ce2399b4284b2e45db48332342b52f6b316** 원격 확인. `FIXED_CAP_SCOPE_VERIFIED=true`, `BACKUP_READY=false`, `RESTORE_READY=false`, `PHONE_COPY_VERIFIED=false`. 기존 전체 자동 비용통제 설계의 운영 연결을 완료했다고 주장하지 않는다. TASK026/028·Track B HOLD, 다음 TASK 발행0. 최종 PASS는 검토자 판단이다.
+
+## 직전 관문 — 원문 보존
+
+# RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
+
 **REVIEW / PC_KEY_PREPARED / PARTIAL / PRODUCTION_NO_GO.** 새 백업용 키를 PC 별도 private 파일에 실제 저장·검증했다. 구현 `dce8f74e77ac32aba5490a67a616c008a7c9d9a3`, 보고 `beb69c58ca51c885478fa3b856e4722b9adfbdee` 원격 일치. [결과](reports/RELEASE-004-PC-PHONE-KEY-PREP-RESULT.md) · [증거](reports/RELEASE-004-PC-PHONE-KEY-PREP-EVIDENCE.json).
 
 L5 진전: 신규 키2개/JSON1개295bytes·ACL/no-follow/hardlink/재열람 검증, PS7 합성27 PASS. 기존 서비스 키/DB에는 접근하지 않았다. 보관 선택은 외부 비밀번호 관리자에서 **PC 암호문·휴대폰 키**로 정정됐으며 휴대폰 복사·회수 확인0이다. 키 준비는 실제 서버 백업·복원 성공이 아니다.
