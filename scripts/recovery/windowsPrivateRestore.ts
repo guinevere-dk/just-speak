@@ -15,6 +15,7 @@ export function createWindowsPrivateRestoreBoundary(input: {
   if (process.platform !== 'win32' || !['windows-private', 'synthetic-only'].includes(config.executionMode)
     || !/^[a-f0-9]{64}$/.test(config.trustedHelperSha256)) fail();
   for (const value of [config.powershell, config.root, config.helper]) if (!isAbsolute(value) || resolve(value) !== value) fail();
+  if (config.executionMode === 'windows-private' && !['C:\\MyOPIcRestoreChecks', 'C:\\MyOPIcBackups\\server'].includes(config.root)) fail();
   const validateHelper = () => {
     const info = lstatSync(config.helper);
     if (!info.isFile() || info.isSymbolicLink() || info.nlink !== 1 || info.size > 32 * 1024
@@ -22,6 +23,7 @@ export function createWindowsPrivateRestoreBoundary(input: {
       || createHash('sha256').update(readFileSync(config.helper)).digest('hex') !== config.trustedHelperSha256) fail();
   };
   const check = (operation: 'create' | 'directory' | 'file', target: string) => {
+    if (config.executionMode === 'windows-private' && config.root === 'C:\\MyOPIcBackups\\server' && operation === 'create') fail();
     validateHelper();
     const inside = relative(config.root, target);
     if (resolve(target) !== target || isAbsolute(inside) || inside === '..' || inside.startsWith('..' + sep)) fail();

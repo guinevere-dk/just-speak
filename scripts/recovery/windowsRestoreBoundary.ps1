@@ -7,7 +7,10 @@ try {
     $fullRoot = [IO.Path]::GetFullPath($Root); $fullTarget = [IO.Path]::GetFullPath($Target)
     if ($Root -cne $fullRoot -or $Target -cne $fullTarget -or
         ($fullTarget -cne $fullRoot -and -not $fullTarget.StartsWith($fullRoot + '\', [StringComparison]::OrdinalIgnoreCase))) {throw 'BOUNDARY_PATH'}
-    if ($ExecutionMode -ceq 'windows-private') {if ($fullRoot -cne 'C:\MyOPIcRestoreChecks') {throw 'BOUNDARY_ROOT'}}
+    if ($ExecutionMode -ceq 'windows-private') {
+        if ($fullRoot -cne 'C:\MyOPIcRestoreChecks' -and $fullRoot -cne 'C:\MyOPIcBackups\server') {throw 'BOUNDARY_ROOT'}
+        if ($fullRoot -ceq 'C:\MyOPIcBackups\server' -and $Operation -ceq 'create') {throw 'BOUNDARY_READ_ONLY'}
+    }
     elseif ($ExecutionMode -ceq 'synthetic-only') {
         $fixtures = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../artifacts')) + '\'
         if (-not $fullRoot.StartsWith($fixtures, [StringComparison]::OrdinalIgnoreCase)) {throw 'BOUNDARY_ROOT'}

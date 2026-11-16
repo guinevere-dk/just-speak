@@ -1,14 +1,19 @@
 import {createCipheriv, createDecipheriv, createHash, randomBytes} from 'crypto';
 import {constants, promises as fs, Stats} from 'fs';
 import {dirname, isAbsolute, resolve} from 'path';
-import {verifyEncryptedSnapshot} from './encryptedSnapshot';
+import {verifyEncryptedSnapshot, WindowsRestoreBoundary} from './encryptedSnapshot';
 import type {RecoveryCaptureMode} from './sqliteSnapshotCapture';
 
 export type RecoveryKeyDescriptor = Readonly<{family: 'billing' | 'results' | 'reports' | 'legal'; generation: string}>;
 export type RecoveryKeyMaterial = RecoveryKeyDescriptor & {key: Buffer};
 export type RecoveryKeyEnvelopeBinding = Readonly<{generation: string; sourceSha: string; inventorySha256: string}>;
 type EnvelopeLocation = {file: string; wrappingKey: Buffer; binding: RecoveryKeyEnvelopeBinding; mode: RecoveryCaptureMode};
-export type OpenRecoveryKeyEnvelopeInput = EnvelopeLocation & {expectedKeys: readonly RecoveryKeyDescriptor[]; trustedSha256: string};
+type ReadMode = RecoveryCaptureMode | 'windows-private';
+export type OpenRecoveryKeyEnvelopeInput = Omit<EnvelopeLocation, 'mode'> & {
+  mode: ReadMode; expectedKeys: readonly RecoveryKeyDescriptor[]; trustedSha256: string;
+  /** Trusted native ACL port, supplied by the reviewed wrapper, never JSON. */
+  windowsBoundary?: WindowsRestoreBoundary;
+};
 const MAX_BYTES = 16 * 1024;
 const fail = (code: string): never => {throw Error('RECOVERY_KEYS_' + code);};
 const hash = (bytes: Buffer | string) => createHash('sha256').update(bytes).digest('hex');
@@ -34,10 +39,13 @@ function descriptorCopy(values: readonly RecoveryKeyDescriptor[]) {
   return Object.freeze(result);
 }
 function keyCopy(value: Buffer) {if (!Buffer.isBuffer(value) || value.length !== 32) fail('KEY_INVALID'); return Buffer.from(value);}
-function modeCheck(mode: RecoveryCaptureMode) {
-  if (!['linux-private', 'synthetic-only'].includes(mode) || mode === 'linux-private' && (process.platform !== 'linux' || !process.getuid)) fail('MODE_INVALID');
+function modeCheck(mode: ReadMode, boundary?: WindowsRestoreBoundary) {
+  if (!['linux-private', 'synthetic-only', 'windows-private'].includes(mode) || mode === 'linux-private' && (process.platform !== 'linux' || !process.getuid)) fail('MODE_INVALID');
+  if (mode === 'windows-private' && (process.platform !== 'win32' || boundary?.kind !== 'windows-private-boundary-v1'
+    || typeof boundary.assertPath !== 'function')) fail('WINDOWS_ACL_ADAPTER_REQUIRED');
 }
-async function safePath(file: string, directory: boolean, mode: RecoveryCaptureMode) {
+async function safePath(file: string, directory: boolean, mode: ReadMode, boundary?: WindowsRestoreBoundary) {
+  modeCheck(mode, boundary);
   if (!isAbsolute(file) || resolve(file) !== file) fail('PATH_INVALID');
   let leaf!: Stats;
   for (let at = file; ; at = dirname(at)) {
@@ -50,6 +58,10 @@ async function safePath(file: string, directory: boolean, mode: RecoveryCaptureM
     if (dirname(at) === at) break;
   }
   if (await fs.realpath(file) !== file) fail('PATH_BOUNDARY');
+  if (mode === 'windows-private') {
+    if (!directory) await boundary!.assertPath(dirname(file), true);
+    await boundary!.assertPath(file, directory);
+  }
   return leaf;
 }
 const identity = (a: Stats, b: Stats) => a.dev === b.dev && a.ino === b.ino;
@@ -61,14 +73,14 @@ function safeFailure(error: unknown): never {
   if (error instanceof Error && /^RECOVERY_KEYS_[A-Z_]+$/.test(error.message)) throw error;
   throw Error('RECOVERY_KEYS_IO_OR_AUTHENTICATION_FAILED');
 }
-async function readCiphertext(file: string, mode: RecoveryCaptureMode) {
-  const before = await safePath(file, false, mode);
+async function readCiphertext(file: string, mode: ReadMode, boundary?: WindowsRestoreBoundary) {
+  const before = await safePath(file, false, mode, boundary);
   if (before.size < 28 || before.size > MAX_BYTES) fail('ENVELOPE_SIZE');
   const handle = await fs.open(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
   try {
     if (!same(before, await handle.stat())) fail('FILE_CHANGED');
     const bytes = Buffer.alloc(before.size + 1), read = await handle.read(bytes, 0, bytes.length, 0);
-    if (read.bytesRead !== before.size || !same(before, await handle.stat()) || !same(before, await safePath(file, false, mode))) fail('FILE_CHANGED');
+    if (read.bytesRead !== before.size || !same(before, await handle.stat()) || !same(before, await safePath(file, false, mode, boundary))) fail('FILE_CHANGED');
     return bytes.subarray(0, before.size);
   } finally {await handle.close();}
 }
@@ -121,11 +133,11 @@ export async function withOpenedRecoveryKeys<T>(input: OpenRecoveryKeyEnvelopeIn
   let wrappingKey: Buffer | undefined, plaintext: Buffer | undefined;
   const materials: RecoveryKeyMaterial[] = [];
   try {
-    modeCheck(input.mode); const binding = bindingCopy(input.binding), keys = descriptorCopy(input.expectedKeys);
+    modeCheck(input.mode, input.windowsBoundary); const binding = bindingCopy(input.binding), keys = descriptorCopy(input.expectedKeys);
     const {file, mode, trustedSha256} = input;
     if (!/^[a-f0-9]{64}$/.test(trustedSha256) || typeof use !== 'function') fail('TRUSTED_RECEIPT_REQUIRED');
     wrappingKey = keyCopy(input.wrappingKey);
-    const ciphertext = await readCiphertext(file, mode);
+    const ciphertext = await readCiphertext(file, mode, input.windowsBoundary);
     if (hash(ciphertext) !== trustedSha256) fail('CIPHERTEXT_MISMATCH');
     const decipher = createDecipheriv('aes-256-gcm', wrappingKey, ciphertext.subarray(0, 12));
     decipher.setAAD(aad(binding, keys)); decipher.setAuthTag(ciphertext.subarray(-16));
@@ -137,7 +149,7 @@ export async function withOpenedRecoveryKeys<T>(input: OpenRecoveryKeyEnvelopeIn
       || !plaintext.subarray(4, 4 + headerBytes).equals(expectedHeader)) fail('ENVELOPE_CONTENT');
     keys.forEach((key, index) => materials.push(Object.freeze({...key, key: Buffer.from(plaintext!.subarray(4 + headerBytes + index * 32, 4 + headerBytes + (index + 1) * 32))})));
     const result = await use(Object.freeze(materials));
-    if (hash(await readCiphertext(file, mode)) !== trustedSha256) fail('FILE_CHANGED');
+    if (hash(await readCiphertext(file, mode, input.windowsBoundary)) !== trustedSha256) fail('FILE_CHANGED');
     return result;
   } catch (error) {return safeFailure(error);}
   finally {plaintext?.fill(0); wrappingKey?.fill(0); for (const value of materials) value.key.fill(0);}
@@ -159,14 +171,14 @@ export async function verifyTransferredRecoveryPackage(input: {
 }) {
   let snapshotKey: Buffer | undefined, envelopeKey: Buffer | undefined;
   try {
-    modeCheck(input.keyEnvelope.mode); const binding = bindingCopy(input.keyEnvelope.binding);
+    modeCheck(input.keyEnvelope.mode, input.keyEnvelope.windowsBoundary); const binding = bindingCopy(input.keyEnvelope.binding);
     snapshotKey = keyCopy(input.snapshotKey);
     envelopeKey = keyCopy(input.keyEnvelope.wrappingKey);
     const envelope = {...input.keyEnvelope, binding, wrappingKey: envelopeKey, expectedKeys: descriptorCopy(input.keyEnvelope.expectedKeys)};
     const {snapshotDirectory, trustedSnapshotReceiptSha256} = input;
-    await safePath(snapshotDirectory, true, envelope.mode);
+    await safePath(snapshotDirectory, true, envelope.mode, envelope.windowsBoundary);
     const directory = await fs.opendir(snapshotDirectory);
-    try {let count = 0; for (let item; (item = await directory.read()); ) {if (++count > 66) fail('SNAPSHOT_SET_INVALID'); await safePath(resolve(snapshotDirectory, item.name), false, envelope.mode);}}
+    try {let count = 0; for (let item; (item = await directory.read()); ) {if (++count > 66) fail('SNAPSHOT_SET_INVALID'); await safePath(resolve(snapshotDirectory, item.name), false, envelope.mode, envelope.windowsBoundary);}}
     finally {await directory.close();}
     const snapshot = await verifyEncryptedSnapshot({directory: snapshotDirectory, key: snapshotKey, trustedReceiptSha256: trustedSnapshotReceiptSha256});
     if (snapshot.generation !== binding.generation || snapshot.sourceSha !== binding.sourceSha) fail('TRANSFER_BINDING_MISMATCH');

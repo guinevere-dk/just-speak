@@ -11,6 +11,17 @@ const TARGETS = Object.freeze({
   gateway: {root: '/var/data/just-speak', serviceId: 'srv-dapr62s9v7es739l8ejg',
     deploymentSha: '2c7e5c970cdf95a587178ed988dee1d6b2ada609', databases: ['gateway']},
 });
+// Individually reviewed historical artifacts. These are NOT part of a current
+// SQLite recovery set, and their exclusion is opt-in and visible in the receipt.
+// Never accept an arbitrary caller ignore rule, directory prefix, or wildcard.
+const REVIEWED_PRESERVED: Readonly<Record<keyof typeof TARGETS, Readonly<Record<string, 'file' | 'directory'>>>> = Object.freeze({
+  account: Object.freeze({
+    'closed-beta-rollback-20261019.json': 'file',
+    'closed-beta-verification-20261019.json': 'file',
+    'credit-pack-backup-20261025-1792914986633': 'directory',
+  }),
+  gateway: Object.freeze({}),
+});
 type Mode = 'linux-private' | 'synthetic-only';
 /** Public binding check only, never activation or access authorization. */
 export function quietWindowPublicBindingMatches(role: keyof typeof TARGETS, env: Record<string, string | undefined>): boolean {
@@ -24,6 +35,8 @@ export type QuietWindowCaptureInput = {
   role: keyof typeof TARGETS; mode: Mode; sourceDirectory: string; outputDirectory: string;
   /** Exact reviewed present set, not a request to discover or omit databases. */
   databaseFiles: readonly string[]; generation: string;
+  /** Exact fixed historical names to preserve in place, NOT back up or restore. */
+  reviewedPreservedEntries?: readonly string[];
   limits: {maxFileBytes: number; maxTotalBytes: number; timeoutMs: number};
   signal?: AbortSignal;
 };
@@ -81,6 +94,21 @@ function schema(db: Database.Database) {
   if (rows.length > 1024 || Buffer.byteLength(value) > 1024 * 1024) fail('SCHEMA_LIMIT');
   return sha(value);
 }
+async function preservedDirectoryMetadata(directory: string, mode: Mode, check: () => void) {
+  check(); const stat = await checked(directory, true, mode), listing = await names(directory);
+  const entries: Array<{name: string; kind: string; stat: Stats}> = [];
+  for (const name of listing) {
+    check(); const at = join(directory, name), observed = await fs.lstat(at);
+    const current = await checked(at, observed.isDirectory(), mode);
+    if (!stable(observed, current)) fail('PRESERVED_ENTRY_CHANGED');
+    entries.push({name, kind: current.isDirectory() ? 'directory' : 'file', stat: current});
+  }
+  if (!stable(stat, await checked(directory, true, mode)) || !same(listing, await names(directory))) fail('PRESERVED_ENTRY_CHANGED');
+  const fingerprint = sha(JSON.stringify(entries.map(entry => ({name: entry.name, kind: entry.kind,
+    dev: entry.stat.dev, ino: entry.stat.ino, mode: entry.stat.mode, uid: entry.stat.uid, gid: entry.stat.gid,
+    nlink: entry.stat.nlink, size: entry.stat.size, mtimeMs: entry.stat.mtimeMs, ctimeMs: entry.stat.ctimeMs}))));
+  return {stat, fingerprint, immediateChildren: entries.length};
+}
 
 /** Single-service observational snapshot only. Does not stop writers, prove
  * remote settlement, or replace the ALL_WRITERS capture API. Source SQLite
@@ -97,6 +125,10 @@ export async function captureQuietWindowSqlite(input: QuietWindowCaptureInput) {
     // Freeze primitive input values before the first await; later caller edits do not grant scope.
     const {role, mode, sourceDirectory: source, outputDirectory: output, generation, signal} = input;
     const target = TARGETS[role], dbFiles = [...input.databaseFiles].sort(), limits = {...input.limits};
+    const preservedInput = input.reviewedPreservedEntries ?? [];
+    if (!Array.isArray(preservedInput) || preservedInput.some(name => typeof name !== 'string'
+      || !Object.hasOwn(REVIEWED_PRESERVED[role], name)) || new Set(preservedInput).size !== preservedInput.length) fail('PRESERVED_SET_INVALID');
+    const preservedNames = [...preservedInput].sort();
     if (!dbFiles.includes('gateway.sqlite') || new Set(dbFiles).size !== dbFiles.length
       || dbFiles.some(file => !target.databases.some(name => file === name + '.sqlite'))) fail('DATABASE_SET_INVALID');
     if (!Number.isSafeInteger(limits.maxFileBytes) || limits.maxFileBytes < 512 || limits.maxFileBytes > 64 * 1024 ** 2
@@ -123,11 +155,26 @@ export async function captureQuietWindowSqlite(input: QuietWindowCaptureInput) {
     const listing = await names(source), container = listing.includes('secrets') && role === 'account' ? 'secrets' : null;
     const permitted = new Set(dbFiles.flatMap(file => [file, file + '-wal', file + '-shm']));
     if (!same(listing.filter(file => file.endsWith('.sqlite')).sort(), dbFiles)
-      || listing.some(file => file !== container && !permitted.has(file))) fail('FILE_SET_MISMATCH');
+      || preservedNames.some(name => !listing.includes(name))
+      || listing.some(file => file !== container && !permitted.has(file) && !preservedNames.includes(file))) fail('FILE_SET_MISMATCH');
     const containerIdentity = container ? await checked(join(source, container), true, mode) : null;
-    const sourceFiles = listing.filter(file => file !== container);
+    const preservedFiles = new Map<string, Awaited<ReturnType<typeof digest>>>();
+    const preservedDirectories = new Map<string, Awaited<ReturnType<typeof preservedDirectoryMetadata>>>();
+    let preservedBytesRead = 0;
+    for (const name of preservedNames) {
+      check();
+      if (REVIEWED_PRESERVED[role][name] === 'directory') {
+        preservedDirectories.set(name, await preservedDirectoryMetadata(join(source, name), mode, check));
+      } else {
+        const item = await digest(join(source, name), mode, limits.maxFileBytes, check);
+        preservedBytesRead += item.bytes;
+        if (preservedBytesRead > limits.maxTotalBytes) fail('SIZE_LIMIT');
+        preservedFiles.set(name, item);
+      }
+    }
+    const sourceFiles = listing.filter(file => file !== container && !preservedNames.includes(file));
     const initial = new Map<string, Awaited<ReturnType<typeof digest>>>(), shmIdentity = new Map<string, Stats>();
-    let sourceBytes = 0;
+    let sourceBytes = preservedBytesRead;
     for (const file of sourceFiles) {
       check();
       if (file.endsWith('-shm')) {shmIdentity.set(file, await checked(join(source, file), false, mode)); continue;}
@@ -185,6 +232,14 @@ export async function captureQuietWindowSqlite(input: QuietWindowCaptureInput) {
       const current = await checked(join(source, file), false, mode);
       if (!identity(original, current) || original.size !== current.size) fail('SHM_IDENTITY_CHANGED');
     }
+    for (const [name, original] of preservedFiles) {
+      const current = await digest(join(source, name), mode, limits.maxFileBytes, check);
+      if (!stable(original.stat, current.stat) || original.sha256 !== current.sha256) fail('PRESERVED_ENTRY_CHANGED');
+    }
+    for (const [name, original] of preservedDirectories) {
+      const current = await preservedDirectoryMetadata(join(source, name), mode, check);
+      if (!stable(original.stat, current.stat) || original.fingerprint !== current.fingerprint) fail('PRESERVED_ENTRY_CHANGED');
+    }
     if (!same(beforeVersions, versions())) fail('SOURCE_COMMIT_OBSERVED');
     if (!same(listing, await names(source)) || !identity(rootIdentity, await checked(source, true, mode))) fail('SOURCE_SET_CHANGED');
     if (!identity(outputIdentity, await checked(output, true, mode)) || !same(dbFiles, await names(output))) fail('OUTPUT_CHANGED');
@@ -197,6 +252,13 @@ export async function captureQuietWindowSqlite(input: QuietWindowCaptureInput) {
       observedVersions: Object.freeze(dbFiles.map((file, i) => Object.freeze({file, before: beforeVersions[i], after: beforeVersions[i]}))),
       sourceDbWalBytesUnchanged: true, shmBytesUnchanged: 'NOT_ASSERTED_READER_MARKS_MAY_CHANGE',
       protectedContainersExcluded: Object.freeze(container ? [container] : []),
+      auxiliaryNotBackedUp: Object.freeze(preservedNames.map(name => Object.freeze(preservedFiles.has(name)
+        ? {name, kind: 'file', bytes: preservedFiles.get(name)!.bytes, sha256: preservedFiles.get(name)!.sha256,
+          inPlacePreserved: true, observation: 'BYTES_AND_METADATA_UNCHANGED', backedUp: false}
+        : {name, kind: 'directory', immediateChildren: preservedDirectories.get(name)!.immediateChildren,
+          metadataSha256: preservedDirectories.get(name)!.fingerprint, inPlacePreserved: true,
+          observation: 'IMMEDIATE_METADATA_UNCHANGED_ONLY', contentsRead: false, recursiveScan: false,
+          recursiveContentsUnchanged: 'NOT_ASSERTED', backedUp: false}))),
       allWriterFenceProven: false, externalSettlementProven: false, twoServiceBarrierProven: false,
       fullDataAndKeyBackupComplete: false, restoreActivationAuthorized: false, productionApproval: false});
     return Object.freeze({receipt, receiptSha256: sha(JSON.stringify(receipt))});

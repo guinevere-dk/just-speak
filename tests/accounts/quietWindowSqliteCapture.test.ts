@@ -82,6 +82,99 @@ test('protected secrets container is identified but never entered or included', 
   expect(JSON.stringify(result)).not.toContain('SYNTHETIC_CONTENT'); expect(JSON.stringify(result)).not.toContain('synthetic-protected.txt');
 });
 
+const reviewedFile = 'closed-beta-rollback-20261019.json';
+const reviewedVerification = 'closed-beta-verification-20261019.json';
+const reviewedDirectory = 'credit-pack-backup-20261025-1792914986633';
+function auxiliaryFixture() {
+  const f = fixture();
+  writeFileSync(join(f.source, reviewedFile), 'SYNTHETIC_ROLLBACK_PRIVATE_VALUE', {mode: 0o600});
+  writeFileSync(join(f.source, reviewedVerification), 'SYNTHETIC_VERIFICATION_PRIVATE_VALUE', {mode: 0o600});
+  const directory = join(f.source, reviewedDirectory); mkdirSync(directory, {mode: 0o700});
+  writeFileSync(join(directory, 'historical.sqlite'), 'SYNTHETIC_OLD_FILE_NOT_READ', {mode: 0o600});
+  f.input.reviewedPreservedEntries = [reviewedFile, reviewedVerification, reviewedDirectory];
+  return {...f, directory};
+}
+
+test('explicit reviewed auxiliary set stays in place and is never represented as backed up', async () => {
+  const f = auxiliaryFixture(); const before = hash(readFileSync(join(f.source, reviewedFile)));
+  const result = await captureQuietWindowSqlite(f.input);
+  expect(readdirSync(f.output).sort()).toEqual([...f.input.databaseFiles].sort());
+  expect(result.receipt.auxiliaryNotBackedUp).toHaveLength(3);
+  expect(result.receipt.auxiliaryNotBackedUp.find(entry => entry.name === reviewedFile)).toMatchObject({
+    kind: 'file', sha256: before, backedUp: false, inPlacePreserved: true, observation: 'BYTES_AND_METADATA_UNCHANGED'});
+  expect(result.receipt.auxiliaryNotBackedUp.find(entry => entry.name === reviewedDirectory)).toMatchObject({
+    kind: 'directory', immediateChildren: 1, backedUp: false, contentsRead: false, recursiveScan: false,
+    observation: 'IMMEDIATE_METADATA_UNCHANGED_ONLY', recursiveContentsUnchanged: 'NOT_ASSERTED'});
+  expect(result.receipt.fullDataAndKeyBackupComplete).toBe(false);
+  expect(hash(readFileSync(join(f.source, reviewedFile)))).toBe(before);
+  expect(JSON.stringify(result)).not.toContain('SYNTHETIC_'); expect(JSON.stringify(result)).not.toContain('historical.sqlite');
+});
+
+test('default strict mode still rejects reviewed historical artifacts without explicit opt-in', async () => {
+  const f = auxiliaryFixture(); delete f.input.reviewedPreservedEntries;
+  await expect(captureQuietWindowSqlite(f.input)).rejects.toThrow('FILE_SET_MISMATCH');
+  expect(existsSync(f.output)).toBe(false);
+});
+
+test.each(['unknown.json', 'gateway.sqlite', 'secrets', '../closed-beta-rollback-20261019.json',
+  'credit-pack-backup-20261025-9999999999999'])('preserved entry %s is not an arbitrary ignore rule', async name => {
+  const f = fixture(); f.input.reviewedPreservedEntries = [name];
+  await expect(captureQuietWindowSqlite(f.input)).rejects.toThrow('PRESERVED_SET_INVALID');
+  expect(existsSync(f.output)).toBe(false);
+});
+
+test('reviewed name cannot be used in another service, duplicated, or silently absent', async () => {
+  const f = fixture('gateway'); f.input.reviewedPreservedEntries = [reviewedFile];
+  await expect(captureQuietWindowSqlite(f.input)).rejects.toThrow('PRESERVED_SET_INVALID');
+  const g = auxiliaryFixture(); g.input.reviewedPreservedEntries = [reviewedFile, reviewedFile];
+  await expect(captureQuietWindowSqlite(g.input)).rejects.toThrow('PRESERVED_SET_INVALID');
+  const h = fixture(); h.input.reviewedPreservedEntries = [reviewedFile];
+  await expect(captureQuietWindowSqlite(h.input)).rejects.toThrow('FILE_SET_MISMATCH');
+});
+
+test.each(['file-as-directory', 'directory-as-file', 'hardlinked-child'])('preserved %s fails before copying', async kind => {
+  const f = fixture();
+  if (kind === 'file-as-directory') {mkdirSync(join(f.source, reviewedFile)); f.input.reviewedPreservedEntries = [reviewedFile];}
+  if (kind === 'directory-as-file') {writeFileSync(join(f.source, reviewedDirectory), 'SYNTHETIC'); f.input.reviewedPreservedEntries = [reviewedDirectory];}
+  if (kind === 'hardlinked-child') {
+    mkdirSync(join(f.source, reviewedDirectory)); writeFileSync(join(f.root, 'held'), 'SYNTHETIC');
+    linkSync(join(f.root, 'held'), join(f.source, reviewedDirectory, 'unsafe')); f.input.reviewedPreservedEntries = [reviewedDirectory];
+  }
+  await expect(captureQuietWindowSqlite(f.input)).rejects.toThrow('PATH_BOUNDARY'); expect(existsSync(f.output)).toBe(false);
+});
+
+test.each(['file-content', 'directory-child-change', 'directory-new-child'])('preserved %s mutation rejects captured output', async kind => {
+  const f = auxiliaryFixture(); const original = Database.prototype.backup; let changed = false;
+  jest.spyOn(Database.prototype, 'backup').mockImplementation(function(this: Database.Database, ...args: Parameters<typeof original>) {
+    return original.apply(this, args).then(value => {
+      if (!changed) {
+        changed = true;
+        if (kind === 'file-content') writeFileSync(join(f.source, reviewedFile), 'CHANGED');
+        if (kind === 'directory-child-change') writeFileSync(join(f.directory, 'historical.sqlite'), 'CHANGED');
+        if (kind === 'directory-new-child') writeFileSync(join(f.directory, 'new.txt'), 'CHANGED');
+      }
+      return value;
+    });
+  });
+  await expect(captureQuietWindowSqlite(f.input)).rejects.toThrow('PRESERVED_ENTRY_CHANGED');
+  expect(existsSync(join(f.output, 'account-ai.sqlite'))).toBe(true);
+});
+
+test('reviewed directory metadata enumeration is bounded and unknown extra roots still fail', async () => {
+  const f = auxiliaryFixture(); for (let i = 0; i < 64; i++) writeFileSync(join(f.directory, 'file-' + i), 'SYNTHETIC');
+  await expect(captureQuietWindowSqlite(f.input)).rejects.toThrow('FILE_LIMIT'); expect(existsSync(f.output)).toBe(false);
+  const g = auxiliaryFixture(); writeFileSync(join(g.source, 'not-reviewed.json'), 'SYNTHETIC');
+  await expect(captureQuietWindowSqlite(g.input)).rejects.toThrow('FILE_SET_MISMATCH'); expect(existsSync(g.output)).toBe(false);
+});
+
+test('preserved file hashing shares the total source byte budget with SQLite inputs', async () => {
+  const f = fixture(); f.input.limits = {maxFileBytes: 1024 * 1024, maxTotalBytes: 1024 * 1024, timeoutMs: 10000};
+  writeFileSync(join(f.source, reviewedFile), Buffer.alloc(1024 * 1024, 65));
+  f.input.reviewedPreservedEntries = [reviewedFile];
+  await expect(captureQuietWindowSqlite(f.input)).rejects.toThrow('SIZE_LIMIT');
+  expect(existsSync(f.output)).toBe(false);
+});
+
 test('hardlinks, linked source and existing output are rejected without overwrite', async () => {
   const f = fixture('gateway'); linkSync(join(f.source, 'gateway.sqlite'), join(f.root, 'alias.sqlite'));
   await expect(captureQuietWindowSqlite(f.input)).rejects.toThrow('PATH_BOUNDARY');
