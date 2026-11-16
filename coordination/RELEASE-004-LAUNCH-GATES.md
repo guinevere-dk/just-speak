@@ -1,5 +1,15 @@
 # RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
 
+**REVIEW / CLIENT_PREPARED_NO_TRANSFER / BACKUP_PENDING / PARTIAL / PRODUCTION_NO_GO.** 사용자의 명시 설치 승인으로 PC 전송 도구 설치 차단을 해소했다. 후보 보고 **090cd5f7c6956043ff89e9fecb9f2f037eebf239** 일반 push·원격 일치. [결과](reports/RELEASE-004-BACKUP-TRANSFER-CLIENT-RESULT.md) · [검증 증거](reports/RELEASE-004-BACKUP-TRANSFER-CLIENT-EVIDENCE.json).
+
+L5 진전: 전용 venv에 Magic-Wormhole0.24.0 설치1회 성공. 공식 wheel32개 파일별 해시·크기 확인, 오프라인 설치·의존성·버전·help 검증 통과. 시스템 Python/PATH·기존 캐시·앱/서버 코드 변경0. **실제 전송·서버 백업·복원은 아직0**이며 합성 전송/기존 서버 호환, 실제 inventory·키 결속, 암호화 백업 PC 수신·별도 복원과 폰 키 회수 증거가 남아 있다.
+
+L4의 직전 Account/Gateway 공통 프로젝트 고정 한도 증거와 L1/L2/L3/L6은 유지한다. 설치 완료만으로 출시 판정을 변경하지 않는다. `FIXED_CAP_SCOPE_VERIFIED=true`, `BACKUP_READY=false`, `RESTORE_READY=false`, `PHONE_COPY_VERIFIED=false`. TASK026/028·Track B HOLD, 다음 TASK 발행0. 이전 설치 거부 기록은 아래 과거 이력으로 보존하며 현재 차단으로 적용하지 않는다.
+
+## 직전 관문 — 원문 보존
+
+# RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
+
 **REVIEW / FIXED_CAP_SCOPE_VERIFIED / BACKUP_PENDING / PARTIAL / PRODUCTION_NO_GO.** 사용자 승인으로 공개 전 최소 범위를 고정 비용 한도와 실제 복구 증거로 좁혔다. 자동 예산 증감·관리자 v2·정기 백업 자동화·확장 관제는 출시 후로 이관한다. [결과](reports/RELEASE-004-LAUNCH-MINIMUM-20261116-RESULT.md) · [증거](reports/RELEASE-004-LAUNCH-MINIMUM-20261116-EVIDENCE.json).
 
 | 관문 | 이번 확인 | 남은 조건 |

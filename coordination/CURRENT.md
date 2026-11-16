@@ -1,5 +1,24 @@
 # 매일 오픽 — 현재 작업 (2026-11-16 KST)
 
+## RELEASE-004 — 백업 수신 도구 설치 REVIEW
+
+| 항목 | 현재 |
+|---|---|
+| 사용자 승인 | “설치 허용할게. 니가 설치해”. 프로젝트 전용 공개 전송 도구 설치에 대한 이전 차단 해소 |
+| 상태 | **REVIEW / CLIENT_PREPARED_NO_TRANSFER / BACKUP_PENDING / PARTIAL** |
+| 후보 보고 | `codex/account-recovery-01` **090cd5f7c6956043ff89e9fecb9f2f037eebf239**, 일반 push·원격 일치 |
+| 결과 | [설치 보고](reports/RELEASE-004-BACKUP-TRANSFER-CLIENT-RESULT.md) · [패키지·검증 증거](reports/RELEASE-004-BACKUP-TRANSFER-CLIENT-EVIDENCE.json) |
+| 설치 | Magic-Wormhole0.24.0, 별도 Python3.13.6 venv, 공식 wheel32개/19,038,905bytes 해시·크기 대조 후 오프라인 설치1회 성공. 전역 Python/PATH 변경0 |
+| 검증 | pip check·version·help PASS, 고정32개 패키지 버전 일치. venv 기본 pip 포함33개. 설치 폴더4,008파일/93,052,390bytes, 삭제0 |
+| 보존 | 앱/서버 코드·기존 PC 복구 키·기존 자료 보존. 실제 전송·운영 DB/키 읽기·백업·복원·Render/Play 변경·유료 AI0 |
+| 남은 최소 단계 | 비민감 합성 전송과 기존 서버0.12.0 호환 확인, 실제 inventory/키 결속 검증 후 최초 암호화 백업 PC 수신·별도 복원 |
+| 비용/출시 | 직전 고정 비용 한도 범위 확인 유지. BACKUP_READY=false / RESTORE_READY=false / PHONE_COPY_VERIFIED=false / PRODUCTION_NO_GO. TASK026/028·Track B HOLD |
+| ChatGPT 검토 | 대기. 설치 성공을 실제 복구 성공 또는 최종 PASS로 판정하지 않음 |
+
+## 직전 작업 기록 — 원문 보존
+
+# 매일 오픽 — 현재 작업 (2026-11-16 KST)
+
 ## RELEASE-004 — 공개 전 최소 비용·복구 범위 REVIEW
 
 | 항목 | 현재 |
