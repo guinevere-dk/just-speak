@@ -88,6 +88,39 @@ async function digest(file: string, mode: Mode, maximum: number, check: () => vo
     return {bytes, sha256: hash.digest('hex'), stat: before, header};
   } finally {block.fill(0); await handle.close();}
 }
+async function copyClosedWalInput(source: string, destination: string, original: Awaited<ReturnType<typeof digest>>,
+  mode: Mode, maximum: number, check: () => void) {
+  // Never let SQLite open a sidecar-free WAL source: even a readonly SQLite
+  // connection may create its WAL/SHM. Only this no-follow byte reader touches it.
+  if (!stable(original.stat, await checked(source, false, mode))) fail('INPUT_CHANGED');
+  const input = await fs.open(source, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+  const block = Buffer.alloc(65536), hash = createHash('sha256'); let bytes = 0;
+  try {
+    if (!stable(original.stat, await input.stat())) fail('INPUT_CHANGED');
+    const output = await fs.open(destination, constants.O_CREAT | constants.O_EXCL | constants.O_RDWR | (constants.O_NOFOLLOW ?? 0), 0o600);
+    try {
+      const created = await output.stat();
+      while (true) {
+        check(); const read = await input.read(block, 0, block.length, null); if (!read.bytesRead) break;
+        bytes += read.bytesRead;
+        if (bytes > original.bytes || bytes > maximum) fail('INPUT_CHANGED');
+        hash.update(block.subarray(0, read.bytesRead));
+        let offset = 0;
+        while (offset < read.bytesRead) {
+          check(); const written = await output.write(block, offset, read.bytesRead - offset, null);
+          if (!written.bytesWritten) fail('OUTPUT_CHANGED'); offset += written.bytesWritten;
+        }
+      }
+      if (bytes !== original.bytes || hash.digest('hex') !== original.sha256
+        || !stable(original.stat, await input.stat()) || !stable(original.stat, await checked(source, false, mode))) fail('INPUT_CHANGED');
+      await output.sync();
+      if (!identity(created, await output.stat()) || !identity(created, await checked(destination, false, mode))) fail('OUTPUT_CHANGED');
+    } finally {await output.close();}
+  } finally {block.fill(0); await input.close();}
+  const copied = await digest(destination, mode, maximum, check);
+  if (copied.bytes !== original.bytes || copied.sha256 !== original.sha256) fail('OUTPUT_CHANGED');
+  return copied;
+}
 function schema(db: Database.Database) {
   const rows = db.prepare('SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY type,name LIMIT 1025').all();
   const value = JSON.stringify({applicationId: db.pragma('application_id', {simple: true}), userVersion: db.pragma('user_version', {simple: true}), rows});
@@ -114,6 +147,9 @@ async function preservedDirectoryMetadata(directory: string, mode: Mode, check: 
  * remote settlement, or replace the ALL_WRITERS capture API. Source SQLite
  * path opening has pre/post identity checks, not an atomic OS sandbox against
  * a malicious same-uid process. No CLI, runtime import, provider or key reads.
+ * Closed WAL-mode files without either sidecar are read only as bytes into a
+ * new private sibling directory. SQLite opens that verified copy, never those
+ * sources. Retained plaintext staging is not a backup completion receipt.
  * Success requires this function to return AND independent receipt retention;
  * the presence of files alone is never completion. Failures keep partial files. */
 export async function captureQuietWindowSqlite(input: QuietWindowCaptureInput) {
@@ -181,12 +217,58 @@ export async function captureQuietWindowSqlite(input: QuietWindowCaptureInput) {
       const item = await digest(join(source, file), mode, limits.maxFileBytes, check);
       sourceBytes += item.bytes; if (sourceBytes > limits.maxTotalBytes) fail('SIZE_LIMIT'); initial.set(file, item);
     }
+    const closedWalFiles = new Set<string>();
     for (const file of dbFiles) {
       const h = initial.get(file)!.header;
       if (h.subarray(0, 16).toString('binary') !== 'SQLite format 3\0') fail('SQLITE_HEADER_INVALID');
-      if ((h[18] === 2 || h[19] === 2) && (!initial.has(file + '-wal') || !shmIdentity.has(file + '-shm'))) fail('WAL_SIDECARS_REQUIRED');
-      if ((initial.has(file + '-wal') || shmIdentity.has(file + '-shm')) && !(initial.has(file + '-wal') && shmIdentity.has(file + '-shm'))) fail('WAL_SIDECARS_REQUIRED');
-      readers.push(new Database(join(source, file), {readonly: true, fileMustExist: true, timeout: 0}));
+      const wal = initial.has(file + '-wal'), shm = shmIdentity.has(file + '-shm');
+      if (wal !== shm) fail('WAL_SIDECARS_REQUIRED');
+      if (!wal && (h[18] === 2 || h[19] === 2)) {
+        if (h[18] !== 2 || h[19] !== 2) fail('SQLITE_HEADER_INVALID');
+        closedWalFiles.add(file);
+      }
+    }
+    const assertSourceSet = async () => {
+      check(); const current = await checked(source, true, mode);
+      // With no source connection for a closed WAL DB, directory times also
+      // detect ordinary sidecar create/delete churn whose final names match.
+      if (!same(listing, await names(source)) || !(closedWalFiles.size ? stable(rootIdentity, current) : identity(rootIdentity, current))) fail('SOURCE_SET_CHANGED');
+    };
+    const privateInputs = output + '-closed-wal-inputs'; let privateInputsIdentity: Stats | undefined;
+    const privateCopies = new Map<string, Awaited<ReturnType<typeof digest>>>();
+    const assertPrivateInputs = async () => {
+      if (privateInputsIdentity && (!identity(privateInputsIdentity, await checked(privateInputs, true, mode))
+        || !same([...closedWalFiles].sort(), await names(privateInputs)))) fail('OUTPUT_CHANGED');
+    };
+    if (closedWalFiles.size) {
+      try {await fs.lstat(privateInputs); fail('OUTPUT_EXISTS');} catch (error) {if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;}
+      await fs.mkdir(privateInputs, {mode: 0o700}); privateInputsIdentity = await checked(privateInputs, true, mode);
+      for (const file of closedWalFiles) {
+        privateCopies.set(file, await copyClosedWalInput(join(source, file), join(privateInputs, file), initial.get(file)!, mode, limits.maxFileBytes, check));
+      }
+      await assertSourceSet(); await assertPrivateInputs();
+    }
+    for (const file of dbFiles) {
+      if (closedWalFiles.has(file)) {
+        const path = join(privateInputs, file), copied = privateCopies.get(file)!;
+        const current = await digest(path, mode, limits.maxFileBytes, check);
+        if (!stable(copied.stat, current.stat) || copied.sha256 !== current.sha256) fail('OUTPUT_CHANGED');
+        await assertSourceSet(); await assertPrivateInputs();
+        // Normalize only the fresh verified private copy, so its subsequent
+        // readonly connection cannot create sidecars in the source directory.
+        const normalization = new Database(path, {fileMustExist: true, timeout: 0});
+        try {
+          normalization.pragma('trusted_schema=OFF');
+          if (normalization.pragma('journal_mode=DELETE', {simple: true}) !== 'delete') fail('COPY_INTEGRITY');
+        } finally {normalization.close();}
+        const normalized = await digest(path, mode, limits.maxFileBytes, check);
+        if (!identity(copied.stat, normalized.stat)) fail('OUTPUT_CHANGED');
+        privateCopies.set(file, normalized);
+        await assertSourceSet(); await assertPrivateInputs();
+        readers.push(new Database(path, {readonly: true, fileMustExist: true, timeout: 0}));
+      } else {
+        readers.push(new Database(join(source, file), {readonly: true, fileMustExist: true, timeout: 0}));
+      }
       if (!stable(initial.get(file)!.stat, await checked(join(source, file), false, mode))) fail('INPUT_CHANGED');
     }
     const versions = () => readers.map(db => {
@@ -219,10 +301,10 @@ export async function captureQuietWindowSqlite(input: QuietWindowCaptureInput) {
       files.push({file, bytes: copied.bytes, sha256: copied.sha256, schemaSha256: beforeSchemas[i]});
       if (files.reduce((sum, f) => sum + f.bytes, 0) > limits.maxTotalBytes) fail('SIZE_LIMIT');
     }
-    // Every final observation follows every backup. Re-opening connections
-    // here would invalidate data_version comparisons and is not permitted.
+    // Every final observation follows every backup. Keep the same readers;
+    // private-copy data_version is explicitly not a source commit observation.
     if (!same(beforeVersions, versions())) fail('SOURCE_COMMIT_OBSERVED');
-    if (!same(listing, await names(source)) || !identity(rootIdentity, await checked(source, true, mode))) fail('SOURCE_SET_CHANGED');
+    await assertSourceSet();
     if (container && !identity(containerIdentity!, await checked(join(source, container), true, mode))) fail('PROTECTED_CONTAINER_CHANGED');
     for (const [file, original] of initial) {
       const current = await digest(join(source, file), mode, limits.maxFileBytes, check);
@@ -241,7 +323,11 @@ export async function captureQuietWindowSqlite(input: QuietWindowCaptureInput) {
       if (!stable(original.stat, current.stat) || original.fingerprint !== current.fingerprint) fail('PRESERVED_ENTRY_CHANGED');
     }
     if (!same(beforeVersions, versions())) fail('SOURCE_COMMIT_OBSERVED');
-    if (!same(listing, await names(source)) || !identity(rootIdentity, await checked(source, true, mode))) fail('SOURCE_SET_CHANGED');
+    await assertSourceSet(); await assertPrivateInputs();
+    for (const [file, original] of privateCopies) {
+      const current = await digest(join(privateInputs, file), mode, limits.maxFileBytes, check);
+      if (!stable(original.stat, current.stat) || original.sha256 !== current.sha256) fail('OUTPUT_CHANGED');
+    }
     if (!identity(outputIdentity, await checked(output, true, mode)) || !same(dbFiles, await names(output))) fail('OUTPUT_CHANGED');
     for (const f of files) {const current = await digest(join(output, f.file), mode, limits.maxFileBytes, check); if (current.sha256 !== f.sha256 || current.bytes !== f.bytes) fail('OUTPUT_CHANGED');}
     if (process.platform !== 'win32') {const fd = await fs.open(output, constants.O_RDONLY | (constants.O_DIRECTORY ?? 0)); try {await fd.sync();} finally {await fd.close();}}
@@ -249,7 +335,8 @@ export async function captureQuietWindowSqlite(input: QuietWindowCaptureInput) {
     const receipt = Object.freeze({version: 1, provenance: 'OBSERVED_SINGLE_SERVICE_QUIET_WINDOW' as const,
       mode, role, generation, serviceId: target.serviceId, deploymentSha: target.deploymentSha,
       instanceId, files: Object.freeze(files.map(f => Object.freeze(f))),
-      observedVersions: Object.freeze(dbFiles.map((file, i) => Object.freeze({file, before: beforeVersions[i], after: beforeVersions[i]}))),
+      observedVersions: Object.freeze(dbFiles.map((file, i) => Object.freeze({file, before: beforeVersions[i], after: beforeVersions[i],
+        readerProvenance: closedWalFiles.has(file) ? 'VERIFIED_PRIVATE_COPY' as const : 'SOURCE_CONNECTION' as const}))),
       sourceDbWalBytesUnchanged: true, shmBytesUnchanged: 'NOT_ASSERTED_READER_MARKS_MAY_CHANGE',
       protectedContainersExcluded: Object.freeze(container ? [container] : []),
       auxiliaryNotBackedUp: Object.freeze(preservedNames.map(name => Object.freeze(preservedFiles.has(name)

@@ -1,6 +1,6 @@
 import Database from 'better-sqlite3';
 import {createHash} from 'crypto';
-import {chmodSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, symlinkSync, writeFileSync} from 'fs';
+import {chmodSync, constants, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, promises as fs, readFileSync, readdirSync, realpathSync, symlinkSync, writeFileSync} from 'fs';
 import {tmpdir} from 'os';
 import {join} from 'path';
 import {captureQuietWindowSqlite, quietWindowPublicBindingMatches, QuietWindowCaptureInput} from '../../scripts/recovery/quietWindowSqliteCapture';
@@ -184,10 +184,116 @@ test('hardlinks, linked source and existing output are rejected without overwrit
   await expect(captureQuietWindowSqlite(h.input)).rejects.toThrow('OUTPUT_EXISTS'); expect(readFileSync(join(h.output, 'keep'), 'utf8')).toBe('KEEP');
 });
 
-test('missing WAL sidecars fail before readonly SQLite can create them', async () => {
-  const f = fixture('gateway'); f.writers[0].close(); const before = readdirSync(f.source);
+test('closed WAL without either sidecar uses only a verified private copy and leaves source bytes and directory unchanged', async () => {
+  const f = fixture('gateway'); f.writers[0].close();
+  const file = join(f.source, 'gateway.sqlite'), before = readFileSync(file), beforeStat = lstatSync(file), rootStat = lstatSync(f.source);
+  expect([before[18], before[19]]).toEqual([2, 2]); expect(readdirSync(f.source)).toEqual(['gateway.sqlite']);
+  const originalPragma = Database.prototype.pragma, originalOpen = fs.open;
+  const sourceOpenFlags: Array<string | number | undefined> = [];
+  jest.spyOn(Database.prototype, 'pragma').mockImplementation(function(this: Database.Database, ...args: Parameters<typeof originalPragma>) {
+    // Any SQLite access to the original is a regression, even if it happens to
+    // leave no sidecars by the time the final directory assertion runs.
+    expect(this.name).not.toBe(file); return originalPragma.apply(this, args);
+  });
+  jest.spyOn(fs, 'open').mockImplementation(async (...args: Parameters<typeof originalOpen>) => {
+    if (args[0] === file) sourceOpenFlags.push(args[1]); return originalOpen(...args);
+  });
+  const result = await captureQuietWindowSqlite(f.input);
+  expect(result.receipt.observedVersions).toEqual([{file: 'gateway.sqlite', before: expect.any(Number), after: expect.any(Number), readerProvenance: 'VERIFIED_PRIVATE_COPY'}]);
+  expect(result.receipt).toMatchObject({sourceDbWalBytesUnchanged: true, allWriterFenceProven: false});
+  expect(sourceOpenFlags.length).toBeGreaterThanOrEqual(3);
+  expect(sourceOpenFlags.every(flags => flags === (constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0)))).toBe(true);
+  expect(readFileSync(file)).toEqual(before); expect(lstatSync(file)).toMatchObject({ino: beforeStat.ino, size: beforeStat.size, mode: beforeStat.mode, mtimeMs: beforeStat.mtimeMs, ctimeMs: beforeStat.ctimeMs});
+  expect(lstatSync(f.source)).toMatchObject({ino: rootStat.ino, mtimeMs: rootStat.mtimeMs, ctimeMs: rootStat.ctimeMs});
+  expect(readdirSync(f.source)).toEqual(['gateway.sqlite']);
+  expect(readdirSync(f.output + '-closed-wal-inputs')).toEqual(['gateway.sqlite']);
+  const copy = new Database(join(f.output, 'gateway.sqlite'), {readonly: true}); opened.push(copy);
+  expect(copy.prepare('SELECT state FROM job').get()).toEqual({state: 'pending'});
+  expect(copy.pragma('journal_mode', {simple: true})).toBe('delete');
+});
+
+test('mixed active WAL and closed WAL retain truthful per-file reader provenance', async () => {
+  const f = fixture(); f.writers[0].close();
+  const result = await captureQuietWindowSqlite(f.input);
+  expect(result.receipt.observedVersions.map(({file, readerProvenance}) => ({file, readerProvenance}))).toEqual([
+    {file: 'account-ai.sqlite', readerProvenance: 'VERIFIED_PRIVATE_COPY'},
+    {file: 'allowances.sqlite', readerProvenance: 'SOURCE_CONNECTION'},
+    {file: 'gateway.sqlite', readerProvenance: 'SOURCE_CONNECTION'},
+  ]);
+  expect(readdirSync(f.output + '-closed-wal-inputs')).toEqual(['account-ai.sqlite']);
+  expect(readdirSync(f.source).filter(name => name.startsWith('account-ai'))).toEqual(['account-ai.sqlite']);
+});
+
+test.each(['-wal', '-shm'])('a single remaining %s sidecar still rejects without creating copy staging', async sidecar => {
+  const f = fixture('gateway'); f.writers[0].close();
+  writeFileSync(join(f.source, 'gateway.sqlite' + sidecar), 'SYNTHETIC_UNPAIRED_SIDECAR', {mode: 0o600});
+  const before = readdirSync(f.source);
   await expect(captureQuietWindowSqlite(f.input)).rejects.toThrow('WAL_SIDECARS_REQUIRED');
   expect(readdirSync(f.source)).toEqual(before); expect(existsSync(f.output)).toBe(false);
+  expect(existsSync(f.output + '-closed-wal-inputs')).toBe(false);
+});
+
+test('source mutation during closed-WAL byte copy rejects and preserves private partials', async () => {
+  const f = fixture('gateway'); f.writers[0].close(); const originalOpen = fs.open;
+  const source = join(f.source, 'gateway.sqlite'), staged = join(f.output + '-closed-wal-inputs', 'gateway.sqlite');
+  jest.spyOn(fs, 'open').mockImplementation(async (...args: Parameters<typeof originalOpen>) => {
+    const handle = await originalOpen(...args);
+    if (args[0] === staged) {const bytes = readFileSync(source); bytes[bytes.length - 1] ^= 1; writeFileSync(source, bytes);}
+    return handle;
+  });
+  await expect(captureQuietWindowSqlite(f.input)).rejects.toThrow('INPUT_CHANGED');
+  expect(existsSync(staged)).toBe(true); expect(existsSync(f.output)).toBe(false);
+});
+
+test('a writer adding source WAL sidecars after private copying invalidates the whole observed window', async () => {
+  const f = fixture('gateway'); f.writers[0].close(); const original = Database.prototype.backup;
+  jest.spyOn(Database.prototype, 'backup').mockImplementation(function(this: Database.Database, ...args: Parameters<typeof original>) {
+    return original.apply(this, args).then(value => {
+      const writer = new Database(join(f.source, 'gateway.sqlite')); opened.push(writer);
+      writer.exec("UPDATE job SET state='committed-after-copy'"); return value;
+    });
+  });
+  await expect(captureQuietWindowSqlite(f.input)).rejects.toThrow('SOURCE_SET_CHANGED');
+  expect(existsSync(join(f.output, 'gateway.sqlite'))).toBe(true);
+  expect(existsSync(join(f.source, 'gateway.sqlite-wal'))).toBe(true);
+});
+
+test('transient source sidecar create/delete churn is rejected even when names and DB bytes return unchanged', async () => {
+  const f = fixture('gateway'); f.writers[0].close(); const original = Database.prototype.backup;
+  const source = join(f.source, 'gateway.sqlite'), before = readFileSync(source);
+  jest.spyOn(Database.prototype, 'backup').mockImplementation(function(this: Database.Database, ...args: Parameters<typeof original>) {
+    return original.apply(this, args).then(async value => {
+      await new Promise(resolve => setTimeout(resolve, 20));
+      const writer = new Database(source); writer.pragma('schema_version');
+      expect(existsSync(source + '-wal')).toBe(true); expect(existsSync(source + '-shm')).toBe(true);
+      writer.close();
+      expect(readdirSync(f.source)).toEqual(['gateway.sqlite']); expect(readFileSync(source)).toEqual(before);
+      return value;
+    });
+  });
+  await expect(captureQuietWindowSqlite(f.input)).rejects.toThrow('SOURCE_SET_CHANGED');
+  expect(existsSync(join(f.output, 'gateway.sqlite'))).toBe(true);
+});
+
+test('private closed-WAL staging is exclusive and never overwrites an existing path', async () => {
+  const f = fixture('gateway'); f.writers[0].close(); const directory = f.output + '-closed-wal-inputs';
+  mkdirSync(directory, {mode: 0o700}); writeFileSync(join(directory, 'keep'), 'PRESERVE');
+  await expect(captureQuietWindowSqlite(f.input)).rejects.toThrow('OUTPUT_EXISTS');
+  expect(readFileSync(join(directory, 'keep'), 'utf8')).toBe('PRESERVE'); expect(existsSync(f.output)).toBe(false);
+});
+
+test.each(['changed-copy', 'extra-file'])('private closed-WAL staging %s is rejected after backup', async kind => {
+  const f = fixture('gateway'); f.writers[0].close(); const original = Database.prototype.backup;
+  const directory = f.output + '-closed-wal-inputs';
+  jest.spyOn(Database.prototype, 'backup').mockImplementation(function(this: Database.Database, ...args: Parameters<typeof original>) {
+    return original.apply(this, args).then(value => {
+      if (kind === 'extra-file') writeFileSync(join(directory, 'unexpected'), 'SYNTHETIC');
+      else {const file = join(directory, 'gateway.sqlite'), bytes = readFileSync(file); bytes[bytes.length - 1] ^= 1; writeFileSync(file, bytes);}
+      return value;
+    });
+  });
+  await expect(captureQuietWindowSqlite(f.input)).rejects.toThrow('OUTPUT_CHANGED');
+  expect(existsSync(join(f.output, 'gateway.sqlite'))).toBe(true);
 });
 
 test('copied SQL foreign-key corruption is rejected', async () => {
