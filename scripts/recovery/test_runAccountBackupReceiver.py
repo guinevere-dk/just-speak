@@ -20,6 +20,9 @@ from twisted.internet import defer, task
 spec = importlib.util.spec_from_file_location("receiver", Path(__file__).with_name("runAccountBackupReceiver.py"))
 receiver = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(receiver)
+bridge_spec = importlib.util.spec_from_file_location("real_bridge", Path(__file__).with_name("wormholeMemoryBridge.py"))
+real_bridge = importlib.util.module_from_spec(bridge_spec)
+bridge_spec.loader.exec_module(real_bridge)
 
 
 class FakeChild:
@@ -51,8 +54,9 @@ class FakeChild:
 
 class ChildTests(unittest.TestCase):
     def call(self, child):
+        self.observation = {"started": False, "exit": None}
         with mock.patch.object(receiver.subprocess, "Popen", return_value=child) as popen:
-            result = receiver.bounded_child(["node", "public.cjs"], b"SYNTHETIC_FRAME", {"PATH": "/public"})
+            result = receiver.bounded_child(["node", "public.cjs"], b"SYNTHETIC_FRAME", {"PATH": "/public"}, self.observation)
         self.assertEqual(popen.call_count, 1)
         return result
 
@@ -62,6 +66,14 @@ class ChildTests(unittest.TestCase):
         self.assertEqual((code, len(out), len(err)), (0, 4096, 1024))
         self.assertTrue(child.stdout.closed and child.stderr.closed and child.stdin.closed)
         self.assertEqual(child.kills, 0)
+        self.assertEqual(self.observation, {"started": True, "exit": 0})
+
+    def test_launch_failure_is_sanitized_and_never_claims_process_started(self):
+        observation = {"started": False, "exit": None}
+        with mock.patch.object(receiver.subprocess, "Popen", side_effect=OSError("SYNTHETIC_SECRET")):
+            with self.assertRaisesRegex(RuntimeError, "^ACCOUNT_RECEIVER_CHILD_START$"):
+                receiver.bounded_child(["node"], b"SYNTHETIC_FRAME", {}, observation)
+        self.assertEqual(observation, {"started": False, "exit": None})
 
     def test_stdout_overflow_kills_and_does_not_return_bytes(self):
         child = FakeChild(b"A"*4097)
@@ -76,15 +88,16 @@ class ChildTests(unittest.TestCase):
             self.call(child)
         self.assertGreaterEqual(child.kills, 1)
 
-    def test_timeout_kills_and_preserves_timeout_failure(self):
+    def test_timeout_kills_and_reports_only_fixed_timeout_code(self):
         child = FakeChild(timeout=True)
-        with self.assertRaises(subprocess.TimeoutExpired): self.call(child)
+        with self.assertRaisesRegex(RuntimeError, "^ACCOUNT_RECEIVER_CHILD_TIMEOUT$"): self.call(child)
         self.assertEqual(child.kills, 1)
         self.assertTrue(child.stdin.closed and child.stdout.closed and child.stderr.closed)
+        self.assertEqual(self.observation, {"started": True, "exit": -9})
 
     def test_broken_stdin_still_kills_and_closes(self):
         child = FakeChild(write_failure=True)
-        with self.assertRaises(BrokenPipeError): self.call(child)
+        with self.assertRaisesRegex(RuntimeError, "^ACCOUNT_RECEIVER_CHILD_IO$"): self.call(child)
         self.assertEqual(child.kills, 1)
         self.assertTrue(child.stdin.closed and child.stdout.closed and child.stderr.closed)
 
@@ -94,6 +107,40 @@ class ChildTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "^ACCOUNT_RECEIVER_CHILD_OUTPUT_LIMIT$"):
             self.call(child)
         self.assertGreaterEqual(child.kills, 1)
+
+
+class DiagnosticTests(unittest.TestCase):
+    def stop_receipt(self, **changes):
+        value = {"status": "STOP", "stage": "PACKAGE", "code": "QUIET_CAPTURE_PRIVATE_BOUNDARY",
+                 "partialPreserved": True, "applicationStarted": False}
+        value.update(changes)
+        return json.dumps(value).encode()
+
+    def test_only_public_stage_and_exact_known_code_leave_parser(self):
+        self.assertEqual(receiver.public_node_stop(self.stop_receipt(), 1),
+                         {"stage": "PACKAGE", "code": "QUIET_CAPTURE_PRIVATE_BOUNDARY"})
+
+    def test_arbitrary_text_extra_fields_bad_types_and_forged_prefix_are_not_public(self):
+        cases = [b"SYNTHETIC_SECRET", b"[]", b"\xff", b"A"*4097,
+                 self.stop_receipt(code="ACCOUNT_PACKAGE_SYNTHETIC_SECRET"),
+                 self.stop_receipt(stage="SYNTHETIC_SECRET"), self.stop_receipt(code={"secret": "SYNTHETIC_SECRET"}),
+                 self.stop_receipt(secret="SYNTHETIC_SECRET"), self.stop_receipt(partialPreserved=1),
+                 self.stop_receipt(applicationStarted=0), self.stop_receipt(status="SYNTHETIC_SECRET"),
+                 self.stop_receipt().replace(b'"STOP"', b'"STOP", "status": "STOP"')]
+        for raw in cases:
+            with self.subTest(raw=raw):
+                self.assertIsNone(receiver.public_node_stop(raw, 1))
+
+    def test_node_stop_requires_builder_exit_one_and_exit_projection_is_bounded(self):
+        for code in (0, True, -9, 256, "1", None):
+            self.assertIsNone(receiver.public_node_stop(self.stop_receipt(), code))
+        for code in (True, 256, -256, "SYNTHETIC_SECRET", None):
+            self.assertIsNone(receiver.public_child_exit(code))
+        self.assertEqual(receiver.public_child_exit(-9), -9)
+
+    def test_final_error_code_rejects_forged_known_prefix(self):
+        self.assertEqual(receiver.public_failure_code(RuntimeError("ACCOUNT_RECEIVER_SYNTHETIC_SECRET")),
+                         "ACCOUNT_RECEIVER_FAILURE")
 
 
 class KitTests(unittest.TestCase):
@@ -276,7 +323,8 @@ class MainTests(unittest.TestCase):
                 "metadataSha256":"a"*64, "captureReceiptSha256":"b"*64, "baselineSha256":"c"*64,
                 "snapshotReceiptSha256":"d"*64, "keyEnvelopeSha256":"e"*64, "bytes":128, "rows":12}
 
-    def run_main(self, mode="account", candidate=None, child_error=None, fixture_bad=False, child_stderr=b"", preparation_error=None, work_changed=False):
+    def run_main(self, mode="account", candidate=None, child_error=None, fixture_bad=False, child_stderr=b"", preparation_error=None, work_changed=False,
+                 child_stdout=None, child_exit=0, child_started=True, bridge_wrap=False):
         output, environment_seen = io.StringIO(), []
         self.events, self.closed = [], []
         keys = types.SimpleNamespace(snapshot=bytes([18 if fixture_bad else 17])*32, wrapping=bytes([34])*32)
@@ -289,15 +337,18 @@ class MainTests(unittest.TestCase):
             else:
                 # End after validating the child receipt, before any archive I/O.
                 d.addCallback(lambda _: (_ for _ in ()).throw(RuntimeError("SYNTHETIC_AFTER_CONSUME")))
+            if bridge_wrap:
+                d.addErrback(lambda failure: defer.fail(real_bridge._safe_error(failure.value)))
             return d
         fake_bridge.receive_keys = receive
         fake_spec = types.SimpleNamespace(loader=types.SimpleNamespace(exec_module=lambda _: None))
-        def child(_command, payload, env):
+        def child(_command, payload, env, observation):
             self.events.append("child")
             environment_seen.append(dict(env))
             self.assertIn(b"snapshotKeyBase64", payload)
+            observation.update(started=child_started, exit=receiver.public_child_exit(child_exit) if child_started else None)
             if child_error: raise child_error
-            return 0, json.dumps(candidate if candidate is not None else self.candidate()).encode(), child_stderr
+            return child_exit, child_stdout if child_stdout is not None else json.dumps(candidate if candidate is not None else self.candidate()).encode(), child_stderr
         def react(run):
             run(task.Clock()).addErrback(lambda _: None)
         def prepare():
@@ -353,18 +404,19 @@ class MainTests(unittest.TestCase):
         self.assertEqual(self.closed,[77])
         self.assertEqual(seen,[])
         self.assertEqual(records[0]["code"],"ACCOUNT_RECEIVER_WORK_CHANGED")
-        self.assertEqual(records[0]["phase"],{"keysReceived":True,"captureChildStarted":False,"protectedReads":False})
+        self.assertEqual(records[0]["phase"],{"keysReceived":True,"captureChildAttempted":False,"captureChildStarted":False,"protectedReads":False})
 
     def test_bad_synthetic_fixture_never_starts_capture(self):
         records, seen = self.run_main(mode="synthetic",fixture_bad=True)
         self.assertEqual(records[0]["code"],"ACCOUNT_RECEIVER_FIXTURE")
-        self.assertEqual(records[0]["phase"],{"keysReceived":False,"captureChildStarted":False,"protectedReads":False})
+        self.assertEqual(records[0]["phase"],{"keysReceived":False,"captureChildAttempted":False,"captureChildStarted":False,"protectedReads":False})
         self.assertEqual(seen, [])
 
     def test_child_failure_tracks_possible_reads_and_sanitizes(self):
         records, seen = self.run_main(child_error=OSError("SYNTHETIC_SECRET"))
         self.assertEqual(records[0]["code"],"ACCOUNT_RECEIVER_FAILURE")
-        self.assertEqual(records[0]["phase"],{"keysReceived":True,"captureChildStarted":True,"protectedReads":"UNKNOWN_UNTIL_SUCCESS"})
+        self.assertEqual(records[0]["phase"],{"keysReceived":True,"captureChildAttempted":True,"captureChildStarted":True,"protectedReads":"UNKNOWN_UNTIL_SUCCESS"})
+        self.assertEqual(records[0]["childFailure"], {"code":"ACCOUNT_RECEIVER_CAPTURE_FAILURE", "exit":0})
         self.assertNotIn("OPENAI_API_KEY",seen[0])
         self.assertNotIn("UNRELATED_CREDENTIAL",seen[0])
 
@@ -385,11 +437,44 @@ class MainTests(unittest.TestCase):
         records,_=self.run_main(child_stderr=b"SYNTHETIC_SECRET")
         self.assertEqual(records[0]["code"],"ACCOUNT_RECEIVER_CAPTURE_CHILD")
 
+    def test_node_stop_stage_code_exit_survive_real_bridge_error_masking(self):
+        raw = DiagnosticTests().stop_receipt(stage="MODULES", code="ACCOUNT_TRANSPORT_SQLITE_VERSION")
+        records,_=self.run_main(child_exit=1,child_stdout=raw,child_stderr=b"SYNTHETIC_SECRET",bridge_wrap=True)
+        self.assertEqual(records[0]["code"],"RECOVERY_BRIDGE_TRANSPORT_OR_CONSUMER")
+        self.assertEqual(records[0]["childFailure"], {"code":"ACCOUNT_RECEIVER_CAPTURE_CHILD", "exit":1,
+                         "nodeStop":{"stage":"MODULES", "code":"ACCOUNT_TRANSPORT_SQLITE_VERSION"}})
+        self.assertEqual(records[0]["phase"]["protectedReads"],"UNKNOWN_UNTIL_SUCCESS")
+
+    def test_untrusted_child_text_never_survives_bridge_masking(self):
+        cases = [b"SYNTHETIC_SECRET", DiagnosticTests().stop_receipt(code="ACCOUNT_PACKAGE_SYNTHETIC_SECRET"),
+                 DiagnosticTests().stop_receipt(secret="SYNTHETIC_SECRET")]
+        for raw in cases:
+            records,_=self.run_main(child_exit=1,child_stdout=raw,child_stderr=b"SYNTHETIC_SECRET",bridge_wrap=True)
+            self.assertEqual(records[0]["childFailure"], {"code":"ACCOUNT_RECEIVER_CAPTURE_CHILD", "exit":1})
+
+    def test_launch_failure_remains_attempted_only_through_bridge_masking(self):
+        records,_=self.run_main(child_error=RuntimeError("ACCOUNT_RECEIVER_CHILD_START"),child_started=False,bridge_wrap=True)
+        self.assertEqual(records[0]["phase"], {"keysReceived":True,"captureChildAttempted":True,"captureChildStarted":False,"protectedReads":False})
+        self.assertEqual(records[0]["childFailure"], {"code":"ACCOUNT_RECEIVER_CHILD_START", "exit":None})
+
+    def test_timeout_is_fixed_code_exit_and_possible_reads_after_bridge_masking(self):
+        records,_=self.run_main(child_error=RuntimeError("ACCOUNT_RECEIVER_CHILD_TIMEOUT"),child_exit=-9,bridge_wrap=True)
+        self.assertEqual(records[0]["childFailure"], {"code":"ACCOUNT_RECEIVER_CHILD_TIMEOUT", "exit":-9})
+        self.assertEqual(records[0]["phase"]["protectedReads"],"UNKNOWN_UNTIL_SUCCESS")
+
+    def test_malformed_json_and_forged_error_prefix_never_leak(self):
+        records,_=self.run_main(child_stdout=b"SYNTHETIC_SECRET",bridge_wrap=True)
+        self.assertEqual(records[0]["childFailure"]["code"],"ACCOUNT_RECEIVER_CAPTURE_JSON")
+        records,_=self.run_main(child_error=RuntimeError("ACCOUNT_RECEIVER_SYNTHETIC_SECRET"))
+        self.assertEqual(records[0]["code"],"ACCOUNT_RECEIVER_FAILURE")
+        self.assertEqual(records[0]["childFailure"]["code"],"ACCOUNT_RECEIVER_CAPTURE_FAILURE")
+
     def test_valid_child_receipt_changes_phase_only_after_validation(self):
         records,_=self.run_main()
         self.assertEqual(records[0]["phase"]["protectedReads"],True)
         self.assertEqual(records[0]["code"],"ACCOUNT_RECEIVER_FAILURE")
         self.assertNotIn("archiveSha256",records[0])
+        self.assertNotIn("childFailure",records[0])
 
 
 if __name__=="__main__":
