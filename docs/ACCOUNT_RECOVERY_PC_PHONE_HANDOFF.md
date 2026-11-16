@@ -1,4 +1,12 @@
-# 최신 진행 — 2026-11-16 Gateway 및 휴대폰 준비 REVIEW
+# 최신 결정 — 2026-11-16 휴대폰 보관 후속 분리 / REVIEW
+
+소유자는 Flip5 화면 잠금이 없다고 답했다. **잠금 여부 답변을 더 기다리지 않는다.** 실제 Account/Gateway 백업·PC 별도 SQLite 복원은 완료됐고, 휴대폰에 실제 평문 복구 키를 남기는 장기 보관은 후속으로 분리한다. [현재 마감 보고서](../coordination/reports/RELEASE-004-MINIMUM-RECOVERY-CLOSURE-RESULT.md).
+
+현재 `PHONE_COPY_VERIFIED=false / INDEPENDENT_KEY_CUSTODY_VERIFIED=false`이며 실제 폰 키 복사·회수 인증0회다. 백업과 키가 같은 PC에 있어 PC 자체 고장·분실까지 대비한 상태는 아니다. 기존 실행기의 `OwnerConfirmedSecureLock` guard는 변경하지 않는다. 아래 명령은 현재 실행 대상이 아니며, 보호된 독립 보관 방식을 확정한 후에만 재검토한다. 추가 기기 작업·키 열람·복사는 하지 않는다.
+
+## 직전 준비 기록 — 아래 잠금 답변 대기는 현재 효력 없음
+
+# 이전 진행 — 2026-11-16 Gateway 및 휴대폰 준비 REVIEW
 
 Account와 Gateway 실제 암호화 백업·PC 별도 SQLite 복원은 완료됐다. [결과와 남은 단계](../coordination/reports/RELEASE-004-GATEWAY-BACKUP-AND-PHONE-RESULT.md). 기존 키 세대는 `pc-20261116t020530-451a828b`이며 재생성하지 않는다.
 

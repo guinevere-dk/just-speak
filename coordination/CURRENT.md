@@ -1,5 +1,17 @@
 # 매일 오픽 — 현재 작업 (2026-11-16 KST)
 
+## RELEASE-004 — 최소 비용·복구 확인 마감 / REVIEW
+
+**MINIMUM_PRELAUNCH_CHECKS_COMPLETE / PHONE_CUSTODY_DEFERRED / PRODUCTION_REVIEW_PENDING.** 먼저 확인하기로 한 고정 AI 한도 적용 범위와 두 서버의 실제 암호화 백업·PC 별도 SQLite 복원은 완료됐다. [마감 보고서](reports/RELEASE-004-MINIMUM-RECOVERY-CLOSURE-RESULT.md) · [최신 L1–L6](RELEASE-004-LAUNCH-GATES.md).
+
+- 고정 한도: Account/Gateway 운영 키의 같은 프로젝트 귀속, 프로젝트 USD20·조직 USD15 관측, 기존 실제 공급자 차단·복원 증거. 자동 증감 실배포 완료를 뜻하지 않는다.
+- 복구: Account DB11·키3 및 Gateway DB1·보존4파일의 백업·PC 복원/인증 완료. 실제 운영 원본에 복원하지 않았다.
+- 소유자가 Flip5 잠금 없음을 확인했다. 휴대폰 키 보관은 후속으로 분리하며 **잠금 답변 대기 아님**. 실제 키 복사0, `PHONE_COPY_VERIFIED=false`, 독립 장치 보관 미완료. 기존 guard 유지.
+- 이 두 최소 확인 안의 추가 기술 P0는 없다. 예정된 내부 실사용·결제 확인과 최종 공개 검토는 남는다. 공개 GO/PASS·게시 완료로 처리하지 않는다.
+- 문서만 정리, 이번 운영 요청/키 접근/기기 작업/백업·복원 재실행/배포/삭제0. TASK026/028·Track B HOLD, 다음 TASK 자동 시작0. ChatGPT 검토 대기.
+
+## 직전 작업 기록 — 아래 판정은 당시 상태로 보존
+
 ## RELEASE-004 — Gateway 실제 백업·복원 완료 / 휴대폰 키 확인 대기
 
 | 항목 | 현재 |
