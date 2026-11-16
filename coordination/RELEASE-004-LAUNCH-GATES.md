@@ -1,5 +1,24 @@
 # RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
 
+**REVIEW / PARTIAL / PRODUCTION_NO_GO.** 운영 연결·첫 실제 복구 준비 후속 구현 `d9e6bb85fdcb9db55f23be3cf1f3bdd27f8cafde`, 후보 보고 `4d0aae4990d38af138b886809ffe7dec18cba9dc` 원격 확인. [결과](reports/RELEASE-004-OPS-RECOVERY-CONNECTION-20261116-RESULT.md) · [증거](reports/RELEASE-004-OPS-RECOVERY-CONNECTION-20261116-EVIDENCE.json).
+
+| 관문 | 현재 증거 | 남은 조건 |
+|---|---|---|
+| L1 실제 후보 | 기존 v89(1.1.10)/내부 release55 및 서명 증거 보존. 이번 재빌드0 | 내부 제공과 공개 GO 구분 |
+| L2 실사용 | 사용자가 v89 운영 현황 표시를 확인 | 노트·녹음/재시작·집계 등 전체 QA는 예정 내부 시험 |
+| L3 결제/이용권 | 무료 KST 월3회·무기한 구매 이용권 유지 | 구매·RTDN·한도 연동 E2E 예정 내부 시험 |
+| L4 비용 방어 | 같은 세션/소유자·같은 writer 운영자 구현. **실제 Account managed 비활성, Gateway 독립 live AI 설정 활성 확인** | 단일 권한·같은 프로세스 운영 명령·정책/공식 비용 대사/알림·Gateway 차단과 readiness 검증. 실제 우회 호출은 시험하지 않음 |
+| L5 백업/복구 | PC 신규 private 목적지, 외부 baseline에 결속한 실제 SQLite 복원 API·cold HOLD 진입점. 관련183 PASS/2 Linux SKIP, ACL7 PASS | 키 별도 보관/회수·전체 inventory/writer fence·정비창·전송·실제 격리 복원 미완료. SSH1회 timeout. 운영 DB/키 백업·복원0 |
+| L6 Play 자격 | 사용자 해결 확인 유지 | 이번 재조사·공개 게시0 |
+
+최우선 P0는 **기존 원장을 보존한 단일 Account 비용 권한 운영 연결과 Gateway 독립 유료 경로 차단**이다. 먼저 실제 복구 가능성을 확보하고 후보를 연결한다. 단순 flag OFF는 기존 readiness에 영향을 줄 수 있으므로 미검증 설정을 즉석 적용하지 않았다.
+
+**PUBLIC_COST_CLOSURE=false / BACKUP_READY=false / RESTORE_READY=false.** 이번 운영 설정 변경·배포·실제 DB/키 파일 읽기·유료 AI·실결제·Android/Play·기존 자료 삭제0. 환경 존재 여부만 조회. TASK026/028·Track B HOLD, 다음 TASK 발행0.
+
+## 직전 관문 — 원문 보존
+
+# RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
+
 **REVIEW / PARTIAL. v89(1.1.10) 실제 서명 AAB를 검증하고08:49KST 내부테스터제공을 확인했다.** 새비용/복구서버후보의 운영배포는없다. [최종보고](reports/RELEASE-004-OVERNIGHT-20261116-RESULT.md) · [Play증거](reports/RELEASE-004-OVERNIGHT-20261116-PLAY-EVIDENCE.json).
 
 | 관문 | 이번진전 | 남은조건 |

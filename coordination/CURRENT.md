@@ -1,5 +1,28 @@
 # 매일 오픽 — 현재 작업 (2026-11-16 KST)
 
+## RELEASE-004 — 운영 연결·실제 복구 준비 REVIEW
+
+| 항목 | 현재 |
+|---|---|
+| 지시 | 사용자 “운영연결이랑 실제 복구증거를 진행하자”. PC 암호문·기존 비밀번호 관리자 별도 키 보관 선택 유지 |
+| 상태 | **REVIEW / PARTIAL / PRODUCTION_NO_GO** |
+| 구현 후보 | `codex/account-recovery-01` / **d9e6bb85fdcb9db55f23be3cf1f3bdd27f8cafde** |
+| 후보 보고 | **4d0aae4990d38af138b886809ffe7dec18cba9dc**, 일반 push 및 원격 SHA 일치 |
+| 결과 | [결과보고](reports/RELEASE-004-OPS-RECOVERY-CONNECTION-20261116-RESULT.md) · [구조화 증거](reports/RELEASE-004-OPS-RECOVERY-CONNECTION-20261116-EVIDENCE.json) |
+| 실제 운영 조회 | Account managed 비활성. **Gateway live mode/live authorization/inference key 존재, managed 비활성**. 독립 유료 경로가 가능한 설정이며 실제 유료 요청 시험0 |
+| 구현 진전 | 실제 세션·소유자 인증을 재사용하는 같은 writer 운영자, 비민감 metadata 상세, 외부 기준선에 결속한 실제 SQLite 복원 API, 최초 백업용 cold HOLD 진입점 |
+| PC 준비 | 신규 private 백업 목적지와44bytes 비민감 probe 확인. 기존 ACL 변경0·DB/암호문/키 수신0. 기존 SSH1회는 timeout |
+| 검증 | **9 suites / 183 PASS / 0 FAIL / Linux 전용2 SKIP**. ACL7, TypeScript·구문·정본 workspace PASS. 별도111회귀는 중복 합산하지 않음 |
+| 패키지 | Account181파일 Windows runtime_ok. cold Account129/Gateway56파일 메모리 소스 검증. 새 cold 진입점 실제 Linux/운영 검증 아님 |
+| 최우선 P0 | **기존 원장을 보존한 단일 Account 예산 권한 운영 연결 및 Gateway 독립 유료 경로 차단** |
+| 남은 실행 조건 | 비밀번호 관리자 제품/키 회수·PC 동기화 제외, 전체 보존 목록·writer fence·정비창, 인증 전송·격리 복원, 같은 프로세스 운영 명령·정책/비용 대사·알림. 승인만 남은 상태 아님 |
+| 실제 수행 경계 | 운영 DB 읽기·보호 키 파일 읽기·운영 배포/설정 변경·실제 백업/복원·유료 AI·실결제·Android/Play·기존 파일 삭제0. 환경 입력 존재 여부만 확인 |
+| 앱/보류 | v89 내부 제공·사용자 운영화면 확인 유지. 결제/기기 E2E는 예정 내부 시험. PUBLIC_COST_CLOSURE=false/BACKUP_READY=false/RESTORE_READY=false. TASK026/028·Track B HOLD, 다음 TASK 자동 발행0 |
+
+## 직전 작업 기록 — 원문 보존
+
+# 매일 오픽 — 현재 작업 (2026-11-16 KST)
+
 ## RELEASE-004 — 6시간 출시 준비 REVIEW
 
 | 항목 | 현재 |
