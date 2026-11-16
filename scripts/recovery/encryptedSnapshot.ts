@@ -225,8 +225,16 @@ export type SnapshotRestoreBaseline = {
 export type RestoreEncryptedSnapshotInput = {
   directory: string; outputDirectory: string; key: Buffer; trustedReceiptSha256: string;
   baseline: SnapshotRestoreBaseline; trustedBaselineSha256: string;
-  mode: 'linux-private' | 'synthetic-only';
+  mode: 'linux-private' | 'windows-private' | 'synthetic-only';
+  /** Trusted native ACL boundary supplied by the reviewed Windows wrapper.
+   * This is not an untrusted request field or proof of OS/network isolation. */
+  windowsBoundary?: WindowsRestoreBoundary;
   limits: {maxFileBytes: number; maxTotalBytes: number; timeoutMs: number}; signal?: AbortSignal;
+};
+export type WindowsRestoreBoundary = {
+  kind: 'windows-private-boundary-v1';
+  createDirectory: (path: string) => Promise<void>;
+  assertPath: (path: string, directory: boolean) => Promise<void>;
 };
 function restoreBaseline(value: SnapshotRestoreBaseline): SnapshotRestoreBaseline {
   const copy = structuredClone(value);
@@ -253,13 +261,18 @@ export function snapshotRestoreBaselineSha256(value: SnapshotRestoreBaseline) {
       b.files.map(f => [f.file, f.bytes, f.sha256, f.schemaSha256, f.tables.map(t => [t.table, t.rows])])]));
   } catch (error) {return safeFailure(error);}
 }
-async function restorePrivatePath(path: string, directory: boolean, mode: RestoreEncryptedSnapshotInput['mode']) {
+async function restorePrivatePath(path: string, directory: boolean, mode: RestoreEncryptedSnapshotInput['mode'], boundary?: WindowsRestoreBoundary) {
   const stat = await safePath(path, directory);
   if (mode === 'linux-private' && (stat.uid !== process.getuid!() || (stat.mode & 0o777) !== (directory ? 0o700 : 0o600))) fail('RESTORE_PRIVATE_BOUNDARY');
+  if (mode === 'windows-private') {
+    await boundary!.assertPath(path, directory);
+    const after = await safePath(path, directory);
+    if (stat.dev !== after.dev || stat.ino !== after.ino || (!directory && !same(stat, after))) fail('RESTORE_PRIVATE_BOUNDARY');
+  }
   return stat;
 }
 async function decryptRestoreEntry(directory: string, target: string, manifest: Manifest, entry: Entry, key: Buffer,
-  mode: RestoreEncryptedSnapshotInput['mode'], check: () => void) {
+  mode: RestoreEncryptedSnapshotInput['mode'], check: () => void, boundary?: WindowsRestoreBoundary) {
   const source = join(directory, entry.blob);
   if (await digestFile(source, entry.encryptedBytes) !== entry.encryptedSha256) fail('CIPHERTEXT_MISMATCH');
   const before = await safePath(source, false), input = await fs.open(source, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
@@ -269,7 +282,7 @@ async function decryptRestoreEntry(directory: string, target: string, manifest: 
     if ((await input.read(iv, 0, 12, 0)).bytesRead !== 12 || (await input.read(tag, 0, 16, entry.encryptedBytes - 16)).bytesRead !== 16) fail('CIPHERTEXT_MISMATCH');
     const output = await fs.open(target, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | (constants.O_NOFOLLOW ?? 0), 0o600);
     try {
-      await restorePrivatePath(target, false, mode);
+      await restorePrivatePath(target, false, mode, boundary);
       const decipher = createDecipheriv('aes-256-gcm', key, iv), digest = createHash('sha256'); let bytes = 0;
       decipher.setAAD(fileAad(manifest, entry, entry.blob)); decipher.setAuthTag(tag);
       const sink = new Writable({write(chunk: Buffer, _encoding, callback) {
@@ -296,7 +309,7 @@ async function validateRestoredSqlite(path: string, expected: SnapshotRestoreBas
   } finally {await handle.close();}
   check(); const database = new Database(path, {readonly: true, fileMustExist: true, timeout: 0});
   try {
-    database.pragma('trusted_schema = OFF'); database.pragma('query_only = ON');
+    database.pragma('trusted_schema = OFF'); database.pragma('query_only = ON'); database.pragma('temp_store = MEMORY');
     if (database.pragma('integrity_check(1)', {simple: true}) !== 'ok' || database.prepare('PRAGMA foreign_key_check').get()) fail('RESTORE_SQLITE_INTEGRITY');
     check();
     const rows = database.prepare('SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY type,name LIMIT 4097').all() as Array<{type: string; name: string; tbl_name: string; sql: string | null}>;
@@ -322,8 +335,8 @@ async function validateRestoredSqlite(path: string, expected: SnapshotRestoreBas
  * sync, close or postcheck can leave a partial or complete receipt. All output
  * remains on failure; this is not atomic publication. Same-user filesystem
  * access is not OS isolation: an external operator must exclude concurrent
- * consumers and mutations. Windows production ACL validation is deliberately
- * not implemented.
+ * consumers and mutations. Windows requires the separately reviewed native ACL
+ * boundary; mode bits and a mode string alone never authorize restoration.
  * Timeout checks occur between authentication phases, during restore streaming
  * and between SQLite operations, not as a native SQLite
  * interrupt or OS process deadline; production requires an external supervisor.
@@ -331,8 +344,12 @@ async function validateRestoredSqlite(path: string, expected: SnapshotRestoreBas
 export async function restoreEncryptedSnapshot(input: RestoreEncryptedSnapshotInput) {
   let key: Buffer | undefined;
   try {
-    if (!input || !['linux-private', 'synthetic-only'].includes(input.mode)) fail('RESTORE_PRIVACY_MODE_REQUIRED');
+    if (!input || !['linux-private', 'windows-private', 'synthetic-only'].includes(input.mode)) fail('RESTORE_PRIVACY_MODE_REQUIRED');
     if (input.mode === 'linux-private' && (process.platform !== 'linux' || !process.getuid)) fail('RESTORE_WINDOWS_ACL_ADAPTER_REQUIRED');
+    const boundary = input.windowsBoundary;
+    if (input.mode === 'windows-private' && (process.platform !== 'win32' || boundary?.kind !== 'windows-private-boundary-v1'
+      || typeof boundary.createDirectory !== 'function' || typeof boundary.assertPath !== 'function')) fail('RESTORE_WINDOWS_ACL_ADAPTER_REQUIRED');
+    if (input.mode !== 'windows-private' && boundary !== undefined) fail('RESTORE_PRIVACY_MODE_REQUIRED');
     const baseline = restoreBaseline(input.baseline), baselineSha256 = snapshotRestoreBaselineSha256(baseline);
     if (!DIGEST.test(input.trustedBaselineSha256) || input.trustedBaselineSha256 !== baselineSha256
       || !DIGEST.test(input.trustedReceiptSha256) || baseline.snapshotReceiptSha256 !== input.trustedReceiptSha256) fail('RESTORE_TRUST_BINDING');
@@ -345,7 +362,7 @@ export async function restoreEncryptedSnapshot(input: RestoreEncryptedSnapshotIn
     if (!isAbsolute(input.directory) || !isAbsolute(input.outputDirectory) || directory !== input.directory || output !== input.outputDirectory
       || beneath(directory, output) || beneath(output, directory)) fail('OVERLAPPING_PATHS');
     check(); key = keyCopy(input.key);
-    await restorePrivatePath(dirname(output), true, input.mode);
+    await restorePrivatePath(dirname(output), true, input.mode, boundary);
     const verified = await verifyEncryptedSnapshot({directory, key, trustedReceiptSha256: input.trustedReceiptSha256});
     check();
     if (verified.generation !== baseline.generation || verified.sourceSha !== baseline.sourceSha) fail('RESTORE_TRUST_BINDING');
@@ -359,17 +376,19 @@ export async function restoreEncryptedSnapshot(input: RestoreEncryptedSnapshotIn
     if (manifest.files.length !== approved.size || manifest.files.some(f => !approved.has(f.file)
       || approved.get(f.file)!.bytes !== f.bytes || approved.get(f.file)!.sha256 !== f.sha256)) fail('RESTORE_FILE_SET_MISMATCH');
     // No recursive mkdir or reuse: any existing output is a collision.
-    await fs.mkdir(output, {mode: 0o700}); const outputStat = await restorePrivatePath(output, true, input.mode);
-    await fs.mkdir(data, {mode: 0o700}); const dataStat = await restorePrivatePath(data, true, input.mode);
+    if (boundary) await boundary.createDirectory(output); else await fs.mkdir(output, {mode: 0o700});
+    const outputStat = await restorePrivatePath(output, true, input.mode, boundary);
+    if (boundary) await boundary.createDirectory(data); else await fs.mkdir(data, {mode: 0o700});
+    const dataStat = await restorePrivatePath(data, true, input.mode, boundary);
     const checkDirectories = async () => {
-      check(); const a = await restorePrivatePath(output, true, input.mode), b = await restorePrivatePath(data, true, input.mode);
+      check(); const a = await restorePrivatePath(output, true, input.mode, boundary), b = await restorePrivatePath(data, true, input.mode, boundary);
       if (a.dev !== outputStat.dev || a.ino !== outputStat.ino || b.dev !== dataStat.dev || b.ino !== dataStat.ino) fail('RESTORE_OUTPUT_CHANGED');
     };
     for (const entry of manifest.files) {
-      await checkDirectories(); await decryptRestoreEntry(directory, join(data, entry.file), manifest, entry, key, input.mode, check);
+      await checkDirectories(); await decryptRestoreEntry(directory, join(data, entry.file), manifest, entry, key, input.mode, check, boundary);
     }
     await exactSet(data, baseline.files.map(f => f.file));
-    for (const file of baseline.files) {await checkDirectories(); await restorePrivatePath(join(data, file.file), false, input.mode); await validateRestoredSqlite(join(data, file.file), file, check);}
+    for (const file of baseline.files) {await checkDirectories(); await restorePrivatePath(join(data, file.file), false, input.mode, boundary); await validateRestoredSqlite(join(data, file.file), file, check);}
     await verifyEncryptedSnapshot({directory, key, trustedReceiptSha256: input.trustedReceiptSha256});
     await checkDirectories(); await exactSet(data, baseline.files.map(f => f.file));
     for (const file of baseline.files) if (await digestFile(join(data, file.file), file.bytes) !== file.sha256) fail('RESTORE_FILE_CHANGED');
@@ -378,10 +397,11 @@ export async function restoreEncryptedSnapshot(input: RestoreEncryptedSnapshotIn
       baselineSha256, fileCount: baseline.files.length, plaintextBytes: verified.plaintextBytes, privacy: input.mode,
       productionApproval: false, applicationStarted: false, independentFreshnessVerified: false});
     await checkDirectories(); await writePrivate(join(output, 'restore-complete.json'), completed);
-    await restorePrivatePath(join(output, 'restore-complete.json'), false, input.mode);
+    await restorePrivatePath(join(output, 'restore-complete.json'), false, input.mode, boundary);
     return Object.freeze({status: 'OFFLINE_SQLITE_RESTORE_VERIFIED' as const, receiptSha256: hash(completed), baselineSha256,
       fileCount: baseline.files.length, plaintextBytes: verified.plaintextBytes, restoreExecuted: true as const,
-      privacy: input.mode === 'synthetic-only' ? 'NONPRODUCTION_FILESYSTEM_ONLY' as const : 'LINUX_OWNER_MODE_VERIFIED_NOT_OS_ISOLATION' as const,
+      privacy: input.mode === 'synthetic-only' ? 'NONPRODUCTION_FILESYSTEM_ONLY' as const : input.mode === 'windows-private'
+        ? 'WINDOWS_ACL_VERIFIED_NOT_OS_ISOLATION' as const : 'LINUX_OWNER_MODE_VERIFIED_NOT_OS_ISOLATION' as const,
       productionApproval: false as const, applicationStarted: false as const, independentFreshnessVerified: false as const});
   } catch (error) {return safeFailure(error);} finally {key?.fill(0);}
 }
