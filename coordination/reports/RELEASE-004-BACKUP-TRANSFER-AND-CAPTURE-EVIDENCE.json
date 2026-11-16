@@ -1,0 +1,324 @@
+{
+  "schema": "backup-transfer-and-capture-review/v1",
+  "status": "REVIEW",
+  "dateKst": "2026-11-16",
+  "implementationSha": "0a86a07c5ab414487d7269e4ad5d045a5e3f5c66",
+  "actualTransfer": {
+    "direction": "Render Account to PC",
+    "content": "NONPERSONAL_SYNTHETIC_FILE",
+    "senderVersion": "0.12.0",
+    "receiverVersion": "0.24.0",
+    "startedAtUtc": "2026-11-16T03:32:24.256Z",
+    "senderExit": 0,
+    "senderElapsedMs": 74774,
+    "senderConfirmationReceived": true,
+    "receiver": {
+      "status": "PASS",
+      "exit": 0,
+      "sha256": "a6abae970fed4f308c4c04d681e2dc788e79d58189670080c6bf612e3cb43b0c",
+      "bytes": 46,
+      "elapsedSeconds": 4.43,
+      "protectedData": false
+    },
+    "sessions": 1,
+    "relayObserved": "magic-wormhole-transit.debian.net:4001",
+    "pairingCodePublished": false,
+    "memoryKeyProtocolTestedAcrossVersions": false
+  },
+  "accountMetadata": {
+    "atUtc": "2026-11-16T03:35:12.507Z",
+    "serviceId": "srv-db9j7ndg1s2s738ts8mg",
+    "deployedSha": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+    "node": "24.22.1",
+    "sqlite": "13.0.3",
+    "databaseCount": 11,
+    "allObservedDbAndSidecarModes": "0600",
+    "rootMode": "0700",
+    "ownerMatchesProcess": true,
+    "linkOrHardlinkObserved": false,
+    "availableBytes": 1001349120,
+    "auxiliaryEntries": [
+      {
+        "name": "closed-beta-rollback-20261019.json",
+        "bytes": 2504,
+        "preserve": true
+      },
+      {
+        "name": "closed-beta-verification-20261019.json",
+        "bytes": 2042,
+        "preserve": true
+      },
+      {
+        "name": "credit-pack-backup-20261025-1792914986633",
+        "kind": "directory",
+        "contentsRead": false,
+        "preserve": true
+      }
+    ],
+    "dataKeyMetadataAtUtc": "2026-11-16T03:41:46.233Z",
+    "dataKeys": [
+      {
+        "family": "reports",
+        "bytes": 64
+      },
+      {
+        "family": "results",
+        "bytes": 64
+      },
+      {
+        "family": "billing",
+        "bytes": 65
+      }
+    ],
+    "authPublisherKeysContentsRead": false,
+    "unexpectedSecretDirectoryEntries": 0,
+    "actualProtectedFileContentsRead": false
+  },
+  "gatewayMetadata": {
+    "atUtc": "2026-11-16T03:36:55.508Z",
+    "serviceId": "srv-dapr62s9v7es739l8ejg",
+    "deployedSha": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+    "files": [
+      {
+        "name": "gateway.sqlite",
+        "bytes": 372736
+      },
+      {
+        "name": "gateway.sqlite-wal",
+        "bytes": 4152
+      },
+      {
+        "name": "gateway.sqlite-shm",
+        "bytes": 32768
+      }
+    ],
+    "fileMode": "0600",
+    "rootMode": "0700",
+    "ownerMatchesProcess": true,
+    "availableBytes": 1003405312,
+    "preservedUnknown": [
+      {
+        "name": "owner09a.enc",
+        "bytes": 344,
+        "purpose": "UNKNOWN"
+      },
+      {
+        "name": "backups",
+        "kind": "directory",
+        "contentsRead": false
+      }
+    ],
+    "captureNotAttempted": true
+  },
+  "publicToolkit": {
+    "localRelativePath": "artifacts/recovery-transfer-20261116/public-backup-toolkit.zip",
+    "bytes": 40819,
+    "sha256": "955a48fee10ccbe3c3d480ce203c3d079ee870fd562cb97624059d32012e6cd4",
+    "manifestSha256": "1b5740ad9dcaad06e3686a1fb8164f217e9157767d18eaf9b6d857ab8cfdbc76",
+    "serverTransfers": 0,
+    "serverRuns": 0,
+    "build": {
+      "version": 1,
+      "kind": "public-account-backup-program-v1",
+      "sourceSha": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+      "compiler": "6.0.3",
+      "nodeVersion": "24.22.1",
+      "sqliteVersion": "13.0.3",
+      "programSha256": "98dea6740e22e687fe0947908e56e6e16942b76745858d40b45ce40824b0a692",
+      "programBytes": 46504,
+      "compressedSha256": "5edf73d20dea6dcfe303c5b2e3702775ead29435f500790d8754250f926bc2e3",
+      "compressedBytes": 32635,
+      "modules": [
+        {
+          "name": "quietWindowSqliteCapture",
+          "sourceSha256": "8e39ff7f7f0f4f3c527dd173a1dae5ca8475acbd7acdc7aa7e5f606c43c4bf8b",
+          "compiledSha256": "5a4289f3b125705c68fea5a317e6dd081c066194e5d2f118777364aef168a5cb",
+          "sourceBytes": 19687,
+          "compiledBytes": 21685,
+          "imports": [
+            "better-sqlite3",
+            "crypto",
+            "fs",
+            "path"
+          ]
+        },
+        {
+          "name": "encryptedSnapshot",
+          "sourceSha256": "a2eaf008d0af6b1ef94c0405f776e9b161e6fe7019c52c495034171c47773cfc",
+          "compiledSha256": "ec652d306e1f3206746daa85e52ba0bd78e4f97b6c2e8a121a6f26a4a3637157",
+          "sourceBytes": 30680,
+          "compiledBytes": 32129,
+          "imports": [
+            "better-sqlite3",
+            "crypto",
+            "fs",
+            "path",
+            "stream",
+            "stream/promises"
+          ]
+        },
+        {
+          "name": "recoveryKeyEnvelope",
+          "sourceSha256": "9384722d6415c484d34808387e7264737592554d5f593b9852d8679eb311efb9",
+          "compiledSha256": "c3c9e4ab6840482962472f43f61db41314acdbdd1d9e03d6f632bc15b49c090c",
+          "sourceBytes": 14080,
+          "compiledBytes": 14088,
+          "imports": [
+            "./encryptedSnapshot",
+            "crypto",
+            "fs",
+            "path"
+          ]
+        },
+        {
+          "name": "accountSnapshotPackage",
+          "sourceSha256": "a64e0b9a2c77168eff9b55da795da7b96c0020b337a2aea01be2cab922fdc692",
+          "compiledSha256": "df336461e916765cd9734b2a84063fd927e87c755f8dc183dd61008e59d636ea",
+          "sourceBytes": 10675,
+          "compiledBytes": 12469,
+          "imports": [
+            "./encryptedSnapshot",
+            "./quietWindowSqliteCapture",
+            "./recoveryKeyEnvelope",
+            "better-sqlite3",
+            "crypto",
+            "fs",
+            "path"
+          ]
+        }
+      ],
+      "runtimeRequireRoot": "/opt/render/project/src/package.json",
+      "stdinMaximumBytes": 4096,
+      "outerDeadlineMs": 120000,
+      "applicationImports": 0
+    }
+  },
+  "approvalReview": {
+    "action": "Transfer public toolkit into a new temporary Render Account directory",
+    "result": "REJECTED_BEFORE_EXECUTION",
+    "reason": "Remote state creation exceeds read-only Render authorization; explicit write/staging authorization required",
+    "retryOrBypassAfterRejection": false,
+    "scopeRequested": "Fixed Account staging, synthetic memory protocol validation, one current DB/data-key encrypted backup to PC and private restore; no service deploy/settings/source mutation"
+  },
+  "validation": {
+    "captureAndPackage": {
+      "suites": 2,
+      "passed": 49,
+      "failed": 0
+    },
+    "windowsRestore": {
+      "passed": 5,
+      "failed": 0
+    },
+    "keyEnvelope": {
+      "passed": 25,
+      "failed": 0,
+      "skipped": 1,
+      "skipReason": "Linux-only test on Windows"
+    },
+    "pythonMemoryBridge": {
+      "passed": 26,
+      "failed": 0
+    },
+    "pythonReceiver": {
+      "passed": 19,
+      "failed": 0
+    },
+    "powershellMemoryWrapper": {
+      "assertionsPassed": 15,
+      "mockChildInvocations": 7,
+      "actualKeys": false,
+      "network": false
+    },
+    "builderVmGuards": {
+      "passed": 4,
+      "filesystemCalls": 0,
+      "runtimeModuleLoads": 0
+    },
+    "typeScript": "PASS",
+    "powershellParse": "PASS",
+    "canonicalWorkspaceCheck": "PASS at649b548022201bef6fbf306eb9e51e65e429af78",
+    "diffCheck": "PASS",
+    "initialFailuresPreserved": [
+      "Windows mixed-separator testMatch selected zero tests; corrected command-only glob before actual suites",
+      "Synthetic junction EPERM under sandbox; scoped synthetic-only permission rerun passed",
+      "Premature snapshot directory creation identified before actual operation and fixed"
+    ],
+    "independentReview": "Transport and Windows boundaries reviewed; receiver bounded output, numeric receipt, phase evidence and no-follow manifest fixes verified"
+  },
+  "storage": {
+    "scopedRoots": [
+      "artifacts/account-package-2vm4lK",
+      "artifacts/account-package-6OOo8U",
+      "artifacts/account-package-9RruFq",
+      "artifacts/account-package-boE1aV",
+      "artifacts/account-package-DoXWXi",
+      "artifacts/account-package-HVWJYA",
+      "artifacts/account-package-HWHQgP",
+      "artifacts/account-package-I7u4Ja",
+      "artifacts/account-package-J3FoZc",
+      "artifacts/account-package-jZ7C1Q",
+      "artifacts/account-package-Kl4SEq",
+      "artifacts/account-package-kTX4xh",
+      "artifacts/account-package-mImAek",
+      "artifacts/account-package-OOCxoj",
+      "artifacts/account-package-pzkXi9",
+      "artifacts/account-package-tOXjoR",
+      "artifacts/account-package-U6bVV1",
+      "artifacts/account-package-UWyBkE",
+      "artifacts/account-package-vj9px3",
+      "artifacts/account-package-VW3lwc",
+      "artifacts/account-package-wW5TPy",
+      "artifacts/account-package-X0eBcS",
+      "artifacts/memory-transfer-wrapper-66a7a96fe7094ef1b5bbf413e6dce435",
+      "artifacts/memory-transfer-wrapper-d630a5c2e8344fa7a66c0349ecf6898b",
+      "artifacts/recovery-transfer-20261116",
+      "artifacts/windows-restore-0XEGmV",
+      "artifacts/windows-restore-boundary-eBP65j",
+      "artifacts/windows-role-restore-MFjsK0",
+      "artifacts/wormhole-transfer-probe-20261116-0333"
+    ],
+    "files": 627,
+    "logicalBytes": 3538828,
+    "linksSkipped": 0,
+    "deleted": 0,
+    "priorComparableBytes": null,
+    "note": "Only named newly-created task fixture/toolkit areas. Temp-directory fixtures are not included; volume change not attributed."
+  },
+  "actualSensitiveOperations": {
+    "productionDbContentsReads": 0,
+    "dataKeyFileContentsReads": 0,
+    "preparedPcKeyContentsReads": 0,
+    "realKeyTransmissions": 0,
+    "encryptedProductionBackups": 0,
+    "productionCiphertextReceipts": 0,
+    "realDataPrivateRestores": 0,
+    "deploys": 0,
+    "settingsChanges": 0,
+    "paidAi": 0,
+    "payments": 0,
+    "playChanges": 0,
+    "existingDataDeletes": 0
+  },
+  "limitations": {
+    "singleServiceObservedQuietWindowOnly": true,
+    "writerFence": false,
+    "twoServiceBarrier": false,
+    "historicalAuxiliaryDataIncluded": false,
+    "authPublisherCredentialsIncluded": false,
+    "allEncryptedDbColumnsDecryptionTested": false,
+    "windowsOsSandbox": false,
+    "windowsOsEgressEnforced": false,
+    "phoneKeyRecoveryVerified": false,
+    "relayTlsClaim": false
+  },
+  "gates": {
+    "transferFixtureVerified": true,
+    "BACKUP_READY": false,
+    "RESTORE_READY": false,
+    "production": "NO_GO",
+    "TASK026": "HOLD",
+    "TASK028": "HOLD",
+    "TrackB": "HOLD"
+  }
+}
