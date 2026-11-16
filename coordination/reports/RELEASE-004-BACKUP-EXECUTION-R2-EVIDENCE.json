@@ -1,0 +1,153 @@
+{
+  "schema": "account-backup-execution-r2/v1",
+  "dateKst": "2026-11-16",
+  "status": "REVIEW_PARTIAL_CAPTURE_CHILD_FAILED",
+  "authorization": "User resumed corrected staging and existing Account encrypted backup/receipt/private restore once; no automatic retry after failure",
+  "sourceReviewSha": "73784c29820394aba8f8107c6e65409c31d9ebf3",
+  "sourceCandidateHead": "458334bcaf59d7de131064fcda0d719e0d04c622",
+  "executedImplementationSha": "b49e87affae59d2770e1e95709bbbbb269a79de9",
+  "service": {
+    "id": "srv-db9j7ndg1s2s738ts8mg",
+    "deploymentSha": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+    "nodeVersion": "24.22.1",
+    "sqliteVersion": "13.0.3",
+    "preflightUtc": "2026-11-16T04:45:37.138Z",
+    "publicBindingMatches": true
+  },
+  "staging": {
+    "root": "/tmp/myopic-public-kit-r2-qmmtjb_8",
+    "beforeMode": "02700",
+    "afterMode": "0700",
+    "newEmptyDirectoryIdentityAndOwnerChecked": true,
+    "onlyNewDirectoryChanged": true,
+    "existingDirectoryModeChanges": 0,
+    "verifiedExtractedFiles": 4,
+    "extractedMode": "0600",
+    "manifestSha256": "013b03eff65171960b6dd96c0ccf846630f5bd9930f18eccaa7e6bbac2b25d91",
+    "programSha256": "98dea6740e22e687fe0947908e56e6e16942b76745858d40b45ce40824b0a692",
+    "receiverSha256": "d583c31c0d78f13fed8f174578ca4efdba8a1f625920211283b861b6c8f3bb95",
+    "bridgeSha256": "492568e69af8871bb71efffbc4ba4b28eb08759f6be5977a382e4e1baec4ea96",
+    "verifiedReusedSourcePins": 4
+  },
+  "publicTransfer": {
+    "count": 1,
+    "senderExit": 0,
+    "receiverExit": 0,
+    "bytes": 41309,
+    "sha256": "67d587aab5764682a07a48eff1af9804f2d410ae169996c7ee45518a9c462a3c",
+    "remoteShaMatches": true,
+    "senderElapsedSeconds": 24.481,
+    "relayObserved": "magic-wormhole-transit.debian.net:4001",
+    "wholeNetworkBytes": "NOT_MEASURED"
+  },
+  "syntheticMemoryTransfer": {
+    "count": 1,
+    "serverVersion": "0.12.0",
+    "pcVersion": "0.24.0",
+    "serverStatus": "SYNTHETIC_MEMORY_BRIDGE_PASS",
+    "senderStatus": "SYNTHETIC_MEMORY_SEND_PASS",
+    "senderExit": 0,
+    "receiverExit": 0,
+    "senderElapsedSeconds": 2.501,
+    "actualKeys": false,
+    "transport": "PAKE_ENCRYPTED_MESSAGES"
+  },
+  "actualCapture": {
+    "accountModeInvocations": 1,
+    "preparedPcKeyReadAndSendAttempts": 1,
+    "serverReceivedPcKeys": true,
+    "serverExit": 1,
+    "serverStatus": "STOP",
+    "serverCode": "RECOVERY_BRIDGE_TRANSPORT_OR_CONSUMER",
+    "reportedPhase": {
+      "keysReceived": true,
+      "captureChildStarted": true,
+      "protectedReads": "UNKNOWN_UNTIL_SUCCESS"
+    },
+    "phaseLimitation": "captureChildStarted was set before Popen; successful OS spawn is not proven",
+    "exactChildStageAndCode": "UNKNOWN_DISCARDED_BY_COORDINATOR",
+    "productionDataKeyContentReads": "UNKNOWN",
+    "productionDbContentReads": "UNKNOWN",
+    "senderExit": 1,
+    "senderCode": "MEMORY_KEY_TRANSFER_FAILED",
+    "senderPhase": "CHILD",
+    "rawOutputExposedByWrapper": false,
+    "encryptedBackupReceiptProduced": false,
+    "verifiedCompletedBackups": 0,
+    "actualAutomaticRetries": 0,
+    "autoReviewRejection": false
+  },
+  "failureMetadata": {
+    "remoteRoot": "/tmp/myopic-account-capture-exwpp_9n",
+    "remoteRootMode": "0700",
+    "remoteEntries": [],
+    "diagnosisReadContents": false,
+    "scope": "Exact task temporary root and four bounded known output directories; no production body read",
+    "incomingDirectory": "C:\\MyOPIcBackups\\server\\incoming-account-r2-c556c0b9a8844fc0831b1cc167e2a706",
+    "incomingReparse": false,
+    "incomingEntries": 0,
+    "archivePresent": false,
+    "backupGenerationPresent": false,
+    "restoreGenerationPresent": false,
+    "emptyRootDoesNotProveZeroProtectedReads": true
+  },
+  "counts": {
+    "backupAttemptsUsed": 1,
+    "backupAttemptsAuthorized": 1,
+    "ciphertextReceiptsUsed": 0,
+    "ciphertextReceiptsAuthorized": 1,
+    "privateRestoresUsed": 0,
+    "privateRestoresAuthorized": 1,
+    "productionSourceWriteRequests": 0,
+    "existingPermissionChanges": 0,
+    "deletes": 0,
+    "deploys": 0,
+    "settingsChanges": 0,
+    "paidAiCalls": 0,
+    "PlayOrDeviceOperations": 0
+  },
+  "limitations": {
+    "pakeIsNotRelayTls": true,
+    "writerFenceProven": false,
+    "twoServiceBarrierProven": false,
+    "sourcePostCaptureHashesVerified": false,
+    "actualAttemptElapsedSeconds": "NOT_MEASURED",
+    "incrementalCost": "NOT_MEASURED",
+    "volumeFreeDelta": "NOT_MEASURED"
+  },
+  "release": {
+    "FIXED_CAP_SCOPE_VERIFIED": true,
+    "BACKUP_READY": false,
+    "RESTORE_READY": false,
+    "PHONE_COPY_VERIFIED": false,
+    "PRODUCTION_NO_GO": true,
+    "nextTaskIssued": false
+  },
+  "followupImplementationSha": "f7213fb3d695c44b4517713e1fc2651e95cc3844",
+  "validation": {
+    "syntax": "Python AST PASS",
+    "independentReview": "NO_BLOCKER",
+    "receiver": {
+      "fail": 0,
+      "pass": 38,
+      "seconds": 0.059,
+      "skip": 0,
+      "kind": "Mocked child, PAKE peer and Linux filesystem with real bridge sanitizer; no real capture retry"
+    },
+    "publicFileScan": {
+      "privateTokenOrUserPathMatches": 0,
+      "files": 5
+    },
+    "workspace": "Canonical npm run workspace:check PASS at 73784c29820394aba8f8107c6e65409c31d9ebf3",
+    "diff": "PASS",
+    "remoteFollowupImplementationRuns": 0
+  },
+  "storage": {
+    "recursiveScans": 0,
+    "deletes": 0,
+    "excludes": "storage-receipt.json itself",
+    "logicalBytes": 58073,
+    "files": 12,
+    "scope": "artifacts/recovery-live-account-r2-20261116"
+  }
+}

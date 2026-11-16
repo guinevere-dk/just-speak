@@ -1,5 +1,17 @@
 # RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
 
+**REVIEW / PARTIAL / CAPTURE_CHILD_FAILED / PRODUCTION_NO_GO.** R2에서 새 임시 폴더0700·공개 도구41,309bytes 전송·파일 SHA 및 실제 가짜 키 메모리 PAKE를 통과했다. 이어 실제 PC 키 전달 후 Account 캡처1회가 실패했다. 서버 오류는 `RECOVERY_BRIDGE_TRANSPORT_OR_CONSUMER`, 작업 폴더는0700·비어 있음이었다. 기존 조정기가 자식 stage/code를 버렸으므로 정확한 원인과 운영 DB/데이터 키 읽기 범위는 UNKNOWN이다. 이전 권한 차단이나 읽기0으로 분류하지 않는다.
+
+후속 로컬 오류 계측 구현 **f7213fb3d695c44b4517713e1fc2651e95cc3844**, 후보 보고 **0199ae432f9171316eccf86cc51700ea696b1a12** 원격 일치. 고정 오류 필드/코드만 전달하고 raw stdout/stderr는 숨기며 모의38 PASS·AST/diff/공개 정보 검사 통과. 수정본 원격 재실행0. [결과](reports/RELEASE-004-BACKUP-EXECUTION-R2-RESULT.md) · [증거](reports/RELEASE-004-BACKUP-EXECUTION-R2-EVIDENCE.json) · [추가1회 재개 범위](../docs/ACCOUNT_BACKUP_TRANSFER_EXECUTION.md).
+
+L5 실제 Account 시도 **1/1 사용**, 검증된 암호화 백업0·PC 수신0/1·복원0/1이다. 실패 후 자동 재시도 금지에 따라 종료했다. 최우선 미완료는 실제 백업 생성·PC 수신·복원 증거이며 오류 계측을 포함한 추가 캡처1회 승인이 필요하다. Gateway 보존 범위·휴대폰 키 회수는 별도 미완료, 출시 GO 아님.
+
+L1/L2/L3/L6, v89 내부 후보 및 기존 공통 프로젝트 고정 비용 한도 증거는 유지한다. `FIXED_CAP_SCOPE_VERIFIED=true`, `BACKUP_READY=false`, `RESTORE_READY=false`, `PHONE_COPY_VERIFIED=false`. 운영 설정·배포·유료 AI·기기·기존 자료 삭제0. TASK026/028·Track B HOLD, 다음 TASK 자동 발행0.
+
+## 직전 관문 — 원문 보존
+
+# RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
+
 **REVIEW / PARTIAL / NEW_TEMP_MODE_BLOCKED / PRODUCTION_NO_GO.** 명시적 Account 백업 실행 승인 후 공개 toolkit40,819bytes 전송1회·양쪽 SHA 검증에 성공했다. 새 임시 폴더가 Render `/tmp`의 setgid를 상속해02700으로 생성되어, exact0700 guard가 압축 해제 전에 중단했다. 소유자/ZIP0600/hash는 정상이며 권한 변경·자동 재시도0이다. 이전 자동 승인 거부는 해소됐고 이번 원인은 임시 폴더 생성 코드의 미처리다.
 
 L5 후속 구현 **b49e87affae59d2770e1e95709bbbbb269a79de9**, 보고 **458334bcaf59d7de131064fcda0d719e0d04c622** 일반 push·원격 일치. [결과](reports/RELEASE-004-BACKUP-APPROVED-STAGING-RESULT.md) · [증거](reports/RELEASE-004-BACKUP-APPROVED-STAGING-EVIDENCE.json) · [실행안](../docs/ACCOUNT_BACKUP_TRANSFER_EXECUTION.md). 새 폴더만0700으로 준비해 키 수신 전에 검사하는 로컬 수정과 PC intake27 PASS/1 SKIP, 서버 회귀28 PASS를 완료했다. strict guard 완화0·원격 수정본 실행0.

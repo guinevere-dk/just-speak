@@ -1,5 +1,25 @@
 # 매일 오픽 — 현재 작업 (2026-11-16 KST)
 
+## RELEASE-004 — Account 백업 R2 실행 REVIEW
+
+| 항목 | 현재 |
+|---|---|
+| 지시 | 사용자 “진행해라”. 수정 staging 재개 및 기존 Account 백업·PC 수신·private 복원 각1회 범위 |
+| 상태 | **REVIEW / PARTIAL / CAPTURE_CHILD_FAILED / PRODUCTION_NO_GO** |
+| 구현/보고 | 후보 `codex/account-recovery-01`, 후속 오류 계측 **f7213fb3d695c44b4517713e1fc2651e95cc3844**, 보고 **0199ae432f9171316eccf86cc51700ea696b1a12** 일반 push·원격 일치 |
+| 결과 | [R2 실행 결과](reports/RELEASE-004-BACKUP-EXECUTION-R2-RESULT.md) · [구조화 증거](reports/RELEASE-004-BACKUP-EXECUTION-R2-EVIDENCE.json) · [실행안과 재개 범위](../docs/ACCOUNT_BACKUP_TRANSFER_EXECUTION.md) |
+| 실제 진전 | 새 private 폴더02700→0700 정규화·재검증, 공개 ZIP41,309bytes 전송1회/양쪽 SHA·exit0, 서버0.12.0↔PC0.24.0 가짜 키 메모리 PAKE1회 PASS |
+| 실제 캡처 | PC 백업 키 읽기·메모리 전달1회, 서버 키 수신 확인 후 `RECOVERY_BRIDGE_TRANSPORT_OR_CONSUMER`/exit1. PC도 STOP/exit1. **Account 시도1/1 사용**, 자동 재시도0 |
+| 확인 한계 | 새 캡처 root0700·entries=[]/PC incoming 비어 있음. 기존 조정기가 자식 오류를 버려 정확한 stage/code 및 운영 데이터 키/DB 본문 읽기 범위 **UNKNOWN**. 빈 폴더를 읽기0 또는 원본 hash 불변 증거로 해석하지 않음 |
+| 로컬 보완 | 허용된 Node STOP 필드/코드·종료값만 보존, 실제 Popen 성공과 시도 구분. **38 PASS /0 FAIL**, AST·diff·공개 정보 검사 PASS, 독립 검토 차단 문제 없음. 수정본 원격 실행0 |
+| 다음 범위 | 오류 계측이 포함된 새 도구로 Account 캡처 **추가1회 승인 필요**. 성공 시 미사용 PC 암호문 수신0/1·private 복원0/1 진행. 실제 실패 원인 해결 또는 복원 성공을 주장하지 않음 |
+| 보존 | 실패 자료/키/기존 입력 보존, 기존 파일 삭제·기존 ACL 변경·배포/운영 설정·유료 AI/Play/기기0. R2 artifact12파일58,073bytes(storage 영수증 제외), 전체 스캔0 |
+| 출시/검토 | BACKUP_READY=false / RESTORE_READY=false / PHONE_COPY_VERIFIED=false. 고정 비용 증거 및 v89 내부 후보 유지. Gateway·TASK026/028·Track B HOLD, 다음 TASK 자동 발행0. ChatGPT 검토 대기 |
+
+## 직전 작업 기록 — 원문 보존
+
+# 매일 오픽 — 현재 작업 (2026-11-16 KST)
+
 ## RELEASE-004 — 승인된 Account 백업 준비 실행 REVIEW
 
 | 항목 | 현재 |
