@@ -1,5 +1,26 @@
 # 매일 오픽 — 현재 작업 (2026-11-16 KST)
 
+## RELEASE-004 — 승인된 Account 백업 준비 실행 REVIEW
+
+| 항목 | 현재 |
+|---|---|
+| 승인 | 사용자 “승인한다 진행해라”. Account 새 임시 도구 전송·키 메모리 전달·현재 DB11/키3개 백업·PC 수신/복원 각1회 승인. 이전 읽기 전용 권한 차단 해소 |
+| 상태 | **REVIEW / PARTIAL / NEW_TEMP_MODE_BLOCKED** |
+| 구현/보고 | 후보 `codex/account-recovery-01`, 구현 **b49e87affae59d2770e1e95709bbbbb269a79de9**, 보고 **458334bcaf59d7de131064fcda0d719e0d04c622** 일반 push·원격 일치 |
+| 결과 | [승인 실행 결과](reports/RELEASE-004-BACKUP-APPROVED-STAGING-RESULT.md) · [실측/검증 증거](reports/RELEASE-004-BACKUP-APPROVED-STAGING-EVIDENCE.json) · [수정 실행안](../docs/ACCOUNT_BACKUP_TRANSFER_EXECUTION.md) |
+| 실제 수행 | PC→Account 공개 ZIP40,819bytes 전송1회 성공, 양쪽 exit0·SHA256 일치. 고정 배포/Node24.22.1/SQLite13.0.3 확인 |
+| 정확한 차단 | `/tmp`03777의 setgid가 새 임시 폴더02700으로 상속돼 exact0700 guard가 압축 해제 전에 중단. ZIP0600·소유자·hash 정상. 권한 변경/추출/재시도0 |
+| 로컬 수정 | 새로 만든 빈 캡처 폴더만 descriptor로0700 정규화·재검증하며 키 handshake 전에 준비. strict 입력 guard 유지. PC 수신은 exact 공개 영수증·ZIP·canonical 기준선·inventory를 출력/키 읽기 전에 검증 |
+| 검증 | 서버 회귀28 PASS, PC intake27 PASS/1 hardlink 생성 권한 SKIP, 정상 입력2건의 충돌 거부. PS/Python 구문·diff·공개 정보 검사·정본 workspace PASS. 독립 재검토 완료 |
+| 실행 횟수 | 합성 메모리 시험0, 실제 PC키/데이터키/DB 본문 읽기0, 백업0/1·암호문 수신0/1·private 복원0/1. 실패 후 자동 재시도 금지에 따라 원격 실행 종료 |
+| 다음 범위 | 수정본으로 새 staging 폴더 정규화·사전검사 재개. 기존 실패 폴더/ZIP·운영 부모/DB/키 ACL 보존. 가짜 키 시험 통과 후 기존 승인된 실제 단계 진행 |
+| 보존/출시 | 신규 지정 artifact268파일/1,030,588bytes·삭제0. BACKUP_READY=false / RESTORE_READY=false / PHONE_COPY_VERIFIED=false / PRODUCTION_NO_GO. 고정 비용 증거 유지, Gateway·TASK026/028·Track B HOLD |
+| ChatGPT 검토 | 대기. 실제 복구 성공·최종 PASS 아님. 다음 TASK 자동 발행0 |
+
+## 직전 작업 기록 — 원문 보존
+
+# 매일 오픽 — 현재 작업 (2026-11-16 KST)
+
 ## RELEASE-004 — 실제 전송 확인·Account 백업 연결 REVIEW
 
 | 항목 | 현재 |

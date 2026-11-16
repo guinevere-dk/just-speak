@@ -1,6 +1,15 @@
 # Account 최초 암호화 백업 실행안
 
-2026-11-16. 현재 상태는 **로컬 구현·합성 검증 완료 / 실제 서버 도구 전송 승인 대기**다. 이 문서 자체는 실행 승인이 아니다. 기존 앱/서버 배포나 writer 설정을 바꾸지 않는다.
+2026-11-16 후속. 사용자가 아래 한 묶음의 실행 범위를 **“승인한다 진행해라”로 승인**했다. 공개 toolkit 전송1회는 성공했지만 새 서버 임시 폴더의 정확한 권한 검사에서 중단했다. 기존 읽기 전용 권한 때문에 발생했던 자동 승인 차단은 이번 실행의 차단 사유가 아니다. 실제 백업·키 전달·복원은0회다.
+
+## 승인 후 확인한 새 임시 폴더 경계
+
+- Render `/tmp` mode는03777이고, 그 아래 `mktemp`로 만든 이번 전용 폴더는 setgid를 상속해02700이었다. 소유자 일치·ZIP0600·단일 hardlink·40,819bytes와 양쪽 SHA256은 확인했다. exact0700 guard가 압축 해제 전에 거부했다. 이를 데이터 노출이나 ZIP 변조로 해석하지 않는다.
+- 원격에서 권한을 바꾸거나 자동 재시도하지 않았다. 새 폴더와 원본 ZIP을 보존한다. 준비한 캡처 코드의 같은 문제는 로컬에서 수정한다: **해당 호출이 방금 만든 빈 폴더만** 소유자·no-follow·fd/path identity를 확인한 뒤 descriptor 기반 `fchmod(0700)`과 재검증을 적용한다. 기존 입력 경로를 인수로 받아 chmod하는 기능은 만들지 않는다.
+- 캡처 폴더 준비는 키 수신 handshake **이전**으로 이동한다. 코드의 `public_kit` exact0700 검사는 유지한다. staging도 새 폴더를 만든 직후 같은 경계를 적용한 다음 공개 ZIP을 받아야 한다. 기존 DB/키/서비스 소스/부모 `/tmp` 권한은 변경하지 않는다.
+- 아래의 “실패 후 자동 재시도·삭제는 없다” 조건에 따라 이번 실제 실행은 종료한다. 수정본 staging·검증을 재개할 때도 실제 백업·수신·복원 각1회는 미사용 상태이며, 새 메모리 프로토콜 시험을 먼저 통과해야 한다.
+
+아래는 승인된 실행 범위와 보존 조건이다. 서버 배포나 writer 설정을 바꾸지 않는다.
 
 ## 검토 가능한 실행 범위
 
@@ -43,6 +52,17 @@ pwsh -NoProfile -NonInteractive -File scripts/recovery/invokeWindowsPrivateResto
 
 키 전달 요청은 private 키 폴더의 `transfer-request-account.json`에만 새로 만든다. `version,generation,role,serviceId,sourceSha,code,pythonSha256,senderSha256,bridgeSha256`를 포함한다. 실제 pairing code는 만료되는 비공개 입력으로 취급한다. wrapper의 도구 hash는 검토자가 별도 고정하며 입력 파일에서 임의 새 실행기를 지정할 수 없다.
 
+PC 암호문은 우선 백업 root 아래의 **새 private incoming 폴더**로 받는다. 서버가 전송 전에 출력한 `ENCRYPTED_BACKUP_RECEIPT`는 저장소의 정확한 `artifacts/account-intake-ready-20261116/public-server-receipt.json` 위치에 새로 기록한다. 이 공개 영수증의 독립 SHA를 고정하고 다음 검사에 전달한다. 기존 파일을 덮어쓰거나 key 파일을 영수증으로 지정할 수 없다.
+
+```powershell
+pwsh -NoProfile -NonInteractive -File scripts/recovery/receiveAccountPackage.ps1 `
+  -ArchiveFile <새-private-incoming/account-backup.zip> `
+  -ReceiptFile <위-정확한-public-server-receipt.json-절대경로> `
+  -TrustedReceiptFileSha256 <독립-영수증-sha256> -ExecutionMode windows-private
+```
+
+검사기는 exact ZIP15항목·총64MiB, 영수증/암호문/metadata의 hash, 기준선의 canonical digest, DB/테이블 목록과 수치, 키 봉투의 inventory·세대 결속을 **새 출력 생성과 키 읽기 전에** 검사한다. 성공 시 생성된 `requestFile`과 `requestSha256`만 위 복원 wrapper에 전달한다. 이 수신 단계 자체는 키를 읽거나 복원을 실행하지 않는다.
+
 ## 해석 한계와 남은 조건
 
 - 캡처 성공은 단일 서비스의 관측상 조용한 창이다. writer 강제정지·두 서버 공통 시점·외부 결제 정산 완료를 뜻하지 않는다.
@@ -51,8 +71,8 @@ pwsh -NoProfile -NonInteractive -File scripts/recovery/invokeWindowsPrivateResto
 - Wormhole은 PAKE 암호화 세션이다. 기본 WS 릴레이를 TLS라고 설명하지 않는다. 릴레이가 연결 metadata를 볼 수 있다. [Render 공식 파일 전송 안내](https://render.com/docs/disks#transferring-files).
 - 휴대폰 키 보관·회수, Gateway 보존 범위, 정기 자동화는 별도다. 이번 백업 하나로 모든 출시 관문을 PASS 처리하지 않는다.
 
-## 필요한 명시 승인
+## 이전 승인 요청 — 이번 사용자 승인으로 해소
 
-자동 승인 검토가 공개 kit 전송을 기존 Render 읽기 전용 범위 밖의 원격 파일 생성으로 거부했다. 도구 설치 승인을 원격 쓰기 승인으로 확대하지 않고 중단했다. 다음을 한 묶음으로 승인받은 뒤 진행한다:
+이전 자동 승인 검토가 공개 kit 전송을 기존 Render 읽기 전용 범위 밖의 원격 파일 생성으로 거부해 다음 범위를 요청했고, 이번 사용자가 승인했다. 이 과거 거부를 재차 승인 대기 사유로 적용하지 않는다:
 
 > Account 서버의 새 임시 폴더에 검증된 공개 검사 도구를 전송·실행하고, 현재 DB11개와 데이터 복호화 키3개를 읽어 새 암호화 사본을 만들며, 기존 PC 키를 인증된 암호화 세션의 서버 메모리에만 전달하고, 암호문을 이 PC에 수신·별도 복원하는 각1회 작업을 승인한다. 운영 소스·설정·원본 DB/키·Play/Render 배포·유료 AI·기존 자료 삭제는 제외한다.

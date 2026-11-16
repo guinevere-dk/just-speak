@@ -1,5 +1,17 @@
 # RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
 
+**REVIEW / PARTIAL / NEW_TEMP_MODE_BLOCKED / PRODUCTION_NO_GO.** 명시적 Account 백업 실행 승인 후 공개 toolkit40,819bytes 전송1회·양쪽 SHA 검증에 성공했다. 새 임시 폴더가 Render `/tmp`의 setgid를 상속해02700으로 생성되어, exact0700 guard가 압축 해제 전에 중단했다. 소유자/ZIP0600/hash는 정상이며 권한 변경·자동 재시도0이다. 이전 자동 승인 거부는 해소됐고 이번 원인은 임시 폴더 생성 코드의 미처리다.
+
+L5 후속 구현 **b49e87affae59d2770e1e95709bbbbb269a79de9**, 보고 **458334bcaf59d7de131064fcda0d719e0d04c622** 일반 push·원격 일치. [결과](reports/RELEASE-004-BACKUP-APPROVED-STAGING-RESULT.md) · [증거](reports/RELEASE-004-BACKUP-APPROVED-STAGING-EVIDENCE.json) · [실행안](../docs/ACCOUNT_BACKUP_TRANSFER_EXECUTION.md). 새 폴더만0700으로 준비해 키 수신 전에 검사하는 로컬 수정과 PC intake27 PASS/1 SKIP, 서버 회귀28 PASS를 완료했다. strict guard 완화0·원격 수정본 실행0.
+
+실제 DB/키 본문 읽기·백업·암호문 수신·복원은0이며 승인 각0/1을 유지한다. 실행안의 실패 후 자동 재시도 금지에 따라 원격 작업을 종료했다. 남은 단계는 수정된 staging 사전검사 재개·가짜 키 프로토콜·실제 백업/수신/복원이다. Gateway/폰 회수는 별도 미완료다.
+
+L1/L2/L3/L6과 기존 고정 비용 한도 증거는 유지한다. `FIXED_CAP_SCOPE_VERIFIED=true`, `BACKUP_READY=false`, `RESTORE_READY=false`, `PHONE_COPY_VERIFIED=false`. TASK026/028·Track B HOLD, 다음 TASK 발행0.
+
+## 직전 관문 — 원문 보존
+
+# RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
+
 **REVIEW / TRANSFER_FIXTURE_VERIFIED / CAPTURE_AUTHORIZATION_BLOCKED / PARTIAL / PRODUCTION_NO_GO.** 서버→PC 비개인46byte 파일 전송1회는 성공했다. 후보 구현 **0a86a07c5ab414487d7269e4ad5d045a5e3f5c66**, 보고 **ac1ff132c32d8dd6e425511c8004023b9cd018cc** 일반 push·원격 일치. [결과](reports/RELEASE-004-BACKUP-TRANSFER-AND-CAPTURE-RESULT.md) · [증거](reports/RELEASE-004-BACKUP-TRANSFER-AND-CAPTURE-EVIDENCE.json) · [실행안](../docs/ACCOUNT_BACKUP_TRANSFER_EXECUTION.md).
 
 L5 진전: 서버0.12.0/PC0.24.0 실제 파일 전송·SHA 일치, 현재 파일 metadata 확인, Account11DB/데이터 키3개 패키지·인증된 메모리 전달·Windows private 복원 후보 구현과 합성 검증 완료. **실제 DB/키 본문 읽기·운영 백업·복원은0**이다. Gateway의 미확정 보존 파일은 임의 제외하지 않고 HOLD한다.

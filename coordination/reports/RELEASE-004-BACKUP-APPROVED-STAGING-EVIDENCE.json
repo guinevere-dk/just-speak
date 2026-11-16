@@ -1,0 +1,122 @@
+{
+  "schema": "account-backup-approved-staging/v1",
+  "dateKst": "2026-11-16",
+  "userAuthorization": "Explicit approval of Account new temporary toolkit staging, authenticated memory key transfer, current DB11/data keys3 encrypted backup, PC receipt and private restore once each",
+  "sourceImplementationSha": "0a86a07c5ab414487d7269e4ad5d045a5e3f5c66",
+  "sourceReviewSha": "e7ea434dbf9ea8bd3dfa850c2b0d33ee8aa28ea1",
+  "serviceId": "srv-db9j7ndg1s2s738ts8mg",
+  "deploymentSha": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+  "nodeVersion": "24.22.1",
+  "sqliteVersion": "13.0.3",
+  "sourceRootMetadata": {
+    "mode": "0700",
+    "ownerMatches": true,
+    "symlink": false,
+    "freeBytes": 1001349120
+  },
+  "publicToolkitTransfer": {
+    "count": 1,
+    "senderExit": 0,
+    "receiverExit": 0,
+    "elapsedSeconds": 27.701,
+    "bytes": 40819,
+    "sha256": "955a48fee10ccbe3c3d480ce203c3d079ee870fd562cb97624059d32012e6cd4",
+    "remoteShaMatches": true,
+    "relayObserved": "magic-wormhole-transit.debian.net:4001"
+  },
+  "staging": {
+    "directory": "/tmp/myopic-public-kit-crFARe",
+    "parentMode": "03777",
+    "directoryMode": "02700",
+    "directoryOwnerMatches": true,
+    "archiveMode": "0600",
+    "archiveOwnerMatches": true,
+    "archiveLinks": 1,
+    "files": [
+      "public-backup-toolkit.zip"
+    ],
+    "extractedFiles": 0,
+    "permissionChanges": 0
+  },
+  "stop": {
+    "stage": "PUBLIC_KIT_DIRECTORY_PREFLIGHT",
+    "reason": "Inherited setgid bit produced 02700; strict exact0700 guard rejected before archive read/extraction",
+    "diagnosticReadsOnlyAfterStop": true,
+    "automaticRetry": false,
+    "autoReviewRejectionThisAttempt": false
+  },
+  "actualOperations": {
+    "syntheticMemoryProtocol": 0,
+    "preparedPcKeyReads": 0,
+    "dataKeyReads": 0,
+    "productionDbContentReads": 0,
+    "captureRuns": 0,
+    "encryptedProductionBackups": 0,
+    "ciphertextReceipts": 0,
+    "privateRestores": 0,
+    "deletes": 0,
+    "deploys": 0,
+    "productionSettingsChanges": 0,
+    "paidAiCalls": 0
+  },
+  "limits": {
+    "backupRemaining": 1,
+    "receiptRemaining": 1,
+    "restoreRemaining": 1,
+    "AabOrPlayOrDeviceOperations": 0
+  },
+  "status": "REVIEW_PARTIAL_NEW_TEMP_MODE_BLOCKED",
+  "implementationSha": "b49e87affae59d2770e1e95709bbbbb269a79de9",
+  "validation": {
+    "independentReview": "All three intake blockers resolved; strict baseline/inventory/receipt scope before outputs",
+    "intake": {
+      "skipReason": "Windows denied synthetic hardlink creation",
+      "skip": 1,
+      "positiveInputCollisionRejections": 2,
+      "pass": 27,
+      "fail": 0,
+      "actualRestores": 0
+    },
+    "workspace": "PASS e7ea434dbf9ea8bd3dfa850c2b0d33ee8aa28ea1",
+    "syntax": "PowerShell/Python PASS",
+    "diff": "PASS",
+    "receiver": {
+      "pass": 28,
+      "kind": "mocked Linux directory and handshake boundaries on Windows",
+      "realKeyOrDbReads": 0,
+      "fail": 0
+    }
+  },
+  "storage": {
+    "scopedRoots": [
+      "artifacts/recovery-live-account-20261116",
+      "artifacts/account-intake-ready-20261116",
+      "artifacts/account-intake-synthetic-97d0a08c594440c78b9ba1d6f13b1a26",
+      "artifacts/account-intake-synthetic-ccd1586aaa69490aab7efc6efe66133b"
+    ],
+    "files": 268,
+    "logicalBytes": 1030588,
+    "reparseSkipped": 0,
+    "deletes": 0,
+    "volumeDelta": "NOT_MEASURED",
+    "includesThisReceipt": false
+  },
+  "updatedSourceHashes": {
+    "scripts/recovery/runAccountBackupReceiver.py": "d583c31c0d78f13fed8f174578ca4efdba8a1f625920211283b861b6c8f3bb95",
+    "scripts/recovery/receiveAccountPackage.ps1": "fa83ff6e8df3e24c636cef9e00c78c3961f5acdcfcd85ae04b3c918b252dfce5"
+  },
+  "oldToolkitPreserved": {
+    "remote": true,
+    "changedToolkitUploaded": false,
+    "local": true
+  },
+  "publicReadiness": {
+    "backupReady": false,
+    "phoneCopyVerified": false,
+    "production": "NO_GO",
+    "gateway": "HOLD",
+    "trackB": "HOLD",
+    "restoreReady": false,
+    "task026And028": "HOLD"
+  }
+}
