@@ -1,3 +1,18 @@
+# 매일 오픽 — 현재 작업 (2026-11-17 KST)
+
+## RELEASE-004 — 가입·구매 자동 예산 운영 연결 / REVIEW
+
+**DEPLOYMENT_BLOCKED_BY_CONFIGURATION / 자동 증감 운영 적용 미완료.** 사용자는 운영 서버 배포를 승인했다. 실제 Account 환경에서 필요한 owner·예산·인프라 설정과 Render 조회 토큰·Gmail 발신 인증이 없음을 확인했다. 필수 검사를 우회하지 않았으며 이번 운영 deploy/설정 쓰기/한도 변경/AI·결제 호출/DB 접근은 0이다.
+
+- [결과보고서](reports/RELEASE-004-MANAGED-BUDGET-LIVE-20261117-RESULT.md) · [구조화 증거](reports/RELEASE-004-MANAGED-BUDGET-LIVE-20261117-EVIDENCE.json) · [배포 절차](../docs/AI_BUDGET_DEPLOYMENT_CONTROL.md).
+- 소스 `codex/managed-budget-live-20261117`, 구현 `6c3a100f5460327df8eea21f5003dc516e63fe90`. 관련 시험415 PASS, TypeScript/workspace PASS.
+- 서버 전용 `release/account-managed-budget-20261117`: `e070fde59ba363937a70cf569260d6bdb8c0f016`, 일반 push/원격 SHA 일치. 182파일, 기존 운영 대비24추가/36수정/0삭제. Render에 연결/배포한 것은 아니다.
+- 현재 운영 Account `4e1b54c`, Gateway `2c7e5c9` 유지. 기존 사용자 데이터·키·복구 증거·v89 내부 테스트 버전 보존.
+- 다음 필요한 연결은 Render 비용 조회와 Gmail send-only 인증이다. 정책/owner 결속, Linux FFmpeg·socket 실제 검증, 최신 백업 복원본 이행 확인을 거쳐 HOLD 배포·비용 대사·소유자 재개·자동 한도 영수증을 확인해야 한다.
+- Codex PASS/공개 GO 선언 없음. TASK026/028·Track B HOLD, 다음 TASK 자동 시작0.
+
+## 직전 작업 기록 — 아래는 당시 상태로 보존
+
 # 매일 오픽 — 현재 작업 (2026-11-16 KST)
 
 ## RELEASE-004 — 최소 비용·복구 확인 마감 / REVIEW
