@@ -1,5 +1,26 @@
 # 매일 오픽 — 현재 작업 (2026-11-16 KST)
 
+## RELEASE-004 — 실제 전송 확인·Account 백업 연결 REVIEW
+
+| 항목 | 현재 |
+|---|---|
+| 사용자 지시 | 설치 완료 후 남은 작업 진행. 기존 운영 자료 보존 |
+| 상태 | **REVIEW / TRANSFER_FIXTURE_VERIFIED / CAPTURE_AUTHORIZATION_BLOCKED / PARTIAL** |
+| 구현/보고 | 후보 `codex/account-recovery-01`, 구현 **0a86a07c5ab414487d7269e4ad5d045a5e3f5c66**, 보고 **ac1ff132c32d8dd6e425511c8004023b9cd018cc** 일반 push·원격 일치 |
+| 결과 | [결과보고](reports/RELEASE-004-BACKUP-TRANSFER-AND-CAPTURE-RESULT.md) · [구조화 증거](reports/RELEASE-004-BACKUP-TRANSFER-AND-CAPTURE-EVIDENCE.json) · [정확한 실행안](../docs/ACCOUNT_BACKUP_TRANSFER_EXECUTION.md) |
+| 실제 전송 | Account Wormhole0.12.0→PC0.24.0 비개인46byte 파일1회 성공. 양쪽 exit0·SHA256 일치. 실제 키 전송용 새 메모리 프로토콜은 미실행 |
+| 구현·검증 | Account DB11/키3개 암호화 패키지·메모리 전송·Windows private 복원 후보. capture/package49, Windows5, envelope25/1 SKIP, Python26+19, PS15 assertion, builder4 PASS. TypeScript·구문·정본 workspace PASS |
+| 운영 확인 | Account/Gateway 파일 metadata만 확인. Account 과거 보존 항목3개 명시, Gateway `owner09a.enc` 목적 UNKNOWN으로 별도 HOLD. 민감 본문 읽기0 |
+| 현재 차단 | **자동 승인 검토가 공개 toolkit의 Account 새 임시 폴더 전송을 읽기 전용 범위 밖 원격 쓰기로 거부**. 도구 전송0, 거부 후 재시도·우회0 |
+| 남은 최소 단계 | Account 도구 staging·합성 메모리 시험 → 인증된 키 전달 → 현재 DB/데이터 키 암호화 백업 → PC 수신·private 복원 각1회에 대한 구체적 승인. 승인 후에도 안전 관문 실패 시 중단 |
+| 실제 복구·보존 | 실제 DB/키 본문 읽기·백업·암호문 수신·복원0. 신규 지정 영역627파일/3,538,828bytes, 삭제0. 기존 앱·서버·PC 키·실패 증거 보존 |
+| 비용/출시 | 기존 고정 비용 한도 범위 확인 유지. BACKUP_READY=false / RESTORE_READY=false / PHONE_COPY_VERIFIED=false / PRODUCTION_NO_GO. TASK026/028·Track B HOLD |
+| ChatGPT 검토 | 대기. 시험 전송/합성 통과를 실제 복구 또는 최종 PASS로 판정하지 않음 |
+
+## 직전 작업 기록 — 원문 보존
+
+# 매일 오픽 — 현재 작업 (2026-11-16 KST)
+
 ## RELEASE-004 — 백업 수신 도구 설치 REVIEW
 
 | 항목 | 현재 |

@@ -1,5 +1,17 @@
 # RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
 
+**REVIEW / TRANSFER_FIXTURE_VERIFIED / CAPTURE_AUTHORIZATION_BLOCKED / PARTIAL / PRODUCTION_NO_GO.** 서버→PC 비개인46byte 파일 전송1회는 성공했다. 후보 구현 **0a86a07c5ab414487d7269e4ad5d045a5e3f5c66**, 보고 **ac1ff132c32d8dd6e425511c8004023b9cd018cc** 일반 push·원격 일치. [결과](reports/RELEASE-004-BACKUP-TRANSFER-AND-CAPTURE-RESULT.md) · [증거](reports/RELEASE-004-BACKUP-TRANSFER-AND-CAPTURE-EVIDENCE.json) · [실행안](../docs/ACCOUNT_BACKUP_TRANSFER_EXECUTION.md).
+
+L5 진전: 서버0.12.0/PC0.24.0 실제 파일 전송·SHA 일치, 현재 파일 metadata 확인, Account11DB/데이터 키3개 패키지·인증된 메모리 전달·Windows private 복원 후보 구현과 합성 검증 완료. **실제 DB/키 본문 읽기·운영 백업·복원은0**이다. Gateway의 미확정 보존 파일은 임의 제외하지 않고 HOLD한다.
+
+공개 toolkit의 Account 새 임시 폴더 전송은 **자동 승인 검토가 기존 읽기 전용 범위를 넘는 원격 파일 생성으로 실행 전에 거부**했다. 재시도·우회0. 구체적인 Account staging·합성 메모리 시험·키 전달·암호화 백업·PC 수신·private 복원 승인 후 안전 관문을 통과해야 한다. 폰 키 회수·Gateway 보존 범위는 여전히 별도 미완료다.
+
+L4 공통 프로젝트 고정 한도 증거와 L1/L2/L3/L6은 유지한다. `FIXED_CAP_SCOPE_VERIFIED=true`, `BACKUP_READY=false`, `RESTORE_READY=false`, `PHONE_COPY_VERIFIED=false`. 관측상 조용한 캡처를 writer fence로, private ACL을 독립 OS 격리로 표현하지 않는다. TASK026/028·Track B HOLD, 다음 TASK 자동 발행0.
+
+## 직전 관문 — 원문 보존
+
+# RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
+
 **REVIEW / CLIENT_PREPARED_NO_TRANSFER / BACKUP_PENDING / PARTIAL / PRODUCTION_NO_GO.** 사용자의 명시 설치 승인으로 PC 전송 도구 설치 차단을 해소했다. 후보 보고 **090cd5f7c6956043ff89e9fecb9f2f037eebf239** 일반 push·원격 일치. [결과](reports/RELEASE-004-BACKUP-TRANSFER-CLIENT-RESULT.md) · [검증 증거](reports/RELEASE-004-BACKUP-TRANSFER-CLIENT-EVIDENCE.json).
 
 L5 진전: 전용 venv에 Magic-Wormhole0.24.0 설치1회 성공. 공식 wheel32개 파일별 해시·크기 확인, 오프라인 설치·의존성·버전·help 검증 통과. 시스템 Python/PATH·기존 캐시·앱/서버 코드 변경0. **실제 전송·서버 백업·복원은 아직0**이며 합성 전송/기존 서버 호환, 실제 inventory·키 결속, 암호화 백업 PC 수신·별도 복원과 폰 키 회수 증거가 남아 있다.
