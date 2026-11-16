@@ -10,6 +10,7 @@ import {nextKstMonthStart} from '../../src/commerce/billing/kstFreeAllowancePoli
 import {openManagedBudgetRuntime,managedBaselinePrepareDigest,type ManagedBaselinePreparation,type ManagedBaselinePrepareRequest} from '../../src/server/accounts/managedBudgetRuntime';
 import {managedBaselineApprovalDigest,type ManagedBaselineApproval,type ManagedBaselineActor} from '../../src/server/accounts/managedAiBudget';
 import {createManagedBudgetLocalOperator} from '../../src/server/accounts/managedBudgetLocalOperator';
+import {LocalMaintenanceQuiescence} from '../../src/server/accounts/maintenanceQuiescence';
 
 // Execute the actual Account factory with an explicitly synthetic OS/credential/
 // SDK boundary, but a real managed runtime + new SQLite fixtures. No production
@@ -31,7 +32,8 @@ function fixture(enabled=true){
   '/synthetic/publisher.json':Buffer.from(JSON.stringify({type:'service_account',project_id:'verory',client_email:'synthetic-publisher@verory.iam.gserviceaccount.com',private_key:'SYNTHETIC BEGIN PRIVATE KEY'})),
   '/synthetic/sub.hex':Buffer.from('01'.repeat(31)+'02'),'/synthetic/result.hex':Buffer.from('03'.repeat(31)+'04'),
  };
- class EmptyStore{close(){} ready(){return true;} loadCosts(){return null;} saveCosts(){} }
+ const storeCloses=jest.fn(),deploymentClose=jest.fn(async()=>{}),deploymentOpen=jest.fn(async(_options:unknown)=>({close:deploymentClose}));
+ class EmptyStore{close(){storeCloses();} ready(){return true;} loadCosts(){return null;} saveCosts(){} }
  const server=new EventEmitter();
  const dependencies:Record<string,unknown>={
   '../billing/subscriptionSales':{SubscriptionSales:EmptyStore},'../publicLiveBoundary':{assertPublicLiveBlocked:()=>{}},'../appUpdatePolicy':{appUpdatePolicy:()=>undefined},
@@ -43,6 +45,8 @@ function fixture(enabled=true){
   './accountVerificationSecrets':{stageManagedVerificationSecrets:()=>{throw Error('UNEXPECTED_SECRET_STAGING');}},
   './accountRecoveryInventory':{accountRecoveryInventory:(value:unknown)=>value},
   './managedBudgetLocalOperator':{createManagedBudgetLocalOperator},
+  './managedBudgetDeploymentControl':{openManagedBudgetDeploymentControl:deploymentOpen},
+  './maintenanceQuiescence':{LocalMaintenanceQuiescence},
   fs:{existsSync:()=>false,lstatSync:(file:string)=>{if(!files[file])throw Error('UNEXPECTED_SYNTHETIC_FILE');return {isFile:()=>true,isSymbolicLink:()=>false,nlink:1,size:files[file].length,uid:1001,mode:0o600};},
    readFileSync:(file:string)=>{if(!files[file])throw Error('UNEXPECTED_SYNTHETIC_FILE');return Buffer.from(files[file]);}},
   path:{join},crypto:{timingSafeEqual},'google-auth-library':{GoogleAuth:class{getAccessToken(){throw Error('SYNTHETIC_GOOGLE_DENIED');}}},
@@ -75,8 +79,23 @@ function fixture(enabled=true){
   generation:p.generation,expectedRevision:p.expectedRevision,utcMonth:p.utcMonth,expectedMonthlyMicros:p.expectedMonthlyMicros,minimumMonthlyMicros:p.minimumMonthlyMicros,
   providerObservationSha256:p.providerObservationSha256,approvedAtMs:now,expiresAtMs:p.expiresAtMs});
  const prepare=()=>{const r=request();return runtime.budgetMaintenance.prepareProviderBaseline(r,actor(managedBaselinePrepareDigest(r))) as Promise<ManagedBaselinePreparation>;};
- return {runtime,managed:()=>managed!,serverInput,reader,fetcher,observation,actor,request,approval,prepare,advance:(ms:number)=>{now+=ms;},read:(fn:typeof read)=>{read=fn;},close:()=>runtime.close()};
+ return {runtime,managed:()=>managed!,serverInput,reader,fetcher,observation,actor,request,approval,prepare,deploymentOpen,deploymentClose,storeCloses,advance:(ms:number)=>{now+=ms;},read:(fn:typeof read)=>{read=fn;},close:()=>runtime.close()};
 }
+
+test('deployment socket receives the same maintenance writer and close retains stores until its tracked work settles',async()=>{
+ const f=fixture();try{
+  const ownerOperator=f.runtime.budgetOperator;
+  expect(Object.getOwnPropertyDescriptor(f.runtime,'openBudgetDeploymentControl')).toMatchObject({enumerable:false,writable:false,configurable:false});
+  await f.runtime.openBudgetDeploymentControl({directory:'/synthetic/not-opened',identity:{},readActualIdentity:()=>({})});
+  const options=f.deploymentOpen.mock.calls[0][0] as any;
+  expect(options.maintenance).toBe(f.runtime.budgetMaintenance);expect(f.runtime.budgetOperator).toBe(ownerOperator);
+  expect(options.quiescence.snapshot()).toMatchObject({coverage:'UNKNOWN',boundSurfaces:['managed-budget-sync']});
+  const lease=options.quiescence.enter('managed-budget-sync');f.close();
+  expect(f.deploymentClose).toHaveBeenCalledTimes(1);expect(options.isOpen()).toBe(false);expect(f.storeCloses).not.toHaveBeenCalled();
+  lease.finish();expect(f.storeCloses).toHaveBeenCalled();
+  await expect(f.runtime.openBudgetDeploymentControl({})).rejects.toThrow('BUDGET_DEPLOYMENT_UNAVAILABLE');
+ }finally{f.close();}
+});
 
 test('same Account-owned writer exposes only a frozen non-public local prepare/commit capability',async()=>{
  const f=fixture();try{

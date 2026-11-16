@@ -8,13 +8,13 @@ import {BudgetLiability,ManagedAiBudget,ManagedPolicy,ManagedTariff,ManagedBudge
 
 let root:string,now:number,writer:ManagedAiBudget,all:ManagedAiBudget[],seq:number;
 let policy:ManagedPolicy,tariff:ManagedTariff,balances:{free:number;real:number;test:number;unknown:number},ownTest:number;
-let observation:'fresh'|'stale'|'missing',official:number,trialMaximum:number;
+let observation:'fresh'|'stale'|'missing',official:number,trialMaximum:number,coverageAgeMs:number;
 const dbPath=()=>join(root,'budget.sqlite');
 const id=()=>('autoscale-'+ ++seq).padEnd(20,'x');
 const liability=(test=balances.test):BudgetLiability=>({asOfMs:now,accounts:2,freeAvailable:balances.free,freeReserved:0,
  paidAvailable:balances.real+test+balances.unknown,paidReserved:0,paidRealAvailable:balances.real,paidRealReserved:0,paidTestAvailable:test,paidTestReserved:0,paidUnknownAvailable:balances.unknown,paidUnknownReserved:0,refundDebt:0,nextRenewalAtMs:nextKstMonthStart(now)});
 const costs=():ProviderCosts|null=>observation==='missing'?null:{status:observation==='fresh'?'available':'stale',currency:'usd',total:official,
- periodStartMs:Date.parse(new Date(now).toISOString().slice(0,7)+'-01T00:00:00.000Z'),periodEndMs:now,syncedAtMs:now,days:[]};
+ periodStartMs:Date.parse(new Date(now).toISOString().slice(0,7)+'-01T00:00:00.000Z'),periodEndMs:now-coverageAgeMs,syncedAtMs:now,days:[]};
 const open=()=>{const w=new ManagedAiBudget(dbPath(),root,tariff,policy,()=>liability(),()=>({monthlyEstimateMicros:1,observedAtMs:now,expiresAtMs:now+60000}),()=>now,
  (_a,j)=>j.startsWith('free')?{pool:'free',reserved:true}:{pool:'paid',reserved:true,origin:j.startsWith('test')?'test':'real'},
  {trialMonthlyBudgetKrw:trialMaximum},account=>liability(account==='owner'?ownTest:0),costs);all.push(w);return w;};
@@ -23,7 +23,7 @@ const start=()=>{sync();writer.setRunning(id(),writer.snapshot().policy.revision
 const trial=(budgetKrw=trialMaximum,durationMinutes=60)=>{const change={changeId:id(),expectedRevision:writer.snapshot().policy.revision,action:'start' as const,budgetKrw,durationMinutes};writer.setTrial(change,'owner',()=>{});return change;};
 const reserve=(job:string,amount=100,accountId='owner')=>{const pool=job.startsWith('free')?'free':'paid',origin=pool==='paid'?job.startsWith('test')?'test' as const:'real' as const:undefined;
  const ref=writer.reference(accountId,job,'answer_generation');writer.reserve(ref,'a'.repeat(64),amount,{accountId,jobId:job,pool,origin,operation:'answer_generation'});return ref;};
-beforeEach(()=>{root=mkdtempSync(join(tmpdir(),'budget-autoscale-'));now=Date.UTC(2026,10,15);all=[];seq=0;balances={free:3,real:2,test:0,unknown:0};ownTest=0;observation='fresh';official=0;trialMaximum=10;
+beforeEach(()=>{root=mkdtempSync(join(tmpdir(),'budget-autoscale-'));now=Date.UTC(2026,10,15);all=[];seq=0;balances={free:3,real:2,test:0,unknown:0};ownTest=0;observation='fresh';official=0;trialMaximum=10;coverageAgeMs=0;
  policy={totalMonthlyBudgetKrw:1000,freeMonthlyBudgetKrw:500,safetyBufferBps:2500,dailyLimitMicros:100000000,maxConcurrent:4};
  tariff={validFromMs:now-40*86400000,validUntilMs:now+400*86400000,fxKrwPerUsdMicros:1000000000,inputMicrosPerMillion:1000000,outputMicrosPerMillion:1000000,asrMicrosPerMinute:60000};writer=open();});
 afterEach(()=>{all.reverse().forEach(w=>w.close());rmSync(root,{recursive:true,force:true});});
@@ -49,6 +49,18 @@ test.each(['stale','missing'] as const)('%s official costs cannot lower a previo
  start();const applied=writer.plan().thresholdMicros;balances={free:0,real:0,test:0,unknown:0};observation=status;
  expect(writer.plan().thresholdMicros).toBe(applied);expect(writer.plan().reduction).toBe(false);
  observation='fresh';expect(writer.plan().thresholdMicros).toBe(10000);expect(writer.plan().reduction).toBe(true);
+});
+
+test('a fresh retrieval with day-old cost coverage cannot authorize startup, resume or cap reduction',()=>{
+ coverageAgeMs=86400000;expect(costs()!.syncedAtMs).toBe(now);expect(()=>writer.plan()).toThrow();
+ coverageAgeMs=0;start();const applied=writer.plan().thresholdMicros;
+ balances={free:0,real:0,test:0,unknown:0};coverageAgeMs=86400000;
+ expect(writer.plan()).toMatchObject({thresholdMicros:applied,reduction:false});
+ writer.setRunning(id(),writer.snapshot().policy.revision,false,()=>{});
+ expect(()=>writer.setRunning(id(),writer.snapshot().policy.revision,true,()=>{})).toThrow();
+ expect(writer.snapshot().control.state).toBe('stopped');
+ coverageAgeMs=900000;expect(writer.plan()).toMatchObject({thresholdMicros:10000,reduction:true});
+ coverageAgeMs=900001;expect(writer.plan()).toMatchObject({thresholdMicros:applied,reduction:false});
 });
 
 test('lowering the global maximum below the applied cap needs fresh official costs and stays held without them',()=>{

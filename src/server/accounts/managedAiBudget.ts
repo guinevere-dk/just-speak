@@ -205,7 +205,7 @@ export class ManagedAiBudget {
  private costsObservation(month:string,monthly:number){
   let v:ProviderCosts|null|undefined;try{v=this.providerCosts?.();}catch{return {fresh:false,unreconciled:false};}
   const start=Date.parse(month+'-01T00:00:00.000Z'),n=this.now();
-  if(!v||v.status!=='available'||v.currency!=='usd'||v.periodStartMs!==start||!integer(v.periodEndMs)||v.periodEndMs<start||v.periodEndMs>n||!integer(v.syncedAtMs)||v.syncedAtMs<v.periodEndMs||v.syncedAtMs>n||n-v.syncedAtMs>900000||typeof v.total!=='number'||!Number.isFinite(v.total)||v.total<0||v.total>Number.MAX_SAFE_INTEGER/1e6)return {fresh:false,unreconciled:false};
+  if(!v||v.status!=='available'||v.currency!=='usd'||v.periodStartMs!==start||!integer(v.periodEndMs)||v.periodEndMs<start||v.periodEndMs>n||n-v.periodEndMs>900000||!integer(v.syncedAtMs)||v.syncedAtMs<v.periodEndMs||v.syncedAtMs>n||n-v.syncedAtMs>900000||typeof v.total!=='number'||!Number.isFinite(v.total)||v.total<0||v.total>Number.MAX_SAFE_INTEGER/1e6)return {fresh:false,unreconciled:false};
   const total=Math.ceil(v.total*1e6);return {fresh:true,unreconciled:total>monthly};
  }
  /** One explicit, additive reconciliation. It never sends a provider request,

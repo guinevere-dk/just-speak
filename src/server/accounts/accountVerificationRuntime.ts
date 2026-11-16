@@ -26,6 +26,9 @@ import {SqliteAiReports} from './aiReports';
 import {readAccountVerificationPreparation} from './accountVerificationPreparation';
 import {createManagedBudgetLocalOperator} from './managedBudgetLocalOperator';
 import type {LocalBudgetAuthenticator} from './managedBudgetLocalOperator';
+import {openManagedBudgetDeploymentControl} from './managedBudgetDeploymentControl';
+import type {BudgetDeploymentOptions} from './managedBudgetDeploymentControl';
+import {LocalMaintenanceQuiescence} from './maintenanceQuiescence';
 import {createAccountVerificationServer,VerificationDependencies} from './accountVerificationServer';
 import {prepareAccountTestStoreDirectory} from './freeOnlyStagingRuntime';
 export type TrustedLocalBudgetBinding=Readonly<{generation:string;revision:number;projectId:string;ownerIdentitySha256:string;utcMonth:string}>;
@@ -49,7 +52,12 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
  if(process.platform==='win32')throw Error('VERIFICATION_PLATFORM_UNSUPPORTED');
  if(env.VERORY_BILLING_MODEL!=='credit-packs'&&existsSync(join(config.root,'credit-packs.sqlite')))throw Error('BILLING_MODEL_ROLLBACK_REVIEW_REQUIRED');
  const opened:{close():void}[]=[],keys:Buffer[]=[];let closed=false,localBudgetOperator:ReturnType<typeof createManagedBudgetLocalOperator>|undefined;
- const close=()=>{if(closed)return;closed=true;localBudgetOperator?.close();for(const store of opened.reverse())store.close();for(const bytes of keys)bytes.fill(0);};
+ let deploymentControl:Awaited<ReturnType<typeof openManagedBudgetDeploymentControl>>|undefined,deploymentOpening=false;
+ let deploymentTracker:LocalMaintenanceQuiescence|undefined;
+ let storesClosed=false;
+ const finishClose=()=>{if(storesClosed||deploymentTracker&&deploymentTracker.snapshot().inFlight>0)return;storesClosed=true;
+  for(const store of opened.reverse())store.close();for(const bytes of keys)bytes.fill(0);};
+ const close=()=>{if(closed)return;closed=true;localBudgetOperator?.close();void deploymentControl?.close();deploymentTracker?.close();finishClose();};
  try{
   const integrity=playIntegrityVerifierFromEnv({...env});if(!integrity)throw Error('VERIFICATION_INTEGRITY_REQUIRED');
   // Validate credential separation and secret metadata before creating data files.
@@ -151,10 +159,23 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
    server.once('close',()=>localBudgetOperator!.close());server.once('error',()=>localBudgetOperator!.close());
   }
   const runtime={server,close,host:config.host,port:config.port,phase:config.phase,recoveryInventory};
+  const openDeploymentControl=async(options:Omit<BudgetDeploymentOptions,'maintenance'|'isOpen'|'quiescence'>&{directory:string})=>{
+   if(closed||deploymentOpening||deploymentControl||!budgetMaintenance)throw Error('BUDGET_DEPLOYMENT_UNAVAILABLE');
+   deploymentOpening=true;
+   // Tracks this local baseline lane through its REAL completion, including a
+   // late Costs await. It does not attest HTTP/other-process writer coverage.
+   deploymentTracker=new LocalMaintenanceQuiescence({onEvent:()=>{if(closed)finishClose();}});deploymentTracker.bindWriterSurfaces(budgetMaintenance,['managed-budget-sync']);
+   try{deploymentControl=await openManagedBudgetDeploymentControl({...options,maintenance:budgetMaintenance,isOpen:()=>!closed,quiescence:deploymentTracker});
+    if(closed){await deploymentControl.close();throw Error('BUDGET_DEPLOYMENT_UNAVAILABLE');}
+    server.once('close',()=>{void deploymentControl!.close();deploymentTracker!.close();});
+    server.once('error',()=>{void deploymentControl!.close();deploymentTracker!.close();});return deploymentControl;
+   }finally{deploymentOpening=false;}
+  };
   // Non-enumerable: accidental runtime serialization/spread never publishes this
   // local capability. Disabled/old configurations keep the same public shape.
   Object.defineProperty(runtime,'budgetMaintenance',{value:budgetMaintenance,enumerable:false,writable:false,configurable:false});
   Object.defineProperty(runtime,'budgetOperator',{value:localBudgetOperator,enumerable:false,writable:false,configurable:false});
-  return runtime as typeof runtime&{readonly budgetMaintenance:TrustedLocalBudgetMaintenance|undefined;readonly budgetOperator:ReturnType<typeof createManagedBudgetLocalOperator>|undefined};
+  Object.defineProperty(runtime,'openBudgetDeploymentControl',{value:openDeploymentControl,enumerable:false,writable:false,configurable:false});
+  return runtime as typeof runtime&{readonly budgetMaintenance:TrustedLocalBudgetMaintenance|undefined;readonly budgetOperator:ReturnType<typeof createManagedBudgetLocalOperator>|undefined;readonly openBudgetDeploymentControl:typeof openDeploymentControl};
  }catch(error){close();throw error;}
 }
