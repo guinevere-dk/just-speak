@@ -1,0 +1,460 @@
+{
+  "version": 1,
+  "status": "REVIEW",
+  "outcome": "ACCOUNT_BACKUP_AND_RESTORE_VERIFIED",
+  "dateKst": "2026-11-16",
+  "authorization": {
+    "retryCountUnlimited": true,
+    "scope": "Existing Account backup, encrypted PC receipt, separate private restore verification",
+    "originalsPreserved": true
+  },
+  "implementation": {
+    "closedWalFix": "3e259c80269aebd2459ee82280853810824a587d",
+    "pcReceiveRestore": "71dfd270117cf09a56680220e04fe97f1bc453e8"
+  },
+  "r3": {
+    "publicKit": {
+      "implementationSha": "f7213fb3d695c44b4517713e1fc2651e95cc3844",
+      "reusedProgramSourcePinsVerified": 4,
+      "archiveBytes": 43067,
+      "archiveSha256": "27ba2c60b6e4e2cf533eed50a4aa1e8818edecd50afb95256e55e794a6903358",
+      "manifestSha256": "f4dd7ea6a2dd5872dbf3133caf3ceda6719557253c3cdc2139a35df7124221fb",
+      "files": {
+        "account-backup.cjs": {
+          "bytes": 46504,
+          "sha256": "98dea6740e22e687fe0947908e56e6e16942b76745858d40b45ce40824b0a692"
+        },
+        "runAccountBackupReceiver.py": {
+          "bytes": 18153,
+          "sha256": "eb000be8fe51c850d0780713b5737bc628ba0cae20cf694770239284701069d4"
+        },
+        "wormholeMemoryBridge.py": {
+          "bytes": 11530,
+          "sha256": "492568e69af8871bb71efffbc4ba4b28eb08759f6be5977a382e4e1baec4ea96"
+        },
+        "toolkit-manifest.json": {
+          "bytes": 301,
+          "sha256": "f4dd7ea6a2dd5872dbf3133caf3ceda6719557253c3cdc2139a35df7124221fb"
+        }
+      },
+      "keysOrDbRead": false
+    },
+    "toolkitTransfer": {
+      "status": "PUBLIC_TOOLKIT_SENT",
+      "exit": 0,
+      "elapsedSeconds": 159.29,
+      "bytes": 43067,
+      "sha256": "27ba2c60b6e4e2cf533eed50a4aa1e8818edecd50afb95256e55e794a6903358",
+      "sensitiveFiles": false
+    },
+    "serverFailure": {
+      "status": "STOP",
+      "code": "RECOVERY_BRIDGE_TRANSPORT_OR_CONSUMER",
+      "partialPreserved": true,
+      "phase": {
+        "keysReceived": true,
+        "captureChildAttempted": true,
+        "captureChildStarted": true,
+        "protectedReads": "UNKNOWN_UNTIL_SUCCESS"
+      },
+      "childFailure": {
+        "code": "ACCOUNT_RECEIVER_CAPTURE_CHILD",
+        "exit": 1,
+        "nodeStop": {
+          "stage": "PACKAGE",
+          "code": "QUIET_CAPTURE_WAL_SIDECARS_REQUIRED"
+        }
+      },
+      "observation": "Account Shell visible receipt; actual attempt after user lifted retry count limit",
+      "sourceReadInference": {
+        "dataKeys": 3,
+        "mainDatabases": 11,
+        "basis": "Pinned source reaches this code after initial key and full main/WAL digest loops; final source checks not reached"
+      },
+      "laterMetadata": {
+        "rootMode": "02700",
+        "missingBothSidecars": [
+          "subscription-sales.sqlite"
+        ],
+        "missingMainBytes": 45056,
+        "otherDatabasesBothSidecars": 10,
+        "metadataProbeBodyReads": false
+      }
+    },
+    "clientResult": {
+      "status": "STOP",
+      "code": "MEMORY_KEY_TRANSFER_FAILED",
+      "phase": "CHILD",
+      "rawOutputExposed": false,
+      "backupVerified": false
+    }
+  },
+  "r4": {
+    "publicKit": {
+      "implementationSha": "3e259c80269aebd2459ee82280853810824a587d",
+      "archiveBytes": 44725,
+      "archiveSha256": "49b7b18e665eff13cef89ce47bdbf60d28c3c865a20db2349ce3f4062ac6feb8",
+      "manifestSha256": "7d985166313b5d06704c0ba77f08e6a2ef8f3df843f6a0a52440d53fca2188ee",
+      "files": {
+        "account-backup.cjs": {
+          "bytes": 48712,
+          "sha256": "1905aeeb06de0458dd8866f6a9ae78985c07f24b89e14ca600cf9f154658bee2"
+        },
+        "runAccountBackupReceiver.py": {
+          "bytes": 18153,
+          "sha256": "eb000be8fe51c850d0780713b5737bc628ba0cae20cf694770239284701069d4"
+        },
+        "wormholeMemoryBridge.py": {
+          "bytes": 11530,
+          "sha256": "492568e69af8871bb71efffbc4ba4b28eb08759f6be5977a382e4e1baec4ea96"
+        },
+        "toolkit-manifest.json": {
+          "bytes": 301,
+          "sha256": "7d985166313b5d06704c0ba77f08e6a2ef8f3df843f6a0a52440d53fca2188ee"
+        }
+      },
+      "keysOrDbRead": false
+    },
+    "toolkitTransfer": {
+      "status": "PUBLIC_TOOLKIT_SENT",
+      "exit": 0,
+      "elapsedSeconds": 43.886,
+      "bytes": 44725,
+      "sha256": "49b7b18e665eff13cef89ce47bdbf60d28c3c865a20db2349ce3f4062ac6feb8",
+      "sensitiveFiles": false
+    },
+    "serverReceipt": {
+      "status": "ACCOUNT_PACKAGE_ENCRYPTED",
+      "generation": "pc-20261116t020530-451a828b",
+      "sourceSha": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+      "metadataSha256": "0b93653d086d631613a635c5a568c15867ef466f1c4d5a5e691a0b685852704f",
+      "captureReceiptSha256": "649d02a0865b5f26cf6eec7532f0479239ab8a7e5cc5f27c2c34fdecd133ffaa",
+      "baselineSha256": "95c8017419f0e2435ff71ddb9aa19d213fc6af780522de0b8979dd13a18f77fb",
+      "snapshotReceiptSha256": "b7175eb9da70c4d43cc5e98b6a4ceebc5df925a64ce25ea0919bc58537daf680",
+      "keyEnvelopeSha256": "031559237c72f427aa51ca2e509b74c2ed60f6ca36b036e3e71f59f883bc2c1d",
+      "databaseCount": 11,
+      "dataKeyCount": 3,
+      "bytes": 626688,
+      "rows": 135,
+      "archiveBytes": 642485,
+      "archiveSha256": "aa16cad0e862fc9ffd945749e4aac28d98f08dc4b4b1d4e2d1e220db2c307470"
+    },
+    "transferOutcome": {
+      "serverObservation": "Dedicated Account Render Shell accessibility output",
+      "serverKeyConsumption": "ACCOUNT_KEYS_CONSUMED",
+      "serverCapture": "ACCOUNT_PACKAGE_ENCRYPTED",
+      "serverTransfer": "ACCOUNT_CIPHERTEXT_SENT",
+      "serverTransferExit": 0,
+      "clientTransfer": "ACCOUNT_CIPHERTEXT_RECEIVED_HASH_VERIFIED",
+      "clientTransferExit": 0,
+      "archiveBytes": 642485,
+      "archiveSha256": "aa16cad0e862fc9ffd945749e4aac28d98f08dc4b4b1d4e2d1e220db2c307470",
+      "independentServerReceiptFileSha256": "bc6aebdb9715f560bb3f2366891b90607bbe87ceee7e449beb47957cc09e63d7",
+      "intakeExit": 0,
+      "intakeElapsedSeconds": 1.6083813,
+      "actualCaptureAttemptsThisTurn": 2,
+      "actualCiphertextTransfersThisTurn": 1,
+      "actualIntakesThisTurn": 1,
+      "existingFilesDeleted": 0,
+      "pairingCodesPersistedHere": false,
+      "keyContentsPersistedHere": false
+    },
+    "memoryResult": {
+      "status": "KEYS_CONSUMED_ACKNOWLEDGED",
+      "binding": {
+        "generation": "pc-20261116t020530-451a828b",
+        "role": "account",
+        "serviceId": "srv-db9j7ndg1s2s738ts8mg",
+        "sourceSha": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e"
+      },
+      "executionMode": "windows-private",
+      "keysOnCommandLine": false,
+      "keysInEnvironment": false,
+      "rawOutputExposed": false,
+      "tls": false,
+      "backupVerified": false
+    },
+    "intake": {
+      "status": "ACCOUNT_CIPHERTEXT_RECEIVED_HASH_VERIFIED",
+      "generation": "pc-20261116t020530-451a828b",
+      "databaseCount": 11,
+      "dataKeyCount": 3,
+      "archiveSha256": "aa16cad0e862fc9ffd945749e4aac28d98f08dc4b4b1d4e2d1e220db2c307470",
+      "requestSha256": "170689c0c50f4c010add94e0b780fc1aaf909c89dde89ac9bf85639b46520265",
+      "executionMode": "windows-private",
+      "restoreExecuted": false,
+      "keysRead": false,
+      "applicationStarted": false,
+      "osIsolation": false
+    },
+    "captureValidation": {
+      "generation": "pc-20261116t020530-451a828b",
+      "sourceSha": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+      "originalDbWalBytesUnchanged": true,
+      "readerProvenance": [
+        {
+          "file": "account-ai.sqlite",
+          "readerProvenance": "SOURCE_CONNECTION",
+          "before": 2,
+          "after": 2
+        },
+        {
+          "file": "account-deletions.sqlite",
+          "readerProvenance": "SOURCE_CONNECTION",
+          "before": 2,
+          "after": 2
+        },
+        {
+          "file": "account-service.sqlite",
+          "readerProvenance": "SOURCE_CONNECTION",
+          "before": 2,
+          "after": 2
+        },
+        {
+          "file": "accounts.sqlite",
+          "readerProvenance": "SOURCE_CONNECTION",
+          "before": 2,
+          "after": 2
+        },
+        {
+          "file": "ai-reports.sqlite",
+          "readerProvenance": "SOURCE_CONNECTION",
+          "before": 2,
+          "after": 2
+        },
+        {
+          "file": "allowances.sqlite",
+          "readerProvenance": "SOURCE_CONNECTION",
+          "before": 2,
+          "after": 2
+        },
+        {
+          "file": "credit-packs.sqlite",
+          "readerProvenance": "SOURCE_CONNECTION",
+          "before": 2,
+          "after": 2
+        },
+        {
+          "file": "gateway.sqlite",
+          "readerProvenance": "SOURCE_CONNECTION",
+          "before": 2,
+          "after": 2
+        },
+        {
+          "file": "operations.sqlite",
+          "readerProvenance": "SOURCE_CONNECTION",
+          "before": 2,
+          "after": 2
+        },
+        {
+          "file": "subscription-sales.sqlite",
+          "readerProvenance": "VERIFIED_PRIVATE_COPY",
+          "before": 1,
+          "after": 1
+        },
+        {
+          "file": "subscriptions.sqlite",
+          "readerProvenance": "SOURCE_CONNECTION",
+          "before": 2,
+          "after": 2
+        }
+      ],
+      "databaseCount": 11,
+      "baselineSha256": "95c8017419f0e2435ff71ddb9aa19d213fc6af780522de0b8979dd13a18f77fb",
+      "freeBytes": 19997491200
+    },
+    "restoreResult": {
+      "status": "OFFLINE_SQLITE_RESTORE_VERIFIED",
+      "receiptSha256": "7f2ba0cdacdaf11283855edbc73c4d3aaf11c6f5a19a6f9ab8973dc144d7afed",
+      "baselineSha256": "95c8017419f0e2435ff71ddb9aa19d213fc6af780522de0b8979dd13a18f77fb",
+      "fileCount": 11,
+      "plaintextBytes": 626688,
+      "restoreExecuted": true,
+      "privacy": "WINDOWS_ACL_VERIFIED_NOT_OS_ISOLATION",
+      "productionApproval": false,
+      "applicationStarted": false,
+      "independentFreshnessVerified": false,
+      "role": "account",
+      "sourceSha": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+      "keyEnvelopeAuthenticated": true,
+      "keyCount": 3,
+      "executionMode": "windows-private",
+      "osIsolation": false,
+      "networkOsEnforced": false
+    },
+    "restoreTiming": {
+      "exit": 0,
+      "elapsedSeconds": 98.143622
+    },
+    "completionValidation": {
+      "status": "INDEPENDENT_RESTORE_COMPLETION_HASH_VERIFIED",
+      "receiptSha256": "7f2ba0cdacdaf11283855edbc73c4d3aaf11c6f5a19a6f9ab8973dc144d7afed",
+      "sqliteFileCount": 11,
+      "fileBytes": 626688.0,
+      "generation": "pc-20261116t020530-451a828b",
+      "databaseBodiesReopened": false,
+      "keyBodiesRead": false,
+      "initialMetadataCountPath": "role-root-instead-of-data-subdirectory",
+      "finalMetadataCountPath": "data-subdirectory",
+      "freeBytes": 19995004928
+    }
+  },
+  "freshRequests": [
+    {
+      "status": "ACCOUNT_TRANSFER_REQUEST_PREPARED",
+      "generation": "pc-20261116t020530-451a828b",
+      "attemptId": "4f2686c52bc74751990ef80b6308a2d3",
+      "executionMode": "windows-private",
+      "requestSha256": "b72c8baffabb168e3012eae0c9c9d0bed7ad403985698235e1a038b8da0a83b4"
+    },
+    {
+      "status": "ACCOUNT_TRANSFER_REQUEST_PREPARED",
+      "generation": "pc-20261116t020530-451a828b",
+      "attemptId": "2b8ff170be25474ab1ff4691c32bc652",
+      "executionMode": "windows-private",
+      "requestSha256": "cd0ff02b4708254952050e0b55fc8ff6c0f4e7ab0f6a9912ff119690358a18d1"
+    }
+  ],
+  "tests": {
+    "closedWalCapturePackage": {
+      "distinctPassed": 58,
+      "initialPermissionFailure": 1,
+      "scopedRerunPassed": 1
+    },
+    "publicBuilder": {
+      "stdinGuardsPassed": 4,
+      "sourcePinMismatchRejected": true
+    },
+    "retryPreparationChecksPassed": 23,
+    "existingMemoryWrapperChecksPassed": 15,
+    "intake": {
+      "passed": 31,
+      "skipped": 1,
+      "skipReason": "Synthetic hardlink creation not permitted"
+    },
+    "windowsRestore": {
+      "kind": "windows-restore-pc-timeout-validation-v1",
+      "syntheticOnly": true,
+      "actualKeysRead": 0,
+      "actualDatabasesOpened": 0,
+      "networkCalls": 0,
+      "liveRestoreExecuted": false,
+      "restoreModuleTimeoutMs": 300000,
+      "childAndDrainDeadlineMs": 360000,
+      "killWaitMaximumMs": 5000,
+      "boundedReaderChecksPassed": 6,
+      "windowsRestoreTestsPassed": 5,
+      "windowsRestoreTestsFailed": 0,
+      "suiteSeconds": 187.811,
+      "elevenAccountDatabasesThreeKeysAndSeparateGatewayTestMs": 153386,
+      "schemaAndReceiptHashesVerified": true,
+      "sourceSha256": {
+        "scripts/recovery/invokeWindowsPrivateRestore.ps1": "9b16c89d8171b8380e5774a56067d84351ba7b487ec0c013461c531900a78ba6",
+        "scripts/recovery/receiveAccountPackage.ps1": "731960a0b2ee7aa83189770e9bd39f7965c446cddb1aa0dbb59c55cd037671c8",
+        "scripts/recovery/invokeWindowsPrivateRestoreDeadline.test.ps1": "7a4b88f8a38883b15e029ed7ca388211144590f4e0e4300a39ae8d39d8104810",
+        "tests/accounts/windowsPrivateRestore.test.ts": "5658c8deca59a67cdf919624b2e83ca9a19c51a0b8363adca6344ed9e7a36197"
+      },
+      "initialJestSelection": "ZERO_SELECTED_NOT_PASS",
+      "finalJestSelector": "**/windowsPrivateRestore.test.ts",
+      "deletions": 0
+    },
+    "ciphertextReceiverMockPassed": 13,
+    "realPublicCliPasses": 2,
+    "publicCliLatest": {
+      "status": "LIVE_SYNTHETIC_CIPHERTEXT_PASS",
+      "bytes": 49,
+      "sha256": "8c738b2db713c763fa010128f0e2a976479c0813627923e00515b88ece4009da",
+      "senderExit": 0,
+      "receiverExit": 0,
+      "elapsedSeconds": 4.86,
+      "realKeysRead": false,
+      "productionServiceAccess": false,
+      "rawOutputExposed": false,
+      "filesDeleted": 0
+    },
+    "earlierPublicCliSenderPermissionFailures": 2,
+    "typescript": "PASS"
+  },
+  "counts": {
+    "thisTurnActualCaptureAttempts": 2,
+    "thisTurnFailedCaptures": 1,
+    "thisTurnSuccessfulCaptures": 1,
+    "totalActualCaptureAttemptsIncludingR2": 3,
+    "thisTurnActualPcKeyTransfers": 2,
+    "actualCiphertextReceive": 1,
+    "actualIntake": 1,
+    "actualPrivateRestore": 1,
+    "afterSuccessRepeat": 0,
+    "existingFileDeletion": 0,
+    "productionRestore": 0,
+    "deployment": 0,
+    "paidAi": 0,
+    "playDeviceOperations": 0
+  },
+  "readiness": {
+    "ACCOUNT_BACKUP_READY": true,
+    "ACCOUNT_RESTORE_VERIFIED": true,
+    "BACKUP_READY": false,
+    "RESTORE_READY": false,
+    "PHONE_COPY_VERIFIED": false,
+    "PRODUCTION_NO_GO": true
+  },
+  "limits": {
+    "singleServiceObservedQuietWindow": true,
+    "allWriterFenceProven": false,
+    "twoServiceBarrierProven": false,
+    "applicationRecoveryVerified": false,
+    "osIsolation": false,
+    "networkOsEnforced": false,
+    "gatewayScope": "HOLD",
+    "phoneKeyRetrieval": "UNVERIFIED",
+    "task026_028": "HOLD",
+    "trackB": "HOLD",
+    "totalNetworkBytes": null,
+    "incrementalBilling": null,
+    "entireServerCaptureDuration": null
+  },
+  "storage": {
+    "scope": "Six explicitly named new artifact areas only; not whole workspace",
+    "areas": [
+      {
+        "area": "artifacts/recovery-live-account-r3-20261116",
+        "files": 9,
+        "bytes": 50682,
+        "preserved": true
+      },
+      {
+        "area": "artifacts/recovery-live-account-r4-20261116",
+        "files": 18,
+        "bytes": 112461,
+        "preserved": true
+      },
+      {
+        "area": "artifacts/ciphertext-live-synthetic-4481f97ccd0047b49eef0879fb2b249c",
+        "files": 2,
+        "bytes": 227,
+        "preserved": true
+      },
+      {
+        "area": "artifacts/ciphertext-live-synthetic-5f2f23464d4642a7b50402b261882251",
+        "files": 2,
+        "bytes": 265,
+        "preserved": true
+      },
+      {
+        "area": "artifacts/ciphertext-live-synthetic-974e67db24a94e419d902e8dd6fe7a4d",
+        "files": 3,
+        "bytes": 378,
+        "preserved": true
+      },
+      {
+        "area": "artifacts/ciphertext-live-synthetic-6d0485b6b12f431a99fd1ddd6494053c",
+        "files": 3,
+        "bytes": 377,
+        "preserved": true
+      }
+    ],
+    "filesDeleted": 0,
+    "largeRecursiveScan": false
+  }
+}
