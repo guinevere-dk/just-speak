@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "task": "RELEASE-004-LAUNCH-MINIMUM-20261116",
+  "status": "REVIEW",
+  "implementationSha": "a9b22adea4a5b29e4551796b6ab9ba5a15c32ea1",
+  "provenance": "Sanitized observed Render Shell receipts transcribed from the dedicated service tabs; no raw secret or database output",
+  "providerHelper": {
+    "path": "scripts/readOpenAiBudgetPreflight.cjs",
+    "bytes": 10948,
+    "sha256": "35ac50987030ea7b5dc6b1fb10343b66bcadef34a627d2e5e7f7a4afc72d5903",
+    "verifiedBeforeExecution": true,
+    "sourceFetchAttempt": {"result": "HELPER_FETCH", "providerRequests": 0, "executedDownloadedCode": false},
+    "subsequentTransport": "Existing local reviewed source, compressed through the dedicated Shell; decoded length and SHA checked before loading",
+    "inputInterruption": "One UI typing timeout before execution; completed the existing input, did not repeat an executed provider check"
+  },
+  "account": {
+    "serviceId": "srv-db9j7ndg1s2s738ts8mg",
+    "deployedSha": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+    "deployId": "dep-dbfu8uh42hec73d11e2g",
+    "startedAt": "2026-11-16T02:39:48.372Z",
+    "completedAt": "2026-11-16T02:39:52.804Z",
+    "result": "READ_ONLY_PREFLIGHT_COMPLETE",
+    "requestCount": 6,
+    "stages": [
+      {"stage":"project","http":200,"requestId":"8bf74c05-28ef-4148-930a-2fc2dcd8af55","status":"VERIFIED","matchesExpectedProject":true},
+      {"stage":"project_cap","http":200,"requestId":"e2cb2ec9-5560-48e2-a3bb-3aca10f1f5a8","status":"VERIFIED","usdCents":2000,"enforcement":"inactive"},
+      {"stage":"organization_cap","http":200,"requestId":"d26f6b52-313e-4dec-80cd-83a8ba21160a","status":"VERIFIED","usdCents":1500,"enforcement":"inactive"},
+      {"stage":"project_utc_month_costs","http":200,"requestId":"c3235097-35fa-4bb8-8a02-fc30c66ea546","status":"VERIFIED","totalUsd":0.0151535,"bucketCount":15,"resultCount":1,"hasMore":false},
+      {"stage":"project_api_key_binding","http":200,"requestId":"e0ffb59b-6c2a-4338-96d7-121aa5a56ea2","status":"VERIFIED","keyCount":1,"redactedMatchCount":1,"uniqueRedactedMatch":true},
+      {"stage":"inference_key_project_binding","http":200,"requestId":"a2336aac-7eb7-4008-867d-3b19fd9893cb","status":"VERIFIED","responseProjectMatches":true}
+    ]
+  },
+  "gateway": {
+    "serviceId": "srv-dapr62s9v7es739l8ejg",
+    "deployedSha": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+    "deployId": "dep-dbsi66mk1f9s739c2tbg",
+    "startedAt": "2026-11-16T02:40:35.900Z",
+    "completedAt": "2026-11-16T02:40:39.372Z",
+    "result": "PARTIAL",
+    "requestCount": 6,
+    "stages": [
+      {"stage":"project","http":200,"requestId":"6162beff-7bcd-45d1-a6dd-12b4ceb27ae0","status":"VERIFIED","matchesExpectedProject":true},
+      {"stage":"project_cap","http":200,"requestId":"3af46753-9b06-4b1f-97f2-a6d83cb16b6e","status":"VERIFIED","usdCents":2000,"enforcement":"inactive"},
+      {"stage":"organization_cap","http":200,"requestId":"4d426a27-eb04-466b-98fe-edacc6a30be1","status":"VERIFIED","usdCents":1500,"enforcement":"inactive"},
+      {"stage":"project_utc_month_costs","http":429,"requestId":"a8ee5825-906b-47d0-855d-9a9a45edcfad","status":"UNKNOWN","totalUsd":null},
+      {"stage":"project_api_key_binding","http":200,"requestId":"29678402-ef30-4449-bad6-cb186384141d","status":"VERIFIED","keyCount":1,"redactedMatchCount":1,"uniqueRedactedMatch":true},
+      {"stage":"inference_key_project_binding","http":200,"requestId":"a93a3b31-4ed4-40a6-81bc-c90cc48d41d7","status":"VERIFIED","responseProjectMatches":true}
+    ]
+  },
+  "costConclusion": {
+    "sameExpectedProjectVerified": true,
+    "fixedCapScopeVerifiedForTwoPinnedServices": true,
+    "publishedProjectUsd": 0.0151535,
+    "doNotSumDuplicateServiceCostReads": true,
+    "publishedCostsAreNotRealtimeFinalBilling": true,
+    "newHardLimitBlockingTest": false,
+    "priorBlockingEvidence": "RELEASE-004-AI-BUDGET-AUTO-01-PROVIDER-BLOCK-RECEIPT.json",
+    "priorBlockingErrorCode": "project_spend_limit_exceeded",
+    "priorBlockingRequestId": "req_5dc3f29d947b42f0afe42b51836cee7c",
+    "instantaneousExactDollarStopProven": false,
+    "organizationBlockingTest": false,
+    "automaticBudgetScalingDeployed": false
+  },
+  "serverBackupToolPresence": {
+    "observedAt": "2026-11-16T02:44:25.531Z",
+    "serviceId": "srv-db9j7ndg1s2s738ts8mg",
+    "wormholeVersion": "0.12.0",
+    "pythonPackageMetadataExit": 0,
+    "sqliteModuleResolvable": true,
+    "volumeAvailableBytes": "1001349120",
+    "transferCompatibilityTested": false,
+    "installs": 0,
+    "transferSessions": 0
+  },
+  "validation": {
+    "readonlyProviderHelper": {"passed":15,"failed":0},
+    "quietWindowCapture": {"passed":22,"failed":0,"runtime":"Windows Node24.15.0 ABI137 synthetic SQLite","initialRunPreserved":"18 PASS with one sandbox junction EPERM and one fixture FK setup failure; fixture corrected; scoped junction tests then passed"},
+    "windowsPrivateRestore": {"passed":3,"failed":0,"actualProductionKeysOrData":false,"initialFailurePreserved":"Multiple Node executables returned by Get-Command caused child startup failure; select first Application fixed"},
+    "existingCryptoRestoreEnvelopeRegression": {"passed":96,"failed":0,"skipped":2,"skipReason":"Linux-only privacy tests on Windows"},
+    "typeScript": "PASS",
+    "powershellSyntax": {"files":2,"parseErrors":0},
+    "canonicalWorkspaceCheck": "PASS at 4af474c2ff930f87ec761006c8aec5809371119d",
+    "candidateWorkspaceCheck": "exit1 expected canonical-workspace guidance; not mislabeled PASS",
+    "diffCheck": "PASS",
+    "sourceReview": "Independent review found actual DB environment binding omission; corrected before final 22-test result; no remaining concrete review blocker",
+    "testTotalsNotCombinedWithEarlierTaskTotals": true
+  },
+  "recoveryBoundary": {
+    "quietWindowProvenance": "OBSERVED_SINGLE_SERVICE_QUIET_WINDOW",
+    "allWriterFenceProven": false,
+    "twoServiceBarrierProven": false,
+    "fullInventoryAndKeyBindingComplete": false,
+    "windowsPrivacy": "WINDOWS_ACL_VERIFIED_NOT_OS_ISOLATION",
+    "osIsolation": false,
+    "networkOsEnforced": false,
+    "backupReady": false,
+    "restoreReady": false,
+    "phoneCopyVerified": false,
+    "transferInstall": "Previously rejected before execution by automatic approval review due retained installation/download prohibition; no retry or workaround"
+  },
+  "actualActions": {
+    "openAiReadOnlyGets": 12,
+    "paidInferenceCalls": 0,
+    "spendOrAlertWrites": 0,
+    "productionDatabaseReads": 0,
+    "productionProtectedKeyFileReads": 0,
+    "existingPreparedPcKeyReads": 0,
+    "operatingApiKeyUse": "In-memory authorized GET headers only",
+    "actualBackups": 0,
+    "actualRestores": 0,
+    "renderDeploysOrConfigWrites": 0,
+    "playChanges": 0,
+    "installs": 0,
+    "existingUserOrProductionDeletions": 0,
+    "syntheticFixtureCleanup": "Existing regression harness cleanup of its own fake fixtures only; not included in existing-data action counts"
+  },
+  "storageClosure": {"scope":"This turn named synthetic fixture prefixes, metadata only","directories":9,"files":58,"logicalBytes":401819,"linksSkipped":0,"errors":0,"deletedByAudit":0,"priorComparableMeasurement":null},
+  "holds": ["TASK-026","TASK-028","Track B"],
+  "releaseDecision": "REVIEW / PARTIAL; no public release performed or final PASS assigned"
+}
