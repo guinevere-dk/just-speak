@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "dateKst": "2026-11-17",
+  "status": "REVIEW",
+  "deployment": "BLOCKED_BY_CONFIGURATION",
+  "automaticBudgetLive": false,
+  "sourceCommit": "6c3a100f5460327df8eea21f5003dc516e63fe90",
+  "inventoryHelperCommit": "742d5b5d788c330ff782552e2a6a6657508d04f6",
+  "artifact": {
+    "branch": "release/account-managed-budget-20261117",
+    "remoteCommit": "e070fde59ba363937a70cf569260d6bdb8c0f016",
+    "parent": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+    "sha256": "322c1a7a43ec380010a7f5478d5e20269d62f510a149ae96f3058ed0a8457177",
+    "files": 182,
+    "bytes": 1812192,
+    "added": 24,
+    "modified": 36,
+    "deleted": 0,
+    "remoteShaMatched": true,
+    "sourceGitRawByteMatches": 10,
+    "sourceGitLineEndingDifferences": 172,
+    "sourceGitNormalizedMatches": 182
+  },
+  "live": {
+    "accountSource": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+    "accountDeploy": "dep-dbfu8uh42hec73d11e2g",
+    "gatewaySource": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+    "gatewayDeploy": "dep-dbsi66mk1f9s739c2tbg",
+    "accountNode": "v24.22.1",
+    "platform": "linux",
+    "managedEnabled": "UNSET",
+    "operationsEnabled": "1",
+    "billingModel": "credit-packs",
+    "missingConfiguration": [
+      "VERORY_OPERATIONS_OWNER_IDENTITY_SHA256",
+      "VERORY_MANAGED_AI_BUDGET_JSON",
+      "VERORY_MANAGED_INFRASTRUCTURE_JSON",
+      "RENDER_READONLY_API_TOKEN",
+      "VERORY_BUDGET_GMAIL_OAUTH_JSON"
+    ],
+    "publicTool": {"path": "/usr/bin/ffmpeg", "bytes": 293288, "regular": true, "leafSymlink": false, "integrityVerified": false, "executions": 0},
+    "boundedHelperAttempt": {"status": "MANAGED_PREFLIGHT_STOP", "failureStage": "UNKNOWN", "sourceRequestsAttempted": 1, "credentialTransmitted": false, "executionVerified": false}
+  },
+  "tests": {
+    "relatedJestFiles": 13,
+    "relatedJestPassed": 378,
+    "initialLocalhostEacces": 12,
+    "localhostRetestPassed": 12,
+    "legacyMigrationPassed": 11,
+    "readOnlyInventoryPassed": 26,
+    "distinctTotalPassed": 415,
+    "typescript": "PASS",
+    "workspace": "PASS",
+    "nativeLinuxControl": "NOT_EXECUTED",
+    "nativePublicProbeSha256": "4a1d47c2ebabfe9bd0a4f6fc495fc219aa71e07685d50181f5df0245119102e5"
+  },
+  "actualEffects": {"deploys": 0, "environmentWrites": 0, "capWrites": 0, "paidAiCalls": 0, "purchases": 0, "mailSends": 0, "databaseReads": 0, "databaseWrites": 0, "backupCaptures": 0, "deviceChanges": 0, "playChanges": 0, "deletes": 0},
+  "scopedStorageMetadata": {"ranges": 8, "files": 693, "bytes": 8908463, "linksSkipped": 0, "growthComparedToPrevious": "UNKNOWN", "retainedForFollowup": true, "freedBytes": 0},
+  "publicRelease": "NOT_APPROVED",
+  "holds": ["TASK-026", "TASK-028", "Track B"]
+}
