@@ -9,6 +9,7 @@ import {SqliteCreditPackLedger} from '../../src/server/billing/creditPackLedger'
 import {nextKstMonthStart} from '../../src/commerce/billing/kstFreeAllowancePolicy';
 import {openManagedBudgetRuntime,managedBaselinePrepareDigest,type ManagedBaselinePreparation,type ManagedBaselinePrepareRequest} from '../../src/server/accounts/managedBudgetRuntime';
 import {managedBaselineApprovalDigest,type ManagedBaselineApproval,type ManagedBaselineActor} from '../../src/server/accounts/managedAiBudget';
+import {createManagedBudgetLocalOperator} from '../../src/server/accounts/managedBudgetLocalOperator';
 
 // Execute the actual Account factory with an explicitly synthetic OS/credential/
 // SDK boundary, but a real managed runtime + new SQLite fixtures. No production
@@ -34,13 +35,14 @@ function fixture(enabled=true){
  const server=new EventEmitter();
  const dependencies:Record<string,unknown>={
   '../billing/subscriptionSales':{SubscriptionSales:EmptyStore},'../publicLiveBoundary':{assertPublicLiveBlocked:()=>{}},'../appUpdatePolicy':{appUpdatePolicy:()=>undefined},
-  '../admin/adminMonitor':{operationsConfiguration:()=>({identities:[owner],ownerIdentitySha256:owner,costs:{projectId:project,key:'sk-admin-synthetic-only'}}),AdminMonitor:class{constructor(..._args:unknown[]){} }},
+  '../admin/adminMonitor':{operationsConfiguration:()=>({identities:[owner],ownerIdentitySha256:owner,costs:{projectId:project,key:'sk-admin-synthetic-only'}}),AdminMonitor:class{constructor(..._args:unknown[]){} isOwner(){return false;} }},
   '../admin/operationsStore':{OperationsStore:EmptyStore},'../admin/openAiCosts':{OpenAiCosts:class{read(){return reader();}}},
   './managedBudgetRuntime':{managedBudgetConfiguration:()=>enabled?config:null,gmailSendToken:()=>async()=>{throw Error('SYNTHETIC_MAIL_DENIED');},
    openManagedBudgetRuntime:(options:Parameters<typeof openManagedBudgetRuntime>[0])=>{managed=openManagedBudgetRuntime({...options,root,now:()=>now});return managed;}},
   '../admin/infrastructureMonitor':{createRenderInfrastructureMonitor:()=>({read:()=>({monthlyEstimateMicros:1,observedAtMs:now,expiresAtMs:now+60000}),refresh:async()=>{}})},
   './accountVerificationSecrets':{stageManagedVerificationSecrets:()=>{throw Error('UNEXPECTED_SECRET_STAGING');}},
   './accountRecoveryInventory':{accountRecoveryInventory:(value:unknown)=>value},
+  './managedBudgetLocalOperator':{createManagedBudgetLocalOperator},
   fs:{existsSync:()=>false,lstatSync:(file:string)=>{if(!files[file])throw Error('UNEXPECTED_SYNTHETIC_FILE');return {isFile:()=>true,isSymbolicLink:()=>false,nlink:1,size:files[file].length,uid:1001,mode:0o600};},
    readFileSync:(file:string)=>{if(!files[file])throw Error('UNEXPECTED_SYNTHETIC_FILE');return Buffer.from(files[file]);}},
   path:{join},crypto:{timingSafeEqual},'google-auth-library':{GoogleAuth:class{getAccessToken(){throw Error('SYNTHETIC_GOOGLE_DENIED');}}},
@@ -54,7 +56,7 @@ function fixture(enabled=true){
   './accountVerificationPreparation':{readAccountVerificationPreparation:()=>({
    config:{phase:'ai-approved',reports:false,stagedSecrets:false,root,host:'127.0.0.1',port:0,safety:{storePath:join(root,'not-opened.sqlite')}},
    operationsConfig:{identities:[owner],ownerIdentitySha256:owner,costs:{projectId:project,key:'sk-admin-synthetic-only'}},updatePolicy:undefined,managedConfig:enabled?config:null})},
-  './accountVerificationServer':{createAccountVerificationServer:(input:unknown)=>{serverInput=input;return server;}},
+  './accountVerificationServer':{createAccountVerificationServer:(input:any)=>{serverInput=input;input.captureLocalBudgetAuthenticator?.(async()=>{throw Error('SYNTHETIC_AUTH_NOT_REQUESTED');});return server;}},
   './freeOnlyStagingRuntime':{prepareAccountTestStoreDirectory:()=>{}},
  };
  const module={exports:{} as any};
@@ -81,6 +83,9 @@ test('same Account-owned writer exposes only a frozen non-public local prepare/c
   const port=f.runtime.budgetMaintenance,before=f.managed().controller.snapshot();
   expect(Object.isFrozen(port)).toBe(true);expect(Object.keys(port).sort()).toEqual(['getBinding','prepareProviderBaseline','reconcileProviderBaseline']);
   expect(Object.getOwnPropertyDescriptor(f.runtime,'budgetMaintenance')).toMatchObject({enumerable:false,writable:false,configurable:false});
+  expect(Object.getOwnPropertyDescriptor(f.runtime,'budgetOperator')).toMatchObject({enumerable:false,writable:false,configurable:false});
+  expect(Object.isFrozen(f.runtime.budgetOperator)).toBe(true);expect({...f.runtime}).not.toHaveProperty('budgetOperator');
+  expect(JSON.stringify(f.runtime)).not.toContain('budgetOperator');expect(f.runtime.budgetOperator.getBinding()).toEqual(port.getBinding());
   expect(Object.keys(f.runtime).sort()).toEqual(['close','host','phase','port','recoveryInventory','server']);
   expect({...f.runtime}).not.toHaveProperty('budgetMaintenance');expect(JSON.stringify(f.runtime)).not.toContain('budgetMaintenance');
   expect(JSON.stringify(f.runtime)).not.toContain(project);expect(JSON.stringify(f.runtime)).not.toContain(owner);
@@ -96,7 +101,7 @@ test('same Account-owned writer exposes only a frozen non-public local prepare/c
 });
 
 test('disabled managed configuration retains the old public shape and no callable maintenance capability',()=>{
- const f=fixture(false);try{expect(f.runtime.budgetMaintenance).toBeUndefined();expect(f.managed()).toBeUndefined();
+ const f=fixture(false);try{expect(f.runtime.budgetMaintenance).toBeUndefined();expect(f.runtime.budgetOperator).toBeUndefined();expect(f.managed()).toBeUndefined();
   expect(f.serverInput.serviceCost).toBeUndefined();expect({...f.runtime}).not.toHaveProperty('budgetMaintenance');expect(f.reader).not.toHaveBeenCalled();expect(f.fetcher).not.toHaveBeenCalled();
  }finally{f.close();}
 });

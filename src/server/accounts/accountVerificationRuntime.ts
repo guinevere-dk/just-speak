@@ -24,6 +24,8 @@ import {GooglePlayPublisher} from '../billing/playPublisher';
 import {GooglePubSubPushAuthenticator} from '../billing/billingLifecycle';
 import {SqliteAiReports} from './aiReports';
 import {readAccountVerificationPreparation} from './accountVerificationPreparation';
+import {createManagedBudgetLocalOperator} from './managedBudgetLocalOperator';
+import type {LocalBudgetAuthenticator} from './managedBudgetLocalOperator';
 import {createAccountVerificationServer,VerificationDependencies} from './accountVerificationServer';
 import {prepareAccountTestStoreDirectory} from './freeOnlyStagingRuntime';
 export type TrustedLocalBudgetBinding=Readonly<{generation:string;revision:number;projectId:string;ownerIdentitySha256:string;utcMonth:string}>;
@@ -46,8 +48,8 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
  const {config,operationsConfig,updatePolicy,managedConfig}=readAccountVerificationPreparation(env);
  if(process.platform==='win32')throw Error('VERIFICATION_PLATFORM_UNSUPPORTED');
  if(env.VERORY_BILLING_MODEL!=='credit-packs'&&existsSync(join(config.root,'credit-packs.sqlite')))throw Error('BILLING_MODEL_ROLLBACK_REVIEW_REQUIRED');
- const opened:{close():void}[]=[],keys:Buffer[]=[];let closed=false;
- const close=()=>{if(closed)return;closed=true;for(const store of opened.reverse())store.close();for(const bytes of keys)bytes.fill(0);};
+ const opened:{close():void}[]=[],keys:Buffer[]=[];let closed=false,localBudgetOperator:ReturnType<typeof createManagedBudgetLocalOperator>|undefined;
+ const close=()=>{if(closed)return;closed=true;localBudgetOperator?.close();for(const store of opened.reverse())store.close();for(const bytes of keys)bytes.fill(0);};
  try{
   const integrity=playIntegrityVerifierFromEnv({...env});if(!integrity)throw Error('VERIFICATION_INTEGRITY_REQUIRED');
   // Validate credential separation and secret metadata before creating data files.
@@ -111,7 +113,9 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
    authority.operations=new AdminMonitor(operationsConfig.identities,ledger,costs,Date.now,managed?.controller,operationsConfig.ownerIdentitySha256);
   }
   const onLog=operations?(line:string)=>{operations!.observe(line);console.log(line);}:undefined;
-  const server=createAccountVerificationServer({serviceCost:managed?.gate,appUpdatePolicy:updatePolicy,onLog,phase:config.phase,admissionPolicy:config.admissionPolicy,adaptiveAiLimits:config.adaptiveAiLimits,aiExecutionUntilMs:config.aiExecutionUntilMs,store,safety:config.safety,playIntegrityVerifier:integrity,isReady:()=>!closed&&store.ready(),authority,ai,acknowledgementRetries:true});
+  let localAuthenticate:LocalBudgetAuthenticator|undefined;
+  const server=createAccountVerificationServer({serviceCost:managed?.gate,appUpdatePolicy:updatePolicy,onLog,phase:config.phase,admissionPolicy:config.admissionPolicy,adaptiveAiLimits:config.adaptiveAiLimits,aiExecutionUntilMs:config.aiExecutionUntilMs,store,safety:config.safety,playIntegrityVerifier:integrity,isReady:()=>!closed&&store.ready(),authority,ai,acknowledgementRetries:true,
+   ...(managed?{captureLocalBudgetAuthenticator:(authenticate:LocalBudgetAuthenticator)=>{if(localAuthenticate)throw Error('MANAGED_LOCAL_OPERATOR_UNAVAILABLE');localAuthenticate=authenticate;}}:{})});
   if(managed){server.once('listening',()=>managed!.start());server.once('close',()=>managed!.close());server.once('error',()=>managed!.close());}
   for(const bytes of keys)bytes.fill(0);
   // Declaration of stores actually opened by this adapter, not proof that old
@@ -141,10 +145,16 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
     if(closed)throw Error('MANAGED_BASELINE_OPERATOR_REQUIRED');return budgetRuntime.reconcileProviderBaseline(...args);
    },
   }):undefined;
+  if(budgetMaintenance){
+   if(!localAuthenticate||!authority?.operations)throw Error('MANAGED_LOCAL_OPERATOR_UNAVAILABLE');
+   localBudgetOperator=createManagedBudgetLocalOperator({maintenance:budgetMaintenance,authenticate:localAuthenticate,monitor:authority.operations,isOpen:()=>!closed});
+   server.once('close',()=>localBudgetOperator!.close());server.once('error',()=>localBudgetOperator!.close());
+  }
   const runtime={server,close,host:config.host,port:config.port,phase:config.phase,recoveryInventory};
   // Non-enumerable: accidental runtime serialization/spread never publishes this
   // local capability. Disabled/old configurations keep the same public shape.
   Object.defineProperty(runtime,'budgetMaintenance',{value:budgetMaintenance,enumerable:false,writable:false,configurable:false});
-  return runtime as typeof runtime&{readonly budgetMaintenance:TrustedLocalBudgetMaintenance|undefined};
+  Object.defineProperty(runtime,'budgetOperator',{value:localBudgetOperator,enumerable:false,writable:false,configurable:false});
+  return runtime as typeof runtime&{readonly budgetMaintenance:TrustedLocalBudgetMaintenance|undefined;readonly budgetOperator:ReturnType<typeof createManagedBudgetLocalOperator>|undefined};
  }catch(error){close();throw error;}
 }

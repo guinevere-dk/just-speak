@@ -3,9 +3,11 @@ import {constants, createReadStream, createWriteStream, promises as fs, Stats} f
 import {basename, dirname, isAbsolute, join, parse, relative, resolve} from 'path';
 import {Readable, Transform, Writable} from 'stream';
 import {pipeline} from 'stream/promises';
+import Database from 'better-sqlite3';
 
 /** Offline preservation of already quiesced, standalone snapshots only.
- * No live SQLite capture, restore, key storage, ACL or writer-fence adapter.
+ * No live SQLite capture, key storage, ACL or writer-fence adapter. The explicit
+ * offline restore below writes only a new private directory and starts no app.
  * The caller must privately stage files, prevent concurrent directory changes,
  * and retain the returned receipt digest independently. Windows mode bits alone
  * do not prove a private ACL. Failed/partial output is deliberately preserved. */
@@ -211,5 +213,175 @@ export async function verifyEncryptedSnapshot(input: {directory: string; key: Bu
     if (hash(await readSmall(receiptPath, 256)) !== input.trustedReceiptSha256 || hash(await readSmall(manifestPath, MAX_MANIFEST)) !== receipt.manifestSha256) fail('FILE_CHANGED');
     return Object.freeze({status: 'ENCRYPTED_BYTES_VERIFIED' as const, generation: manifest.generation, sourceSha: manifest.sourceSha,
       fileCount: files.length, plaintextBytes: files.reduce((n, f) => n + f.bytes, 0), productionApproval: false as const, restoreExecuted: false as const});
+  } catch (error) {return safeFailure(error);} finally {key?.fill(0);}
+}
+
+/** This baseline must come from the trusted capture/operator record, not from
+ * the encrypted package being restored. Its digest is retained independently. */
+export type SnapshotRestoreBaseline = {
+  version: 1; generation: string; sourceSha: string; snapshotReceiptSha256: string;
+  files: Array<ApprovedSnapshotFile & {schemaSha256: string; tables: Array<{table: string; rows: number}>}>;
+};
+export type RestoreEncryptedSnapshotInput = {
+  directory: string; outputDirectory: string; key: Buffer; trustedReceiptSha256: string;
+  baseline: SnapshotRestoreBaseline; trustedBaselineSha256: string;
+  mode: 'linux-private' | 'synthetic-only';
+  limits: {maxFileBytes: number; maxTotalBytes: number; timeoutMs: number}; signal?: AbortSignal;
+};
+function restoreBaseline(value: SnapshotRestoreBaseline): SnapshotRestoreBaseline {
+  const copy = structuredClone(value);
+  fields(copy, ['version', 'generation', 'sourceSha', 'snapshotReceiptSha256', 'files']);
+  if (copy.version !== 1 || !DIGEST.test(copy.snapshotReceiptSha256)) fail('RESTORE_BASELINE_INVALID');
+  metadata({...copy, files: copy.files.map(f => ({file: f.file, bytes: f.bytes, sha256: f.sha256}))});
+  for (const file of copy.files) {
+    fields(file, ['file', 'bytes', 'sha256', 'schemaSha256', 'tables']);
+    if (!file.file.endsWith('.sqlite') || file.bytes < 512 || !DIGEST.test(file.schemaSha256)
+      || !Array.isArray(file.tables) || file.tables.length > 4096) fail('RESTORE_BASELINE_INVALID');
+    for (const table of file.tables) {
+      fields(table, ['table', 'rows']);
+      if (!/^[A-Za-z_][A-Za-z0-9_]{0,127}$/.test(table.table) || !Number.isSafeInteger(table.rows) || table.rows < 0) fail('RESTORE_BASELINE_INVALID');
+    }
+    if (new Set(file.tables.map(t => t.table.toLowerCase())).size !== file.tables.length) fail('RESTORE_BASELINE_INVALID');
+    file.tables.sort((a, b) => a.table < b.table ? -1 : a.table > b.table ? 1 : 0);
+  }
+  copy.files.sort((a, b) => a.file < b.file ? -1 : a.file > b.file ? 1 : 0); return copy;
+}
+export function snapshotRestoreBaselineSha256(value: SnapshotRestoreBaseline) {
+  try {
+    const b = restoreBaseline(value);
+    return hash(JSON.stringify(['snapshot-restore-baseline-v1', b.generation, b.sourceSha, b.snapshotReceiptSha256,
+      b.files.map(f => [f.file, f.bytes, f.sha256, f.schemaSha256, f.tables.map(t => [t.table, t.rows])])]));
+  } catch (error) {return safeFailure(error);}
+}
+async function restorePrivatePath(path: string, directory: boolean, mode: RestoreEncryptedSnapshotInput['mode']) {
+  const stat = await safePath(path, directory);
+  if (mode === 'linux-private' && (stat.uid !== process.getuid!() || (stat.mode & 0o777) !== (directory ? 0o700 : 0o600))) fail('RESTORE_PRIVATE_BOUNDARY');
+  return stat;
+}
+async function decryptRestoreEntry(directory: string, target: string, manifest: Manifest, entry: Entry, key: Buffer,
+  mode: RestoreEncryptedSnapshotInput['mode'], check: () => void) {
+  const source = join(directory, entry.blob);
+  if (await digestFile(source, entry.encryptedBytes) !== entry.encryptedSha256) fail('CIPHERTEXT_MISMATCH');
+  const before = await safePath(source, false), input = await fs.open(source, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+  try {
+    if (!same(before, await input.stat())) fail('FILE_CHANGED');
+    const iv = Buffer.alloc(12), tag = Buffer.alloc(16);
+    if ((await input.read(iv, 0, 12, 0)).bytesRead !== 12 || (await input.read(tag, 0, 16, entry.encryptedBytes - 16)).bytesRead !== 16) fail('CIPHERTEXT_MISMATCH');
+    const output = await fs.open(target, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | (constants.O_NOFOLLOW ?? 0), 0o600);
+    try {
+      await restorePrivatePath(target, false, mode);
+      const decipher = createDecipheriv('aes-256-gcm', key, iv), digest = createHash('sha256'); let bytes = 0;
+      decipher.setAAD(fileAad(manifest, entry, entry.blob)); decipher.setAuthTag(tag);
+      const sink = new Writable({write(chunk: Buffer, _encoding, callback) {
+        void (async () => {
+          try {
+            check(); bytes += chunk.length; if (bytes > entry.bytes) fail('PLAINTEXT_MISMATCH'); digest.update(chunk);
+            let offset = 0; while (offset < chunk.length) {check(); const written = await output.write(chunk, offset, chunk.length - offset); if (!written.bytesWritten) fail('RESTORE_WRITE_FAILED'); offset += written.bytesWritten;}
+          } finally {chunk.fill(0);}
+        })().then(() => callback(), error => callback(error));
+      }});
+      await pipeline(createReadStream(source, {fd: input.fd, start: 12, end: entry.encryptedBytes - 17, autoClose: false}), decipher, sink);
+      check();
+      if (bytes !== entry.bytes || digest.digest('hex') !== entry.sha256 || !same(before, await input.stat()) || !same(before, await safePath(source, false))) fail('PLAINTEXT_MISMATCH');
+      await output.sync();
+    } finally {await output.close();}
+  } finally {await input.close();}
+  if (await digestFile(target, entry.bytes) !== entry.sha256) fail('PLAINTEXT_MISMATCH');
+}
+async function validateRestoredSqlite(path: string, expected: SnapshotRestoreBaseline['files'][number], check: () => void) {
+  const handle = await fs.open(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+  try {
+    const header = Buffer.alloc(100); if ((await handle.read(header, 0, 100, 0)).bytesRead !== 100
+      || header.subarray(0, 16).toString('binary') !== 'SQLite format 3\0' || header[18] !== 1 || header[19] !== 1) fail('RESTORE_STANDALONE_SQLITE_REQUIRED');
+  } finally {await handle.close();}
+  check(); const database = new Database(path, {readonly: true, fileMustExist: true, timeout: 0});
+  try {
+    database.pragma('trusted_schema = OFF'); database.pragma('query_only = ON');
+    if (database.pragma('integrity_check(1)', {simple: true}) !== 'ok' || database.prepare('PRAGMA foreign_key_check').get()) fail('RESTORE_SQLITE_INTEGRITY');
+    check();
+    const rows = database.prepare('SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY type,name LIMIT 4097').all() as Array<{type: string; name: string; tbl_name: string; sql: string | null}>;
+    const schema = JSON.stringify({applicationId: database.pragma('application_id', {simple: true}), userVersion: database.pragma('user_version', {simple: true}), rows});
+    if (rows.length > 4096 || Buffer.byteLength(schema) > 1024 * 1024 || hash(schema) !== expected.schemaSha256) fail('RESTORE_SCHEMA_MISMATCH');
+    const tables = rows.filter(r => r.type === 'table').map(r => r.name).sort();
+    if (JSON.stringify(tables) !== JSON.stringify(expected.tables.map(t => t.table).sort())) fail('RESTORE_TABLE_SET_MISMATCH');
+    for (const table of expected.tables) {
+      check(); const count = database.prepare('SELECT count(*) AS n FROM "' + table.table + '"').get() as {n: number};
+      if (count.n !== table.rows) fail('RESTORE_ROW_COUNT_MISMATCH');
+    }
+    check();
+  } finally {database.close();}
+  if (await digestFile(path, expected.bytes) !== expected.sha256) fail('RESTORE_FILE_CHANGED');
+}
+
+/** Offline restore only. The whole package is authenticated before creating
+ * plaintext; individual entries are authenticated again while writing the new
+ * private incomplete directory. No consumer callback/runtime is invoked. The
+ * `data` directory MUST NOT be consumed unless this call succeeds AND its final
+ * receipt matches the returned digest retained independently by the caller.
+ * Receipt existence/content alone is never success evidence: a failed write,
+ * sync, close or postcheck can leave a partial or complete receipt. All output
+ * remains on failure; this is not atomic publication. Same-user filesystem
+ * access is not OS isolation: an external operator must exclude concurrent
+ * consumers and mutations. Windows production ACL validation is deliberately
+ * not implemented.
+ * Timeout checks occur between authentication phases, during restore streaming
+ * and between SQLite operations, not as a native SQLite
+ * interrupt or OS process deadline; production requires an external supervisor.
+ */
+export async function restoreEncryptedSnapshot(input: RestoreEncryptedSnapshotInput) {
+  let key: Buffer | undefined;
+  try {
+    if (!input || !['linux-private', 'synthetic-only'].includes(input.mode)) fail('RESTORE_PRIVACY_MODE_REQUIRED');
+    if (input.mode === 'linux-private' && (process.platform !== 'linux' || !process.getuid)) fail('RESTORE_WINDOWS_ACL_ADAPTER_REQUIRED');
+    const baseline = restoreBaseline(input.baseline), baselineSha256 = snapshotRestoreBaselineSha256(baseline);
+    if (!DIGEST.test(input.trustedBaselineSha256) || input.trustedBaselineSha256 !== baselineSha256
+      || !DIGEST.test(input.trustedReceiptSha256) || baseline.snapshotReceiptSha256 !== input.trustedReceiptSha256) fail('RESTORE_TRUST_BINDING');
+    fields(input.limits, ['maxFileBytes', 'maxTotalBytes', 'timeoutMs']); const limits = {...input.limits};
+    if (![limits.maxFileBytes, limits.maxTotalBytes, limits.timeoutMs].every(n => Number.isSafeInteger(n) && n > 0)
+      || limits.maxFileBytes > MAX_FILE || limits.maxTotalBytes > MAX_TOTAL || limits.maxTotalBytes < limits.maxFileBytes || limits.timeoutMs > 300000
+      || baseline.files.some(f => f.bytes > limits.maxFileBytes) || baseline.files.reduce((n, f) => n + f.bytes, 0) > limits.maxTotalBytes) fail('RESTORE_LIMITS_INVALID');
+    const start = Date.now(), check = () => {if (input.signal?.aborted || Date.now() - start >= limits.timeoutMs) fail('RESTORE_ABORTED_OR_TIMEOUT');};
+    const directory = resolve(input.directory), output = resolve(input.outputDirectory), data = join(output, 'data');
+    if (!isAbsolute(input.directory) || !isAbsolute(input.outputDirectory) || directory !== input.directory || output !== input.outputDirectory
+      || beneath(directory, output) || beneath(output, directory)) fail('OVERLAPPING_PATHS');
+    check(); key = keyCopy(input.key);
+    await restorePrivatePath(dirname(output), true, input.mode);
+    const verified = await verifyEncryptedSnapshot({directory, key, trustedReceiptSha256: input.trustedReceiptSha256});
+    check();
+    if (verified.generation !== baseline.generation || verified.sourceSha !== baseline.sourceSha) fail('RESTORE_TRUST_BINDING');
+    const receiptBytes = await readSmall(join(directory, 'complete.json'), 256);
+    if (hash(receiptBytes) !== input.trustedReceiptSha256) fail('RECEIPT_MISMATCH');
+    const receipt = JSON.parse(receiptBytes.toString('utf8')), sealed = await readSmall(join(directory, 'manifest.enc'), MAX_MANIFEST);
+    if (hash(sealed) !== receipt.manifestSha256) fail('MANIFEST_MISMATCH');
+    const opened = openSmall(sealed, key); let manifest: Manifest;
+    try {manifest = JSON.parse(opened.toString('utf8'));} finally {opened.fill(0);}
+    const approved = new Map(baseline.files.map(f => [f.file, f]));
+    if (manifest.files.length !== approved.size || manifest.files.some(f => !approved.has(f.file)
+      || approved.get(f.file)!.bytes !== f.bytes || approved.get(f.file)!.sha256 !== f.sha256)) fail('RESTORE_FILE_SET_MISMATCH');
+    // No recursive mkdir or reuse: any existing output is a collision.
+    await fs.mkdir(output, {mode: 0o700}); const outputStat = await restorePrivatePath(output, true, input.mode);
+    await fs.mkdir(data, {mode: 0o700}); const dataStat = await restorePrivatePath(data, true, input.mode);
+    const checkDirectories = async () => {
+      check(); const a = await restorePrivatePath(output, true, input.mode), b = await restorePrivatePath(data, true, input.mode);
+      if (a.dev !== outputStat.dev || a.ino !== outputStat.ino || b.dev !== dataStat.dev || b.ino !== dataStat.ino) fail('RESTORE_OUTPUT_CHANGED');
+    };
+    for (const entry of manifest.files) {
+      await checkDirectories(); await decryptRestoreEntry(directory, join(data, entry.file), manifest, entry, key, input.mode, check);
+    }
+    await exactSet(data, baseline.files.map(f => f.file));
+    for (const file of baseline.files) {await checkDirectories(); await restorePrivatePath(join(data, file.file), false, input.mode); await validateRestoredSqlite(join(data, file.file), file, check);}
+    await verifyEncryptedSnapshot({directory, key, trustedReceiptSha256: input.trustedReceiptSha256});
+    await checkDirectories(); await exactSet(data, baseline.files.map(f => f.file));
+    for (const file of baseline.files) if (await digestFile(join(data, file.file), file.bytes) !== file.sha256) fail('RESTORE_FILE_CHANGED');
+    if ((await fs.readdir(output)).join('|') !== 'data') fail('RESTORE_OUTPUT_CHANGED');
+    const completed = JSON.stringify({version: 1, status: 'OFFLINE_SQLITE_RESTORE_VERIFIED', snapshotReceiptSha256: input.trustedReceiptSha256,
+      baselineSha256, fileCount: baseline.files.length, plaintextBytes: verified.plaintextBytes, privacy: input.mode,
+      productionApproval: false, applicationStarted: false, independentFreshnessVerified: false});
+    await checkDirectories(); await writePrivate(join(output, 'restore-complete.json'), completed);
+    await restorePrivatePath(join(output, 'restore-complete.json'), false, input.mode);
+    return Object.freeze({status: 'OFFLINE_SQLITE_RESTORE_VERIFIED' as const, receiptSha256: hash(completed), baselineSha256,
+      fileCount: baseline.files.length, plaintextBytes: verified.plaintextBytes, restoreExecuted: true as const,
+      privacy: input.mode === 'synthetic-only' ? 'NONPRODUCTION_FILESYSTEM_ONLY' as const : 'LINUX_OWNER_MODE_VERIFIED_NOT_OS_ISOLATION' as const,
+      productionApproval: false as const, applicationStarted: false as const, independentFreshnessVerified: false as const});
   } catch (error) {return safeFailure(error);} finally {key?.fill(0);}
 }

@@ -17,7 +17,7 @@
 
 이는 공개 HTTP 관리자 endpoint가 아니다. JSON의 UID hash나 임의 함수가 실제 소유자 인증 증거를 대신하지 않으며, 운영 서비스의 trusted actor 연결과 정확한 프로젝트 reader 귀속은 아직 운영 검증 대상이다. 실제 비용 API 요청·원장 대사·서버 배포는 이번 구현 검증에서 실행하지 않았다. 이후 정상 동기화와 수동 재개에서도 기존 공급자·예산 관문을 다시 통과해야 한다.
 
-`openAccountVerificationRuntime()`은 이제 같은 managed writer에 결속한 비열거·읽기 전용 `budgetMaintenance` 포트를 반환한다. `getBinding()`은 현재 generation/revision·설정 project/owner·writer 시각의 UTC 월을 불변 snapshot으로 제공한다. 이어 같은 포트의 prepare/reconcile을 사용한다. 기능 비활성 시 포트는 undefined이고 종료 뒤에는 거부한다. 별도 DB writer를 열거나 공개 snapshot·HTTP route에 이 binding을 넣지 않는다. 이 연결은 호출 수단일 뿐이며, 실제 소유자·현재 instance·정확한 승인 digest를 확인해 actor를 제공할 신뢰된 운영 실행기는 아직 연결해야 한다. 비열거 속성을 별도 인증 또는 보안 sandbox로 간주하지 않는다.
+`openAccountVerificationRuntime()`은 같은 managed writer에 결속한 비열거·읽기 전용 `budgetMaintenance` 포트를 반환한다. `getBinding()`은 현재 generation/revision·설정 project/owner·writer 시각의 UTC 월을 불변 snapshot으로 제공한다. 이어 같은 포트의 prepare/reconcile을 사용한다. 기능 비활성 시 포트는 undefined이고 종료 뒤에는 거부한다. 별도 DB writer를 열거나 공개 snapshot·HTTP route에 이 binding을 넣지 않는다. 후속 `budgetOperator`는 같은 서버 session verifier와 owner 검사를 재사용해 실제 인증 후에만 actor를 만든다. 정확한 사용 범위와 필요한 기존 토큰은 [로컬 운영 연결](AI_BUDGET_LOCAL_OPERATOR.md)을 따른다. 실제 소유자 매핑·승인된 로컬 입력 전달·운영 runtime 검증은 여전히 필요하며, 비열거 속성을 별도 인증 또는 보안 sandbox로 간주하지 않는다.
 
 ## 제품 정책
 
@@ -140,7 +140,7 @@ Render Shell에서 실제 Gateway 키의 프로젝트 귀속은 API 키 마스�
 
 기존 `ai-approved` 실행에 필요한 auth·Play Integrity·RTDN·시간 제한 설정도 계속 적용된다. 위 표는 이를 대체하는 전체 환경 파일이 아니다. 비밀 설정을 `printenv`, `env`, `cat`으로 출력하지 않는다.
 
-`node scripts/checkManagedBudgetDeployment.cjs`는 현재 프로세스의 환경값에서 **설정 연결의 존재·형식만** 읽고 고정된 점검 코드와 VERIFIED/FAILED/UNKNOWN을 출력한다. 파일·DB·네트워크·자식 프로세스에 접근하지 않으며 비밀값·경로·project ID·UID hash를 출력하지 않는다. 후보 서버를 시작하거나 공급자 한도를 바꾸지 않는다. 이 스크립트의 VERIFIED는 해당 행의 연결 형식만 뜻한다. JSON의 전체 정책, 실제 권한, 영속성, 디코딩, DB 이행 증거를 대신하지 않는다. `deployment=NOT_APPROVED` 및 exit 2를 항상 반환하며, 형식이 모두 맞아도 운영 연결을 자동 승인하지 않는다. 배포 패키지에 자동 포함되는 도구가 아니므로 검토된 스크립트를 별도 준비한 뒤에만 실행한다.
+`node scripts/checkManagedBudgetDeployment.cjs`는 현재 프로세스의 환경값에서 **설정 연결의 존재·형식만** 읽고 고정된 점검 코드와 VERIFIED/FAILED/UNKNOWN을 출력한다. 인수 없는 이 모드는 파일·DB·네트워크·자식 프로세스에 접근하지 않으며 비밀값·경로·project ID·UID hash를 출력하지 않는다. 후보 서버를 시작하거나 공급자 한도를 바꾸지 않는다. 현재 Account 후보 패키지는 이 도구와 실제 runtime의 순수 parser를 함께 포함한다. 검토된 패키지 루트의 `node checkManagedBudgetDeployment.cjs --validate-runtime-config`는 고정 공개 JS 모듈을 읽어 같은 초기 설정 계약도 검사한다([정확한 범위](AI_BUDGET_CONFIG_PREFLIGHT.md)). 두 모드 모두 실제 권한, 영속성, 디코딩, DB 이행을 대신하지 않으며 `deployment=NOT_APPROVED` 및 exit 2를 유지한다.
 
 합성 검증은 `node --test scripts/checkManagedBudgetDeployment.test.cjs`로 실행한다. 테스트는 실제 키나 DB를 사용하지 않는다.
 
