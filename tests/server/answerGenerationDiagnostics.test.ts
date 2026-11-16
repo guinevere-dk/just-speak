@@ -1,12 +1,13 @@
 import { createServer } from 'http';
 import { mkdtempSync, existsSync, readFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
-import { join, resolve } from 'path';
+import { join } from 'path';
 import { AnswerGenerationRequest } from '../../src/ai/contracts';
 import { processAnswerGenerationResponse } from '../../src/server/answerGenerationDiagnostics';
 import { ServerOpenAiLunaAnswerGenerationProvider } from '../../src/server/serverOpenAiAdapters';
 import { createFeedbackEvaluationCapture } from '../../scripts/feedbackEvaluationCapture';
 import { listenLocalHttp } from '../helpers/localHttp';
+import { isStrictDescendant } from '../helpers/tempPath';
 
 const request: AnswerGenerationRequest = { requestId: 'case-1', promptEn: 'Describe your home.', taskType: 'description',
   originalStoryText: 'I live near work.', requestedStyle: 'simple' };
@@ -62,8 +63,7 @@ describe('explicit evaluation capture against a local synthetic upstream', () =>
   });
   afterEach(async () => {
     spy.mockRestore(); server.closeAllConnections(); await new Promise<void>(done => server.close(() => done()));
-    const safeRoot = resolve(tmpdir()) + '\\';
-    if (!resolve(directory).startsWith(safeRoot)) throw new Error('TEST_TEMP_PATH_OUTSIDE_TMPDIR');
+    if (!isStrictDescendant(tmpdir(),directory)) throw new Error('TEST_TEMP_PATH_OUTSIDE_TMPDIR');
     rmSync(directory, { recursive: true, force: true });
   });
   const invoke = (observer?: ReturnType<typeof createFeedbackEvaluationCapture>) =>

@@ -4,6 +4,11 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import { createStage1TestCorpus } from '../helpers/stage1Corpus';
+import { checkProviderCapabilities, saveProviderCapabilitySnapshot, TARGET_OPENAI_MODELS, TARGET_ANTHROPIC_MODELS } from '../../src/ai/benchmark/providerCapability';
+
+// Unit tests must never read operator credential files.
+jest.mock('../../src/ai/benchmark/benchmarkEnv', () => ({ loadBenchmarkEnv: jest.fn() }));
 import {
   ASR_ATTEMPTS_MAX,
   AUTOMATIC_RETRIES_MAX,
@@ -116,6 +121,9 @@ import { STAGE_1_AUDIO_FIXTURE_IDS } from './audio/audioManifest.v1';
 import { BENCHMARK_FIXTURES } from './fixtures/benchmarkCorpus';
 
 describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
+  let corpus: ReturnType<typeof createStage1TestCorpus>;
+  beforeAll(() => { corpus = createStage1TestCorpus(); });
+  afterAll(() => { corpus.dispose(); });
   // =========================================================================
   // 1. Call Matrix Structure & Sequencing
   // =========================================================================
@@ -347,6 +355,7 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
   describe('Dry-Run Execution Mode & Gold Manifest Integrity', () => {
     test('runStage1Benchmark in dry-run mode completes with 0 attempted calls and estimated spend <= $2.00', async () => {
       const summary = await runStage1Benchmark({
+        audioDir: corpus.audioDir,
         dryRun: true,
         userBudgetApproved: true,
         dataHandlingApproved: true,
@@ -364,7 +373,7 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       expect(summary.stopped_by_budget_guard).toBe(false);
 
       // Gold manifest SHA-256 is recorded
-      expect(summary.gold_manifest_sha256).toBe('2c39120d308c29c1d3e8fb3c7fb97f082670c8a970ab832e2fe0f5a3367ba878');
+      expect(summary.gold_manifest_sha256).toBe(corpus.manifestSha256);
 
       // Matrix breakdown is exposed and verified
       expect(summary.matrix_breakdown).toBeDefined();
@@ -374,15 +383,16 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       expect(summary.matrix_breakdown?.total_external_attempts).toBe(58);
     });
 
-    test('checkStage1RunnerPreflight loads exact 5 human verified transcripts from gold manifest with zero fallback', () => {
+    test('checkStage1RunnerPreflight loads exact 5 declared transcripts from synthetic test manifest with zero fallback', () => {
       const preflightResult = checkStage1RunnerPreflight({
+        audioDir: corpus.audioDir,
         dryRun: true,
         userBudgetApproved: true,
         dataHandlingApproved: true,
       });
 
       expect(preflightResult.preflight.gold_manifest_sha256).toBe(
-        '2c39120d308c29c1d3e8fb3c7fb97f082670c8a970ab832e2fe0f5a3367ba878'
+        corpus.manifestSha256
       );
       expect(preflightResult.preflight.capture_profile_id).toBe('android-high-quality-aac');
       expect(preflightResult.preflight.capture_profile_version).toBe(2);
@@ -391,7 +401,7 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
 
       const map = new Map(preflightResult.loadedAudioFixtures.map(f => [f.fixture_id, f.human_gold_transcript]));
 
-      // Exact human verified transcripts from new high quality AAC stage1_gold_manifest.json
+      // Exact declared test strings, not evidence of a real human-verified audio corpus.
       expect(map.get('AUD-KO-01')).toBe(
         '작년 여름휴가는 제주도로 3박 4일 여행을 갔다. 렌터카를 빌려서 서귀포 쪽으로 드라이브를 했다.'
       );
@@ -410,15 +420,16 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
     });
 
     test('blocks execution when superseded AMR-NB audio profile is detected', () => {
-      // Simulate checking against the archived AMR-NB directory
-      const archiveDir = path.resolve('.local-ai-benchmark-audio', 'archive', 'stage1-amrnb-v1');
-      const manifestPath = path.join(archiveDir, 'stage1_gold_manifest.json');
-      if (fs.existsSync(manifestPath)) {
-        const content = fs.readFileSync(manifestPath, 'utf8');
-        const parsed = JSON.parse(content);
-        expect(parsed.capture_profile_id).toBe('android-default-amrnb-superseded');
-        expect(parsed.profile_status).toBe('SUPERSEDED_CAPTURE_V1');
-      }
+      const fixture = createStage1TestCorpus();
+      try {
+        fs.writeFileSync(fixture.manifestPath,JSON.stringify({ ...fixture.manifest,
+          capture_profile_id:'android-default-amrnb-superseded',profile_status:'SUPERSEDED_CAPTURE_V1' }));
+        const { preflight,loadedAudioFixtures } = checkStage1RunnerPreflight({ audioDir:fixture.audioDir,
+          dryRun:false,userBudgetApproved:true,dataHandlingApproved:true });
+        expect(preflight.status).toBe('BLOCKED_SUPERSEDED_AUDIO_PROFILE');
+        expect(preflight.can_proceed).toBe(false);
+        expect(loadedAudioFixtures).toEqual([]);
+      } finally { fixture.dispose(); }
     });
   });
 
@@ -428,6 +439,7 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
   describe('Execution Verdict Separation & Failure Forensics Integrity', () => {
     test('Dry-run execution exposes execution_verdict = NOT_EXECUTED (dry-run is not execution)', async () => {
       const summary = await runStage1Benchmark({
+        audioDir: corpus.audioDir,
         dryRun: true,
         userBudgetApproved: true,
         dataHandlingApproved: true,
@@ -608,37 +620,42 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       expect(STAGE_1_PROFILE_TYPE).toBe('CONTRACT_SMOKE_PROFILE');
     });
 
-    test('Provider capability snapshot exists and confirms model visibility without secret leakage', async () => {
-      const snapshotPath = path.resolve('artifacts', 'benchmark', 'provider_capability_snapshot_latest.json');
-      if (!fs.existsSync(snapshotPath)) {
-        const { checkProviderCapabilities, saveProviderCapabilitySnapshot } = require('../../src/ai/benchmark/providerCapability');
-        const snap = await checkProviderCapabilities();
-        saveProviderCapabilitySnapshot(snap);
-      }
-      expect(fs.existsSync(snapshotPath)).toBe(true);
-
-      const content = fs.readFileSync(snapshotPath, 'utf8');
-      const snapshot = JSON.parse(content);
-
-      expect(snapshot.schema_version).toBe('1.0.0');
-      expect(snapshot.openai.credential_available).toBe(true);
-      expect(snapshot.anthropic.credential_available).toBe(true);
-
-      // Verify target model visibility in current credential
-      const openAiTargets = snapshot.openai.target_results;
-      expect(openAiTargets.find((r: any) => r.requested_model_id === 'gpt-4o-mini-transcribe')?.visible_to_credential).toBe(true);
-      expect(openAiTargets.find((r: any) => r.requested_model_id === 'gpt-transcribe')?.visible_to_credential).toBe(true);
-      expect(openAiTargets.find((r: any) => r.requested_model_id === 'gpt-5.6-luna')?.visible_to_credential).toBe(true);
-      expect(openAiTargets.find((r: any) => r.requested_model_id === 'gpt-5.6-sol')?.visible_to_credential).toBe(true);
-
-      const anthropicTargets = snapshot.anthropic.target_results;
-      expect(anthropicTargets.find((r: any) => r.requested_model_id === 'claude-haiku-4-5-20251001')?.visible_to_credential).toBe(true);
-      expect(anthropicTargets.find((r: any) => r.requested_model_id === 'claude-sonnet-5')?.visible_to_credential).toBe(true);
-
-      // Confirm no secrets in snapshot
-      expect(content).not.toMatch(/sk-[a-zA-Z0-9_-]{20,}/);
-      expect(content).not.toMatch(/Bearer\s+[a-zA-Z0-9._-]+/);
-      expect(content).not.toMatch(/x-api-key/i);
+    test('Synthetic Models responses produce a portable snapshot with exact visibility and no secret leakage', async () => {
+      const expectedOpenAi = ['gpt-4o-mini-transcribe','gpt-transcribe','gpt-5.6-luna','gpt-5.6-sol'];
+      const expectedAnthropic = ['claude-haiku-4-5-20251001','claude-sonnet-5'];
+      expect(TARGET_OPENAI_MODELS).toEqual(expectedOpenAi);
+      expect(TARGET_ANTHROPIC_MODELS).toEqual(expectedAnthropic);
+      const originalEnv = process.env;
+      process.env = { ...originalEnv,OPENAI_API_KEY:'synthetic-openai-unit-key',ANTHROPIC_API_KEY:'synthetic-anthropic-unit-key' };
+      delete process.env.DEEPSEEK_API_KEY;
+      const fetchMock = jest.spyOn(global,'fetch').mockImplementation(async input => {
+        const url = String(input);
+        if (url === 'https://api.openai.com/v1/models')
+          return new Response(JSON.stringify({ data:expectedOpenAi.map(id => ({ id })) }),{ status:200 });
+        if (url === 'https://api.anthropic.com/v1/models')
+          return new Response(JSON.stringify({ data:expectedAnthropic.map(id => ({ id })) }),{ status:200 });
+        throw Error('UNEXPECTED_UNIT_TEST_PROVIDER_ENDPOINT');
+      });
+      try {
+        const captured = await checkProviderCapabilities('2026-01-01T00:00:00.000Z');
+        const snapshotDir = path.join(corpus.audioDir,'synthetic-capability');
+        const saved = saveProviderCapabilitySnapshot(captured,snapshotDir);
+        expect(fs.existsSync(saved)).toBe(true);
+        const content = fs.readFileSync(path.join(snapshotDir,'provider_capability_snapshot_latest.json'),'utf8');
+        const snapshot = JSON.parse(content);
+        expect(snapshot).toEqual(captured);
+        expect(snapshot.schema_version).toBe('1.0.0');
+        expect(snapshot.openai.credential_available).toBe(true);
+        expect(snapshot.anthropic.credential_available).toBe(true);
+        for (const model of expectedOpenAi)
+          expect(snapshot.openai.target_results.find((r:any) => r.requested_model_id === model))
+            .toMatchObject({ visible_to_credential:true,status:'MODEL_ACCESSIBLE' });
+        for (const model of expectedAnthropic)
+          expect(snapshot.anthropic.target_results.find((r:any) => r.requested_model_id === model))
+            .toMatchObject({ visible_to_credential:true,status:'MODEL_ACCESSIBLE' });
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect(content).not.toMatch(/synthetic-openai-unit-key|synthetic-anthropic-unit-key|sk-[a-zA-Z0-9_-]{20,}|Bearer\s+[a-zA-Z0-9._-]+|x-api-key/i);
+      } finally { fetchMock.mockRestore(); process.env = originalEnv; }
     });
   });
 
@@ -1383,18 +1400,16 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
     });
 
     test('DeepSeek preflight reports BLOCKED_MISSING_DEEPSEEK_CREDENTIAL when DEEPSEEK_API_KEY is not set', () => {
-      if (!process.env.DEEPSEEK_API_KEY) {
+      const originalEnv = process.env;
+      process.env = { ...originalEnv }; delete process.env.DEEPSEEK_API_KEY;
+      try {
         const { preflight } = checkStage1RunnerPreflight({
-          dryRun: false,
-          userBudgetApproved: true,
-          dataHandlingApproved: true,
-          deepseekCanary: true,
+          audioDir:corpus.audioDir,dryRun:false,userBudgetApproved:true,dataHandlingApproved:true,deepseekCanary:true,
         });
-
         expect(preflight.status).toBe('BLOCKED_MISSING_DEEPSEEK_CREDENTIAL');
         expect(preflight.can_proceed).toBe(false);
         expect(preflight.deepseek_credential_available).toBe(false);
-      }
+      } finally { process.env = originalEnv; }
     });
 
     test('Conservative cost reservations for DeepSeek 4-call matrix sum to ~$0.016212 USD (well below $0.05 subcap)', () => {
@@ -1827,5 +1842,3 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
     });
   });
 });
-
-
