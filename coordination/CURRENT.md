@@ -1,5 +1,18 @@
 # 매일 오픽 — 현재 작업 (2026-11-17 KST)
 
+## RELEASE-004 — AI 재개 결과 안내 수정 / REVIEW
+
+**UI_FIX_VERIFIED / LIVE_RESUME_UNCONFIRMED.** 재개 버튼 하단에서 발생한 결과가 화면 맨 위에만 표시되는 문제를 재현·수정했다. 설치된 v89는 변경하지 않았고 실제 Account는 13:05:38 UTC에도 HOLD, revision2, 공급자 적용 영수증 없음이다.
+
+- [결과보고서](reports/RELEASE-004-ADMIN-RESUME-FEEDBACK-20261117-RESULT.md).
+- 후보 구현 `e621bdbde81a8cfa5d8748e4622a81cb3ee5d369`, 브랜치 `codex/managed-budget-live-20261117`. UI41·client11 합계52 PASS, TypeScript·정본 workspace 통과.
+- 재개 결과가 성공/실패하면 안내로 이동한다. 폴링·취소·계정 변경·늦은 응답의 보호 경계는 유지한다. 새 빌드·설치·배포 없음.
+- 실제 최우선 P0: 앱 요청의 정확한 결과와 최초 자동 한도 적용 확인. 사용자에게 현재 앱 화면 맨 위 오류 문구를 요청했다. 인증 우회·DB 강제 재개 없음.
+- OpenAI 읽기 관측은 프로젝트20·조직15 USD, 자동 한도 영수증과 구분한다. 기존 비용 대사·복원 증거 보존, 공개 GO 아님. TASK026/028·Track B HOLD. 다음 TASK 자동 시작0.
+
+## 직전 작업 기록 — 아래는 당시 상태로 보존
+# 매일 오픽 — 현재 작업 (2026-11-17 KST)
+
 ## RELEASE-004 — 자동 예산 서버 배포·비용 대사 완료 / REVIEW
 
 **DEPLOYED_HOLD / OWNER_RESUME_PENDING.** 승인된 Account 서버 후보 `e070fde59ba363937a70cf569260d6bdb8c0f016`가 실제 Live이며 `/readiness` HTTP200이다. 같은 runtime에서 기존 월 비용 **USD 0.015154**를 대사했고 결과는 **HOLD**다. 자동 증감 활성화 완료 또는 공개 GO로 표시하지 않는다.
