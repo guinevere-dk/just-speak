@@ -2,6 +2,7 @@
 param(
     [Parameter(Mandatory)][string]$PairCode,
     [ValidatePattern('^[a-f0-9]{32}$')][string]$AttemptId = [Guid]::NewGuid().ToString('N'),
+    [string]$Generation = 'pc-20261116t020530-451a828b',
     [ValidateSet('windows-private','synthetic-only')][string]$ExecutionMode = 'windows-private',
     [string]$SyntheticArea
 )
@@ -12,9 +13,9 @@ $locked=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgno
 try {
     . (Join-Path $PSScriptRoot 'preparePcRecoveryKeys.ps1')
     if (-not $IsWindows -or $PSVersionTable.PSVersion.Major -lt 7 -or
-        $PairCode -cnotmatch '^[0-9]{1,10}(?:-[a-z]{2,24}){6}$' -or $AttemptId -cnotmatch '^[a-f0-9]{32}$') {throw 'INPUT'}
+        $PairCode -cnotmatch '^[0-9]{1,10}(?:-[a-z]{2,24}){6}$' -or $AttemptId -cnotmatch '^[a-f0-9]{32}$' -or
+        $Generation -cnotmatch '^pc-[a-z0-9-]{1,60}$') {throw 'INPUT'}
     $workspace=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
-    $generation='pc-20261116t020530-451a828b'
     $keyRoot='C:\MyOPIcRecoveryKeys'; $backupRoot='C:\MyOPIcBackups\server'; $restoreRoot='C:\MyOPIcRestoreChecks'
     if ($ExecutionMode -ceq 'synthetic-only') {
         $fixtures=(Join-Path $workspace 'artifacts')+'\'

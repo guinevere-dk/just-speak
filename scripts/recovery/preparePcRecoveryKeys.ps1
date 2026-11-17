@@ -1,8 +1,20 @@
 [CmdletBinding()]
-param()
+param(
+    # Unique variable name prevents dot-sourcing from clearing a caller's
+    # capture Generation parameter. The explicit CLI spelling is -Generation.
+    [Alias('Generation')][string]$RequestedKeyGeneration,
+    [switch]$AllowExistingPrivateRoot
+)
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot 'initializePcBackupDirectory.ps1')
 $script:PcRecoveryKeyCli = $MyInvocation.InvocationName -ne '.'
+$requestedGenerationProvided = $PSBoundParameters.ContainsKey('RequestedKeyGeneration')
+$requestedGenerationForCli = $RequestedKeyGeneration
+$allowExistingForCli = $AllowExistingPrivateRoot.IsPresent
+if ($script:PcRecoveryKeyCli -and $requestedGenerationProvided -and $requestedGenerationForCli -cnotmatch '^pc-[a-z0-9-]{1,60}$') {
+    [ordered]@{kind='pc-recovery-key-preparation-v1';status='STOP';reason='PC_KEY_PREPARATION_FAILED';partialPreserved=$true;phoneCopyVerified=$false;backupReady=$false} | ConvertTo-Json -Compress
+    exit 1
+}
+. (Join-Path $PSScriptRoot 'initializePcBackupDirectory.ps1')
 
 # Native handles deny delete/rename while new key bytes are written and read
 # back. This is a filesystem boundary, NOT isolation from the same user/admin.
@@ -79,7 +91,8 @@ function Assert-PcRecoveryKeyPayload([byte[]]$Bytes, [string]$Generation, [strin
 function New-PcRecoveryKeyMaterial {
     [CmdletBinding()]
     param([string]$Root, [string]$Generation, [string]$Mode,
-        [byte[]]$SyntheticSnapshotKey, [byte[]]$SyntheticWrappingKey)
+        [byte[]]$SyntheticSnapshotKey, [byte[]]$SyntheticWrappingKey,
+        [switch]$AllowExistingPrivateRoot)
     $leases = [Collections.Generic.List[Microsoft.Win32.SafeHandles.SafeFileHandle]]::new()
     $stream = $null; $snapshot = $null; $wrapping = $null; $bytes = $null; $reread = $null
     try {
@@ -93,15 +106,19 @@ function New-PcRecoveryKeyMaterial {
             $fixtures = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../artifacts')) + [IO.Path]::DirectorySeparatorChar
             if (-not $full.StartsWith($fixtures, [StringComparison]::OrdinalIgnoreCase) -or $SyntheticSnapshotKey.Length -ne 32 -or $SyntheticWrappingKey.Length -ne 32) { throw 'PC_KEY_SYNTHETIC_BOUNDARY' }
         }
-        if (Test-Path -LiteralPath $full) { throw 'PC_KEY_DESTINATION_EXISTS' }
+        $rootExists = Test-Path -LiteralPath $full
+        if ($rootExists -and -not $AllowExistingPrivateRoot) { throw 'PC_KEY_DESTINATION_EXISTS' }
         # Lock every existing ancestor before creating a private child. Share
         # READ|WRITE omits DELETE, so rename/reparse replacement cannot proceed.
         $parents = [Collections.Generic.List[string]]::new(); $at = [IO.Path]::GetDirectoryName($full)
         while ($null -ne $at) {$parents.Add($at); $at = [IO.Path]::GetDirectoryName($at)}
         for ($i = $parents.Count - 1; $i -ge 0; $i--) {$leases.Add([MyOPIc.RecoveryKeyFileV1]::LockDirectory($parents[$i]))}
-        New-RecoveryPrivateDirectory $full
-        $leases.Add([MyOPIc.RecoveryKeyFileV1]::LockDirectory($full))
+        if (-not $rootExists) {New-RecoveryPrivateDirectory $full}
+        $rootLease = [MyOPIc.RecoveryKeyFileV1]::LockDirectory($full); $leases.Add($rootLease)
+        $rootIdentity = [MyOPIc.RecoveryKeyFileV1]::Identity($rootLease, $true)
+        Assert-RecoveryPrivateDirectory $full
         $generationDirectory = Join-Path $full $Generation
+        if (Test-Path -LiteralPath $generationDirectory) {throw 'PC_KEY_DESTINATION_EXISTS'}
         New-RecoveryPrivateDirectory $generationDirectory
         $leases.Add([MyOPIc.RecoveryKeyFileV1]::LockDirectory($generationDirectory))
         Assert-RecoveryPrivateDirectory $full; Assert-RecoveryPrivateDirectory $generationDirectory
@@ -139,6 +156,7 @@ function New-PcRecoveryKeyMaterial {
         if ([MyOPIc.RecoveryKeyFileV1]::Identity($stream.SafeFileHandle, $false) -cne $identity) { throw 'PC_KEY_FILE_CHANGED' }
         Assert-PcRecoveryKeyFileAcl $stream
         Assert-RecoveryPrivateDirectory $full; Assert-RecoveryPrivateDirectory $generationDirectory
+        if ([MyOPIc.RecoveryKeyFileV1]::Identity($rootLease, $true) -cne $rootIdentity) {throw 'PC_KEY_ROOT_CHANGED'}
         $stream.Dispose(); $stream = $null
         $generated = if ($Mode -ceq 'production-preparation') {2} else {0}
         [ordered]@{kind='pc-recovery-key-preparation-v1';status='NEW_KEYS_PREPARED_NOT_BACKUP_BOUND';generation=$Generation;mode=$Mode;
@@ -154,8 +172,10 @@ function New-PcRecoveryKeyMaterial {
 }
 if ($script:PcRecoveryKeyCli) {
     try {
-        $generation = 'pc-' + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmss').ToLowerInvariant() + '-' + [Guid]::NewGuid().ToString('N').Substring(0, 8)
-        New-PcRecoveryKeyMaterial -Root 'C:\MyOPIcRecoveryKeys' -Generation $generation -Mode 'production-preparation' | ConvertTo-Json -Compress
+        # Validate an explicit generation before accessing any protected path.
+        if ($requestedGenerationProvided -and $requestedGenerationForCli -cnotmatch '^pc-[a-z0-9-]{1,60}$') {throw 'PC_KEY_GENERATION'}
+        $generation = if ($requestedGenerationProvided) {$requestedGenerationForCli} else {'pc-' + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmss').ToLowerInvariant() + '-' + [Guid]::NewGuid().ToString('N').Substring(0, 8)}
+        New-PcRecoveryKeyMaterial -Root 'C:\MyOPIcRecoveryKeys' -Generation $generation -Mode 'production-preparation' -AllowExistingPrivateRoot:$allowExistingForCli | ConvertTo-Json -Compress
     } catch {
         [ordered]@{kind='pc-recovery-key-preparation-v1';status='STOP';reason='PC_KEY_PREPARATION_FAILED';partialPreserved=$true;phoneCopyVerified=$false;backupReady=$false} | ConvertTo-Json -Compress
         exit 1

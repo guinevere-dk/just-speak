@@ -216,9 +216,19 @@ def bounded_child(command, payload, env, observation=None):
                 child.stdin.close()
 
 
-def main_entry():
-    if len(sys.argv) != 3 or sys.argv[1] not in ("synthetic", "account"):
+def invocation_generation(arguments):
+    """Public binding only; reject before any filesystem, transport or key use."""
+    if len(arguments) not in (3, 4) or arguments[1] not in ("synthetic", "account"):
         stop("ARGS")
+    if len(arguments) == 4:
+        if arguments[1] != "account" or not isinstance(arguments[3], str) or not re.fullmatch(r"pc-[a-z0-9-]{1,60}", arguments[3]):
+            stop("ARGS")
+        return arguments[3]
+    return "pc-bridge-test-20261116" if arguments[1] == "synthetic" else GENERATION
+
+
+def main_entry():
+    generation = invocation_generation(sys.argv)
     mode = sys.argv[1]
     if sys.platform != "linux" or os.environ.get("RENDER_SERVICE_ID") != TARGET or os.environ.get("RENDER_GIT_COMMIT") != SHA:
         stop("BINDING")
@@ -233,7 +243,6 @@ def main_entry():
     spec = importlib.util.spec_from_file_location("wormholeMemoryBridge", root / "wormholeMemoryBridge.py")
     bridge = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(bridge)
-    generation = "pc-bridge-test-20261116" if mode == "synthetic" else GENERATION
     binding = {"generation": generation, "role": "account", "serviceId": TARGET, "sourceSha": SHA}
     work, work_descriptor = (new_capture_work() if mode == "account" else (None, None))
     receipt, child_failure = None, None

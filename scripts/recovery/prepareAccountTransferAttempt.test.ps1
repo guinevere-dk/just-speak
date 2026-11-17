@@ -40,6 +40,20 @@ foreach ($path in @($one.result.incomingDirectory,$two.result.incomingDirectory)
 $blocked=Join-Path $server $generation;New-RecoveryPrivateDirectory $blocked
 $collision=Prepare ('c'*32)
 Assert ($collision.exit -eq 1 -and $collision.result.phase -ceq 'BOUNDARIES' -and -not (Test-Path -LiteralPath (Join-Path $private ('transfer-request-account-'+('c'*32)+'.json')))) 'CanonicalGenerationCollisionStopsWithoutOverwrite'
+$freshGeneration='pc-20261117-fresh-synthetic'
+$freshKeys=New-PcRecoveryKeyMaterial -Root (Join-Path $area 'keys') -Generation $freshGeneration -Mode synthetic-only -SyntheticSnapshotKey $snapshot -SyntheticWrappingKey $wrapping -AllowExistingPrivateRoot
+$freshKeyHash=Hash $freshKeys.file
+$freshText=& $pwsh -NoProfile -NonInteractive -File $helper -PairCode $pair -AttemptId ('1'*32) -Generation $freshGeneration -ExecutionMode synthetic-only -SyntheticArea $area
+$freshCode=$LASTEXITCODE;$freshResult=$freshText|ConvertFrom-Json
+Assert ($freshCode -eq 0 -and $freshResult.generation -ceq $freshGeneration -and $freshResult.requestFile -ceq (Join-Path $freshKeys.directory ('transfer-request-account-'+('1'*32)+'.json'))) 'ExplicitFreshGenerationPreparedBesidePreservedDefault'
+$freshRequest=Get-Content -LiteralPath $freshResult.requestFile -Raw|ConvertFrom-Json
+Assert ($freshRequest.generation -ceq $freshGeneration -and $freshResult.backupGenerationAbsent -eq $true -and $freshResult.restoreGenerationAbsent -eq $true) 'FreshGenerationBindsRequestAndDestinations'
+Assert ((Hash $freshKeys.file) -ceq $freshKeyHash -and (Hash $keys.file) -ceq $keyHash -and (Hash $prior) -ceq $priorHash -and (Test-Path -LiteralPath $blocked)) 'FreshPreparationPreservesOldGenerationAndBothKeys'
+foreach($invalidGeneration in @('../escape','pc-UPPER',('pc-'+('x'*61)),'C:\outside')){
+    $invalidText=& $pwsh -NoProfile -NonInteractive -File $helper -PairCode $pair -AttemptId ('2'*32) -Generation $invalidGeneration -ExecutionMode synthetic-only -SyntheticArea $area
+    $invalidCode=$LASTEXITCODE;$invalidResult=$invalidText|ConvertFrom-Json
+    Assert ($invalidCode -eq 1 -and $invalidResult.phase -ceq 'INPUT' -and -not (Test-Path -LiteralPath (Join-Path $server ('incoming-account-'+('2'*32))))) 'InvalidGenerationRejectedBeforeOutput'
+}
 $python=Join-Path $workspace 'artifacts/wormhole-client-20261116-110432-40568/venv/Scripts/python.exe'
 $sender=Join-Path $area 'mock-sender.py'
 Write-New $sender @'
@@ -67,5 +81,9 @@ foreach ($name in @(('transfer-request-account-'+('e'*31)+'.json'),('transfer-re
 $other=Join-Path (Join-Path $area 'keys') 'pc-other';New-RecoveryPrivateDirectory $other
 $bad=Transfer ('transfer-request-account-'+('8'*32)+'.json') $other
 Assert ($bad.exit -eq 1 -and $bad.result.phase -ceq 'REQUEST') 'RequestRemainsBoundToGenerationParent'
+$request=Get-Content -LiteralPath $freshResult.requestFile -Raw|ConvertFrom-Json -AsHashtable
+$request.syntheticSender=$sender;$request.senderSha256=Hash $sender;$request.pythonSha256=Hash $python
+$freshSent=Transfer ('transfer-request-account-'+('6'*32)+'.json') $freshKeys.directory
+Assert ($freshSent.exit -eq 0 -and $freshSent.result.status -ceq 'KEYS_CONSUMED_ACKNOWLEDGED' -and $freshSent.result.binding.generation -ceq $freshGeneration -and (Hash $freshKeys.file) -ceq $freshKeyHash) 'FreshGenerationMockTransferPreservesExactBinding'
 Assert ((Hash $prior) -ceq $priorHash -and (Hash $keys.file) -ceq $keyHash) 'PriorOutputsPreservedAfterMockTransfers'
 [ordered]@{status='PASS';checks=$checks.Count;names=@($checks);networkCalls=0;realKeyReads=0;fixturePreserved=$true;filesDeleted=0}|ConvertTo-Json -Compress

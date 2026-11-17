@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
     [ValidateSet('account','gateway')][string]$Role='account',
+    [string]$Generation='pc-20261116t020530-451a828b',
     [Parameter(Mandatory)][string]$PreparationFile,
     [Parameter(Mandatory)][long]$ExpectedBytes,
     [Parameter(Mandatory)][string]$ExpectedSha256,
@@ -15,10 +16,12 @@ $streams=[Collections.Generic.List[IO.FileStream]]::new()
 $locked=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 try {
     . (Join-Path $PSScriptRoot 'preparePcRecoveryKeys.ps1')
-    if (-not $IsWindows -or $PSVersionTable.PSVersion.Major -lt 7 -or $ExpectedBytes -lt 1 -or $ExpectedBytes -gt 64MB -or $ExpectedSha256 -cnotmatch '^[a-f0-9]{64}$') {throw 'INPUT'}
+    if (-not $IsWindows -or $PSVersionTable.PSVersion.Major -lt 7 -or $ExpectedBytes -lt 1 -or $ExpectedBytes -gt 64MB -or $ExpectedSha256 -cnotmatch '^[a-f0-9]{64}$' -or
+        $Generation -cnotmatch '^pc-[a-z0-9-]{1,60}$' -or ($Role -ceq 'gateway' -and $Generation -cne 'pc-20261116t020530-451a828b')) {throw 'INPUT'}
     $workspace=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
     $backupRoot='C:\MyOPIcBackups\server'
     $approvedPreparation=if($Role -ceq 'account'){Join-Path $workspace 'artifacts/recovery-live-account-r4-20261116/actual-transfer-preparation.json'}else{Join-Path $workspace 'artifacts/recovery-live-gateway-20261116/actual-transfer-preparation.json'}
+    if($Role -ceq 'account' -and $Generation -cne 'pc-20261116t020530-451a828b'){$approvedPreparation=Join-Path $workspace ('artifacts/account-intake-ready-'+$Generation+'/actual-transfer-preparation.json')}
     if($Role -ceq 'gateway' -and $PreparationFile -ceq (Join-Path $workspace 'artifacts/recovery-live-gateway-20261116-r2/actual-transfer-preparation.json')){$approvedPreparation=$PreparationFile}
     $roleUpper=$Role.ToUpperInvariant();$archiveName=$Role+'-backup.zip'
     function Canonical([string]$path) {
@@ -45,7 +48,7 @@ try {
         $bytes=[byte[]]::new($reader.Length);$reader.ReadExactly($bytes,0,$bytes.Length)
         $prepared=[Text.UTF8Encoding]::new($false,$true).GetString($bytes)|ConvertFrom-Json -AsHashtable
     } finally {$reader.Dispose()}
-    if($prepared.status -cne ($roleUpper+'_TRANSFER_REQUEST_PREPARED') -or $prepared.generation -cne 'pc-20261116t020530-451a828b' -or
+    if($prepared.status -cne ($roleUpper+'_TRANSFER_REQUEST_PREPARED') -or $prepared.generation -cne $Generation -or
         $prepared.attemptId -cnotmatch '^[a-f0-9]{32}$' -or $prepared.executionMode -cne $ExecutionMode){throw 'PREPARATION_BINDING'}
     $incoming=Join-Path $backupRoot ('incoming-'+$Role+'-'+$prepared.attemptId)
     $archive=Join-Path $incoming $archiveName;$temporary=$archive+'.tmp'

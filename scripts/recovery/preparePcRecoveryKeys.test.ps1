@@ -6,8 +6,8 @@ $snapshot = [Text.Encoding]::ASCII.GetBytes('SYNTHETIC_SNAPSHOT_ONLY_01234567')
 $wrapping = [Text.Encoding]::ASCII.GetBytes('SYNTHETIC_WRAPPING_ONLY_01234567')
 $checks = [Collections.Generic.List[string]]::new()
 function Confirm([bool]$Condition, [string]$Name) {if (-not $Condition) {throw ('SYNTHETIC_TEST_FAILED_' + $Name)}; $checks.Add($Name)}
-function Attempt([string]$Directory, [string]$Generation = 'pc-test', [string]$Mode = 'synthetic-only', [byte[]]$Other = $wrapping) {
-    New-PcRecoveryKeyMaterial -Root $Directory -Generation $Generation -Mode $Mode -SyntheticSnapshotKey $snapshot -SyntheticWrappingKey $Other
+function Attempt([string]$Directory, [string]$Generation = 'pc-test', [string]$Mode = 'synthetic-only', [byte[]]$Other = $wrapping, [switch]$AllowExistingPrivateRoot) {
+    New-PcRecoveryKeyMaterial -Root $Directory -Generation $Generation -Mode $Mode -SyntheticSnapshotKey $snapshot -SyntheticWrappingKey $Other -AllowExistingPrivateRoot:$AllowExistingPrivateRoot
 }
 function Refuses([scriptblock]$Action) {
     try {& $Action | Out-Null; return $false} catch {return $_.Exception.Message -eq 'PC_KEY_PREPARATION_FAILED'}
@@ -24,6 +24,14 @@ Confirm ($output -notmatch 'snapshotKey|wrappingKey|sha256|hash' -and -not $outp
 $aclBefore = (Get-Acl -LiteralPath $firstRoot).Sddl
 Confirm (Refuses {Attempt $firstRoot}) 'ExistingDirectoryRefused'
 Confirm ((Get-Acl -LiteralPath $firstRoot).Sddl -ceq $aclBefore -and [Linq.Enumerable]::SequenceEqual([byte[]][IO.File]::ReadAllBytes($receipt.file), [byte[]]$raw)) 'ExistingOutputUnchanged'
+$generationAclBefore=(Get-Acl -LiteralPath $receipt.directory).Sddl;$keyAclBefore=(Get-Acl -LiteralPath $receipt.file).Sddl
+$fresh=Attempt $firstRoot 'pc-fresh-20261117-synthetic' -AllowExistingPrivateRoot
+Confirm ($fresh.generation -ceq 'pc-fresh-20261117-synthetic' -and $fresh.directory -cne $receipt.directory -and $fresh.file -cne $receipt.file -and $fresh.keysGenerated -eq 0) 'ExplicitExistingPrivateRootNewGeneration'
+Confirm ((Get-Acl -LiteralPath $firstRoot).Sddl -ceq $aclBefore -and (Get-Acl -LiteralPath $receipt.directory).Sddl -ceq $generationAclBefore -and (Get-Acl -LiteralPath $receipt.file).Sddl -ceq $keyAclBefore -and [Linq.Enumerable]::SequenceEqual([byte[]][IO.File]::ReadAllBytes($receipt.file),[byte[]]$raw)) 'AppendPreservesPriorBytesAndAllAcls'
+Confirm (Refuses {Attempt $firstRoot -AllowExistingPrivateRoot}) 'ExistingGenerationStillRefusedWithOptIn'
+Confirm ([Linq.Enumerable]::SequenceEqual([byte[]][IO.File]::ReadAllBytes($receipt.file),[byte[]]$raw)) 'CollisionPreservesOldKeys'
+Confirm (Refuses {Attempt $firstRoot '../escape' -AllowExistingPrivateRoot}) 'AppendGenerationTraversalRefused'
+Confirm (Refuses {Attempt $firstRoot 'pc-extra-without-opt-in'}) 'DefaultStillRefusesExistingRootForNewGeneration'
 Confirm (Refuses {Attempt (Join-Path $fixture 'bad-mode') 'pc-test' 'wrong-mode'}) 'WrongModeRefused'
 Confirm (Refuses {Attempt (Join-Path $fixture 'bad-generation') '../escape'}) 'GenerationTraversalRefused'
 Confirm (Refuses {Attempt (Join-Path $fixture 'no-production') 'pc-test' 'production-preparation'}) 'DotSourceProductionRefused'
@@ -87,6 +95,7 @@ finally {$preservedHandle.Dispose()}
 $alias = Join-Path $fixture 'junction'
 New-Item -ItemType Junction -Path $alias -Target $firstRoot | Out-Null
 Confirm (Refuses {Attempt (Join-Path $alias 'new-child')}) 'ReparseAncestorRefused'
+Confirm (Refuses {Attempt $alias 'pc-new-generation' -AllowExistingPrivateRoot}) 'ExistingRootReparseRefused'
 
 $broadFile = Join-Path $fixture 'synthetic-broad.json'; [IO.File]::WriteAllBytes($broadFile, $raw)
 $broadAcl = Get-Acl -LiteralPath $broadFile
@@ -95,6 +104,12 @@ Set-Acl -LiteralPath $broadFile -AclObject $broadAcl
 $stream = [IO.FileStream]::new($broadFile, 'Open', 'Read', 'None'); $aclRefused = $false
 try {try {Assert-PcRecoveryKeyFileAcl $stream} catch {$aclRefused = $true}} finally {$stream.Dispose()}
 Confirm $aclRefused 'BroadFileAclRefused'
+$broadRoot=Join-Path $fixture 'broad-root';New-RecoveryPrivateDirectory $broadRoot
+$broadRootAcl=[IO.FileSystemAclExtensions]::GetAccessControl([IO.DirectoryInfo]::new($broadRoot),[Security.AccessControl.AccessControlSections]::Access)
+$broadRootAcl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]::new('S-1-1-0'),'Read','Allow'))
+[IO.FileSystemAclExtensions]::SetAccessControl([IO.DirectoryInfo]::new($broadRoot),$broadRootAcl)
+Confirm (Refuses {Attempt $broadRoot 'pc-new-generation' -AllowExistingPrivateRoot}) 'BroadExistingRootRefused'
+Confirm (-not (Test-Path -LiteralPath (Join-Path $broadRoot 'pc-new-generation'))) 'BroadRootCreatesNoGeneration'
 
 # A held directory cannot be renamed while its children could contain secrets.
 $locked = Join-Path $fixture 'locked-directory'; New-RecoveryPrivateDirectory $locked
@@ -105,4 +120,8 @@ Confirm $renameRefused 'HeldDirectoryRenameRefused'
 
 $captured = (& {try {Attempt $firstRoot | ConvertTo-Json -Compress} catch {Write-Output $_.Exception.Message}} *>&1 | Out-String)
 Confirm ($captured.Trim() -ceq 'PC_KEY_PREPARATION_FAILED' -and -not $captured.Contains($keys.snapshotKeyBase64) -and -not $captured.Contains($keys.wrappingKeyBase64)) 'FailureOutputSanitized'
+$pwsh=(Get-Process -Id $PID).Path
+$invalid=& $pwsh -NoProfile -NonInteractive -File (Join-Path $PSScriptRoot 'preparePcRecoveryKeys.ps1') -Generation '../escape' -AllowExistingPrivateRoot
+$invalidCode=$LASTEXITCODE;$invalidResult=$invalid|ConvertFrom-Json
+Confirm ($invalidCode -eq 1 -and $invalidResult.status -ceq 'STOP' -and $invalidResult.reason -ceq 'PC_KEY_PREPARATION_FAILED') 'CliInvalidGenerationStopsBeforeProtectedPaths'
 [ordered]@{kind='pc-recovery-key-synthetic-tests-v1';passed=$checks.Count;checks=@($checks);productionKeysGenerated=0;productionPathChanged=$false;serviceKeysRead=0;filesDeleted=0;phoneCopyVerified=$false;backupReady=$false} | ConvertTo-Json -Compress

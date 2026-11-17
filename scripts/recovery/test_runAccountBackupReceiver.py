@@ -52,6 +52,24 @@ class FakeChild:
         return self.returncode
 
 
+class InvocationTests(unittest.TestCase):
+    def test_legacy_and_synthetic_defaults_unchanged(self):
+        self.assertEqual(receiver.invocation_generation(['receiver', 'account', 'a'*64]), receiver.GENERATION)
+        self.assertEqual(receiver.invocation_generation(['receiver', 'synthetic', 'a'*64]), 'pc-bridge-test-20261116')
+
+    def test_fresh_account_generation_is_explicit(self):
+        generation = 'pc-20261117t120000-fresh-fixture'
+        self.assertEqual(receiver.invocation_generation(['receiver', 'account', 'a'*64, generation]), generation)
+
+    def test_bad_generation_or_synthetic_override_stops_before_kit(self):
+        for argv in ([], ['receiver', 'other', 'a'*64], ['receiver', 'synthetic', 'a'*64, 'pc-new'],
+                     *(['receiver', 'account', 'a'*64, value] for value in ('', 'PC-upper', '../pc-outside', 'pc-a/b', 'pc-'+'a'*61, 'pc-secret\nINJECT'))):
+            with self.subTest(argv=argv), mock.patch.object(receiver.sys, 'argv', argv), mock.patch.object(receiver, 'public_kit') as kit:
+                with self.assertRaisesRegex(RuntimeError, '^ACCOUNT_RECEIVER_ARGS$'):
+                    receiver.main_entry()
+                kit.assert_not_called()
+
+
 class ChildTests(unittest.TestCase):
     def call(self, child):
         self.observation = {"started": False, "exit": None}
@@ -324,13 +342,14 @@ class MainTests(unittest.TestCase):
                 "snapshotReceiptSha256":"d"*64, "keyEnvelopeSha256":"e"*64, "bytes":128, "rows":12}
 
     def run_main(self, mode="account", candidate=None, child_error=None, fixture_bad=False, child_stderr=b"", preparation_error=None, work_changed=False,
-                 child_stdout=None, child_exit=0, child_started=True, bridge_wrap=False):
+                 child_stdout=None, child_exit=0, child_started=True, bridge_wrap=False, generation=None):
         output, environment_seen = io.StringIO(), []
-        self.events, self.closed = [], []
+        self.events, self.closed, self.bindings, self.payloads = [], [], [], []
         keys = types.SimpleNamespace(snapshot=bytes([18 if fixture_bad else 17])*32, wrapping=bytes([34])*32)
         fake_bridge = types.SimpleNamespace(create_wormhole=lambda _: object())
         def receive(_wormhole, _reactor, binding, code_ready, consume, **_kwargs):
             self.events.append("receive")
+            self.bindings.append(dict(binding))
             d = defer.maybeDeferred(consume, binding, keys)
             if mode == "synthetic":
                 d.addCallback(lambda _: {"transport":"PAKE_ENCRYPTED_MESSAGES"})
@@ -346,9 +365,13 @@ class MainTests(unittest.TestCase):
             self.events.append("child")
             environment_seen.append(dict(env))
             self.assertIn(b"snapshotKeyBase64", payload)
+            self.payloads.append(json.loads(payload))
             observation.update(started=child_started, exit=receiver.public_child_exit(child_exit) if child_started else None)
             if child_error: raise child_error
-            return child_exit, child_stdout if child_stdout is not None else json.dumps(candidate if candidate is not None else self.candidate()).encode(), child_stderr
+            selected = candidate if candidate is not None else self.candidate()
+            if candidate is None and generation is not None:
+                selected['generation'] = generation
+            return child_exit, child_stdout if child_stdout is not None else json.dumps(selected).encode(), child_stderr
         def react(run):
             run(task.Clock()).addErrback(lambda _: None)
         def prepare():
@@ -361,7 +384,7 @@ class MainTests(unittest.TestCase):
             if work_changed: raise RuntimeError("ACCOUNT_RECEIVER_WORK_CHANGED")
         env = {"RENDER_SERVICE_ID":receiver.TARGET, "RENDER_GIT_COMMIT":receiver.SHA,
                "PATH":"/public", "OPENAI_API_KEY":"SYNTHETIC_SECRET", "UNRELATED_CREDENTIAL":"SYNTHETIC_SECRET"}
-        with mock.patch.object(receiver.sys,"argv",["receiver",mode,"a"*64]), \
+        with mock.patch.object(receiver.sys,"argv",["receiver",mode,"a"*64]+([generation] if generation is not None else [])), \
              mock.patch.object(receiver.sys,"platform","linux"), \
              mock.patch.dict(receiver.os.environ, env, clear=True), \
              mock.patch.object(receiver.os,"umask",return_value=0), \
@@ -386,6 +409,18 @@ class MainTests(unittest.TestCase):
         self.assertEqual(seen, [])
         self.assertEqual(self.events,["receive"])
         self.assertEqual(self.closed,[])
+
+    def test_fresh_generation_binds_pake_and_capture_without_changing_legacy_default(self):
+        fresh = 'pc-20261117t120000-fresh-fixture'
+        records, _ = self.run_main(generation=fresh)
+        self.assertEqual(self.bindings[0]['generation'], fresh)
+        self.assertEqual(self.payloads[0]['generation'], fresh)
+        self.assertNotIn('childFailure', records[0])
+        self.assertEqual(receiver.GENERATION, 'pc-20261116t020530-451a828b')
+
+    def test_old_receipt_cannot_satisfy_fresh_generation(self):
+        records, _ = self.run_main(generation='pc-20261117t120000-fresh-fixture', candidate=self.candidate())
+        self.assertEqual(records[0]['childFailure']['code'], 'ACCOUNT_RECEIVER_CAPTURE_RECEIPT')
 
     def test_work_is_prepared_before_handshake_and_retained_until_finish(self):
         self.run_main()

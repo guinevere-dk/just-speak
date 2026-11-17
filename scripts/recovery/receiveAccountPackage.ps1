@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory)][string]$ArchiveFile,
     [Parameter(Mandatory)][string]$ReceiptFile,
     [Parameter(Mandatory)][string]$TrustedReceiptFileSha256,
+    [string]$Generation = 'pc-20261116t020530-451a828b',
     [ValidateSet('windows-private','synthetic-only')][string]$ExecutionMode = 'windows-private',
     [string]$SyntheticBackupRoot
 )
@@ -11,8 +12,7 @@ $leases = [Collections.Generic.List[Microsoft.Win32.SafeHandles.SafeFileHandle]]
 $archiveStream = $null; $zip = $null; $phase = 'INPUT'
 try {
     . (Join-Path $PSScriptRoot 'preparePcRecoveryKeys.ps1')
-    if (-not $IsWindows -or $PSVersionTable.PSVersion.Major -lt 7 -or $TrustedReceiptFileSha256 -cnotmatch '^[a-f0-9]{64}$') {throw 'INPUT'}
-    $generation = 'pc-20261116t020530-451a828b'
+    if (-not $IsWindows -or $PSVersionTable.PSVersion.Major -lt 7 -or $TrustedReceiptFileSha256 -cnotmatch '^[a-f0-9]{64}$' -or $Generation -cnotmatch '^pc-[a-z0-9-]{1,60}$') {throw 'INPUT'}
     $sourceSha = '4e1b54c6ebf53bd7ef6f347be3e65441c829563e'
     $backupRoot = 'C:\MyOPIcBackups\server'; $restoreRoot = 'C:\MyOPIcRestoreChecks'
     $keyFile = 'C:\MyOPIcRecoveryKeys\' + $generation + '\recovery-keys.json'
@@ -48,7 +48,8 @@ try {
     # One public evidence file only, never an arbitrary path supplied for hashing.
     # Synthetic fixtures have their own exact allowlisted file outside incoming.
     $phase = 'RECEIPT_SCOPE'
-    $approvedReceipt = if ($ExecutionMode -ceq 'synthetic-only') {Join-Path $backupRoot 'public-server-receipt.json'} else {[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../artifacts/account-intake-ready-20261116/public-server-receipt.json'))}
+    $receiptFolder = if ($generation -ceq 'pc-20261116t020530-451a828b') {'account-intake-ready-20261116'} else {'account-intake-ready-'+$generation}
+    $approvedReceipt = if ($ExecutionMode -ceq 'synthetic-only') {Join-Path $backupRoot 'public-server-receipt.json'} else {[IO.Path]::GetFullPath((Join-Path $PSScriptRoot ('../../artifacts/'+$receiptFolder+'/public-server-receipt.json')))}
     Assert-CanonicalFilePath $ReceiptFile
     if ($ReceiptFile -cne $approvedReceipt) {throw 'RECEIPT_SCOPE'}
     $receiptChain=[Collections.Generic.List[string]]::new(); $at=[IO.Path]::GetDirectoryName($ReceiptFile)
@@ -124,7 +125,8 @@ process.stdin.on('end',()=>{try{
  const input=JSON.parse(Buffer.concat(chunks).toString('utf8'));
  const m=JSON.parse(Buffer.from(input.metadataBase64,'base64').toString('utf8'));
  const r=JSON.parse(Buffer.from(input.receiptBase64,'base64').toString('utf8'));
- const generation='pc-20261116t020530-451a828b', sourceSha='4e1b54c6ebf53bd7ef6f347be3e65441c829563e';
+ const generation=input.generation, sourceSha='4e1b54c6ebf53bd7ef6f347be3e65441c829563e';
+ ok(typeof generation==='string'&&/^pc-[a-z0-9-]{1,60}$/.test(generation));
  const dbs=['account-ai','account-deletions','account-service','accounts','ai-reports','allowances','credit-packs','gateway','operations','subscription-sales','subscriptions'].map(x=>x+'.sqlite');
  exact(r,['status','generation','sourceSha','metadataSha256','captureReceiptSha256','baselineSha256','snapshotReceiptSha256','keyEnvelopeSha256','databaseCount','dataKeyCount','bytes','rows','archiveBytes','archiveSha256']);
  ok(r.status==='ACCOUNT_PACKAGE_ENCRYPTED'&&r.generation===generation&&r.sourceSha===sourceSha&&r.databaseCount===11&&r.dataKeyCount===3);
@@ -179,7 +181,7 @@ process.stdin.on('end',()=>{try{
     try {
         $started=$process.Start();if(-not $started){throw 'VALIDATOR_START'}
         $stdout=$process.StandardOutput.ReadToEndAsync();$stderr=$process.StandardError.ReadToEndAsync()
-        $payload=@{metadataBase64=[Convert]::ToBase64String($members['account/metadata.json']);receiptBase64=[Convert]::ToBase64String($receiptBytes);synthetic=($ExecutionMode -ceq 'synthetic-only')}
+        $payload=@{metadataBase64=[Convert]::ToBase64String($members['account/metadata.json']);receiptBase64=[Convert]::ToBase64String($receiptBytes);generation=$generation;synthetic=($ExecutionMode -ceq 'synthetic-only')}
         $process.StandardInput.Write(($payload|ConvertTo-Json -Compress));$process.StandardInput.Close()
         if(-not $process.WaitForExit(10000)){throw 'VALIDATOR_TIMEOUT'}
         if($process.ExitCode -ne 0 -or $stdout.GetAwaiter().GetResult() -cne '{"ok":true}' -or $stderr.GetAwaiter().GetResult() -cne ''){throw 'STRICT_METADATA'}

@@ -1,7 +1,9 @@
-import hashlib, json, pathlib, sys, zipfile
+import hashlib, json, pathlib, re, sys, zipfile
 
 root, case = pathlib.Path(sys.argv[1]), sys.argv[2]
-generation = 'pc-20261116t020530-451a828b'
+generation = sys.argv[3] if len(sys.argv) == 4 else 'pc-20261116t020530-451a828b'
+if len(sys.argv) not in (3, 4) or not re.fullmatch(r'pc-[a-z0-9-]{1,60}', generation):
+    raise ValueError('SYNTHETIC_GENERATION_INVALID')
 source = '4e1b54c6ebf53bd7ef6f347be3e65441c829563e'
 sha = lambda b: hashlib.sha256(b).hexdigest()
 raw = lambda x: json.dumps(x, separators=(',', ':')).encode()
