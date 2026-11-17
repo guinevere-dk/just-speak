@@ -1,5 +1,19 @@
 # 매일 오픽 — 현재 작업 (2026-11-17 KST)
 
+## RELEASE-004 — 자동 예산 운영 연결 후속 / REVIEW
+
+**PREFLIGHT_PROGRESS / 인증·정책 연결 대기.** 운영 배포 승인은 유지한다. 실제 Linux 제어 28개 확인, 후보 FFmpeg 공개 M4A 디코딩 1회, 기존 Account 복원본의 별도 사본 이행 1회가 통과했다. 원본 11개 파일은 불변이며 운영 DB 이행·배포·자동 한도 활성화는 아직 하지 않았다.
+
+- [후속 결과](reports/RELEASE-004-MANAGED-BUDGET-PREFLIGHT-20261117-RESULT.md) · [구조화 증거](reports/RELEASE-004-MANAGED-BUDGET-PREFLIGHT-20261117-EVIDENCE.json).
+- 새 이행 도구·합성 시험·인증 안내 구현: `cd51072a02158bf8e1662451e99a56ce5daeb155`, 후보 브랜치 `codex/managed-budget-live-20261117`, 후보 보고 커밋 `44bf30151528791fafddead1c6b5ca277afd96e0`. 이행 시험 28개 통과, 이전 관련 415개 결과 보존. 기존 서버 artifact `e070fde59ba363937a70cf569260d6bdb8c0f016` 불변.
+- Render 읽기 전용 권한 선택은 사용자 화면에서 확인했고 Save only 저장은 사용자 완료 응답으로 기록했다. Gmail API는 사용 설정됨. OAuth client/token과 실제 runtime 연결·메일 수신은 아직 미확인이다.
+- 다음은 send-only 인증과 owner·예산·인프라 설정, HOLD 배포, 공식 비용 기준선 대사, 소유자 재개 및 자동 한도 영수증 확인이다. 조직 USD15 한도를 임의 증액하지 않는다.
+- Account `4e1b54c` / Gateway `2c7e5c9`, v89 내부 후보 및 기존 자료 유지. 실제 AI·결제·Play·기기·기존 자료 삭제 0. TASK026/028·Track B HOLD. 최종 PASS·공개 GO 선언 없음.
+
+## 직전 작업 기록 — 아래는 당시 상태로 보존
+
+# 매일 오픽 — 현재 작업 (2026-11-17 KST)
+
 ## RELEASE-004 — 가입·구매 자동 예산 운영 연결 / REVIEW
 
 **DEPLOYMENT_BLOCKED_BY_CONFIGURATION / 자동 증감 운영 적용 미완료.** 사용자는 운영 서버 배포를 승인했다. 실제 Account 환경에서 필요한 owner·예산·인프라 설정과 Render 조회 토큰·Gmail 발신 인증이 없음을 확인했다. 필수 검사를 우회하지 않았으며 이번 운영 deploy/설정 쓰기/한도 변경/AI·결제 호출/DB 접근은 0이다.

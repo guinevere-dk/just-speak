@@ -1,3 +1,20 @@
+# RELEASE-004 — 최신 출시 관문 (2026-11-17 KST)
+
+**REVIEW / 자동 예산 운영 연결 진행 중 / 공개 검토 대기.** [후속 실행 증거](reports/RELEASE-004-MANAGED-BUDGET-PREFLIGHT-20261117-RESULT.md).
+
+| 관문 | 현재 증거 | 남은 조건 |
+|---|---|---|
+| L1 배포 후보 | 기존 v89 1.1.10 내부 제공 유지 | 이번 재빌드·Play 변경 없음 |
+| L2 앱 실사용 | 사용자 운영 화면 확인 유지 | 예정된 내부 실사용 검증 |
+| L3 결제·이용권 | 무료 월3·무기한 구매 횟수권 정책 유지 | 예정된 내부 구매·차감·실패 검증 |
+| L4 비용 방어 | 기존 고정 한도 증거 유지. 자동 예산 후보의 Linux 제어·공개 M4A 디코딩 검증 완료 | 인증·정책 연결 → HOLD 배포 → 공식 비용 대사 → 소유자 재개·자동 증감 증거 |
+| L5 백업·복구 | 기존 두 서버 백업·PC 복원 유지. 보존 Account 복원본 사본의 후보 이행·재시작·구버전 거부 확인 | 최신 운영 DB 이행 완료와 구분. 독립 장치 키 보관 DEFERRED 유지 |
+| L6 Play 자격 | 사용자 해결 확인 유지 | 최종 공개 결정, 이번 게시 없음 |
+
+사용자가 자동 증감 운영 배포를 명시 승인했으므로 해당 연결을 진행한다. 가장 먼저 남은 입력은 메일 전송용 OAuth 및 예산 정책 바인딩이다. 배포 승인 재요청, 기존 guard 제거 또는 미확인 입력으로 통과 처리하지 않는다. 원본 DB·키·v89·기존 증거 보존, TASK026/028·Track B HOLD, 다음 TASK 자동 발행0.
+
+## 직전 관문 — 아래 판정은 당시 상태로 보존
+
 # RELEASE-004 — 최신 출시 관문 (2026-11-16 KST)
 
 **REVIEW / MINIMUM_PRELAUNCH_CHECKS_COMPLETE / PHONE_CUSTODY_DEFERRED / PRODUCTION_REVIEW_PENDING.** [현재 근거와 범위](reports/RELEASE-004-MINIMUM-RECOVERY-CLOSURE-RESULT.md).
