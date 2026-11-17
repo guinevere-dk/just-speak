@@ -1,0 +1,303 @@
+{
+  "version": 1,
+  "dateKst": "2026-11-17",
+  "status": "REVIEW",
+  "task": "RELEASE-004",
+  "newTasksStarted": 0,
+  "implementationCommit": "cd51072a02158bf8e1662451e99a56ce5daeb155",
+  "candidate": {
+    "sourceCommit": "6c3a100f5460327df8eea21f5003dc516e63fe90",
+    "artifactCommit": "e070fde59ba363937a70cf569260d6bdb8c0f016",
+    "artifactSha256": "322c1a7a43ec380010a7f5478d5e20269d62f510a149ae96f3058ed0a8457177",
+    "unchanged": true
+  },
+  "live": {
+    "accountSource": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+    "gatewaySource": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+    "deploymentChanged": false,
+    "automaticBudgetProductionConnected": false,
+    "latestServiceMetadata": {
+      "evidenceBasis": "Root fresh get_service observation",
+      "account": {
+        "cpu": 0.5,
+        "instances": 1,
+        "memoryMB": 512,
+        "diskGB": 1
+      },
+      "gateway": {
+        "cpu": 0.5,
+        "instances": 1,
+        "memoryMB": 512,
+        "diskGB": 1
+      },
+      "branchesAndBuildPinsUnchanged": true,
+      "deploys": 0
+    }
+  },
+  "publicEvidence": {
+    "priorReport": {
+      "path": "coordination/reports/RELEASE-004-MANAGED-BUDGET-LIVE-20261117-RESULT.md",
+      "sha256": "1d58133f3ac63846a5fc85b52a0eef5da28b1380c8b20c2f3d42a8ab9cf097fd"
+    },
+    "priorEvidence": {
+      "path": "coordination/reports/RELEASE-004-MANAGED-BUDGET-LIVE-20261117-EVIDENCE.json",
+      "sha256": "003511a52f34d667cd232f56419f10421da481ef3d6250ec6584ce5dea43920b"
+    },
+    "linuxControl": {
+      "path": "artifacts/managed-budget-deployment-control-native-20261117/actual-linux-receipt.json",
+      "sha256": "5f4dff26fb145b46832eb7f3b2d1f74a86ef2a5645baa9e6b08b025902343c7d"
+    },
+    "linuxControlManifest": {
+      "path": "artifacts/managed-budget-deployment-control-native-20261117/probe-r2-manifest.json",
+      "sha256": "c28771eab03d8291db946be9a74b0d3b209548a2f077c5907a24776df5ebc1fb"
+    },
+    "ffmpegProvenance": {
+      "path": "artifacts/ffmpeg-debian-provenance-20261117/RESULT.json",
+      "sha256": "d7b52ee59894f4071581b05813b3a8361cd5968f5662c31508bd32694c18be43"
+    },
+    "ffmpegDecode": {
+      "path": "artifacts/ffmpeg-debian-provenance-20261117/actual-linux-decoder-receipt.json",
+      "sha256": "4c5af987fb0132c77cbcdedd082d8acfb3cdf0d0b4065a4cfb7b7ed3e568d38a"
+    },
+    "actualMigration": {
+      "path": "artifacts/account-migration-actual-4318b6448b294335a8bff1c063d8901c.json",
+      "sha256": "858cde5c9d14d077acca38f0e8ba6dc2126be796376d3efb56d980b76fdf0503"
+    },
+    "migrationInitialTests": {
+      "path": "artifacts/account-migration-rehearsal-validation-20261117-r1.json",
+      "sha256": "20d26a35edfa0695e818bb9c794278d0b45b3496c637b26eed5b111d100a923c"
+    },
+    "migrationFollowup": {
+      "path": "artifacts/account-migration-rehearsal-followup-4318b6448b294335a8bff1c063d8901c.json",
+      "sha256": "e9e293220f7e4a1b92a295172c4b2ddaa9b819bc72fa361acca288ecf72d2abc"
+    },
+    "artifactBranch": {
+      "path": "artifacts/account-managed-budget-artifact-KvLd36/branch-validation.json",
+      "sha256": "5d34e30f4d1a8856f8ecc065c729efe957a73c2f3cb6926e4eb1be354d6317a3"
+    },
+    "scopedStorage": {
+      "path": "artifacts/managed-budget-preflight-storage-20261117.json",
+      "sha256": "82685bc82ab2b5c5733e4c32eafb12503327a8fd2ab0af79b506312dcb1e2a79"
+    }
+  },
+  "reviewedCodeSha256": {
+    "scripts/recovery/invokeWindowsAccountMigration.ps1": "d8d1361e2193795f5334e6817e4f317d1682a8a89905d0644ec659206c0c1b66",
+    "scripts/recovery/invokeWindowsAccountMigration.test.ps1": "9c7d53cf472fae2de837ff63113c0afa6aedb42fa0b7e5ba5d60287a237ce5d2",
+    "scripts/recovery/rehearseRestoredAccountMigration.cjs": "7fab845d6087304041137fa23304896b992b4ed5c8653564d27766a8e7d093a2",
+    "scripts/recovery/rehearseRestoredAccountMigration.test.cjs": "740b402c64a47b57e1487f8d6944273b642059c902ad5b823bbd74520a8bc029"
+  },
+  "checks": {
+    "existingRelatedTests": {
+      "distinctPassed": 415,
+      "unchanged": true,
+      "notRerunForThisReport": true,
+      "scope": "Related selected tests, not full repository suite"
+    },
+    "linuxControl": {
+      "status": "PASS",
+      "nativeWorkersExecuted": 1,
+      "checksPassed": 28,
+      "elapsedMs": 328,
+      "node": "v24.22.1",
+      "sourceSha256": "4a1d47c2ebabfe9bd0a4f6fc495fc219aa71e07685d50181f5df0245119102e5",
+      "scope": "SYNTHETIC_LINUX_UDS_ONLY",
+      "protectedReads": 0,
+      "providerCalls": 0,
+      "actualBaselineWrites": 0,
+      "syntheticBaselineWrites": 1,
+      "emptyChildEnvironment": true
+    },
+    "ffmpeg": {
+      "status": "PASS",
+      "nativeWorkersExecuted": 1,
+      "versionInvocations": 1,
+      "decodeInvocations": 1,
+      "distinctDecodeTestsPassed": 1,
+      "elapsedMs": 555,
+      "fixtureBytes": 3176,
+      "fixtureSha256": "d386b1035e258ef55015ad2577f08799ee3e14a04386059bdd78ed631bc22c61",
+      "fixtureUnchanged": true,
+      "decodedFrames": 13312,
+      "sampleRate": 48000,
+      "channels": 1,
+      "executableBytes": 293288,
+      "executableSha256": "0dafc1360bb07743f76abeb1e4ae16b0aaa1331e9041a0e8d6a8524111dc0cbb",
+      "officialHttpsPackageEquality": true,
+      "packageSha256": "2ba8ead87657c123ce6de2de5ecdbc1fb4ead9a4b317b85b8ec41e16c890fe01",
+      "debianGpgSignatureVerified": false,
+      "sharedLibrariesIndependentlyVerified": false,
+      "allUserRecordingsVerified": false,
+      "protectedInputsRead": 0,
+      "providerCalls": 0
+    },
+    "restoredSnapshotMigration": {
+      "status": "PASS",
+      "actualRehearsals": 1,
+      "generation": "pc-20261116t020530-451a828b",
+      "originalFilesLocked": 11,
+      "referenceCopyFiles": 11,
+      "candidateCopyFiles": 11,
+      "keyFamilies": 3,
+      "originalUnchanged": true,
+      "nowMs": 1794876075994,
+      "cutoverAtMs": 1796050800000,
+      "versionsBefore": {
+        "credit-packs": 1,
+        "account-ai": 2,
+        "account-deletions": 1,
+        "subscriptions": 1
+      },
+      "versionsAfter": {
+        "credit-packs": 3,
+        "account-ai": 3,
+        "account-deletions": 3,
+        "subscriptions": 2
+      },
+      "originalTablesMatchOldAtSameTime": true,
+      "creditAndPurchaseRowsPreserved": true,
+      "pendingAndReceiptsPreserved": true,
+      "nonMigratingFilesUnchanged": true,
+      "restartVerified": true,
+      "oldRollbackRejected": true,
+      "applicationStarted": false,
+      "newManagedBudgetCreated": false,
+      "applicationNetworkRequests": 0,
+      "osNetworkIsolation": false,
+      "freshLiveBackup": false,
+      "productionDatabaseMigrated": false
+    },
+    "rehearsalSyntheticTests": {
+      "distinctNodePassed": 9,
+      "distinctWindowsWrapperPassed": 19,
+      "distinctTotalPassed": 28,
+      "remainingSkipped": 0,
+      "remainingFailed": 0,
+      "nodeEvidence": "Original suite 8 PASS/1 environment SKIP plus root targeted junction rerun 1 PASS/0 SKIP in 2838.6454 ms; no double-counting",
+      "wrapperEvidence": "Root whole-suite rerun 19 PASS/0 SKIP; supersedes initial 18 PASS/1 environment SKIP",
+      "rerunEvidenceBasis": "Root observed execution report, also recorded in migrationFollowup"
+    },
+    "rootFinalSourceChecks": {
+      "canonicalWorkspace": "PASS",
+      "canonicalVersionCode": 88,
+      "canonicalCommitPrefix": "3e76",
+      "stagedDiff": "PASS",
+      "secretAndPersonalPathScan": "PASS",
+      "evidenceBasis": "Root final check report"
+    }
+  },
+  "configuration": {
+    "renderLookupToken": {
+      "saveOnlyEvidence": "USER_ACKNOWLEDGMENT",
+      "savedUiObserved": false,
+      "permissionScreenshots": {
+        "servicesConfiguration": "Read",
+        "monitoring": "Read",
+        "environmentAndSecrets": "OFF",
+        "allOtherPermissions": "OFF"
+      },
+      "secretValueRecorded": false,
+      "effectiveTokenScopeValidatedByApi": false,
+      "runtimeConnectionVerified": false,
+      "keyGetVerified": false
+    },
+    "gmail": {
+      "apiEnabled": true,
+      "oauthClientComplete": false,
+      "oauthTokenComplete": false,
+      "sendOnlyConnectionVerified": false,
+      "alertDeliveryVerified": false
+    },
+    "ownerAndPolicyBindings": "FINAL_VALIDATION_PENDING",
+    "deploymentAuthorization": "ALREADY_GRANTED",
+    "startupHoldDeployment": "PENDING",
+    "officialCostBaselineReconcile": "PENDING",
+    "ownerResume": "PENDING"
+  },
+  "launchGateDelta": [
+    {
+      "gate": "L1",
+      "state": "Internal v89 unchanged"
+    },
+    {
+      "gate": "L2",
+      "state": "Internal QA unchanged"
+    },
+    {
+      "gate": "L3",
+      "state": "Internal purchase QA unchanged"
+    },
+    {
+      "gate": "L4",
+      "state": "Automatic budget production not connected; native UDS and FFmpeg checks passed"
+    },
+    {
+      "gate": "L5",
+      "state": "Preserved restored-snapshot migration verified; not a fresh live backup"
+    },
+    {
+      "gate": "L6",
+      "state": "User-confirmed Play eligibility unchanged"
+    }
+  ],
+  "actualEffects": {
+    "remotePresenceAndMetadataReads": {
+      "executed": true,
+      "totalCalls": "NOT_AGGREGATED"
+    },
+    "nativeControlWorkers": 1,
+    "nativeFfmpegWorkers": 1,
+    "nativeFfmpegVersionRuns": 1,
+    "nativeFfmpegDecodeRuns": 1,
+    "localPrivateSnapshotRehearsals": 1,
+    "localPrivateOriginalDatabaseFilesRead": 11,
+    "localPrivateRecoveryKeysUsed": true,
+    "originalDatabaseWrites": 0,
+    "productionDatabaseReads": 0,
+    "productionDatabaseWrites": 0,
+    "deploys": 0,
+    "providerCalls": 0,
+    "paymentCalls": 0,
+    "playChanges": 0,
+    "mailSends": 0,
+    "capChanges": 0,
+    "backupRecaptures": 0,
+    "oldFilesDeleted": 0,
+    "userCredentialStaging": "Render SaveOnly acknowledged; do not describe all environment writes as zero",
+    "gmailApiEnabled": true
+  },
+  "remainingSequence": [
+    "Complete credential authentication and owner/policy/infrastructure bindings",
+    "Validate final configuration without printing secret values",
+    "Deploy unchanged reviewed Account artifact with startup HOLD and verify exact deployment/readiness",
+    "Reconcile official costs through the same runtime baseline control; remain HOLD",
+    "Owner-authorized resume and verify budget/alert receipts"
+  ],
+  "limitations": [
+    "Native UDS uses synthetic data, not the real managed budget ledger",
+    "One public audio fixture does not establish all recording/codec compatibility",
+    "Official HTTPS package equality does not establish GPG signature or shared-library provenance",
+    "Preserved snapshot migration does not establish current production data freshness",
+    "No OS-enforced network isolation is claimed",
+    "Preflight progress is not production deployment or public-launch GO"
+  ],
+  "preservation": {
+    "priorReportsOverwritten": false,
+    "originalDataAndPriorEvidenceRetained": true,
+    "scopedStorage": {
+      "files": 4081,
+      "bytes": 25524331,
+      "measurement": "Metadata only; created public preflight and synthetic migration evidence",
+      "priorSameScopeMeasured": false,
+      "wholeVolumeDelta": false,
+      "classification": "C followup evidence",
+      "protectedPrivateOutputsExcluded": true,
+      "deleted": 0
+    },
+    "publicReportContainsPrivateData": false,
+    "originalsAndPriorEvidenceRetained": true,
+    "candidateArtifactUnchanged": true,
+    "canonicalAndCurrentDocumentationUpdates": "Root-owned coordination updates and final commit are recorded separately"
+  },
+  "progress": "PREFLIGHT_PROGRESS",
+  "deployment": "AUTHENTICATION_AND_POLICY_BINDING_PENDING"
+}
