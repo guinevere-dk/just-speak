@@ -1,5 +1,21 @@
 # RELEASE-004 — 최신 출시 관문 (2026-11-17 KST)
 
+**REVIEW / UI_FIX_VERIFIED / LIVE_RESUME_UNCONFIRMED.** [후속 보고서](reports/RELEASE-004-ADMIN-RESUME-FEEDBACK-20261117-RESULT.md).
+
+| 관문 | 이번 변경량 | 남은 조건 |
+|---|---|---|
+| L1 배포 후보 | 내부 v89·Account e070·Gateway 유지, 새 앱/서버 배포0 | UI 후보 수정은 설치본에 미포함 |
+| L2 앱 실사용 | 재개 결과 안내가 화면 밖에 숨는 문제 재현·후보 수정, UI41/client11 PASS | 설치본의 실제 오류 확인 및 내부 실사용 |
+| L3 결제·이용권 | 변경 없음 | 내부 테스트 구매·차감·한도 연동 |
+| L4 비용 방어 | 13:05 UTC 실제 HOLD/revision2/적용 영수증 없음 확인 | 소유자 재개 결과 → 적용 한도·주기 sync; 메일 도달/OAuth 게시 상태 |
+| L5 백업·복구 | 기존 실제 증거 유지 | 독립 장치 키 보관 DEFERRED 유지 |
+| L6 Play 자격 | 사용자 해결 확인 유지 | 최종 공개 결정은 별도 |
+
+최우선 P0는 재개 요청의 실제 처리 결과와 첫 한도 적용 영수증이다. 화면 개선을 비용 통제 활성화로 오인하지 않는다. 현재 기기 상단 오류 문구 확인 대기이며 정확한 거절 코드는 UNKNOWN이다. 공개 GO/게시 없음. 다음 TASK 자동 시작0.
+
+## 직전 관문 — 아래 판정은 당시 상태로 보존
+# RELEASE-004 — 최신 출시 관문 (2026-11-17 KST)
+
 **REVIEW / DEPLOYED_HOLD / OWNER_RESUME_PENDING.** [실행 보고서](reports/RELEASE-004-MANAGED-BUDGET-STAGING-20261117-RESULT.md) · [구조화 증거](reports/RELEASE-004-MANAGED-BUDGET-STAGING-20261117-EVIDENCE.json).
 
 | 관문 | 현재 증거 | 남은 조건 |
