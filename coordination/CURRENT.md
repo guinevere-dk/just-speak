@@ -1,5 +1,21 @@
 # 매일 오픽 — 현재 작업 (2026-11-17 KST)
 
+## RELEASE-004 — 자동 예산 서버 배포·비용 대사 완료 / REVIEW
+
+**DEPLOYED_HOLD / OWNER_RESUME_PENDING.** 승인된 Account 서버 후보 `e070fde59ba363937a70cf569260d6bdb8c0f016`가 실제 Live이며 `/readiness` HTTP200이다. 같은 runtime에서 기존 월 비용 **USD 0.015154**를 대사했고 결과는 **HOLD**다. 자동 증감 활성화 완료 또는 공개 GO로 표시하지 않는다.
+
+- [결과보고서](reports/RELEASE-004-MANAGED-BUDGET-STAGING-20261117-RESULT.md) · [구조화 증거](reports/RELEASE-004-MANAGED-BUDGET-STAGING-20261117-EVIDENCE.json) · [실제 배포](https://dashboard.render.com/web/srv-db9j7ndg1s2s738ts8mg/deploys/dep-dbtukvpsrm7s73e3frrg).
+- 배포 소스 `6c3a100f5460327df8eea21f5003dc516e63fe90`, 복구 도구 구현 `4899be0a6b94f9d24372d218bd8382228c1ea9fc`; 작업 브랜치 `codex/managed-budget-live-20261117`. Gateway·v89 불변.
+- 사용자 승인 초기값: 월 AI 최대 USD14.99, 그 안 무료 약10·신규 시험 약0.50, 일3, 여유25%, 동시1. 조직 USD15를 증액하지 않았다. 공급자 한도 쓰기는 아직0.
+- 실제 Gmail 갱신·send-only scope·OAuth client 결속 및 Render 두 서비스·디스크 읽기 검증 완료. 메일 도달·OAuth 게시 상태·최초 자동 한도 영수증은 미확인.
+- 최신 Account DB11·키3의 암호화 백업, PC 복원, 별도 사본의 4개 스키마 이행·기존 권리 보존·재시작 검증 완료. 운영 DB를 과거 백업으로 덮어쓰지 않았다.
+- 다음은 기존 v89 앱 완전 종료/재실행 → 지원 계정의 설정·운영 현황 → **AI 재개**, 필요 시 정상 재인증이다. 배포용 Shell은 소유자 재개를 대행하지 않는다. 사용자 응답 대기.
+- 예상 밖 기존 source4e 재배포1회도 보고서에 별도 기록했다. 후보 배포1회, AI·결제·Play·기기 조작·기존 자료 삭제0. TASK026/028·Track B HOLD, 다음 TASK 자동 시작0. ChatGPT 최종 검토 대기.
+
+## 직전 작업 기록 — 아래는 당시 상태로 보존
+
+# 매일 오픽 — 현재 작업 (2026-11-17 KST)
+
 ## RELEASE-004 — 자동 예산 운영 연결 후속 / REVIEW
 
 **PREFLIGHT_PROGRESS / 인증·정책 연결 대기.** 운영 배포 승인은 유지한다. 실제 Linux 제어 28개 확인, 후보 FFmpeg 공개 M4A 디코딩 1회, 기존 Account 복원본의 별도 사본 이행 1회가 통과했다. 원본 11개 파일은 불변이며 운영 DB 이행·배포·자동 한도 활성화는 아직 하지 않았다.

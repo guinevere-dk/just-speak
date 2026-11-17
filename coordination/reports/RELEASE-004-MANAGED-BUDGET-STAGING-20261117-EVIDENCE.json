@@ -1,0 +1,526 @@
+{
+  "schemaVersion": 1,
+  "status": "REVIEW",
+  "phase": "CANDIDATE_LIVE_BASELINE_RECONCILED_PENDING_OWNER_RESUME",
+  "observedThroughUtc": "2026-11-17T05:52:23.959Z",
+  "report": "coordination/reports/RELEASE-004-MANAGED-BUDGET-STAGING-20261117-RESULT.md",
+  "documentationCommit": null,
+  "sourcePins": {
+    "recoveryImplementationCommit": "4899be0a6b94f9d24372d218bd8382228c1ea9fc",
+    "implementationPushBasis": "PARENT_RELAY_OF_NORMAL_PUSH_AND_REMOTE_LS_REMOTE_SHA_MATCH",
+    "runtimeSourceCommit": "6c3a100f5460327df8eea21f5003dc516e63fe90",
+    "runtimeArtifactCommit": "e070fde59ba363937a70cf569260d6bdb8c0f016",
+    "runtimeArtifactManifestSha256": "322c1a7a43ec380010a7f5478d5e20269d62f510a149ae96f3058ed0a8457177",
+    "previousAccountSourceCommit": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+    "unchangedGatewaySourceCommit": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+    "implementationRuntimeArtifactAndDocumentationCommitsAreDistinct": true,
+    "remoteShaAgreement": {
+      "implementation": "4899be0a6b94f9d24372d218bd8382228c1ea9fc",
+      "canonicalPrefix": "b256",
+      "artifact": "e070fde59ba363937a70cf569260d6bdb8c0f016",
+      "basis": "PARENT_RELAY_OF_ACTUAL_LS_REMOTE"
+    }
+  },
+  "deployment": {
+    "oldSourceUnexpectedDeploy": {
+      "deploymentId": "dep-dbtu9b3l550s739cjuf0",
+      "operation": "MCP update_environment_variables",
+      "replace": false,
+      "unexpectedAutoTrigger": true,
+      "createdAtUtc": "2026-11-17T05:22:52Z",
+      "liveAtUtc": "2026-11-17T05:23:42Z",
+      "sourceSha": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+      "sameOldSchemaCode": true,
+      "oldSourceDeploymentsThisTurn": 1,
+      "candidateDeploymentsThisTurnAtObservation": 0,
+      "productionSchemaMigrationsThisTurnAtObservation": 0,
+      "basis": "Parent direct Render observation supplied during this task; no external query by summary author",
+      "historicalCountsOnlyAtThatObservation": true
+    },
+    "candidateMcpAttempt": {
+      "toolResult": "InternalError",
+      "subsequentListObservation": "NO_NEW_DEPLOYMENT_OBSERVED",
+      "runtimeFailureProven": false,
+      "serverSideNoActionProven": false
+    },
+    "confirmedCandidateDeploy": {
+      "count": 1,
+      "id": "dep-dbtukvpsrm7s73e3frrg",
+      "trigger": "DASHBOARD_MANUAL",
+      "status": "LIVE",
+      "artifactCommit": "e070fde59ba363937a70cf569260d6bdb8c0f016",
+      "createdAtUtc": "2026-11-17T05:47:43.736614Z",
+      "startedAtUtc": "2026-11-17T05:47:43.709443Z",
+      "finishedAtUtc": "2026-11-17T05:48:28.173246Z",
+      "elapsedSecondsRounded": 44.464,
+      "basis": "PARENT_RELAY_OF_ACTUAL_MCP_GET_DEPLOY_AND_DASHBOARD_OBSERVATION",
+      "dashboardUrl": "https://dashboard.render.com/web/srv-db9j7ndg1s2s738ts8mg/deploys/dep-dbtukvpsrm7s73e3frrg"
+    },
+    "readiness": {
+      "observedAtUtc": "2026-11-17T05:49:16.3620009Z",
+      "httpStatus": 200,
+      "body": {
+        "status": "ready"
+      },
+      "runtimeNode": "24.22.1",
+      "runtimeSourceCommit": "6c3a100f5460327df8eea21f5003dc516e63fe90",
+      "basis": "PARENT_RELAY_OF_ACTUAL_PUBLIC_GET_AND_RUNTIME_CHECK_LOG",
+      "postDeployFullDatabaseComparisonPerformed": false
+    },
+    "confirmedOldSourceDeployments": 1,
+    "confirmedCandidateDeployments": 1,
+    "totalConfirmedDeployments": 2
+  },
+  "policy": {
+    "userResponse": "권장 초기값으로 진행",
+    "approvalBasis": "PARENT_RELAY_OF_USER_ASYNC_RESPONSE",
+    "approvedPolicy": {
+      "totalMonthlyBudgetKrw": 20023,
+      "freeMonthlyBudgetKrw": 13348,
+      "safetyBufferBps": 2500,
+      "dailyLimitMicros": 3000000,
+      "maxConcurrent": 1
+    },
+    "approvedTrialMonthlyBudgetKrw": 667,
+    "conversionFxKrwPerUsdMicros": 1334873797,
+    "effective": {
+      "totalCentCeilingMicros": 14990000,
+      "freeAllocationMicros": 9999447,
+      "freeReservationLimitMicros": 7999557,
+      "trialNewAllocationMicros": 499672,
+      "trialNewReservationLimitMicros": 399737,
+      "previousTrialReservedMicros": 333824,
+      "previousPlusNewTrialAllocationMicros": 833496,
+      "infrastructureScopedMonthlyEstimateMicros": 14500000
+    },
+    "previousTrialReservedPreserved": true,
+    "historicalTrialBudgetReset": false,
+    "organizationCeilingIsNotRemainingBalance": true,
+    "tariffExpiresAtUtc": "2026-12-17T00:00:00Z",
+    "expiryRequiresManualRenewalOrHold": true,
+    "unapproved200000KrwNotAdopted": true,
+    "approvedConfigRef": "approvedConfig",
+    "onlyDifferenceFromPreservedV2": "capLinkedAlertId",
+    "providerCapReadObservation": {
+      "atUtc": "2026-11-17T05:00:14.242Z",
+      "getRequests": 4,
+      "writes": 0,
+      "organizationCapCents": 1500,
+      "projectCapCents": 2000,
+      "organizationEnforcement": "inactive",
+      "projectEnforcement": "inactive",
+      "singleAlert": true,
+      "alertId": "D4pE1tsq0KPXpGlp6eLRem75",
+      "alertThresholdCents": 2000,
+      "notificationChannel": "email",
+      "explicitRecipientCount": 0
+    },
+    "ownerIdentityObservation": {
+      "observedAtUtc": "2026-11-17T05:01:41.520Z",
+      "existingFirebaseEmailLookupMatchedSoleConfiguredAdmin": true,
+      "basis": "PARENT_RELAY_OF_ACTUAL_READ_ONLY_LOOKUP",
+      "uidOrIdentityHashPublished": false,
+      "notRecentOwnerAppAuthentication": true
+    },
+    "infrastructure": {
+      "scopedMonthlyEstimateMicros": 14500000,
+      "services": 2,
+      "instancePlan": "0.5c-512mb",
+      "instancesPerService": 1,
+      "diskGbPerService": 1,
+      "scope": "TWO_CONFIGURED_SQLITE_SERVICES_ONLY",
+      "additionalMonthlyZeroMeansNoExtraCostModeled": true,
+      "emptyPostgresIsNotAccountWideInventory": true,
+      "invoiceOrTotalOperatingCostVerified": false,
+      "excluded": [
+        "traffic",
+        "build",
+        "workspace",
+        "tax",
+        "Firebase",
+        "other resources"
+      ]
+    }
+  },
+  "credentials": {
+    "dedicatedGmailClientAndTokenSavedUserAcknowledged": true,
+    "gmailEnvironmentVariableNameObserved": true,
+    "renderVariableNameOnlyCorrectionSaved": true,
+    "uiSecretValueReadCopyEditCount": 0,
+    "actualProbeUsedStoredCredentialsInMemory": true,
+    "actualProbe": {
+      "observedAt": "2026-11-17T05:45:16.761Z",
+      "commandSha256": "54ed86d66a610636a21e05b17128d79bae5e35087e1e615aa9ea638fbb04babc",
+      "result": {
+        "status": "PASS",
+        "code": "SCOPED_CREDENTIAL_READS_VERIFIED",
+        "serviceSourceMatched": true,
+        "gmail": {
+          "schemaValid": true,
+          "refreshSucceeded": true,
+          "scopeExactlySend": true,
+          "clientAudienceMatched": true,
+          "apiSendAccessVerified": false,
+          "senderAddressVerified": false,
+          "deliveryVerified": false,
+          "oauthPublishingStatus": "UNKNOWN"
+        },
+        "render": {
+          "tokenShapeValid": true,
+          "accountServiceRead": true,
+          "gatewayServiceRead": true,
+          "accountDiskRead": true,
+          "gatewayDiskRead": true,
+          "configuredTopologyMatches": true,
+          "metricsChecked": false
+        },
+        "effects": {
+          "resourceWrites": false,
+          "mailSent": false,
+          "databaseAccess": false,
+          "productionRuntimeStarted": false
+        }
+      },
+      "priorStdinAttempt": "NO_RESULT_OBSERVED_LOCAL_GUARD_FALSE"
+    },
+    "probeResultBeforeCandidateDeploy": true,
+    "initialStdinAttemptCountedAsSuccess": false,
+    "initialStdinAttemptActualExternalCallCount": null,
+    "candidateRuntimeAllCredentialReadsRerunNotClaimed": true,
+    "gmailPublishingStatus": "UNKNOWN",
+    "gmailSenderSendDeliveryAndTokenLongevityVerified": false,
+    "renderMetricsVerified": false
+  },
+  "freshBackup": {
+    "sourceSummary": "freshBackupSummary",
+    "generation": "pc-predeploy-20261117-43635591",
+    "keysGenerated": 2,
+    "publicToolkitTransfer": {
+      "successfulTransfers": 1,
+      "bytes": 45001,
+      "sha256": "ea69442946f32997a455ccd77146ca99c6ce20296af3b1c67e9deb38c1f2ea1b",
+      "elapsedSeconds": 118.306,
+      "exit": 0,
+      "sensitiveFiles": false
+    },
+    "captureAndIntake": {
+      "successfulCaptureReceipts": 1,
+      "successfulIntakeReceipts": 1,
+      "databaseCount": 11,
+      "dataKeyCount": 3,
+      "plaintextBytes": 626688,
+      "rows": 130,
+      "archiveBytes": 642503,
+      "archiveSha256": "b31901df2842e1c44ce6d86a0474a184d1e4bc0dbd498c91407710c8c5be1220",
+      "metadataSha256": "b7dd8f35459fd8040b8cecd5fda082d1fcde21863f940553319a692ce6a19563",
+      "captureReceiptSha256": "10467522de0bfaa5ad439c4da62dec684343a33d20f945319e2b46ba996a9c35",
+      "baselineSha256": "1ed0754e7d818c2ae1ed089c25f7267803091c3159549bc0a19aef9752cf45c8",
+      "snapshotReceiptSha256": "2fb0351a86dbb0f99dd93157a9d6258671012e5e9d617ddd33b799d4e7d35a21",
+      "keyEnvelopeSha256": "f943401341dd7c90516927136faf2b8e1c3d08e9de58e7324776eb59c4ac1232",
+      "independentServerReceiptFileSha256": "807b9f66d9ec041e5c8c998f9847f4ad7011c0b689e9435fca468e32a770f4cd",
+      "intakeRestoreRequestSha256": "6dd077688e11b36f72a6cbd7e9bba3fc3cd7fe59451a8dbec993dccc455f0b75",
+      "intakeKeysRead": false,
+      "intakeApplicationStarted": false
+    },
+    "privateRestore": {
+      "successfulReceipts": 1,
+      "status": "OFFLINE_SQLITE_RESTORE_VERIFIED",
+      "restoreCompleteSha256": "8d3afe089cee6cf82e02accceb73e9140b7acada1d03343139da67cbc0e7a5f8",
+      "baselineSha256": "1ed0754e7d818c2ae1ed089c25f7267803091c3159549bc0a19aef9752cf45c8",
+      "fileCount": 11,
+      "plaintextBytes": 626688,
+      "keyEnvelopeAuthenticated": true,
+      "keyCount": 3,
+      "applicationStarted": false,
+      "osIsolation": false,
+      "independentFreshnessVerified": false,
+      "elapsedMs": 99783,
+      "elapsedBasis": "Parent actual process observation; duration is not in the restore result JSON"
+    },
+    "privateCopyMigration": {
+      "successfulExecutions": 1,
+      "exit": 0,
+      "elapsedMs": 63707,
+      "nowMs": 1794893543102,
+      "cutoverAtMs": 1796050800000,
+      "versionsBefore": {
+        "credit-packs": 1,
+        "account-ai": 2,
+        "account-deletions": 1,
+        "subscriptions": 1
+      },
+      "versionsAfter": {
+        "credit-packs": 3,
+        "account-ai": 3,
+        "account-deletions": 3,
+        "subscriptions": 2
+      },
+      "originalFilesLocked": 11,
+      "originalUnchanged": true,
+      "sourceFiles": 11,
+      "candidateFiles": 11,
+      "creditAndPurchaseRowsPreserved": true,
+      "pendingAndReceiptsPreserved": true,
+      "originalTablesMatchOldAtSameTime": true,
+      "ttlComparedWithOld": true,
+      "nonMigratingFilesUnchanged": true,
+      "restartVerified": true,
+      "oldRollbackRejected": true,
+      "newManagedBudgetCreated": false,
+      "networkRequests": 0,
+      "applicationStarted": false,
+      "osIsolation": false,
+      "productionApproval": false
+    },
+    "migrationProductionApprovalFieldScope": "ACTUAL_PRIVATE_RESTORED_COPY_REHEARSAL_NOT_GLOBAL_USER_DEPLOY_APPROVAL",
+    "keyPreparationBackupReadyFalseScope": "INTERMEDIATE_KEY_PREPARATION_ONLY_NOT_LATER_BACKUP_RESULT",
+    "oldGeneration": "pc-20261116t020530-451a828b",
+    "originalReceiptsVerified": 10,
+    "privateOriginalsRereadForThisReport": false
+  },
+  "baseline": {
+    "receipt": {
+      "observedAt": "2026-11-17T05:52:23.959Z",
+      "deployId": "dep-dbtukvpsrm7s73e3frrg",
+      "sourceSha": "e070fde59ba363937a70cf569260d6bdb8c0f016",
+      "standaloneStatusCalls": 1,
+      "prepareCalls": 1,
+      "reconcileCalls": 1,
+      "workflowStatusCalls": 2,
+      "result": {
+        "status": "BASELINE_RECONCILED",
+        "approvalSha256": "f201e891ad3c84f03b38aeced92336e49df6e9a8ff1701cd2a784ee376417c42",
+        "addedMicros": 15154,
+        "monthlyBaselineMicros": 15154,
+        "state": "HOLD"
+      },
+      "ownerResumePerformed": false,
+      "projectCapWrites": 0,
+      "aiCalls": 0
+    },
+    "totalActualLocalUdsRequests": 5,
+    "addedUsd": 0.015154,
+    "monthlyBaselineUsd": 0.015154,
+    "deploymentOperatorAuthority": "BASELINE_ONLY_SAME_OS_UID_NOT_OWNER_AUTH_REPLACEMENT",
+    "officialCostReaderFreshnessValidatedInternally": true,
+    "actualCostsHttpRequestCount": null,
+    "costsHttpCountNotInstrumentedMayUseCache": true,
+    "automationVerifiedRunning": false
+  },
+  "validation": {
+    "freshMigrationExistingDistinctTests": 28,
+    "freshMigrationNodeTests": 9,
+    "freshMigrationPowerShellTests": 19,
+    "credentialProbeOriginalTests": 12,
+    "credentialExplicitLauncherNewHarnessTests": 1,
+    "credentialExplicitLauncherModes": 2,
+    "ownerBindingSyntheticDistinctCases": 4,
+    "ownerBindingSyntheticForms": 2,
+    "infrastructureMockTransportCalls": 6,
+    "infrastructureTransportCountNotTestCount": true,
+    "baselineClientMockTests": 11,
+    "thisReportReranTests": false,
+    "crossStageGrandTotalNotComputed": true,
+    "priorNativeFfmpegAndMigrationEvidencePreservedNotRecounted": true,
+    "recoveryImplementation": {
+      "passed": 158,
+      "skipped": 1,
+      "failed": 0,
+      "receiver": 43,
+      "keyPreparation": 37,
+      "transferPreparation": 32,
+      "ciphertextReceiver": 12,
+      "intake": 34,
+      "skipReason": "ENVIRONMENT_HARDLINK_CREATE_DENIED",
+      "sourceReference": "recoveryImplementationPreflight",
+      "separateFromMigration28": true
+    },
+    "workspace": {
+      "canonicalStatus": "PASS",
+      "canonicalCommitPrefix": "b256",
+      "appVersion": "1.1.9",
+      "versionCode": 88,
+      "basis": "PARENT_RELAY_OF_ACTUAL_CANONICAL_WORKSPACE_CHECK",
+      "candidateWorktreeCheck": "EXPECTED_CANONICAL_PATH_GUARD",
+      "fullRepositoryTestsRepeated": false
+    }
+  },
+  "remaining": [
+    "OWNER_RECENT_FIREBASE_AUTH_AND_V89_RESUME",
+    "ACTUAL_RUNNING_ARMED_AND_SIGNUP_PURCHASE_AUTOMATION_VERIFICATION",
+    "GMAIL_PUBLISHING_STATUS_AND_ALERT_SEND_DELIVERY_VERIFICATION"
+  ],
+  "limitations": [
+    "LIVE/readiness/baseline do not prove owner resume or automatic budget operations.",
+    "Provider inactive cap observation is not enforcement or email delivery proof.",
+    "Quiet-window capture is observational, not proven fencing of every writer.",
+    "Application network denial is not OS isolation.",
+    "Old-binary-only rollback is rejected; preserve new transactions through a forward fix or separately reviewed recovery procedure, never automatically overwrite later transactions with a pre-migration backup.",
+    "Off-PC phone key custody remains deferred and unverified.",
+    "Historical draft/preparation receipts keep their original timestamp scope.",
+    "No whole-product PASS or public-launch GO is declared."
+  ],
+  "references": {
+    "freshBackupSummary": {
+      "relativePath": "artifacts/account-predeploy-fresh-20261117-43635591/actual-backup-and-migration-summary-20261117.json",
+      "bytes": 8378,
+      "sha256": "9c1563ee18d9a5b72701dbc89d1f607c71e5385a52497988c1c2bc02429d96d8"
+    },
+    "freshBackupReport": {
+      "relativePath": "artifacts/account-predeploy-fresh-20261117-43635591/actual-backup-and-migration-report-fragment-20261117.md",
+      "bytes": 3112,
+      "sha256": "766d7f6e47ef83fd58d916886d20f23fa953f3422981c4ba4c64773257b3dff9"
+    },
+    "policyApproval": {
+      "relativePath": "artifacts/managed-budget-policy-draft-20261117/policy-approval-20261117.json",
+      "bytes": 1256,
+      "sha256": "9fc2be202424ace6e766192c5abac17607a406a4267a5f2d666be3093062a492"
+    },
+    "preservedAiDraftV2": {
+      "relativePath": "artifacts/managed-budget-policy-draft-20261117/managed-ai-budget.proposed-v2.json",
+      "bytes": 627,
+      "sha256": "935daada68e0ce89d9314d48acdde0a5070233bdbc3f67fb3280109e072b253e"
+    },
+    "infrastructureDraft": {
+      "relativePath": "artifacts/managed-budget-policy-draft-20261117/managed-infrastructure.proposed.json",
+      "bytes": 603,
+      "sha256": "8fa8ed3c4b9bd127e715341e3f4dd4f00e90f1076ff505b537ea66d728f1ae1d"
+    },
+    "pureParserV2": {
+      "relativePath": "artifacts/managed-budget-policy-draft-20261117/pure-parser-result-v2.json",
+      "bytes": 1665,
+      "sha256": "52d88259e35f46e27a69346158d0a0a8a012d4904decf78d003b4fe446f6731d"
+    },
+    "approvedConfig": {
+      "relativePath": "artifacts/managed-budget-policy-draft-20261117/approved-config.json",
+      "bytes": 677,
+      "sha256": "8a198304cc65442aabffd5354c7cfd3563e8d75f7af3c3c00ee79777a2a11168"
+    },
+    "approvedConfigParser": {
+      "relativePath": "artifacts/managed-budget-policy-draft-20261117/approved-config-parser-result.json",
+      "bytes": 871,
+      "sha256": "7d07e463f9b57e7aad69f9aae028f963edbb055999724ed4b36af1159ca024e9"
+    },
+    "credentialStagingHistorical": {
+      "relativePath": "artifacts/managed-budget-policy-draft-20261117/credential-staging-observation.json",
+      "bytes": 1171,
+      "sha256": "4cf3ce371fae4d150bc0b9fe0dc28213e9540537fce28794cdd08bb4d8c170d6"
+    },
+    "renderSettingsHistorical": {
+      "relativePath": "artifacts/managed-budget-policy-draft-20261117/render-settings-saved-observation.json",
+      "bytes": 451,
+      "sha256": "f49a05dbed06ca66fd71479c8ea18099162bfc2f8f587a4cf55f13e0309e12e0"
+    },
+    "actualCredentialProbe": {
+      "relativePath": "artifacts/managed-budget-policy-draft-20261117/actual-credential-probe-result.json",
+      "bytes": 1024,
+      "sha256": "d069ec9d84a3afadf25cdff13589aec3d0097cbd562e049fda648c076ed572d2"
+    },
+    "credentialProbePreparation": {
+      "relativePath": "artifacts/managed-budget-policy-draft-20261117/credential-probe-preparation-result.json",
+      "bytes": 1179,
+      "sha256": "68a54bdf103bcf8209a07154e54f731e4a836b977a39fc68092c363659a94423"
+    },
+    "credentialExplicitLauncher": {
+      "relativePath": "artifacts/managed-budget-policy-draft-20261117/credential-probe-launcher-result.json",
+      "bytes": 1131,
+      "sha256": "f741e2d95bab7058f943ad6383b2576f13263e001f222d11a4349af215475419"
+    },
+    "ownerStartSynthetic": {
+      "relativePath": "artifacts/managed-budget-policy-draft-20261117/owner-start-synthetic-result.json",
+      "bytes": 725,
+      "sha256": "03a2b0613aa6ca62451416f870bdc54b6ce191c2098537124b02e931a4c2e084"
+    },
+    "candidateLiveScreenshot": {
+      "relativePath": "artifacts/managed-budget-policy-draft-20261117/candidate-live-render.png",
+      "bytes": 42564,
+      "sha256": "c5979024a34b29840071dc36a4d01691ac82ce51aef9fa879d1ab120b52b3675"
+    },
+    "baselineClientSynthetic": {
+      "relativePath": "artifacts/managed-budget-baseline-operator-20261117-43635591/public-validation.json",
+      "bytes": 1310,
+      "sha256": "4bbd072254041c38a2cee9beb34d9606796d802aecf2eb2ee69f00f00d745e27"
+    },
+    "actualBaseline": {
+      "relativePath": "artifacts/managed-budget-baseline-operator-20261117-43635591/actual-baseline-result.json",
+      "bytes": 551,
+      "sha256": "714490146354539d559db0145c8d1443007a257f60abb4df6b8a9b8bd2f9bba0"
+    },
+    "fresh_keyPreparation": {
+      "relativePath": "artifacts/account-predeploy-fresh-20261117-43635591/actual-key-preparation-summary.json",
+      "bytes": 399,
+      "sha256": "0e1dd7ce51ee046494fd98c9704433cadefd93084082525368c772021a1dd468"
+    },
+    "fresh_publicToolkitBuild": {
+      "relativePath": "artifacts/account-predeploy-fresh-20261117-43635591/public-build-plan.json",
+      "bytes": 2010,
+      "sha256": "7db63d563ca67cb67b0e2a16a6fa3789f9f9e595cef98c642f0a3553d45f026f"
+    },
+    "fresh_publicToolkitTransfer": {
+      "relativePath": "artifacts/account-predeploy-fresh-20261117-43635591/toolkit-transfer-receipt.json",
+      "bytes": 190,
+      "sha256": "e4815c0eeeb883ca0f41f417983d7585c969d9c3e3af7d4dad2bff4de96fa47b"
+    },
+    "fresh_transferPreparation": {
+      "relativePath": "artifacts/account-intake-ready-pc-predeploy-20261117-43635591/actual-transfer-preparation.json",
+      "bytes": 752,
+      "sha256": "606321185f2ab14133c10b4464e789d7143be7a469b98728edde5797565ffbde"
+    },
+    "fresh_memoryTransfer": {
+      "relativePath": "artifacts/account-intake-ready-pc-predeploy-20261117-43635591/actual-memory-transfer-result.json",
+      "bytes": 356,
+      "sha256": "777828f669af82831897e6944c85c2b9f0e078f5a2b5703b91ed6a4a03ff9027"
+    },
+    "fresh_serverCapture": {
+      "relativePath": "artifacts/account-intake-ready-pc-predeploy-20261117-43635591/public-server-receipt.json",
+      "bytes": 742,
+      "sha256": "807b9f66d9ec041e5c8c998f9847f4ad7011c0b689e9435fca468e32a770f4cd"
+    },
+    "fresh_pcIntake": {
+      "relativePath": "artifacts/account-intake-ready-pc-predeploy-20261117-43635591/actual-intake-result.json",
+      "bytes": 530,
+      "sha256": "476b3e10138da293f146a1168d42b1e326b58f4fd42f4469c2a082715665273f"
+    },
+    "fresh_privateRestore": {
+      "relativePath": "artifacts/account-intake-ready-pc-predeploy-20261117-43635591/actual-restore-result.json",
+      "bytes": 613,
+      "sha256": "92319e06f8ac05836d13c76fa14cb2b5dac82095c15ddaedb4f81c7efdd88726"
+    },
+    "fresh_privateCopyMigration": {
+      "relativePath": "artifacts/account-migration-fresh-20261117-43635591/actual-migration-result.json",
+      "bytes": 1350,
+      "sha256": "1683978e48567388f2f8ea04dcd1f34fc701fe4b7eaa09caa16be22cbe5db3ac"
+    },
+    "fresh_migrationSyntheticValidation": {
+      "relativePath": "artifacts/account-migration-fresh-20261117-43635591/validation-ready.json",
+      "bytes": 3289,
+      "sha256": "9e7235a73ca5214903cb63c1412fe346de84adb04114f3d7c137fda7fcd80690"
+    },
+    "storageMetadata": {
+      "relativePath": "artifacts/managed-budget-policy-draft-20261117/storage-metadata-20261117-5679d2e5817a.json",
+      "bytes": 2406,
+      "sha256": "e924cfb2db1d5678b6b68ca4b2d2fe04fb7aca288aa1396cb45763082066bb47"
+    },
+    "recoveryImplementationPreflight": {
+      "relativePath": "artifacts/account-predeploy-fresh-20261117-43635591/readiness.json",
+      "bytes": 8898,
+      "sha256": "fc40437dc6199da95e7cd00ba41c25eba443775c811915b72db685b84ff8a1a8"
+    }
+  },
+  "storage": {
+    "metadataReference": "storageMetadata",
+    "preservedClassification": "C",
+    "deletedFiles": 0,
+    "scope": "DESIGNATED_FIVE_DIRECTORIES_ONLY_NOT_ALL_TASK_STORAGE",
+    "observedMetadataTotals": {
+      "files": 78,
+      "logicalBytes": 431221,
+      "topLevelScopeDirectories": 5,
+      "freeBytesSingleObservation": 22953271296
+    }
+  },
+  "referencesStoragePolicy": {
+    "artifactsAreUntrackedLocallyPreserved": true,
+    "gitSharedEvidenceContainsSummariesRelativePathsBytesAndHashes": true
+  }
+}
