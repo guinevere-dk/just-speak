@@ -1,5 +1,22 @@
 # RELEASE-004 — 최신 출시 관문 (2026-11-17 KST)
 
+**REVIEW / DEPLOYED_HOLD / OWNER_RESUME_PENDING.** [실행 보고서](reports/RELEASE-004-MANAGED-BUDGET-STAGING-20261117-RESULT.md) · [구조화 증거](reports/RELEASE-004-MANAGED-BUDGET-STAGING-20261117-EVIDENCE.json).
+
+| 관문 | 현재 증거 | 남은 조건 |
+|---|---|---|
+| L1 배포 후보 | 기존 v89 유지, Account e070 실제 Live·readiness200 | 공개 게시 결정은 별도 |
+| L2 앱 실사용 | 기존 사용자 운영 화면 확인 유지 | 예정된 내부 실사용 검증 |
+| L3 결제·이용권 | 월 무료3·무기한 구매 횟수권 보존, 실제 복원 사본 이행 확인 | 내부 테스트 구매·차감·자동 한도 연동 확인 |
+| L4 비용 방어 | 승인 정책 저장, Gmail/Render 인증 읽기 성공, 새 runtime 공식 월 비용 USD0.015154 대사·HOLD | 앱 소유자 재개 → 최초 공급자 한도·자동 증감 영수증; 메일 도달·OAuth 게시 상태 |
+| L5 백업·복구 | 최신 Account DB11·키3 암호화 백업·PC 복원·별도 사본 이행 성공, 기존 Gateway 증거 보존 | 독립 장치 키 보관 DEFERRED; 운영 원본 복원·전체 writer fence 증명 아님 |
+| L6 Play 자격 | 사용자 해결 확인 유지 | 최종 공개 검토, 이번 게시 없음 |
+
+자동 예산 후보 배포는 완료됐으나 활성화는 아직 아니다. 기존 v89의 소유자 인증 **AI 재개**가 다음 단계다. 월 AI14.99/일3/동시1·여유25% 승인, 조직15 증액0. 잘못 예상한 환경변수 API 동작으로 기존 소스 재배포1회가 발생한 사실도 보고했다. 후보 배포1회, 실제 AI·결제·Play·기기 변경·기존 자료 삭제0. TASK026/028·Track B HOLD, 다음 TASK 자동 발행0, 최종 PASS·공개 GO 선언 없음.
+
+## 직전 관문 — 아래 판정은 당시 상태로 보존
+
+# RELEASE-004 — 최신 출시 관문 (2026-11-17 KST)
+
 **REVIEW / 자동 예산 운영 연결 진행 중 / 공개 검토 대기.** [후속 실행 증거](reports/RELEASE-004-MANAGED-BUDGET-PREFLIGHT-20261117-RESULT.md).
 
 | 관문 | 현재 증거 | 남은 조건 |
