@@ -19,6 +19,11 @@ const now=Date.UTC(2026,9,19,12),sample={version:1,generatedAtMs:now,collectionS
 beforeEach(()=>{slots=[];cursor=0;effects=[];cleanups={};jest.clearAllMocks();accountAccess=undefined;client={operationsAccess:jest.fn(async()=>true),operationsStatus:jest.fn(async()=>sample)};experience={controller:client,state:{phase:'ready'}};});
 afterEach(()=>{Object.values(cleanups).forEach(fn=>fn());jest.useRealTimers();});
 const openOwner=async()=>{client.operationsCapabilities=jest.fn(async()=>({admin:true,budgetAdmin:true}));client.operationsStatusV2??=jest.fn(async()=>adminAutomationBudgetFixture());draw();await settle();row().props.onPress();await settle();};
+const observeMountedScroll=()=>{
+ const page=nodes(tree).find(n=>n.type==='PageScroll');expect(page).toBeDefined();
+ const scrollTo=jest.fn();if(page.props.scrollRef)page.props.scrollRef.current={scrollTo};return scrollTo;
+};
+const heldBudget=()=>{const value=adminAutomationBudgetFixture();value.budget.control={state:'held',reason:'reconciliation_required',changedAtMs:Date.now()};return value;};
 test('no normal-account menu or financial fetch; server capability required before showing admin entry',async()=>{
  client.operationsAccess.mockResolvedValue(false);draw();expect(row()).toBeUndefined();await settle();expect(row()).toBeUndefined();expect(client.operationsStatus).not.toHaveBeenCalled();
 });
@@ -42,9 +47,9 @@ test('a tiny nonzero supplier amount is never rounded into a zero-dollar label',
 test('owner v2 renders separated budgets and polls only while open in foreground',async()=>{
  jest.useFakeTimers();const native=require('react-native');native.AppState.currentState='active';client.operationsCapabilities=jest.fn(async()=>({admin:true,budgetAdmin:true}));client.operationsStatusV2=jest.fn(async()=>adminMonitorV2Fixture());
  draw();await settle();expect(client.operationsStatusV2).not.toHaveBeenCalled();row().props.onPress();await settle();expect(find('operations-budget')).toBeDefined();expect(JSON.stringify(tree)).toContain('추정 사용액 · 이번 달 UTC');expect(JSON.stringify(tree)).toContain('이번 달 KST');expect(JSON.stringify(tree)).toContain('합산하지 않습니다');expect(JSON.stringify(tree)).toContain('전체 기간');expect(JSON.stringify(tree)).toContain('실제 구매 잔여 제공 비용');expect(JSON.stringify(tree)).toContain('시험·출처 미확인 구매');expect(find('operations-actual-cost').props.children).toBe('$1.25');
- jest.advanceTimersByTime(30000);await settle();expect(client.operationsStatusV2).toHaveBeenCalledTimes(2);
+ const scrollTo=observeMountedScroll();jest.advanceTimersByTime(30000);await settle();expect(client.operationsStatusV2).toHaveBeenCalledTimes(2);expect(scrollTo).not.toHaveBeenCalled();
  const change=native.AppState.addEventListener.mock.calls.at(-1)[1];change('background');jest.advanceTimersByTime(60000);await settle();expect(client.operationsStatusV2).toHaveBeenCalledTimes(2);
- change('active');await settle();expect(client.operationsStatusV2).toHaveBeenCalledTimes(3);
+ change('active');await settle();expect(client.operationsStatusV2).toHaveBeenCalledTimes(3);expect(scrollTo).not.toHaveBeenCalled();
  nodes(tree).find(n=>n.type==='ScreenHeader').props.onBack();draw();jest.advanceTimersByTime(60000);await settle();expect(client.operationsStatusV2).toHaveBeenCalledTimes(3);
 });
 test('stop requires confirmation and a confirmation from a closed account view cannot mutate',async()=>{
@@ -87,7 +92,9 @@ test('disk display shows aggregate capacity and a local warning, clearing unknow
  expect(client.operationsControl).not.toHaveBeenCalled();expect(client.operationsUpdatePolicy).not.toHaveBeenCalled();
 });
 test('background refresh cannot cancel a valid confirmation and a double confirmation sends only once',async()=>{
- jest.useFakeTimers();require('react-native').AppState.currentState='active';client.operationsControl=jest.fn(async()=>adminMonitorV2Fixture());await openOwner();button('AI 중단').props.onPress();const accept=require('react-native').Alert.alert.mock.calls.at(-1)[2][1].onPress;
+ jest.useFakeTimers();require('react-native').AppState.currentState='active';client.operationsControl=jest.fn(async()=>adminMonitorV2Fixture());await openOwner();const scrollTo=observeMountedScroll();
+ button('AI 재개').props.onPress();expect(scrollTo).not.toHaveBeenCalled();require('react-native').Alert.alert.mock.calls.at(-1)[2][0].onPress();expect(scrollTo).not.toHaveBeenCalled();expect(client.operationsControl).not.toHaveBeenCalled();
+ button('AI 중단').props.onPress();const accept=require('react-native').Alert.alert.mock.calls.at(-1)[2][1].onPress;
  jest.advanceTimersByTime(30000);await settle();expect(client.operationsStatusV2).toHaveBeenCalledTimes(2);accept();accept();await settle();expect(client.operationsControl).toHaveBeenCalledTimes(1);expect(client.operationsControl).toHaveBeenCalledWith({expectedRevision:3,action:'stop'});
 });
 test('confirmation during an in-flight poll wins over its stale response and preserves the write lock',async()=>{
@@ -186,4 +193,47 @@ test('trial conflict shows no optimistic increase and expired trial is distingui
  expect(find('operations-trial-state').props.children.join('')).toContain('진행 중인 시험 없음');expect(find('operations-trial-contribution').props.children.join('')).toContain('$0.00');expect(JSON.stringify(tree)).toContain('다른 변경이 반영');expect(client.operationsTrial).toHaveBeenCalledTimes(1);
  const expired=adminAutomationBudgetFixture();expired.budget.automation!.trial={state:'expired',budgetMicros:1000000,remainingMicros:0,expiresAtMs:Date.now()-1000,projectedMicros:0};client.operationsStatusV2.mockResolvedValue(expired);button('새로고침').props.onPress();await settle();
  expect(find('operations-trial-state').props.children.join('')).toContain('시험 시간 만료');expect(find('operations-trial-stop')).toBeUndefined();expect(client.operationsTrial).toHaveBeenCalledTimes(1);
+});
+
+test.each([
+ ['OPERATIONS_REAUTH_REQUIRED','다시 로그인한 뒤'],
+ ['OPERATIONS_CONFLICT','다른 변경이 반영'],
+ ['OPERATIONS_UNAVAILABLE','예산 상태를 확인할 수 없어요'],
+] as const)('confirmed resume brings %s feedback into view without replay',async(code,message)=>{
+ jest.useFakeTimers();require('react-native').AppState.currentState='active';
+ client.operationsStatusV2=jest.fn(async()=>heldBudget());
+ client.operationsControl=jest.fn(async()=>{throw new AdminOperationsError(code);});
+ await openOwner();const scrollTo=observeMountedScroll();
+ button('AI 재개').props.onPress();expect(client.operationsControl).not.toHaveBeenCalled();expect(scrollTo).not.toHaveBeenCalled();
+ confirm();await settle();
+ expect(client.operationsControl).toHaveBeenCalledTimes(1);expect(client.operationsControl).toHaveBeenCalledWith({expectedRevision:3,action:'resume'});
+ expect(find('operations-control-state').props.children).toBe('보호를 위해 대기');expect(JSON.stringify(tree)).toContain(message);
+ if(code==='OPERATIONS_REAUTH_REQUIRED'){
+  expect(find('operations-reauth')).toBeDefined();expect(button('AI 재개').props.disabled).toBe(true);
+ }
+ expect(scrollTo).toHaveBeenCalledTimes(1);expect(scrollTo).toHaveBeenCalledWith({y:0,animated:true});
+ jest.advanceTimersByTime(30000);await settle();
+ expect(client.operationsControl).toHaveBeenCalledTimes(1);expect(scrollTo).toHaveBeenCalledTimes(1);expect(JSON.stringify(tree)).toContain(message);
+});
+
+test.each(['running','held'] as const)('confirmed resume reveals only the returned %s state',async(state)=>{
+ client.operationsStatusV2=jest.fn(async()=>heldBudget());const result=heldBudget();
+ if(state==='running')result.budget.control={state:'running',reason:'none',changedAtMs:Date.now()};
+ let finish!:(value:any)=>void;client.operationsControl=jest.fn(()=>new Promise(resolve=>finish=resolve));
+ await openOwner();const scrollTo=observeMountedScroll();button('AI 재개').props.onPress();confirm();draw();
+ expect(find('operations-control-state').props.children).toBe('보호를 위해 대기');expect(scrollTo).not.toHaveBeenCalled();
+ finish(result);await settle();
+ expect(find('operations-control-state').props.children).toBe(state==='running'?'운영 중':'보호를 위해 대기');
+ expect(scrollTo).toHaveBeenCalledTimes(1);expect(scrollTo).toHaveBeenCalledWith({y:0,animated:true});expect(client.operationsControl).toHaveBeenCalledTimes(1);
+});
+
+test.each(['close','account-switch'] as const)('late resume result after %s cannot scroll or reopen the financial view',async(boundary)=>{
+ client.operationsStatusV2=jest.fn(async()=>heldBudget());let finish!:(value:any)=>void;
+ client.operationsControl=jest.fn(()=>new Promise(resolve=>finish=resolve));await openOwner();const previous=client,scrollTo=observeMountedScroll();
+ button('AI 재개').props.onPress();confirm();draw();expect(previous.operationsControl).toHaveBeenCalledTimes(1);
+ if(boundary==='close')nodes(tree).find(n=>n.type==='ScreenHeader').props.onBack();
+ else experience={controller:{operationsCapabilities:async()=>({admin:false,budgetAdmin:false})},state:{phase:'ready'}};
+ draw();const running=heldBudget();running.budget.control={state:'running',reason:'none',changedAtMs:Date.now()};finish(running);await settle();
+ expect(scrollTo).not.toHaveBeenCalled();expect(find('operations-control-state')).toBeUndefined();expect(previous.operationsControl).toHaveBeenCalledTimes(1);
+ if(boundary==='close')expect(find('operations-dialog').props.visible).toBe(false);else expect(row()).toBeUndefined();
 });

@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,AppState,Modal,StyleSheet,Text,TextInput,TouchableOpacity,View} from 'react-native';
+import type {ScrollView} from 'react-native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import type {AccountExperienceHandle} from '../../accounts/accountExperience';
 import type {AccountViewState,VaultAccountController} from '../../accounts/vaultAccountController';
@@ -28,6 +29,7 @@ export function AdminMonitorSection({experience,accountAccess}:{experience?:Acco
  const [trialBudgetInput,setTrialBudgetInput]=useState(''),[trialMinutesInput,setTrialMinutesInput]=useState('15');
  const ticket=useRef(0),session=useRef(0),confirmation=useRef(0),mounted=useRef(true),working=useRef<{kind:'read'|'write'|'auth';id:number}|null>(null);
  const loadRef=useRef<()=>Promise<void>>(async()=>{});
+ const scrollRef=useRef<ScrollView|null>(null);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;ticket.current++;session.current++;};},[]);
  useEffect(()=>{let active=true;ticket.current++;session.current++;setAllowed(false);setBudgetAdmin(false);setOpen(false);setView(null);setError(null);setInfo(false);setEditing(false);setReauthNeeded(false);setSecret('');setCapInput('');setMaximumInput('');setBufferInput('');setTrialBudgetInput('');setTrialMinutesInput('15');if(controller&&ready)void (typeof controller.operationsCapabilities==='function'?controller.operationsCapabilities():controller.operationsAccess().then(admin=>({admin,budgetAdmin:false}))).then(v=>{if(active){setAllowed(v.admin);setBudgetAdmin(v.budgetAdmin);}}).catch(()=>{});return()=>{active=false;ticket.current++;session.current++;};},[controller,ready]);
  const close=()=>{ticket.current++;session.current++;setOpen(false);setView(null);setError(null);setInfo(false);setEditing(false);setReauthNeeded(false);setSecret('');setCapInput('');setMaximumInput('');setBufferInput('');setTrialBudgetInput('');setTrialMinutesInput('15');};
@@ -47,8 +49,10 @@ export function AdminMonitorSection({experience,accountAccess}:{experience?:Acco
  },[open,allowed,ready,controller]);
  const mutate=async(action:()=>Promise<AdminMonitorViewV2>)=>{
   if(!controller||(working.current&&working.current.kind!=='read')||!ready||!budgetAdmin||!open||reauthNeeded)return;const epoch=++ticket.current,operation={kind:'write' as const,id:epoch};working.current=operation;setBusy(true);setError(null);
-  try{const data=await action();if(mounted.current&&epoch===ticket.current){setView(data);setEditing(false);}}
-  catch(e){if(mounted.current&&epoch===ticket.current){setError(operationMessage(e));if(e instanceof AdminOperationsError&&e.code==='OPERATIONS_REAUTH_REQUIRED')setReauthNeeded(true);}}
+  // Commands are near the page bottom. Bring their authoritative result or
+  // safe error/reauthentication controls into view; polling never moves it.
+  try{const data=await action();if(mounted.current&&epoch===ticket.current){setView(data);setEditing(false);scrollRef.current?.scrollTo({y:0,animated:true});}}
+  catch(e){if(mounted.current&&epoch===ticket.current){setError(operationMessage(e));if(e instanceof AdminOperationsError&&e.code==='OPERATIONS_REAUTH_REQUIRED')setReauthNeeded(true);scrollRef.current?.scrollTo({y:0,animated:true});}}
   finally{if(working.current===operation){working.current=null;if(mounted.current)setBusy(false);}}
  };
  const reauthenticate=async(method:'google'|'password')=>{
@@ -96,7 +100,7 @@ export function AdminMonitorSection({experience,accountAccess}:{experience?:Acco
  return <>
   <SettingsMenu><SettingsMenuRow label="운영 현황" icon="bar-chart-2" testID="settings-operations" last onPress={()=>{setOpen(true);void load(true);}}/></SettingsMenu>
   <Modal visible={open} animationType="slide" onRequestClose={close} testID="operations-dialog"><SafeAreaProvider><SafeWindow><Screen focus>
-   <ScreenHeader title="운영 현황" onBack={close}/><PageScroll contentContainerStyle={{gap:space.lg}}>
+   <ScreenHeader title="운영 현황" onBack={close}/><PageScroll scrollRef={scrollRef} contentContainerStyle={{gap:space.lg}}>
     {busy&&!view?<ActivityIndicator accessibilityLabel="운영 현황 확인 중"/>:null}
      {error?<Text accessibilityRole="alert" style={ui.body}>{error}</Text>:null}
      {reauthNeeded?<View testID="operations-reauth" style={styles.card}><Text style={styles.title}>관리자 로그인을 다시 확인해 주세요</Text><Text style={ui.body}>확인 후 운영 현황을 다시 열고 원하는 변경을 눌러 주세요. 이전 변경은 자동 실행하지 않아요.</Text>
