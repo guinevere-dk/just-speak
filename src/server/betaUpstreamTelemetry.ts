@@ -1,4 +1,5 @@
 import { GatewayError } from '../ai/contracts/gatewayError';
+import {isOpenAiSpendLimitError} from './openAiSpendLimitError';
 import type { BetaOperation } from './betaStore';
 import type { PracticeDiagnostic } from './practiceAnalysisDiagnostics';
 import { CostContext, logCostEvent } from './costTelemetry';
@@ -80,7 +81,7 @@ export class BetaUpstreamTelemetry {
   failed(error: unknown, timedOut: boolean) {
     this.errorCode = timedOut ? 'UPSTREAM_TIMEOUT'
       : error instanceof SyntaxError ? 'INVALID_UPSTREAM_OUTPUT'
-      : error instanceof GatewayError && error.code === 'INVALID_UPSTREAM_OUTPUT' ? error.code : 'UPSTREAM_ERROR';
+      : error instanceof GatewayError && (error.code === 'INVALID_UPSTREAM_OUTPUT'||isOpenAiSpendLimitError(error)) ? error.code : 'UPSTREAM_ERROR';
   }
   finish() {
     if (this.started === undefined || this.finished) return;

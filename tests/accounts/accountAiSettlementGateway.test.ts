@@ -107,6 +107,19 @@ test('uncertain final timeout remains pending briefly, then recovery releases on
   expect((await generate(job)).status).toBe(409);expect(await (await recover(job)).json()).toEqual({state:'failed'});expect(upstream).toHaveBeenCalledTimes(1);
 });
 
+test('successful ASR then definitive final spend rejection releases the customer hold once without replaying either stage after restart',async()=>{
+  const job='asr-before-cap';expect((await transcribe(job)).status).toBe(200);
+  expect(await balance()).toMatchObject({remaining:3,reserved:1,available:2});
+  upstream.mockRejectedValueOnce(new GatewayError('PROJECT_SPEND_LIMIT_EXCEEDED','gw_12345678-1234-1234-1234-123456789abc'));
+  const response=await generate(job);expect(response.status).toBe(429);expect(await response.json()).toMatchObject({error_code:'SERVICE_NOT_READY',retryable:false});
+  expect(await balance()).toMatchObject({remaining:3,reserved:0,available:3});
+  expect(credits.jobInfo(issued.principal,job)?.state).toBe('released');expect(upstream).toHaveBeenCalledTimes(2);
+  await stop();close();open();await start();await login();
+  expect(await (await recover(job)).json()).toEqual({state:'failed'});
+  expect((await generate(job)).status).toBe(409);expect((await transcribe(job)).status).toBe(409);
+  expect(await balance()).toMatchObject({remaining:3,reserved:0,available:3});expect(upstream).toHaveBeenCalledTimes(2);
+});
+
 test('ASR alone stays resumable until TTL and an expired transcript never produces a debit or new upload',async()=>{
   const job='asr-only';expect((await transcribe(job)).status).toBe(200);expect(await balance()).toMatchObject({remaining:3,reserved:1});
   now+=ttl-1;expect(await (await recover(job)).json()).toEqual({state:'not_started'});expect(upstream).toHaveBeenCalledTimes(1);

@@ -53,6 +53,14 @@ test('native credential service uses protected module only and does not require 
   expect((await betaCredentialStore.getToken())===token).toBe(true);
   expect(await betaCredentialStore.getStatus()).toBe('configured');
 });
+test.each(['PROJECT_SPEND_LIMIT_EXCEEDED','ORGANIZATION_SPEND_LIMIT_EXCEEDED'] as const)('client safely receives the compatible %s envelope without retry or credential invalidation',async code=>{
+  const rejected=jest.fn(),transport=new GatewayTransport({gatewayBaseUrl:'http://localhost:3000',onAccessRejected:rejected});
+  const requestId='gw_12345678-1234-1234-1234-123456789abc';
+  const wire=new GatewayError(code,requestId).toJSON();
+  const error=await transport.decode(429,JSON.stringify({...wire,retryable:true,message:'PRIVATE_UPSTREAM_BODY',secret:'PRIVATE_TOKEN'})).catch(error=>error);
+  expect(error).toMatchObject({code:'SERVICE_NOT_READY',requestId,status:503,retryable:false});
+  expect(error.message).toContain('AI 서비스를 준비 중');expect(error.message).not.toContain('PRIVATE');expect(rejected).not.toHaveBeenCalled();
+});
 test('native upload is cancelled at client deadline',async () => {
   const cancelAsync=jest.fn().mockResolvedValue(undefined);
   require('expo-file-system/legacy').createUploadTask.mockReturnValue({uploadAsync:() => new Promise(() => {}),cancelAsync});

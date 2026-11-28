@@ -6,8 +6,11 @@ import {GatewayError} from '../../ai/contracts/gatewayError';
 import type {TranscriptionRequest} from '../../ai/contracts';
 import {upstreamDeadline} from '../upstreamDeadline';
 import {trackMaintenanceWork} from './maintenanceWork';
+import {MAX_DECODED_RECORDING_SECONDS} from '../../config/recordingLimits';
+import {isVerifiedFfmpegDecoder} from './verifiedFfmpegDecoder';
+import type {VerifiedFfmpegDecoder,DecodedAudioEvidence} from './verifiedFfmpegDecoder';
 
-export const MAX_ACCOUNT_ASR_SECONDS = 180;
+export const MAX_ACCOUNT_ASR_SECONDS = MAX_DECODED_RECORDING_SECONDS;
 const MAX_TABLE_ENTRIES = 65_536;
 const MODEL = PRODUCT_AI_MODELS.transcription;
 
@@ -40,7 +43,7 @@ export type ContainerM4aParser = {
   inspect(bytes: Buffer, signal: AbortSignal): Promise<M4aContainerInspection>;
   timeoutMs?: number;
 };
-export type AccountM4aParser = MockM4aParser | ContainerM4aParser;
+export type AccountM4aParser = MockM4aParser | ContainerM4aParser | VerifiedFfmpegDecoder;
 export const containerM4aParser: ContainerM4aParser = {
   kind: 'M4A_CONTAINER',
   inspect: async (bytes, signal) => inspectM4aContainer(bytes, signal),
@@ -62,11 +65,17 @@ export type MockAsrMeasurement = Readonly<{
 }>;
 
 export type ContainerAsrMeasurement = Omit<MockAsrMeasurement, 'evidence'> & {readonly evidence: 'M4A_CONTAINER_TIMELINE'};
-export type AccountAsrMeasurement = MockAsrMeasurement | ContainerAsrMeasurement;
+export type VerifiedDecodedAsrMeasurement = Omit<MockAsrMeasurement, 'evidence'> &
+  Omit<DecodedAudioEvidence, 'seconds' | 'originalSha256'>;
+export type AccountAsrMeasurement = MockAsrMeasurement | ContainerAsrMeasurement | VerifiedDecodedAsrMeasurement;
+const verifiedMeasurements = new WeakSet<object>();
+export function isVerifiedDecodedAsrMeasurement(value: unknown): value is VerifiedDecodedAsrMeasurement {
+  return typeof value === 'object' && value !== null && verifiedMeasurements.has(value);
+}
 
 function containerSeconds(inspection: M4aContainerInspection) {
   if (inspection.evidence !== 'M4A_CONTAINER_TIMELINE' || !positiveInteger(inspection.ticks)
-    || !positiveInteger(inspection.timescale) || inspection.ticks > 180 * inspection.timescale
+    || !positiveInteger(inspection.timescale) || inspection.ticks > MAX_ACCOUNT_ASR_SECONDS * inspection.timescale
     || inspection.seconds !== inspection.ticks / inspection.timescale) invalidMedia();
   return inspection.seconds;
 }
@@ -145,14 +154,17 @@ export function assertAccountAsrBinding(input: AccountAsrInput, measured: Accoun
 }
 
 export async function measureAccountAsr(input: AccountAsrInput, parser: AccountM4aParser | undefined, signal: AbortSignal): Promise<AccountAsrMeasurement> {
-  if (process.env.NODE_ENV !== 'test' || typeof parser?.inspect !== 'function') throw new GatewayError('SERVICE_NOT_READY');
+  const verified = isVerifiedFfmpegDecoder(parser);
+  if ((!verified && process.env.NODE_ENV !== 'test') || typeof parser?.inspect !== 'function'
+    || ('kind' in parser && parser.kind === 'VERIFIED_FFMPEG_DECODE' && !verified)) throw new GatewayError('SERVICE_NOT_READY');
   const timeoutMs = parser.timeoutMs ?? 2000;
-  if (!positiveInteger(timeoutMs) || timeoutMs > 5000) throw new GatewayError('SERVICE_NOT_READY');
+  if (!positiveInteger(timeoutMs) || timeoutMs > (verified ? 30_000 : 5000)) throw new GatewayError('SERVICE_NOT_READY');
   // Whole, positive, safely represented milliseconds are required as telemetry.
   // No comparison to the file timeline: priming/padding can exceed the UI clock.
-  // Even 1 or MAX_SAFE_INTEGER cannot alter the parser cap or the 180s reserve.
+  // Even 1 or MAX_SAFE_INTEGER cannot alter the decoder cap or the 185s reserve.
   if (!positiveInteger(input.audioAsset?.duration_ms)) throw new GatewayError('INVALID_REQUEST');
-  const media = isContainer(parser) ? undefined : mediaRange(input.audioBuffer);
+  if (!Buffer.isBuffer(input.audioBuffer) || !input.audioBuffer.length || input.audioBuffer.length > 16*1024*1024) invalidMedia();
+  const media = isContainer(parser) || verified ? undefined : mediaRange(input.audioBuffer);
   const digest = sha256(input.audioBuffer);
   const reportedMs = input.audioAsset.duration_ms;
   const copy = Buffer.from(input.audioBuffer);
@@ -160,6 +172,19 @@ export async function measureAccountAsr(input: AccountAsrInput, parser: AccountM
   let abort: (() => void) | undefined;
   try {
     if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
+    if (isVerifiedFfmpegDecoder(parser)) {
+      // Await process close and temporary-copy cleanup even on cancellation.
+      const decoded = await trackMaintenanceWork(() => parser.inspect(copy,deadline.signal));
+      if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
+      if (decoded.evidence !== 'VERIFIED_DECODED' || decoded.originalSha256 !== digest || sha256(copy) !== digest
+        || !positiveInteger(decoded.decodedFrames) || !positiveInteger(decoded.sampleRate)
+        || decoded.decodedFrames > MAX_ACCOUNT_ASR_SECONDS*decoded.sampleRate
+        || decoded.seconds !== decoded.decodedFrames/decoded.sampleRate) invalidMedia();
+      const {seconds,originalSha256,...proof} = decoded;
+      const measured: VerifiedDecodedAsrMeasurement = Object.freeze({...proof,complete:true,model:MODEL,
+        inputTokens:0,outputTokens:0,audioSeconds:seconds,sha256:originalSha256,bytes:copy.length,reportedMs});
+      assertAccountAsrBinding(input,measured); verifiedMeasurements.add(measured); return measured;
+    }
     const cancelled = new Promise<never>((_, reject) => {
       abort = () => reject(new GatewayError('UPSTREAM_TIMEOUT'));
       deadline.signal.addEventListener('abort', abort, {once: true});
@@ -172,7 +197,7 @@ export async function measureAccountAsr(input: AccountAsrInput, parser: AccountM
           return {evidence: 'M4A_CONTAINER_TIMELINE' as const, seconds: containerSeconds(inspection)};
         }
         if (!media) invalidMedia();
-        const inspection = await parser.inspect(copy, deadline.signal);
+        const inspection = await (parser as MockM4aParser).inspect(copy, deadline.signal);
         return {evidence: 'MOCK_ASR_TIMELINE' as const, seconds: validatedSeconds(inspection, media)};
       }),
     ]);

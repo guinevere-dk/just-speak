@@ -54,6 +54,34 @@ test('free-only manifest is still bound to request and owner and requires all ex
  approved.externalProofs.pop();expect(()=>evidenceStore.prepare(requestId,owner,inventories,approved)).toThrow('ACCOUNT_DELETION_EXTERNAL_EVIDENCE_REQUIRED');
 });
 
+test.each(['real','test'] as const)('optional verified %s purchase origin remains typed and bound through archival readback',purchaseOrigin=>{
+ const old=inventory(),current=inventory();
+ current.transactions[0].document=JSON.stringify({...JSON.parse(current.transactions[0].document),purchaseOrigin});
+ expect(deletionSourceDigest([current])).not.toBe(deletionSourceDigest([old]));
+ const manifest=evidenceStore.prepare(requestId,owner,[current],evidence([current]));
+ expect(()=>evidenceStore.verifyArchived(owner,manifest)).not.toThrow();
+ expect(JSON.parse(retention.readForAccount(owner,manifest.retained[0].id)!.document).transaction.purchaseOrigin).toBe(purchaseOrigin);
+});
+
+test.each(['unknown','REAL',null,1])('an unverified purchase-origin value %s cannot cross the deletion archive boundary',purchaseOrigin=>{
+ const value=inventory();value.transactions[0].document=JSON.stringify({...JSON.parse(value.transactions[0].document),purchaseOrigin});
+ expect(()=>evidenceStore.prepare(requestId,owner,[value],evidence([value]))).toThrow('ACCOUNT_DELETION_TRANSACTION_INVALID');expect(count()).toBe(0);
+});
+
+test('optional v3 free windows are bound into the archive without weakening v2 or required scopes',()=>{
+ const v2=inventory(false),v3=inventory(false);
+ v3.scopes.push({scope:'credit_free_windows',count:2,digest:sha(['old-bridge','calendar'])});v3.rowCount+=2;v3.digest=sha(v3.scopes);
+ expect(deletionSourceDigest([v2])).not.toBe(deletionSourceDigest([v3]));
+ const manifest=evidenceStore.prepare(requestId,owner,[v3],evidence([v3]));
+ expect(manifest.inventory[0].scopes).toEqual(v3.scopes);
+ expect(()=>evidenceStore.verifyArchived(owner,manifest)).not.toThrow();
+ const changed=JSON.parse(JSON.stringify(manifest));changed.inventory[0].scopes.at(-1).count++;
+ expect(()=>evidenceStore.verifyArchived(owner,changed)).toThrow('ACCOUNT_DELETION_MANIFEST_INVALID');
+ for(const scopes of [v3.scopes.slice(1),[...v3.scopes,v3.scopes.at(-1)!],[...v3.scopes,{scope:'unexpected',count:0,digest:sha([])}]]){
+  expect(()=>deletionSourceDigest([{...v3,scopes,digest:sha(scopes)}])).toThrow('ACCOUNT_DELETION_INVENTORY_INVALID');
+ }
+});
+
 test.each(['missing','duplicate','extra','changed-id','missing-category'])('closure coverage is exact before any archive write: %s',kind=>{
  const inventories=[inventory()],approved=evidence(inventories);
  if(kind==='missing')approved.closures=[];

@@ -263,7 +263,7 @@ test('cancelled billing verification retains late consume persistence and cannot
 
 test('timed-out admin GET retains asynchronous cost cache save after the HTTP response and through drain',async()=>{
   const operations=new OperationsStore(join(root,'operations.sqlite'),root),entered=deferred<void>(),gate=deferred<Response>();
-  const fetchCosts=jest.fn(async()=>{entered.resolve();return gate.promise;});
+  const fetchCosts=jest.fn(async(input:RequestInfo|URL)=>{entered.resolve();const response=await gate.promise;Object.defineProperty(response,'url',{value:String(input)});return response;});
   const costs=new OpenAiCosts({key:'sk-admin-SYNTHETIC_ONLY',projectId:'proj_synthetic',now:()=>now,fetch:fetchCosts as typeof fetch,
     load:()=>operations.loadCosts(),save:value=>operations.saveCosts(value)});
   const monitor=new AdminMonitor([hash(JSON.stringify([issuer,subject]))],operations,costs,()=>now);

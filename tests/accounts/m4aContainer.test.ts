@@ -27,10 +27,10 @@ test.each([0,NaN,-1,0.5,Infinity,Number.MAX_SAFE_INTEGER+1])('invalid UI hint %s
 test.each([1,250,271,272,273,1000,180001,Number.MAX_SAFE_INTEGER])('valid UI hint %s does not replace the file timeline',async ms=>{
   expect((await measureAccountAsr(input(realM4a(),ms),containerM4aParser,signal)).audioSeconds).toBe(13024/48000);
 });
-test.each([179999,180000])('structural 32kHz LC boundary accepts %i ms (table mutation, not decoded long corpus)',ms=>{
+test.each([180001,184999,185000])('structural 32kHz LC boundary accepts %i ms (table mutation, not decoded long corpus)',ms=>{
   expect(inspect(timelineM4a(ms,32000)).seconds).toBe(ms/1000);
 });
-test.each([180001,200000])('timeline %i ms cannot bypass cap with false timer',async ms=>{
+test.each([185001,200000])('timeline %i ms cannot bypass cap with false timer',async ms=>{
   await expect(measureAccountAsr(input(timelineM4a(ms),1),containerM4aParser,signal)).rejects.toMatchObject({code:'UNSUPPORTED_MEDIA'});
 });
 type Mutation=[string,(b:Buffer)=>Buffer];
@@ -84,17 +84,17 @@ test('multiple contiguous chunks, bounded stsc transitions account for every VBR
   b=rewrite(b,'stco',()=>u32s(0,2,44,44+size));
   b=rewrite(b,'stsc',()=>u32s(0,2,1,1,1,2,12,1));expect(inspect(b).sampleCount).toBe(13);
 });
-test('cancelled and production calls never yield evidence',()=>{
+test('cancelled calls fail and production inspection remains structural only',()=>{
   const controller=new AbortController();controller.abort();
   expect(()=>inspectM4aContainer(realM4a(),controller.signal)).toThrow();
-  const old=process.env.NODE_ENV;try {process.env.NODE_ENV='production';expect(()=>inspect()).toThrow();}finally{process.env.NODE_ENV=old;}
+  const old=process.env.NODE_ENV;try {process.env.NODE_ENV='production';expect(inspect().evidence).toBe('M4A_CONTAINER_TIMELINE');}finally{process.env.NODE_ENV=old;}
 });
 test('bounded malformed corpus never emits evidence',()=>{
   for(let n=0;n<128;n++)expect(()=>inspect(Buffer.alloc(n,0x61))).toThrow();
 });
 
-test.each([179999,180000])('48kHz final-frame padding at %i ms cannot cross 180 seconds',ms=>{
-  expect(()=>inspect(timelineM4a(ms))).toThrow();
+test.each([184999,185000])('48kHz timeline %i ms requires a decoder to evaluate final-frame padding',ms=>{
+  expect(inspect(timelineM4a(ms)).seconds).toBe(ms/1000);
 });
 test('48kHz below whole-frame cap passes without trusting declared movie duration',()=>{
   expect(inspect(timelineM4a(179989)).seconds).toBe(179.989);

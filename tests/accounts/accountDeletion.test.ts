@@ -13,6 +13,8 @@ import {SqliteStatutoryRetention} from '../../src/server/billing/statutoryRetent
 import {SqliteCreditPackLedger} from '../../src/server/billing/creditPackLedger';
 import {CREDIT_PACKS,CREDIT_PACK_TERMS,CREDIT_PACK_TERMS_VERSION} from '../../src/commerce/billing/creditPacks';
 import {purchaseReference} from '../../src/server/billing/playPublisher';
+import {ManagedAiBudget} from '../../src/server/accounts/managedAiBudget';
+import {SubscriptionSales} from '../../src/server/billing/subscriptionSales';
 let retention:SqliteStatutoryRetention,creditPacks:SqliteCreditPackLedger,approved:Map<string,DeletionOperatorEvidence>;
 const finalOutput={schema_version:'1.0',status:'ready',answer:'SYNTHETIC_PRIVATE_RESULT'};
 let reports:SqliteAiReports;let root:string,now:number,beta:BetaStore,accounts:SqliteAccountStore,participation:SqliteAccountServiceParticipation,results:SqliteAccountAiResults,ledger:SqliteAllowanceLedger,subscriptions:SqliteSubscriptionStore,requests:SqliteAccountDeletionRequests,service:AccountSessionService,server:Server|undefined,base:string;
@@ -24,7 +26,7 @@ async function issue(subject='synthetic-A'){
  return {...issued,header,headers:{Authorization:header,'X-Verory-Account-Session':issued.sessionToken,'X-Verory-Firebase-Token':subject,'Content-Type':'application/json'}};
 }
 const count=(file:string,table:string,a:string)=>{const db=new Database(join(root,file),{readonly:true});try{return (db.prepare(`SELECT COUNT(*) n FROM ${table} WHERE account_id=?`).get(a) as any).n;}finally{db.close();}};
-const executor=(erase=jest.fn(async()=>{}),preflight:()=>void=jest.fn())=>{
+const executor=(erase=jest.fn(async()=>{}),preflight:()=>void=jest.fn(),additionalStores:{managedBudget:ManagedAiBudget|null;subscriptionSales:SubscriptionSales|null}={managedBudget:null,subscriptionSales:null})=>{
  const external={preflight:jest.fn((input:{requestId:string;accountId:string;sourceDigest:string})=>{
   preflight();let evidence=approved.get(input.requestId);if(!evidence){
    const transactions=[ledger,creditPacks,subscriptions].flatMap(s=>s.deletionInventory(input.accountId).transactions);
@@ -36,7 +38,8 @@ const executor=(erase=jest.fn(async()=>{}),preflight:()=>void=jest.fn())=>{
   }return evidence;
  }),verify:jest.fn((input:{requestId:string;accountId:string;sourceDigest:string})=>({...input,externalProofs:approved.get(input.requestId)!.externalProofs}))};
  const writer={assertHeld:jest.fn(()=>{})};
- return {erase,preflight,external,writer,worker:new AccountDeletionExecutor({reports,requests,accounts,participation,results,allowances:ledger,creditPacks,subscriptions,identity:{erase},executionAuthorized:true,
+ const operatorReview={assertApproved:jest.fn((_input:{requestId:string;planSha256:string})=>{})};
+ return {erase,preflight,external,writer,operatorReview,worker:new AccountDeletionExecutor({additionalStores,operatorReview,reports,requests,accounts,participation,results,allowances:ledger,creditPacks,subscriptions,identity:{erase},executionAuthorized:true,
   evidence:new AccountDeletionEvidence(retention,()=>now),external,exclusiveWriterLease:writer})};
 };
 beforeEach(()=>{
@@ -206,7 +209,7 @@ test('original UID binding and lease remain fenced after archive/restart and a t
 });
 
 test('deletion request schema v1 is upgraded additively, preserving pending owner and request',async()=>{
- const a=await issue(),r=requests.request(a.principal);requests.close();const db=new Database(join(root,'account-deletions.sqlite'));db.exec('DROP TABLE account_deletion_journal');db.pragma('user_version=1');db.close();
+ const a=await issue(),r=requests.request(a.principal);requests.close();const db=new Database(join(root,'account-deletions.sqlite'));db.exec('DROP TABLE account_deletion_journal; DROP TABLE deletion_watermark');db.pragma('user_version=1');db.close();
  requests=new SqliteAccountDeletionRequests(join(root,'account-deletions.sqlite'),root,()=>now);expect(requests.status(a.principal)).toEqual(r);expect((await executor().worker.process(r.requestId)).status).toBe('completed');
 });
 
@@ -234,4 +237,93 @@ test('a restored account is fenced again and a missing replay tombstone prevents
 test('complete cannot bypass durable stage and final external verification receipts',async()=>{
  const a=await issue(),r=requests.request(a.principal),ticket=requests.claim(r.requestId);if('receipt' in ticket)throw Error();
  requests.identityDeleted(r.requestId,ticket.lease);expect(()=>requests.complete(r.requestId,ticket.lease)).toThrow('DELETION_VERIFICATION_PENDING');expect(requests.status(a.principal)?.status).toBe('processing');
+});
+
+test('operator dry-run is bounded, read-only, and exact review is required before identity mutation',async()=>{
+ const a=await issue();seed(a.principal);const id=a.principal.account.identity.accountId,r=requests.request(a.principal),x=executor();
+ const before=accounts.deletionInventory(id),summary=x.worker.dryRun(id);
+ expect(summary.scopes.map(s=>s.scope)).toEqual(['account-ai','account-service','accounts','ai-reports','allowances','credit-packs','managed-ai-budget','subscription-sales','subscriptions']);
+ expect(summary.blockers).toEqual([]);expect(summary.planSha256).toMatch(/^[a-f0-9]{64}$/);
+ expect(JSON.stringify(summary)).not.toMatch(/synthetic-A|va_|SYNTHETIC_PRIVATE|GPA\.|Bearer|[A-Z]:\\/);
+ expect(accounts.deletionInventory(id)).toEqual(before);expect(requests.status(a.principal)).toEqual(r);expect(requests.executionJournal(r.requestId)).toBeNull();
+ x.operatorReview.assertApproved.mockImplementation(()=>{throw Error('OPERATOR_REVIEW_PENDING');});
+ await expect(x.worker.process(r.requestId)).rejects.toThrow('OPERATOR_REVIEW_PENDING');expect(x.erase).not.toHaveBeenCalled();expect(accounts.isAccountActive(id)).toBe(true);
+ x.operatorReview.assertApproved.mockImplementation(input=>{expect(input).toEqual({requestId:r.requestId,planSha256:summary.planSha256});});
+ expect((await x.worker.process(r.requestId)).status).toBe('completed');
+ expect(requests.executionJournal(r.requestId)?.reviewSha256).toBe(summary.planSha256);
+});
+
+test('anonymous deletion watermark survives TTL and duplicate completion without resetting history',async()=>{
+ const a=await issue(),r=requests.request(a.principal),x=executor(),initial=requests.recoveryWatermark();
+ expect(initial).toMatchObject({completedCount:0,history:'complete-from-origin'});
+ await x.worker.process(r.requestId);const after=requests.recoveryWatermark();expect(after.completedCount).toBe(1);expect(after.sha256).not.toBe(initial.sha256);
+ await x.worker.process(r.requestId);expect(requests.recoveryWatermark()).toEqual(after);
+ now+=86400001;requests.purgeCompleted();requests.close();requests=new SqliteAccountDeletionRequests(join(root,'account-deletions.sqlite'),root,()=>now);
+ expect(requests.recoveryWatermark()).toEqual(after);
+ const db=new Database(join(root,'account-deletions.sqlite'),{readonly:true});try{expect(JSON.stringify(db.prepare('SELECT * FROM deletion_watermark').all())).not.toMatch(/va_|adr_|synthetic-A/);}finally{db.close();}
+});
+
+test('legacy deletion schema migrates atomically but cannot invent earlier purged deletion history',async()=>{
+ const a=await issue(),r=requests.request(a.principal);requests.close();const db=new Database(join(root,'account-deletions.sqlite'));
+ db.exec('DROP TABLE deletion_watermark');db.pragma('user_version=2');db.close();
+ requests=new SqliteAccountDeletionRequests(join(root,'account-deletions.sqlite'),root,()=>now);
+ expect(requests.recoveryWatermark()).toMatchObject({completedCount:0,history:'legacy-unknown'});expect(requests.status(a.principal)).toEqual(r);
+ await executor().worker.process(r.requestId);expect(requests.recoveryWatermark()).toMatchObject({completedCount:1,history:'legacy-unknown'});
+});
+
+test('changed personal inventory cannot reuse an earlier operator approval after a crash',async()=>{
+ const a=await issue(),aid=a.principal.account.identity.accountId,r=requests.request(a.principal),x=executor(jest.fn(async()=>{throw Error('SYNTHETIC_PROVIDER_WAIT');}));
+ await expect(x.worker.process(r.requestId)).rejects.toThrow('SYNTHETIC_PROVIDER_WAIT');
+ reports.receive(aid,{requestId:'airq_'+'c'.repeat(32),kind:'answer',reason:'harmful',excerpt:'SYNTHETIC_LATE_REPORT'});
+ const db=new Database(join(root,'account-deletions.sqlite'));try{
+  const row=db.prepare('SELECT personal_inventory FROM account_deletion_journal WHERE request_id=?').get(r.requestId) as {personal_inventory:string};
+  const changed=JSON.parse(row.personal_inventory);changed.personalInventory=changed.personalInventory.map((i:{scope:string})=>i.scope==='ai-reports'?reports.deletionInventory(aid):i);
+  db.prepare('UPDATE account_deletion_journal SET personal_inventory=? WHERE request_id=?').run(JSON.stringify(changed),r.requestId);
+ }finally{db.close();}
+ await expect(x.worker.process(r.requestId)).rejects.toThrow('ACCOUNT_DELETION_SCOPE_REVIEW_REQUIRED');expect(x.erase).toHaveBeenCalledTimes(1);
+});
+
+test('optional subscription contracts cannot be silently skipped before provider deletion',async()=>{
+ const a=await issue(),aid=a.principal.account.identity.accountId,r=requests.request(a.principal),sales=new SubscriptionSales(join(root,'subscription-sales.sqlite'),root,Buffer.alloc(32,21),()=>now);
+ try{
+  sales.record(aid,{purchaseRef:'play_'+'a'.repeat(64),productId:'verory_monthly_33',basePlanId:'monthly-33',state:'active',expiresAtMs:now+86400000,verifiedAtMs:now,eligible:true,acknowledgementPending:false,allowancePeriodKey:'b'.repeat(64)});
+  const x=executor(jest.fn(async()=>{}),jest.fn(),{managedBudget:null,subscriptionSales:sales});
+  expect(x.worker.dryRun(aid).blockers).toContain('SUBSCRIPTION_SALES_RETENTION_REVIEW_REQUIRED');
+  await expect(x.worker.process(r.requestId)).rejects.toThrow('ACCOUNT_DELETION_UNRESOLVED_RECORDS');expect(x.erase).not.toHaveBeenCalled();expect(accounts.isAccountActive(aid)).toBe(true);expect(sales.deletionInventory(aid).count).toBe(1);
+ }finally{sales.close();}
+});
+
+test('watermark update and completion roll back together when completion storage fails',async()=>{
+ const a=await issue(),r=requests.request(a.principal),x=executor(),before=requests.recoveryWatermark(),db=new Database(join(root,'account-deletions.sqlite'));
+ try{
+  db.exec("CREATE TRIGGER fail_completion BEFORE UPDATE OF state ON account_deletion_requests WHEN NEW.state='completed' BEGIN SELECT RAISE(ABORT,'SYNTHETIC_COMPLETE_FAILURE'); END");
+  await expect(x.worker.process(r.requestId)).rejects.toThrow('SYNTHETIC_COMPLETE_FAILURE');
+  expect(requests.recoveryWatermark()).toEqual(before);expect(requests.status(a.principal)?.status).toBe('requested');
+  db.exec('DROP TRIGGER fail_completion');expect((await x.worker.process(r.requestId)).status).toBe('completed');expect(requests.recoveryWatermark().completedCount).toBe(1);expect(x.erase).toHaveBeenCalledTimes(1);
+ }finally{db.close();}
+});
+
+test('managed cost erasure is journaled, atomic and resumable after committed work loses its acknowledgement',async()=>{
+ const a=await issue();seed(a.principal);const aid=a.principal.account.identity.accountId,r=requests.request(a.principal);
+ const budget=new ManagedAiBudget(join(root,'managed-ai-budget.sqlite'),root,
+  {validFromMs:now-1000,validUntilMs:now+86400000,fxKrwPerUsdMicros:1000000000,inputMicrosPerMillion:1000000,outputMicrosPerMillion:1000000,asrMicrosPerMinute:60000},
+  {totalMonthlyBudgetKrw:200000,freeMonthlyBudgetKrw:200000,safetyBufferBps:2500,dailyLimitMicros:100000000,maxConcurrent:2},
+  ()=>({asOfMs:now,accounts:1,freeAvailable:3,freeReserved:0,paidAvailable:0,paidReserved:0,refundDebt:0,nextRenewalAtMs:now+86400000}),
+  ()=>({monthlyEstimateMicros:1,observedAtMs:now,expiresAtMs:now+60000}),()=>now,undefined,{trialMonthlyBudgetKrw:0},undefined,
+  ()=>({status:'available',currency:'usd',periodStartMs:Date.UTC(2026,9,1),periodEndMs:now,syncedAtMs:now,total:0,days:[]}));
+ try{
+  const plan=budget.plan();budget.beginProviderSync(plan);budget.applyProjectReceipt(plan,plan.thresholdMicros,()=>{});budget.setRunning('synthetic-start-0000001',budget.snapshot().policy.revision,true,()=>{});
+  const ref=budget.reference(aid,'synthetic-job','answer_generation');budget.reserve(ref,'a'.repeat(64),123,{accountId:aid,jobId:'synthetic-job',pool:'free',operation:'answer_generation'});
+  const pending=executor(jest.fn(async()=>{}),jest.fn(),{managedBudget:budget,subscriptionSales:null});
+  expect(pending.worker.dryRun(aid).blockers).toContain('managed-budget-pending');
+  await expect(pending.worker.process(r.requestId)).rejects.toThrow('ACCOUNT_DELETION_UNRESOLVED_RECORDS');expect(pending.erase).not.toHaveBeenCalled();
+  budget.finish(ref,'success');
+  budget.setRunning('synthetic-stop-00000001',budget.snapshot().policy.revision,false,()=>{});
+  const before=budget.snapshot().costs.estimatedMicros,x=executor(jest.fn(async()=>{}),jest.fn(),{managedBudget:budget,subscriptionSales:null});
+  const original=budget.eraseAccount.bind(budget),spy=jest.spyOn(budget,'eraseAccount').mockImplementationOnce((...args)=>{original(...args);throw Error('SYNTHETIC_ERASURE_ACK_LOST');});
+  await expect(x.worker.process(r.requestId)).rejects.toThrow('SYNTHETIC_ERASURE_ACK_LOST');spy.mockRestore();
+  expect(budget.deletionInventory(aid).count).toBe(0);expect(budget.snapshot().costs.estimatedMicros).toBe(before);
+  expect((await x.worker.process(r.requestId)).status).toBe('completed');expect(x.erase).toHaveBeenCalledTimes(1);
+  expect(requests.executionJournal(r.requestId)?.steps['managed-ai-budget']).toBe('done');expect(budget.snapshot().costs.estimatedMicros).toBe(before);
+ }finally{budget.close();}
 });

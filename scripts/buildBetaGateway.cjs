@@ -46,8 +46,8 @@ function build(profile = 'gateway') {
     if (!(name.startsWith('src/server/') && !name.includes('verificationGatewayServer')) &&
         !name.startsWith('src/ai/contracts/') && !name.startsWith('src/data/questions/') &&
         !['src/data/practiceCatalog.ts','src/data/surveyQuestions.ts','src/data/opicSurveyOptions.ts','src/data/answerFlowHints.ts','src/domain/types.ts','src/domain/questionCatalog.ts','src/domain/practiceGoal.ts','src/config/closedBeta.ts','src/config/qualitySignal.ts','src/config/aiModels.ts','scripts/exportModelEvaluationPool.ts','scripts/exportQualityCases.ts',
-          'src/commerce/foundation/identity.ts','src/commerce/foundation/entitlements.ts','src/commerce/billing/contracts.ts','src/commerce/billing/allowancePolicy.ts','src/commerce/billing/approvedProduct.ts','src/commerce/billing/creditPacks.ts','src/config/accountService.ts','src/config/accountAge.ts','src/config/privacyPolicy.ts','src/config/adminMonitor.ts','src/config/appUpdate.ts','src/config/statutoryRetention.ts','src/config/subscriptionContract.ts','src/config/subscriptionReceipts.ts','src/config/accountDeletion.ts','src/config/support.ts','src/config/aiSafety.ts'].includes(name) &&
-        !['scripts/betaToken.ts', 'scripts/betaInvitation.ts', 'scripts/costMonitor.ts', 'scripts/costMonitorSynthetic.ts', 'scripts/costMonitorTimelineSynthetic.ts', 'scripts/costLedgerSummary.ts', 'src/config/betaActivation.ts', 'src/ai/adapters/aiProvider.ts', 'src/ai/adapters/fakeAiQualityProvider.ts'].includes(name)) {
+          'src/commerce/foundation/identity.ts','src/commerce/foundation/entitlements.ts','src/commerce/billing/contracts.ts','src/commerce/billing/allowancePolicy.ts','src/commerce/billing/kstFreeAllowancePolicy.ts','src/commerce/billing/approvedProduct.ts','src/commerce/billing/creditPacks.ts','src/config/accountService.ts','src/config/accountAge.ts','src/config/privacyPolicy.ts','src/config/adminMonitor.ts','src/config/appUpdate.ts','src/config/statutoryRetention.ts','src/config/subscriptionContract.ts','src/config/subscriptionReceipts.ts','src/config/accountDeletion.ts','src/config/support.ts','src/config/aiSafety.ts'].includes(name) &&
+        !['scripts/betaToken.ts', 'scripts/betaInvitation.ts', 'scripts/costMonitor.ts', 'scripts/costMonitorSynthetic.ts', 'scripts/costMonitorTimelineSynthetic.ts', 'scripts/costLedgerSummary.ts', 'src/config/betaActivation.ts', 'src/config/recordingLimits.ts', 'src/ai/adapters/aiProvider.ts', 'src/ai/adapters/fakeAiQualityProvider.ts'].includes(name)) {
       throw new Error('Unexpected server dependency: ' + name);
     }
     sources[name] = sha(fs.readFileSync(source.fileName));
@@ -104,6 +104,9 @@ function build(profile = 'gateway') {
     const name = 'deploy/account-verification/README.md';
     payload['README.md'] = fs.readFileSync(path.join(root, name), 'utf8').replace(/\r\n/g, '\n');
     sources[name] = sha(fs.readFileSync(path.join(root, name)));
+    const preflight = 'scripts/checkManagedBudgetDeployment.cjs';
+    payload['checkManagedBudgetDeployment.cjs'] = fs.readFileSync(path.join(root, preflight), 'utf8').replace(/\r\n/g, '\n');
+    sources[preflight] = sha(fs.readFileSync(path.join(root, preflight)));
   }
   for (const [name,data] of Object.entries(payload)) {
     if (path.isAbsolute(name) || name.includes('..') || /C:[\\/]|C:\\Users\\|Guiny/i.test(data)) throw new Error('Non-portable deployment content: ' + name);

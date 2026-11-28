@@ -91,6 +91,14 @@ describe('real adapters against local MOCK upstream only', () => {
     expect(logs).toHaveLength(3); expect(JSON.parse(logs[2]).errorCode).toBe('INVALID_UPSTREAM_OUTPUT');
     expect(logs.join('')).not.toContain('PRIVATE');
   });
+  test.each(['transcription','generation','analysis'])('%s spend-limit rejection reaches the caller and existing correlation log without raw body',async operation=>{
+    status=429;responseBody={error:{code:'project_spend_limit_exceeded',message:'PRIVATE_PROVIDER_SECRET'}};
+    const invoke=operation==='transcription'?()=>new ServerOpenAiGptTranscribeProvider(config()).transcribe(audio):operation==='generation'?()=>new ServerOpenAiLunaAnswerGenerationProvider(config()).generateAnswer(generation):()=>new ServerOpenAiLunaPracticeAnalysisProvider(config()).analyzePractice(analysis);
+    await expect(invoke()).rejects.toMatchObject({code:'PROJECT_SPEND_LIMIT_EXCEEDED',requestId,status:429,retryable:false});
+    expect(requests).toBe(1);expect(logs).toHaveLength(1);
+    expect(JSON.parse(logs[0])).toMatchObject({gatewayRequestId:requestId,openaiRequestId:'req_local-test',httpStatus:429,errorCode:'PROJECT_SPEND_LIMIT_EXCEEDED',outcome:'failure',usage:{inputTokens:null,outputTokens:null}});
+    expect(logs.join('')).not.toMatch(/PRIVATE|synthetic-unit-test-only/);
+  });
   test.each(['transcription','generation'])('%s HTTP error with unfinished body preserves original UPSTREAM_ERROR rather than timeout',async operation=>{
     upstream.removeAllListeners('request');upstream.on('request',(req,res)=>{
       requests++;req.resume();res.writeHead(500,{'Content-Type':'application/json'});res.flushHeaders();

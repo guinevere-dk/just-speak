@@ -3,6 +3,7 @@
 export const MAINTENANCE_WRITER_SURFACES = [
   'http-request', 'billing-retry', 'ai-settlement', 'ai-results-purge',
   'ai-reports-purge', 'accounts-purge', 'deletions-purge', 'sales-purge',
+  'managed-budget-startup', 'managed-budget-sync',
 ] as const;
 export type MaintenanceWriterSurface = typeof MAINTENANCE_WRITER_SURFACES[number];
 export type MaintenanceState = 'ACTIVE' | 'DRAINING' | 'QUIESCED' | 'RESUMING' | 'FAILED' | 'CLOSED';

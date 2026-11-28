@@ -31,6 +31,7 @@ import type {SqliteAccountDeletionRequests} from './accounts/accountDeletionRequ
 import {accountDeletionPage} from './accounts/accountDeletionPage';
 export interface GatewayServerOptions {
   accountCostCandidate?:true;
+  accountManagedCost?:true;
   /** Internal synthetic harness only; no runtime/env/HTTP activation. */
   quiescence?:LocalMaintenanceQuiescence;
   accountDeletions?:SqliteAccountDeletionRequests;
@@ -38,6 +39,7 @@ export interface GatewayServerOptions {
   accountOperations?:AdminMonitor;
   appUpdatePolicy?:AppUpdatePolicy;
   upstreamMode: 'mock' | 'live'; safety?: BetaSafetyConfig; store?: BetaStore;
+  openAiProjectId?: string;
   openAiKey?: string; isLiveCallAuthorized?: boolean; onLog?: (entry: string) => void;
   /** Public release signer fingerprints, never private signing keys. */
   appLinkFingerprints?: string[];
@@ -78,6 +80,7 @@ export async function mockBetaUpstream(operation: BetaOperation, request: any, s
 const routes: Record<string,BetaOperation> = { '/api/v1/transcribe':'transcription', '/api/v1/generate-answer':'answer_generation', '/api/v1/analyze-practice':'practice_analysis' };
 export function createGatewayServer(options: GatewayServerOptions): http.Server {
   if(options.upstreamMode==='live')assertPublicLiveBlocked();
+  if(options.upstreamMode==='live'&&process.env.VERORY_MANAGED_AI_BUDGET_ENABLED==='1'&&!options.accountManagedCost)throw Error('SINGLE_AI_AUTHORITY_REQUIRED');
   if(options.accountCostCandidate&&(process.env.NODE_ENV!=='test'||options.upstreamMode!=='mock'))throw Error('COST_CANDIDATE_ONLY');
   if (options.accountAdmission && (process.env.NODE_ENV !== 'test' || options.upstreamMode !== 'mock')) throw Error('ADMISSION_NONPRODUCTION_ONLY');
   const { safety:config, store } = options;
@@ -213,7 +216,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
               finally{clearTimeout(timer);signal.removeEventListener('abort',abort);}
             }
             const cost=costContext(tokenId!,input.submissionId,input.costTrace,operation!,operation==='answer_generation'?createHash('sha256').update(ANSWER_GENERATION_SYSTEM_PROMPT).digest('hex'):null,operation==='answer_generation'?ANSWER_PROMPT_REVISION:null);
-            const adapter={apiKey:options.openAiKey,isLiveCallAuthorized:true,timeoutMs:operation==='transcription'?config!.asrTimeoutMs:config!.llmTimeoutMs,
+            const adapter={apiKey:options.openAiKey,projectId:options.openAiProjectId,isLiveCallAuthorized:true,timeoutMs:operation==='transcription'?config!.asrTimeoutMs:config!.llmTimeoutMs,
               signal,betaBeforeDispatch:admit,betaTelemetry:{context:cost,log:options.onLog||console.log}};
             return operation==='transcription'?new ServerOpenAiGptTranscribeProvider(adapter).transcribe(input):operation==='answer_generation'?
               new ServerOpenAiTerraAnswerGenerationProvider(adapter).generateAnswer(input):new ServerOpenAiLunaPracticeAnalysisProvider(adapter).analyzePractice(input);
@@ -241,7 +244,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
         } finally { activationActive--; }
       }
       operation=Object.prototype.hasOwnProperty.call(routes,path)?routes[path]:undefined; const access=path==='/api/v1/access' && req.method==='GET';
-      if(options.accountCostCandidate&&operation)throw new GatewayError('SERVICE_NOT_READY');
+      if((options.accountCostCandidate||options.accountManagedCost)&&operation)throw new GatewayError('SERVICE_NOT_READY');
       const betaRoute = ['/api/v1/beta/status','/api/v1/beta/consent','/api/v1/beta/withdraw','/api/v1/beta/complete','/api/v1/beta/signal','/api/v1/beta/vote'].includes(path);
       const qualityRoute=['/api/v1/quality/status','/api/v1/quality/consent','/api/v1/quality/case','/api/v1/quality/signal','/api/v1/quality/practice','/api/v1/quality/case/delete'].includes(path);
       if (!access && !betaRoute && !qualityRoute && (!operation || req.method!=='POST')) { send(404,{error_code:'NOT_FOUND',request_id:requestId}); return; }
@@ -334,7 +337,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
             new Promise<never>((_,reject) => controller.signal.addEventListener('abort',() => reject(new GatewayError('UPSTREAM_TIMEOUT')),{once:true}))]);
         } finally { clearTimeout(timer); }
       } else {
-        const adapterConfig={apiKey:options.openAiKey,isLiveCallAuthorized:true,timeoutMs,signal:controller.signal,betaBeforeDispatch:beforeDispatch,
+        const adapterConfig={apiKey:options.openAiKey,projectId:options.openAiProjectId,isLiveCallAuthorized:true,timeoutMs,signal:controller.signal,betaBeforeDispatch:beforeDispatch,
           betaTelemetry:{context:cost,log:options.onLog||console.log}};
         output=audio?await new ServerOpenAiGptTranscribeProvider(adapterConfig).transcribe(input)
           : operation==='answer_generation' ? await new ServerOpenAiTerraAnswerGenerationProvider(adapterConfig).generateAnswer(input)

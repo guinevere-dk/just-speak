@@ -7,6 +7,9 @@ import {AccountCostError} from './accountCostAuthority';
 export const INPUT_TOKEN_ENDPOINT='https://api.openai.com/v1/responses/input_tokens';
 export type GenerationBinding={model:string;inputHash:string;revision:string};
 export type MockTokenMeasurement=GenerationBinding & {evidence:'MOCK_INPUT_TOKENS';complete:true;inputTokens:number;outputTokens:1200;audioSeconds:0};
+export type VerifiedTokenMeasurement=Omit<MockTokenMeasurement,'evidence'>&{evidence:'VERIFIED_INPUT_TOKENS'};
+const verifiedCounts=new WeakSet<object>();
+export const isVerifiedTokenMeasurement=(v:unknown):v is VerifiedTokenMeasurement=>!!v&&typeof v==='object'&&verifiedCounts.has(v);
 // A provider receipt is deliberately not accepted by the synthetic cost authority.
 export type UnverifiedProviderCount={evidence:'UNVERIFIED_PROVIDER_COUNT';inputTokens:number};
 export function generationEnvelope(input:AnswerGenerationRequest){
@@ -65,4 +68,35 @@ export class OpenAiInputTokenCounter {
     }catch{throw new AccountCostError();}
     finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);controller.abort();void reader?.cancel().catch(()=>{});this.active--;}
   }
+}
+
+/** Explicit project-scoped official counter. Full system prompt/schema is counted.
+ * No retry, approximation, synthetic evidence promotion, logging or env fallback.
+ * An abort poisons the transport until a deliberate runtime restart.
+ */
+export class VerifiedInputTokenCounter {
+ private active=0;private poisoned=false;
+ constructor(private readonly config:{credential:string;projectId:string;fetchImpl:typeof fetch}){
+  if(!/^sk-[A-Za-z0-9_-]{8,512}$/.test(config.credential)||config.credential.startsWith('sk-admin-')||!/^proj_[A-Za-z0-9_-]{1,128}$/.test(config.projectId)||typeof config.fetchImpl!=='function')throw new AccountCostError();
+ }
+ async measure(input:AnswerGenerationRequest,signal?:AbortSignal):Promise<VerifiedTokenMeasurement>{
+  if(this.poisoned||this.active>=2||signal?.aborted)throw new AccountCostError();
+  const envelope=generationEnvelope(input),controller=new AbortController();let reader:ReadableStreamDefaultReader<Uint8Array>|undefined;
+  let rejectAbort!:(e:Error)=>void;const cancellation=new Promise<never>((_,reject)=>{rejectAbort=reject;});
+  const abort=()=>{this.poisoned=true;controller.abort();rejectAbort(new AccountCostError());};
+  signal?.addEventListener('abort',abort,{once:true});const timer=setTimeout(abort,5000);this.active++;
+  const bounded=<T>(p:Promise<T>)=>Promise.race([p,cancellation]);
+  try{
+   const response=await bounded(this.config.fetchImpl(INPUT_TOKEN_ENDPOINT,{method:'POST',redirect:'error',signal:controller.signal,
+    headers:{'Content-Type':'application/json',Authorization:`Bearer ${this.config.credential}`,'OpenAI-Project':this.config.projectId},body:JSON.stringify(envelope.countBody)}));
+   if(response.status!==200||response.redirected||response.url!==INPUT_TOKEN_ENDPOINT||!response.body||controller.signal.aborted)throw new AccountCostError();
+   const length=response.headers.get('content-length');if(length!==null&&(!/^\d+$/.test(length)||Number(length)>4096))throw new AccountCostError();
+   reader=response.body.getReader();const chunks:Uint8Array[]=[];let bytes=0;
+   for(;;){const part=await bounded(reader.read());if(part.done)break;bytes+=part.value.length;if(bytes>4096)throw new AccountCostError();chunks.push(part.value);}
+   const raw=new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks)),value=JSON.parse(raw);
+   if(Object.keys(value).sort().join(',')!=='input_tokens,object'||(raw.match(/"(?:object|input_tokens)"\s*:/g)||[]).length!==2||value.object!=='response.input_tokens'||!Number.isSafeInteger(value.input_tokens)||value.input_tokens<1||value.input_tokens>32768||controller.signal.aborted||signal?.aborted)throw new AccountCostError();
+   assertGenerationBinding(input,envelope.binding);
+   const result:VerifiedTokenMeasurement=Object.freeze({...envelope.binding,evidence:'VERIFIED_INPUT_TOKENS',complete:true,inputTokens:value.input_tokens,outputTokens:1200,audioSeconds:0});verifiedCounts.add(result);return result;
+  }catch{throw new AccountCostError();}finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);controller.abort();void reader?.cancel().catch(()=>{});this.active--;}
+ }
 }

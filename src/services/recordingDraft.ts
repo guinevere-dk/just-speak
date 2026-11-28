@@ -1,4 +1,5 @@
 import { AudioAsset } from '../domain/types';
+import { RECORDING_AUTO_STOP_SECONDS } from '../config/recordingLimits';
 
 export type RecordingPhase = 'ready' | 'starting' | 'recording' | 'paused' | 'stopping' | 'recorded';
 export interface RecordingPort {
@@ -88,6 +89,16 @@ export class RecordingDraft {
         throw e;
       }
     });
+  }
+  /** Finalize the recorder's original file at the UI limit; never trim it. */
+  async autoStop(durationMillis: number): Promise<boolean> {
+    if (!Number.isFinite(durationMillis) || durationMillis < RECORDING_AUTO_STOP_SECONDS * 1000
+      || !['recording','paused'].includes(this.state.phase)) return false;
+    this.generation++; // An open stop/leave confirmation must not resume this recording.
+    if (this.pending) await this.pending.catch(() => {});
+    if (!['recording','paused'].includes(this.state.phase)) return false;
+    await this.stop();
+    return this.snapshot().phase === 'recorded';
   }
   markCommitted() { this.update({ committed: true }); }
   /** Background/lock/permission/focus interruption: pause, never auto-resume on foreground. */

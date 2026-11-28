@@ -4,7 +4,8 @@ import {constants,closeSync,openSync,lstatSync,realpathSync} from 'fs';
 import {dirname,resolve} from 'path';
 import {PRODUCT_AI_MODELS} from '../../config/aiModels';
 import type {BetaOperation} from '../betaStore';
-import type {GenerationBinding,MockTokenMeasurement} from './accountInputTokenCounter';
+import type {GenerationBinding,MockTokenMeasurement,VerifiedTokenMeasurement} from './accountInputTokenCounter';
+import type {ManagedAiBudget,CostContext} from './managedAiBudget';
 import {MAX_ACCOUNT_ASR_SECONDS} from './accountAsrEvidence';
 import type {AccountAsrMeasurement,AccountM4aParser} from './accountAsrEvidence';
 
@@ -12,7 +13,7 @@ export type CostPolicy={dailyMicros:number;monthlyMicros:number;perRequestMicros
   validFromMs:number;validUntilMs:number;inputTokenMicros:number;outputTokenMicros:number;audioSecondMicros:number};
 /** Trusted synthetic measurements only. This is NOT a decoder/token counter or provider tariff. */
 export type SyntheticMeasurement={evidence:'SYNTHETIC_ONLY';model:string;complete:true;inputTokens:number;outputTokens:number;audioSeconds:number} & Partial<GenerationBinding>;
-export type CostMeasurement=SyntheticMeasurement|MockTokenMeasurement|AccountAsrMeasurement;
+export type CostMeasurement=SyntheticMeasurement|MockTokenMeasurement|VerifiedTokenMeasurement|AccountAsrMeasurement;
 export type CostApproval={generation:string;revision:number;approvalId:string;changeId:string};
 type Control={generation:string;held:number;revision:number;last_ms:number;policy_hash:string};
 const hash=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
@@ -136,4 +137,7 @@ export class SqliteAccountCostAuthority {
   }
   close(){this.db.close();this.poisoned=true;}
 }
-export type AccountCostGate={authority:SqliteAccountCostAuthority;asrParser?:AccountM4aParser;measure(operation:BetaOperation,input:any,signal?:AbortSignal):SyntheticMeasurement|MockTokenMeasurement|undefined|Promise<SyntheticMeasurement|MockTokenMeasurement|undefined>};
+export type AccountCostGate<T extends SqliteAccountCostAuthority|ManagedAiBudget=SqliteAccountCostAuthority>={authority:T;asrParser?:AccountM4aParser;
+ context?:(accountId:string,jobId:string,operation:BetaOperation)=>CostContext;
+ measure(operation:BetaOperation,input:any,signal?:AbortSignal):SyntheticMeasurement|MockTokenMeasurement|VerifiedTokenMeasurement|undefined|Promise<SyntheticMeasurement|MockTokenMeasurement|VerifiedTokenMeasurement|undefined>};
+export type AnyAccountCostGate=AccountCostGate<SqliteAccountCostAuthority|ManagedAiBudget>;

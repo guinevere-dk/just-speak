@@ -24,6 +24,7 @@ import { practiceGoalPrompt } from '../domain/practiceGoal';
 
 import * as fs from 'fs';
 import { GatewayError } from '../ai/contracts/gatewayError';
+import {readOpenAiSpendLimitError} from './openAiSpendLimitError';
 import { upstreamDeadline } from './upstreamDeadline';
 import { BetaUpstreamTelemetry } from './betaUpstreamTelemetry';
 import { CostContext } from './costTelemetry';
@@ -124,6 +125,7 @@ export const globalLiveCallTracker = new LiveCallTracker();
 
 export interface ServerOpenAiConfig {
   readonly apiKey?: string;
+  readonly projectId?: string;
   readonly baseUrl?: string;
   readonly isLiveCallAuthorized?: boolean;
   readonly timeoutMs?: number;
@@ -359,6 +361,7 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
   public readonly modelId = 'gpt-transcribe';
 
   private readonly apiKey: string | undefined;
+  private readonly projectId?: string;
   private readonly baseUrl: string;
   public readonly isLiveCallAuthorized: boolean;
   private readonly timeoutMs: number;
@@ -368,6 +371,8 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
 
   constructor(config: ServerOpenAiConfig = {}) {
     this.apiKey = config.apiKey || process.env.OPENAI_API_KEY;
+    if(config.projectId!==undefined&&!/^proj_[A-Za-z0-9_-]{1,128}$/.test(config.projectId))throw Error('OPENAI_PROJECT_INVALID');
+    this.projectId=config.projectId;
     this.baseUrl = config.baseUrl || 'https://api.openai.com/v1';
     this.isLiveCallAuthorized = config.isLiveCallAuthorized ?? false;
     this.timeoutMs = config.timeoutMs ?? 45000;
@@ -434,9 +439,11 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
       telemetry?.sent();
       const response = await fetch(`${this.baseUrl}/audio/transcriptions`, {
         method: 'POST',
+        redirect: 'error',
         signal: deadline.signal,
         headers: {
           Authorization: `Bearer ${this.apiKey}`,
+          ...(this.projectId?{'OpenAI-Project':this.projectId}:{}),
         },
         body: formData,
       });
@@ -448,8 +455,7 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
       const endTimestamp = new Date().toISOString();
 
       if (!response.ok) {
-        // Preserve the original HTTP error path; a diagnostic body read must not wait for timeout.
-        await response.body?.cancel();
+        const spendLimitError=await readOpenAiSpendLimitError(response,request.requestId,deadline.signal);
         const errBody = 'Upstream request failed';
         const entry: LiveCallLedgerEntry = {
           operation: 'transcription',
@@ -466,6 +472,7 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
           errorMessage: errBody.slice(0, 300),
         };
         if (!this.betaBeforeDispatch) globalLiveCallTracker.recordCall(entry);
+        if(spendLimitError)throw spendLimitError;
         throw new Error(`OpenAI gpt-transcribe failed with HTTP ${httpStatus}: ${errBody.slice(0, 300)}`);
       }
 
@@ -588,6 +595,7 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
   public readonly modelId: 'gpt-5.6-luna' | 'gpt-5.6-terra';
 
   private readonly apiKey: string | undefined;
+  private readonly projectId?: string;
   private readonly baseUrl: string;
   public readonly isLiveCallAuthorized: boolean;
   private readonly timeoutMs: number;
@@ -599,6 +607,8 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
   constructor(config: ServerOpenAiConfig = {}, model: 'gpt-5.6-luna' | 'gpt-5.6-terra' = 'gpt-5.6-luna') {
     this.modelId = model;
     this.apiKey = config.apiKey || process.env.OPENAI_API_KEY;
+    if(config.projectId!==undefined&&!/^proj_[A-Za-z0-9_-]{1,128}$/.test(config.projectId))throw Error('OPENAI_PROJECT_INVALID');
+    this.projectId=config.projectId;
     this.baseUrl = config.baseUrl || 'https://api.openai.com/v1';
     this.isLiveCallAuthorized = config.isLiveCallAuthorized ?? false;
     this.timeoutMs = config.timeoutMs ?? 45000;
@@ -649,10 +659,12 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
       dispatched = true;
       const response = await fetch(`${this.baseUrl}/responses`, {
         method: 'POST',
+        redirect: 'error',
         signal: deadline.signal,
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${this.apiKey}`,
+          ...(this.projectId?{'OpenAI-Project':this.projectId}:{}),
         },
         body: JSON.stringify(payload),
       });
@@ -664,6 +676,7 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
       const endTimestamp = new Date().toISOString();
 
       if (!response.ok) {
+        let spendLimitError:GatewayError|undefined;
         if (this.evaluation) {
           const responseBody = await response.text();
           telemetry?.responseBodyReceived();
@@ -671,7 +684,7 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
           await this.evaluation.captureRaw({ caseId: request.requestId, model: this.modelId, httpStatus, responseBody });
           await this.evaluation.captureResult({ caseId: request.requestId, model: this.modelId, httpStatus,
             result: { diagnostic: { failure_stage: 'http_provider', issues: [{ code: 'HTTP_STATUS', path: 'provider.status', expected: '2xx', received: 'number' }] } } });
-        } else await response.body?.cancel();
+        } else spendLimitError=await readOpenAiSpendLimitError(response,request.requestId,deadline.signal);
         const errBody = 'Upstream request failed';
         const entry: LiveCallLedgerEntry = {
           operation: 'answer_generation',
@@ -688,6 +701,7 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
           errorMessage: errBody.slice(0, 300),
         };
         if (!this.betaBeforeDispatch) globalLiveCallTracker.recordCall(entry);
+        if(spendLimitError)throw spendLimitError;
         throw new Error(`OpenAI Responses API error (${httpStatus}): ${errBody.slice(0, 300)}`);
       }
 
@@ -789,6 +803,7 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
   public readonly modelId = 'gpt-5.6-luna';
 
   private readonly apiKey: string | undefined;
+  private readonly projectId?: string;
   private readonly baseUrl: string;
   public readonly isLiveCallAuthorized: boolean;
   private readonly timeoutMs: number;
@@ -797,6 +812,8 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
 
   constructor(config: ServerOpenAiConfig = {}) {
     this.apiKey = config.apiKey || process.env.OPENAI_API_KEY;
+    if(config.projectId!==undefined&&!/^proj_[A-Za-z0-9_-]{1,128}$/.test(config.projectId))throw Error('OPENAI_PROJECT_INVALID');
+    this.projectId=config.projectId;
     this.baseUrl = config.baseUrl || 'https://api.openai.com/v1';
     this.isLiveCallAuthorized = config.isLiveCallAuthorized ?? false;
     this.timeoutMs = config.timeoutMs ?? 45000;
@@ -862,10 +879,12 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
       telemetry?.sent();
       const response = await fetch(`${this.baseUrl}/responses`, {
         method: 'POST',
+        redirect: 'error',
         signal: deadline.signal,
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${this.apiKey}`,
+          ...(this.projectId?{'OpenAI-Project':this.projectId}:{}),
         },
         body: JSON.stringify(payload),
       });
@@ -877,7 +896,7 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
       const endTimestamp = new Date().toISOString();
 
       if (!response.ok) {
-        await response.body?.cancel();
+        const spendLimitError=await readOpenAiSpendLimitError(response,request.requestId,deadline.signal);
         const errBody = 'Upstream request failed';
         const entry: LiveCallLedgerEntry = {
           operation: 'practice_analysis',
@@ -894,6 +913,7 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
           errorMessage: errBody.slice(0, 300),
         };
         if (!this.betaBeforeDispatch) globalLiveCallTracker.recordCall(entry);
+        if(spendLimitError)throw spendLimitError;
         throw new Error(`OpenAI Responses API error (${httpStatus}): ${errBody.slice(0, 300)}`);
       }
 

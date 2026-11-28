@@ -31,3 +31,13 @@ test('renewal creates a separate contract; service extension extends retention, 
 test('wrong key and a foreign database are rejected without replacing committed evidence',()=>{
  const s=view();store.record(account,s);store.close();expect(()=>new SubscriptionSales(path,root,randomBytes(32),()=>now)).toThrow('SALES_DATABASE_INVALID');store=new SubscriptionSales(path,root,key,()=>now);expect(store.list(account)).toHaveLength(1);
 });
+
+test('deletion inventory includes expired contracts without TTL writes or plaintext disclosure',()=>{
+ const s=view();store.record(account,s);const first=store.deletionInventory(account);
+ expect(first).toMatchObject({scope:'subscription-sales',count:1,blockers:['SUBSCRIPTION_SALES_RETENTION_REVIEW_REQUIRED']});
+ expect(store.deletionInventory(other)).toMatchObject({count:0,blockers:[]});
+ expect(JSON.stringify(first)).not.toMatch(/va_|play_|sale_|12,900|payload|owner|document/);
+ now=statutoryRetentionDeadline('payment_supply',s.expiresAtMs)+1;
+ expect(store.deletionInventory(account)).toEqual(first);store.close();store=new SubscriptionSales(path,root,key,()=>now);
+ expect(store.deletionInventory(account)).toEqual(first);expect(()=>store.deletionInventory('')).toThrow('ACCOUNT_REQUIRED');
+});

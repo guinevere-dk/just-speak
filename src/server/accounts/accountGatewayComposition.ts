@@ -1,5 +1,6 @@
 import {createAccountAdmissionRoutes} from './accountAdmissionRoutes';
-import type {AccountCostGate} from './accountCostAuthority';
+import type {AnyAccountCostGate as AccountCostGate} from './accountCostAuthority';
+import {ManagedAiBudget} from './managedAiBudget';
 import type {SqliteAiReports} from './aiReports';
 import {createAccountBillingRoutes,refreshAccountAllowance,AccountAllowanceDependencies} from '../billing/accountBillingRoutes';
 import {createAccountAiRoutes} from './accountAiRoutes';
@@ -20,10 +21,12 @@ export function createAccountGatewayComposition(deps:AccountAllowanceDependencie
   cost?:AccountCostGate;
   candidatePolicyId:typeof CANDIDATE_ACCOUNT_POLICY_ID|typeof CREDIT_PACK_ACCOUNT_POLICY_ID;
   results?:SqliteAccountAiResults;deletions?:SqliteAccountDeletionRequests;reports?:SqliteAiReports;
-}):Pick<GatewayServerOptions,'accountCostCandidate'|'accountAdmission'|'accountSessions'|'accountParticipation'|'accountBilling'|'accountAi'|'accountDeletions'|'accountReports'> {
+}):Pick<GatewayServerOptions,'accountCostCandidate'|'accountManagedCost'|'accountAdmission'|'accountSessions'|'accountParticipation'|'accountBilling'|'accountAi'|'accountDeletions'|'accountReports'> {
   if(deps.candidatePolicyId!==(deps.creditPacks?CREDIT_PACK_ACCOUNT_POLICY_ID:CANDIDATE_ACCOUNT_POLICY_ID))throw Error('ACCOUNT_POLICY_DECISION_REQUIRED');
   if (deps.admission && (process.env.NODE_ENV !== 'test' || !deps.creditPacks)) throw Error('ADMISSION_NONPRODUCTION_ONLY');
-  if(deps.cost&&(process.env.NODE_ENV!=='test'||!deps.creditPacks||!deps.admission||!deps.results))throw Error('COST_CANDIDATE_ONLY');
+  const managed=deps.cost?.authority instanceof ManagedAiBudget;
+  if(deps.cost&&(!deps.creditPacks||!deps.results||!managed&&(process.env.NODE_ENV!=='test'||!deps.admission)))throw Error('COST_CANDIDATE_ONLY');
+  if(managed&&(!deps.cost?.context||!deps.cost.asrParser))throw Error('MANAGED_COST_CONFIGURATION_REQUIRED');
   if(deps.admission&&deps.creditPacks){
     const supplied=deps.admission,ledger=deps.creditPacks.ledger;
     deps={...deps,admission:{...supplied,right:account=>ledger.hasRemainingPaid(account)?'verified':supplied.right(account)}};
@@ -31,7 +34,7 @@ export function createAccountGatewayComposition(deps:AccountAllowanceDependencie
   const accountBilling=createAccountBillingRoutes(deps);
   const ai=deps.results&&createAccountAiRoutes({accounts:deps.accounts,allowances:deps.creditPacks?.ledger??deps.allowances,participation:deps.participation,
     cost:deps.cost,admission:deps.admission,results:deps.results,refreshAllowance:(authority,existingJob)=>refreshAccountAllowance(deps,authority,existingJob)});
-  return {...(deps.cost?{accountCostCandidate:true as const}:{}),...(deps.admission?{accountAdmission:createAccountAdmissionRoutes(deps.accounts,deps.admission,deps.now)}:{}),accountSessions:deps.accounts,accountParticipation:deps.participation,accountBilling,...(deps.deletions?{accountDeletions:deps.deletions}:{}),...(deps.reports?{accountReports:deps.reports}:{}),
+  return {...(managed?{accountManagedCost:true as const}:deps.cost?{accountCostCandidate:true as const}:{}),...(deps.admission?{accountAdmission:createAccountAdmissionRoutes(deps.accounts,deps.admission,deps.now)}:{}),accountSessions:deps.accounts,accountParticipation:deps.participation,accountBilling,...(deps.deletions?{accountDeletions:deps.deletions}:{}),...(deps.reports?{accountReports:deps.reports}:{}),
     ...(ai?{accountAi:async(req,res,ctx)=>{
       // This product's allowance covers new-answer feedback only. The unused
       // generic recall-analysis foundation is deliberately not activated.

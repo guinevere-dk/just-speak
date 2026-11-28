@@ -10,6 +10,31 @@ function fixture() {
   const draft = new RecordingDraft(audio, remove, 'practice_speaking');
   return { audio, remove, draft };
 }
+
+test('180-second automatic stop preserves the original finalized asset without deleting or truncating it',async()=>{
+  const {draft,audio,remove}=fixture();
+  const original={...asset('full-original'),duration_ms:180_250};audio.stopRecordingAndVerify.mockResolvedValueOnce(original);
+  await draft.start();expect(await draft.autoStop(179_999)).toBe(false);
+  expect(audio.stopRecordingAndVerify).not.toHaveBeenCalled();
+  expect(await draft.autoStop(180_000)).toBe(true);
+  expect(draft.snapshot().asset).toBe(original);expect(draft.snapshot().committed).toBe(false);
+  expect(audio.stopRecordingAndVerify).toHaveBeenCalledTimes(1);
+  expect(audio.discardRecording).not.toHaveBeenCalled();expect(remove).not.toHaveBeenCalled();
+  expect(await draft.autoStop(180_120)).toBe(false);
+});
+test('automatic stop invalidates an open confirmation so cancelling cannot resume the microphone',async()=>{
+  const {draft,audio}=fixture();await draft.start();
+  let cancel!:(answer:boolean)=>void;
+  const pending=draft.requestStop(()=>new Promise<boolean>(resolve=>{cancel=resolve;}));
+  while(!cancel)await Promise.resolve();
+  expect(await draft.autoStop(180_001)).toBe(true);cancel(false);expect(await pending).toBe(false);
+  expect(draft.snapshot().phase).toBe('recorded');expect(audio.resumeRecording).not.toHaveBeenCalled();
+});
+test('repeated automatic stop and manual stop share one finalization',async()=>{
+  const {draft,audio}=fixture();await draft.start();
+  await Promise.all([draft.autoStop(180_000),draft.autoStop(180_001),draft.stop()]);
+  expect(audio.stopRecordingAndVerify).toHaveBeenCalledTimes(1);
+});
 test('practice ready is idle; visibility at Record starts a reading attempt without any earlier microphone work', async () => {
   const { draft, audio } = fixture();
   draft.showScript(true);
