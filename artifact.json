@@ -1,7 +1,7 @@
 {
   "format": 1,
   "deploymentProfile": "account-verification",
-  "sourceRevision": "ef722036a9af7b80c725b7ac12fabb7cc3791606",
+  "sourceRevision": "d00cd59c602a84b7b399eb9635b983edf2d9a259",
   "compiler": "6.0.3",
   "sources": {
     "deploy/account-verification/.env.example": "902360731240c0f55c1a19fda440021e3bab274d87981e2b3d91671c2cdfdf3b",
@@ -131,7 +131,7 @@
     "src/server/accounts/contracts.ts": "4a2012930c423fa84ea62c3a66d4cf2f34f8a14f23946ad75130d4bfdf951a1d",
     "src/server/accounts/firebaseTokenVerifier.ts": "1a1f9a03c5ad1ea1aa6061a026119885408a29c53a0cebccf2d04b3efbe485dd",
     "src/server/accounts/freeOnlyStagingRuntime.ts": "0f8493ff0819bbef1b7888c9b010d15b0fdd1be0a198803a54007aa5bfbcf7b9",
-    "src/server/accounts/m4aContainer.ts": "58cf6ee26b1e59174c2ea32f43ef93d4c106bda587b3a2e4523cc62f1679baab",
+    "src/server/accounts/m4aContainer.ts": "fdf37008744a97fe937f64b279cd50394a0e6342cf81c61f60dcfe4c1f8f5e27",
     "src/server/accounts/maintenanceQuiescence.ts": "0c801ed8accb23403c60985f3a8d7ae136942bd74072ea06a373878d40ef14e2",
     "src/server/accounts/maintenanceWork.ts": "c8ab74046b1713913a23c93ed717927eb371d3182d8e712e118c14487c8d8158",
     "src/server/accounts/managedAiBudget.ts": "08dd636fbd8b7e0cc8e0bfe355ba37bf12ec8beef9cf59ba6f7a5b6ad9176578",
@@ -308,7 +308,7 @@
     "app/src/server/accounts/contracts.js": "d43aa81f5bc89faa359e0f97c814ba25155591ff078fbb9bfd40f8c7c9683230",
     "app/src/server/accounts/firebaseTokenVerifier.js": "2328a5b2949c3161037e18e0bad8216e1c7cc7b567f860762d4aa7c1ba3a8d5f",
     "app/src/server/accounts/freeOnlyStagingRuntime.js": "f5f8e626b5143d3524c37c460829a54a7d2b1d0343fd63b0d8d8bdada9b19b9a",
-    "app/src/server/accounts/m4aContainer.js": "570a427478590d564d9248c83ce81ea46c6aed53e252cf54f0dc2c9e8666d6b1",
+    "app/src/server/accounts/m4aContainer.js": "d7af36456b4cc704138d5f446de1e59d2e08d56e5137f3289b3775daad8f1d4f",
     "app/src/server/accounts/maintenanceQuiescence.js": "a4e56be93d089317a5ba78c660bff478faede13ab0e03f0cf40b8449efa8eeb1",
     "app/src/server/accounts/maintenanceWork.js": "01225daca1f6efec992a9913329e273aa18329d41d54d6f975c99fceb00a0f77",
     "app/src/server/accounts/managedAiBudget.js": "4e35af5a7cbb2c65932ab6b0ba4168250b4bf48be3c664dfde4d2a9e0af9e542",

@@ -16,15 +16,26 @@ function inspectM4aContainer(bytes, signal) {
     let boxCount = 0;
     function alive() { if (signal.aborted)
         throw new gatewayError_1.GatewayError('UPSTREAM_TIMEOUT'); }
-    function boxes(start, end, allowed) {
+    function boxes(start, end, allowed, allowLargeMdat = false) {
         const out = [];
         for (let p = start; p < end;) {
             alive();
             check(++boxCount <= 512 && end - p >= 8);
-            const size = bytes.readUInt32BE(p), kind = bytes.toString('latin1', p + 4, p + 8);
-            // size 0 / largesize are unsupported, never truncated to 32 bits.
-            check(size >= 8 && size <= end - p && allowed.includes(kind));
-            const b = { kind, start: p, body: p + 8, end: p + size };
+            const rawSize = bytes.readUInt32BE(p), kind = bytes.toString('latin1', p + 4, p + 8);
+            check(allowed.includes(kind));
+            let size = rawSize, headerBytes = 8;
+            if (rawSize === 1 && allowLargeMdat && kind === 'mdat') {
+                check(end - p >= 16);
+                const largeSize = bytes.readBigUInt64BE(p + 8);
+                check(largeSize >= 16n && largeSize <= BigInt(end - p));
+                size = Number(largeSize);
+                headerBytes = 16;
+            }
+            else {
+                // size 0 / non-mdat largesize are unsupported, never truncated to 32 bits.
+                check(rawSize >= 8 && rawSize <= end - p);
+            }
+            const b = { kind, start: p, body: p + headerBytes, end: p + size };
             if (kind === 'free')
                 check(size <= 16_384);
             out.push(b);
@@ -51,7 +62,7 @@ function inspectM4aContainer(bytes, signal) {
         check(n > 0 && n <= MAX_ENTRIES && b.end - b.body === 8 + width * n);
         return n;
     }
-    const top = boxes(0, bytes.length, ['ftyp', 'free', 'mdat', 'moov']);
+    const top = boxes(0, bytes.length, ['ftyp', 'free', 'mdat', 'moov'], true);
     const ftyp = one(top, 'ftyp'), media = one(top, 'mdat'), moov = one(top, 'moov');
     check(top[0] === ftyp && ftyp.end - ftyp.body >= 8 && (ftyp.end - ftyp.body) % 4 === 0 && ftyp.end - ftyp.body <= 64);
     check(['M4A ', 'isom', 'mp41', 'mp42'].includes(bytes.toString('latin1', ftyp.body, ftyp.body + 4)));
@@ -199,27 +210,38 @@ function inspectM4aContainer(bytes, signal) {
         full(sbgp);
         check(bytes.toString('latin1', sbgp.body + 4, sbgp.body + 8) === 'roll' && u32(sbgp, 8) === 1 && u32(sbgp, 12) === samples && u32(sbgp, 16) === 1);
     }
-    // Only bounded iTunes encoder text metadata, not artwork/URLs/arbitrary nested tracks.
+    // Only bounded iTunes encoder text or device OEM metadata, not artwork/URLs/arbitrary nested tracks.
     const udta = optional(movie, 'udta');
     if (udta) {
         check(udta.end - udta.body <= 4096);
-        const meta = one(boxes(udta.body, udta.end, ['meta']), 'meta');
-        full(meta);
-        const children = boxes(meta.body + 4, meta.end, ['hdlr', 'ilst']);
-        const mh = one(children, 'hdlr');
-        full(mh);
-        check(mh.end - mh.body >= 24 && mh.end - mh.body <= 128);
-        check(bytes.toString('latin1', mh.body + 8, mh.body + 12) === 'mdir');
-        const ilst = one(children, 'ilst');
-        const encoder = one(boxes(ilst.body, ilst.end, ['©too']), '©too');
-        const data = one(boxes(encoder.body, encoder.end, ['data']), 'data');
-        check(data.end - data.body >= 8 && data.end - data.body <= 256 && u32(data, 0) === 1 && u32(data, 4) === 0);
+        const udtaChildren = boxes(udta.body, udta.end, ['meta', 'SDLN', 'smrd', 'smta', 'loci', 'auth', 'titl', 'cprt', 'free']);
+        check(udtaChildren.length > 0);
+        const meta = optional(udtaChildren, 'meta');
+        if (meta) {
+            check(udtaChildren.length === 1);
+            full(meta);
+            const children = boxes(meta.body + 4, meta.end, ['hdlr', 'ilst']);
+            const mh = one(children, 'hdlr');
+            full(mh);
+            check(mh.end - mh.body >= 24 && mh.end - mh.body <= 128);
+            check(bytes.toString('latin1', mh.body + 8, mh.body + 12) === 'mdir');
+            const ilst = one(children, 'ilst');
+            const encoder = one(boxes(ilst.body, ilst.end, ['©too']), '©too');
+            const data = one(boxes(encoder.body, encoder.end, ['data']), 'data');
+            check(data.end - data.body >= 8 && data.end - data.body <= 256 && u32(data, 0) === 1 && u32(data, 4) === 0);
+        }
+        else {
+            for (const child of udtaChildren) {
+                check(child.end - child.start <= 256);
+            }
+        }
     }
     const moovMeta = optional(movie, 'meta');
     if (moovMeta) {
-        check(moovMeta.end - moovMeta.body <= 4096);
-        full(moovMeta);
-        const metaChildren = boxes(moovMeta.body + 4, moovMeta.end, ['hdlr', 'keys', 'ilst', 'free']);
+        check(moovMeta.end - moovMeta.body >= 8 && moovMeta.end - moovMeta.body <= 4096);
+        // Support both ISO FullBox meta (4-byte 0 version/flags) and QuickTime meta (immediate child boxes like Android MPEG4Writer).
+        const childStart = u32(moovMeta, 0) === 0 ? moovMeta.body + 4 : moovMeta.body;
+        const metaChildren = boxes(childStart, moovMeta.end, ['hdlr', 'keys', 'ilst', 'free']);
         const metaHdlr = one(metaChildren, 'hdlr');
         full(metaHdlr);
         check(metaHdlr.end - metaHdlr.body >= 24 && metaHdlr.end - metaHdlr.body <= 128);
