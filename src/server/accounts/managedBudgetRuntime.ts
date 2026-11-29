@@ -42,9 +42,10 @@ export function gmailSendToken(serialized:string){
 export function openManagedBudgetRuntime(options:{root:string;config:ManagedBudgetConfiguration;ledger:SqliteCreditPackLedger;
  projectId:string;adminKey:string;inferenceKey:string;ownerIdentitySha256:string;fetchImpl:typeof fetch;
  infrastructure:{read():InfrastructureReceipt|null;refresh():Promise<unknown>};gmailToken:()=>Promise<string>;
- providerCosts?:()=>Promise<ProviderCosts>;now?:()=>number;quiescence?:LocalMaintenanceQuiescence}){
+ providerCosts?:()=>Promise<ProviderCosts>;now?:()=>number;quiescence?:LocalMaintenanceQuiescence;
+ onDiagnostic?:(entry:Record<string,string|number|boolean|null>)=>void}){
  if(!/^[a-f0-9]{64}$/.test(options.ownerIdentitySha256))throw Error('MANAGED_BUDGET_OWNER_REQUIRED');
- const now=options.now??Date.now,project=new OpenAiProjectSpendCap({key:options.adminKey,projectId:options.projectId,fetch:options.fetchImpl,now,capLinkedAlertId:options.config.capLinkedAlertId});
+ const now=options.now??Date.now,project=new OpenAiProjectSpendCap({key:options.adminKey,projectId:options.projectId,fetch:options.fetchImpl,now,capLinkedAlertId:options.config.capLinkedAlertId,timeoutMs:15000,onDiagnostic:options.onDiagnostic});
  const counter=new VerifiedInputTokenCounter({credential:options.inferenceKey,projectId:options.projectId,fetchImpl:options.fetchImpl});
  const parser=createVerifiedFfmpegDecoder(options.config.ffmpeg);
  let costs:ProviderCosts|null=null,costsEpoch=0;
@@ -67,11 +68,15 @@ export function openManagedBudgetRuntime(options:{root:string;config:ManagedBudg
   ()=>options.ledger.fundingSnapshot(),()=>options.infrastructure.read(),now,(account,job)=>options.ledger.reservationForCost(account,job),{trialMonthlyBudgetKrw:options.config.trialMonthlyBudgetKrw},
   accountId=>options.ledger.fundingSnapshot(new Set([accountId])),()=>costs,{projectId:options.projectId,ownerIdentitySha256:options.ownerIdentitySha256});
  const budget=options.quiescence?options.quiescence.runSync('managed-budget-startup',openBudget):openBudget();
- const controller=new ManagedBudgetController({budget,project,ownerIdentitySha256:options.ownerIdentitySha256,alerts:new GmailBudgetAlerts({token:options.gmailToken,fetch:options.fetchImpl}),refreshInputs:async()=>{
+ const controller=new ManagedBudgetController({budget,project,ownerIdentitySha256:options.ownerIdentitySha256,onDiagnostic:options.onDiagnostic,alerts:new GmailBudgetAlerts({token:options.gmailToken,fetch:options.fetchImpl}),refreshInputs:async()=>{
   // Absence/failure is never converted into a zero invoice. The core decides
   // whether existing authority can be retained or a fresh receipt is required.
   const epoch=invalidateCosts();
-  await options.infrastructure.refresh();if(!options.infrastructure.read())throw Error('INFRASTRUCTURE_UNAVAILABLE');
+  await options.infrastructure.refresh();
+  if(!options.infrastructure.read()){
+   try{options.onDiagnostic?.({event:'budget_sync_diagnostic',stage:'refresh_infra_empty',infraStatus:'unavailable'});}catch{}
+   throw Error('INFRASTRUCTURE_UNAVAILABLE');
+  }
   if(epoch!==costsEpoch)throw unavailable();
   let observed:ProviderCosts|undefined;
   if(options.providerCosts)try{observed=structuredClone(await options.providerCosts());}catch{/* UNKNOWN remains null. */}

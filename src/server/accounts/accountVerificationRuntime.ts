@@ -107,7 +107,9 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
      const infrastructure=createRenderInfrastructureMonitor({...infrastructureConfig,token:env.RENDER_READONLY_API_TOKEN!,fetch:fetch});
      managed=openManagedBudgetRuntime({root:config.root,config:managedConfig,ledger:creditPacks!.ledger,
       projectId:operationsConfig!.costs!.projectId,adminKey:operationsConfig!.costs!.key,inferenceKey:env.OPENAI_API_KEY!,ownerIdentitySha256:operationsConfig!.ownerIdentitySha256!,
-      fetchImpl:fetch,infrastructure,gmailToken:gmailSendToken(env.VERORY_BUDGET_GMAIL_OAUTH_JSON!),providerCosts:async()=>{
+      fetchImpl:fetch,infrastructure,gmailToken:gmailSendToken(env.VERORY_BUDGET_GMAIL_OAUTH_JSON!),
+      onDiagnostic:entry=>console.log(JSON.stringify(entry)),
+      providerCosts:async()=>{
        if(!providerCosts)throw Error('MANAGED_COSTS_READER_UNAVAILABLE');return providerCosts.read();
       }});opened.push(managed);
     }

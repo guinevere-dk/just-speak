@@ -37,7 +37,7 @@ export function createAccountRouteHandler(service: AccountSessionService,partici
         const session=req.headers['x-verory-account-session'],token=req.headers['x-verory-firebase-token'];
         if(typeof session!=='string'||typeof token!=='string'||token.length>8192)throw new GatewayError('AUTH_REQUIRED');
         const timeout=new Promise<never>((_,reject)=>{timeoutReject=reject;});
-        timer=setTimeout(()=>{cancel();timeoutReject!(new GatewayError('REQUEST_TIMEOUT'));},10000);
+        timer=setTimeout(()=>{cancel();timeoutReject!(new GatewayError('REQUEST_TIMEOUT'));},mutation?25000:10000);
         const authenticating=trackMaintenanceWork(()=>service.authenticate(req.headers.authorization,session,token,controller.signal));
         void authenticating.then(a=>{if(controller.signal.aborted)a.dispose();},()=>{});
         const authority=await Promise.race([authenticating,timeout]);

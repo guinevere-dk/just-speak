@@ -172,7 +172,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
       await QuestionSpeechService.stopQuestionSpeech(); AudioService.stopPlayback(); await action();
     } finally { navigating.current = false; }
   };
-  const updateBlocked=feedbackBlocking||submissionBlocked||!!accountExperience?.state.busy;
+  const updateBlocked=feedbackBlocking||!!accountExperience?.state.busy;
   updateBlockedRef.current=updateBlocked;
   const installUpdate=()=>{if(updateBlocked)return;void navigate(async()=>{
     if(updateBlockedRef.current)return;

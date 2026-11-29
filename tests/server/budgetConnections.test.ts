@@ -248,7 +248,9 @@ test('Gmail sends one fixed-recipient template and never exposes arbitrary field
  fetcher.mockRejectedValueOnce(Error('private-oauth-error'));await expect(mail.send({id:'b'.repeat(64),code:'ai_stopped',at_ms:1000})).rejects.toThrow('OPERATIONS_UNAVAILABLE');expect(fetcher).toHaveBeenCalledTimes(2);
 });
 function fixture(){
- let value=adminBudgetFixture();const steps:string[]=[],actor={identitySha256:'a'.repeat(64),accountId:'synthetic-owner-account',authenticatedAtMs:Date.now(),signal:new AbortController().signal,assertCurrent:jest.fn()};
+ const base=adminBudgetFixture();
+ let value:ReturnType<typeof adminBudgetFixture>={...base,usage:{...base.usage,free:{...base.usage.free,reserved:0},paid:{...base.usage.paid,reserved:0}},costs:{...base.costs,reservedMicros:0}};
+ const steps:string[]=[],actor={identitySha256:'a'.repeat(64),accountId:'synthetic-owner-account',authenticatedAtMs:Date.now(),signal:new AbortController().signal,assertCurrent:jest.fn()};
  const budget={snapshot:jest.fn(()=>value),changeApplied:jest.fn(()=>false),plan:jest.fn(()=>{steps.push('plan');return {generation:'synthetic',revision:value.policy.revision,month:'2026-11',thresholdMicros:1000000,fingerprint:'c'.repeat(64),appliedThresholdMicros:null,reduction:false};}),
   setPolicy:jest.fn((_id:string,_revision:number,cap:number,buffer:number,fence:()=>void,totalMonthlyBudgetKrw:number)=>{fence();steps.push('policy-held');value={...value,policy:{revision:value.policy.revision+1,freeMonthlyBudgetKrw:cap,safetyBufferBps:buffer,totalMonthlyBudgetKrw},control:{...value.control,state:'held',reason:'policy_pending'}};}),
   setTrial:jest.fn((_change:unknown,_accountId:string,fence:()=>void)=>{fence();steps.push('trial-held');}),
@@ -412,3 +414,64 @@ test('a stale sync failure cannot overwrite a durable stop or a newer policy hol
   await controller.sync();expect(project.synchronize).toHaveBeenCalledTimes(1);
  }finally{controller.close();budget.close();rmSync(root,{recursive:true,force:true});}
 });
+
+test('owner reconcile converges partial interrupted writes while normal sync stays strict and diagnostics never expose secrets',async()=>{
+ const diagnostics:any[]=[],f1=linkedFixture();
+ const cap1=new OpenAiProjectSpendCap({key:'sk-admin-synthetic-never-real',projectId:'proj_synthetic',fetch:f1.fetcher as unknown as typeof fetch,capLinkedAlertId:linkedAlertId,onDiagnostic:e=>diagnostics.push(e)});
+ // Case (a): prior interrupted lower already lowered alert to 100 while cap stayed at 200
+ f1.setAlert(100);
+ await expect(cap1.synchronize(1000000,undefined,2000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');
+ const postsBefore=f1.fetcher.mock.calls.filter(([,init])=>init.method==='POST');
+ expect(postsBefore).toHaveLength(0);
+ // Owner reconcile converges via ManagedBudgetController.control(resume) when syncState === 'uncertain'
+ const baseSnap=adminBudgetFixture();
+ const uncertainSnap={...baseSnap,automation:{monthlyMaximumMicros:100000000,requiredMicros:1000000,shortfallMicros:0,syncState:'uncertain' as const,trial:{state:'none' as const,budgetMicros:0,remainingMicros:0,expiresAtMs:null,projectedMicros:0}},limits:{...baseSnap.limits,appliedServerLimitMicros:2000000,appliedProjectLimitMicros:2000000}};
+ const fx=fixture();
+ let snap:any=uncertainSnap;
+ fx.budget.snapshot=jest.fn(()=>snap);
+ fx.budget.plan=jest.fn(()=>({generation:'synthetic',revision:snap.policy.revision,month:'2026-11',thresholdMicros:1000000,fingerprint:'c'.repeat(64),appliedThresholdMicros:2000000,reduction:true})) as any;
+ (fx.budget as any).clearUncertainSyncForOwner=jest.fn((_rev:number,fence:()=>void)=>{fence();snap={...snap,automation:{...snap.automation,syncState:'idle'}};});
+ const ctrl1=new ManagedBudgetController({budget:fx.budget,project:cap1,refreshInputs:async()=>{},ownerIdentitySha256:fx.actor.identitySha256,onDiagnostic:e=>diagnostics.push(e)});
+ f1.fetcher.mockClear();
+ await ctrl1.control({expectedRevision:3,changeId:'synthetic-reconcile-a1',action:'resume'},fx.actor);
+ expect((fx.budget as any).clearUncertainSyncForOwner).toHaveBeenCalledTimes(1);
+ expect(f1.fetcher.mock.calls.filter(([,init])=>init.method==='POST').map(([u,init])=>[u,JSON.parse(init.body).threshold_amount])).toEqual([[projectUrl,100]]);
+ expect(f1.state().cap).toBe(100);expect(f1.state().alert).toBe(100);
+ // Case (b): prior interrupted lower already landed BOTH (cap = 100, alert = 100, expectedBaseline = 200) -> zero POSTs during reconcile
+ const f2=linkedFixture();f2.setCap(100);f2.setAlert(100);
+ const cap2=new OpenAiProjectSpendCap({key:'sk-admin-synthetic-never-real',projectId:'proj_synthetic',fetch:f2.fetcher as unknown as typeof fetch,capLinkedAlertId:linkedAlertId,onDiagnostic:e=>diagnostics.push(e)});
+ await expect(cap2.synchronize(1000000,undefined,2000000)).rejects.toThrow('OPERATIONS_UNAVAILABLE');
+ const fx2=fixture();let snap2:any=uncertainSnap;
+ fx2.budget.snapshot=jest.fn(()=>snap2);
+ fx2.budget.plan=jest.fn(()=>({generation:'synthetic',revision:snap2.policy.revision,month:'2026-11',thresholdMicros:1000000,fingerprint:'c'.repeat(64),appliedThresholdMicros:2000000,reduction:true})) as any;
+ (fx2.budget as any).clearUncertainSyncForOwner=jest.fn((_rev:number,fence:()=>void)=>{fence();snap2={...snap2,automation:{...snap2.automation,syncState:'idle'}};});
+ const ctrl2=new ManagedBudgetController({budget:fx2.budget,project:cap2,refreshInputs:async()=>{},ownerIdentitySha256:fx2.actor.identitySha256,onDiagnostic:e=>diagnostics.push(e)});
+ f2.fetcher.mockClear();
+ await ctrl2.control({expectedRevision:3,changeId:'synthetic-reconcile-b1',action:'resume'},fx2.actor);
+ expect(f2.fetcher.mock.calls.every(([,init])=>init.method==='GET')).toBe(true);
+ // Diagnostics never leak keys, project ids, emails, or subject prefixes
+ expect(diagnostics.length).toBeGreaterThanOrEqual(2);
+ expect(JSON.stringify(diagnostics)).not.toMatch(/sk-admin|PRIVATE_SUBJECT|owner@|proj_synthetic/);
+});
+
+test('armed background sync skips while reservations or in-flight costs are active, while explicit owner sync still runs',async()=>{
+ const f=fixture();
+ await f.controller.control({expectedRevision:3,changeId:'synthetic-armed-skip-01',action:'resume'},f.actor);
+ expect(f.project.synchronize).toHaveBeenCalledTimes(1);
+ const idleSnap=f.budget.snapshot();
+ for(const activeSnap of [
+  {...idleSnap,usage:{...idleSnap.usage,free:{...idleSnap.usage.free,reserved:1}}},
+  {...idleSnap,usage:{...idleSnap.usage,paid:{...idleSnap.usage.paid,reserved:1}}},
+  {...idleSnap,costs:{...idleSnap.costs,reservedMicros:1}},
+ ]){
+  f.budget.snapshot.mockReturnValueOnce(activeSnap);
+  await f.controller.sync();
+  expect(f.project.synchronize).toHaveBeenCalledTimes(1);
+ }
+ f.budget.snapshot.mockReturnValue(activeSnapWithCost(idleSnap));
+ await f.controller.sync(f.actor);
+ expect(f.project.synchronize).toHaveBeenCalledTimes(2);
+});
+function activeSnapWithCost(snap:ReturnType<typeof adminBudgetFixture>){
+ return {...snap,costs:{...snap.costs,reservedMicros:500000}};
+}

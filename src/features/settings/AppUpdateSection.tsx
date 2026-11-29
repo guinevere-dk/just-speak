@@ -22,7 +22,7 @@ export function AppUpdateSection({updates,onUpdate,blocked=false}:{updates:AppUp
  return <View style={ui.section} testID="app-update-settings">
   <ActionButton testID="app-update-check" label="업데이트 확인" busy={state.phase==='checking'} disabled={busy} variant="secondary" onPress={()=>void service.check(true)}/>
   {available?<ActionButton testID="app-update-install" label={state.info?.downloaded?'업데이트 후 다시 시작':'업데이트'} busy={state.phase==='updating'} disabled={busy||blocked} onPress={onUpdate}/>:null}
-  {available&&blocked?<Text testID="app-update-blocked-message" style={ui.muted}>진행 중인 답변을 먼저 확인하거나 보관한 뒤 업데이트할 수 있어요.</Text>:null}
+  {available&&blocked?<Text testID="app-update-blocked-message" style={ui.muted}>진행 중인 작업이 끝난 뒤 업데이트할 수 있어요.</Text>:null}
   {state.message?<Text accessibilityLiveRegion="polite" style={ui.muted}>{state.message}</Text>:null}
   {state.phase==='error'||state.phase==='unavailable'?<ActionButton label="Play 스토어 열기" variant="secondary" onPress={()=>void service.openStore()}/>:null}
  </View>;
@@ -55,6 +55,8 @@ export function AppUpdateNotice({updates,onUpdate,blocked}:{updates:AppUpdates;o
    <Text style={[ui.muted,{flex:1}]}>{state.info?.inProgress?'진행 중인 업데이트가 있어요.':'새 업데이트가 있어요.'}</Text>
    <ActionButton testID="app-update-notice-install" label="업데이트" variant="secondary" busy={state.phase==='updating'} disabled={blocked||recording||busy} onPress={onUpdate}/>
   </View>
+  {blocked||recording?<Text testID="app-update-notice-blocked" style={ui.muted}>진행 중인 작업이 끝난 뒤 업데이트할 수 있어요.</Text>:null}
   {state.message?<Text style={ui.muted}>{state.message}</Text>:null}
+  {state.phase==='error'||state.message?<ActionButton testID="app-update-notice-store" label="Play 스토어 열기" variant="quiet" disabled={busy} onPress={()=>void service.openStore()}/>:null}
  </View>;
 }

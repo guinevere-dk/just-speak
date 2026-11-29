@@ -33,7 +33,15 @@ test('feedback/purchase and an unsaved recording defer the modal until the work 
 test('normal updates stay in a nonblocking banner and use a secondary button',()=>{
  view.important=false;view.presentation='notice';draw();expect(id('app-update-required')).toBeUndefined();expect(id('app-update-notice')).toBeDefined();
  expect(id('app-update-notice-install').props.variant).toBe('secondary');expect(JSON.stringify(tree)).toContain('새 업데이트가 있어요.');
+ expect(id('app-update-notice-blocked')).toBeUndefined();
+ expect(id('app-update-notice-store')).toBeUndefined();
  draw(true);expect(id('app-update-notice-install').props.disabled).toBe(true);
+ expect(id('app-update-notice-blocked').props.children).toContain('진행 중인 작업이 끝난 뒤');
+ view.message='업데이트를 시작하지 못했어요. Play 스토어에서 확인해 주세요.';
+ draw(false);
+ expect(id('app-update-notice-store')).toBeDefined();
+ id('app-update-notice-store').props.onPress();
+ expect(store).toHaveBeenCalledTimes(1);
 });
 
 test('a confirmed mandatory gate survives Play cancellation and exposes only update recovery actions',async()=>{

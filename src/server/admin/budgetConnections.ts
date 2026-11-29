@@ -9,6 +9,8 @@ const integer=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger
 const unavailable=()=>new AdminBudgetCommandError('OPERATIONS_UNAVAILABLE');
 const assertLive=(signal:AbortSignal)=>{if(signal.aborted)throw unavailable();};
 class ProviderRequestRejected extends Error{}
+class ProviderHttpStatusError extends Error{constructor(readonly status:number){super('HTTP_'+status);}}
+type DiagnosticEntry=Record<string,string|number|boolean|null>;
 type ConfiguredHardLimit=Readonly<{proof:'official-hard-limit-get';scope:'project'|'organization';projectId:string|null;
  currency:'USD';interval:'month';amountCents:number;observedAtMs:number;utcMonth:string;
  enforcement:'inactive'|'enforcing';currentlyBlocking:boolean}>;
@@ -16,18 +18,20 @@ type ConfiguredHardLimit=Readonly<{proof:'official-hard-limit-get';scope:'projec
  * after a deadline/cancellation, including when an injected transport ignores abort. */
 class DeadlineTransport{
  private poisoned=false;private active=false;
+ constructor(private readonly timeoutMs=7000){}
  fence(){this.poisoned=true;}
- async run<T>(action:(signal:AbortSignal)=>Promise<T>,signal?:AbortSignal):Promise<T>{
+ async run<T>(action:(signal:AbortSignal)=>Promise<T>,signal?:AbortSignal,onTimeout?:()=>void):Promise<T>{
   if(this.poisoned||this.active||signal?.aborted)throw unavailable();
   this.active=true;const controller=new AbortController();let rejectDeadline!:(reason:Error)=>void;
   const deadline=new Promise<never>((_resolve,reject)=>{rejectDeadline=reject;});
-  const cancel=()=>{this.poisoned=true;controller.abort();rejectDeadline(unavailable());};
-  const timer=setTimeout(cancel,7000);signal?.addEventListener('abort',cancel,{once:true});
+  const cancel=(timedOut=false)=>{this.poisoned=true;if(timedOut)try{onTimeout?.();}catch{}controller.abort();rejectDeadline(unavailable());};
+  const onAbort=()=>cancel(false);
+  const timer=setTimeout(()=>cancel(true),this.timeoutMs);signal?.addEventListener('abort',onAbort,{once:true});
   // Keep the actual transport alive in the writer inventory after the caller's
   // timeout/cancellation. Aborting a fetch is not proof a remote write stopped.
   const work=trackMaintenanceWork(()=>Promise.resolve().then(()=>{assertLive(controller.signal);return action(controller.signal);}).finally(()=>{this.active=false;}));
   try{return await Promise.race([work,deadline]);}catch{throw unavailable();}
-  finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel);}
+  finally{clearTimeout(timer);signal?.removeEventListener('abort',onAbort);}
  }
 }
 /** No provider error body reaches a caller; the enclosing operation owns its deadline. */
@@ -37,19 +41,26 @@ async function boundedJson(fetcher:typeof fetch,url:string,options:RequestInit,s
  if(response.url!==url||response.redirected||length!==null&&(!/^(0|[1-9][0-9]*)$/.test(length)||!Number.isSafeInteger(Number(length))||Number(length)>65536)){
   void response.body?.cancel().catch(()=>{});throw unavailable();
  }
- if(response.status!==200){void response.body?.cancel().catch(()=>{});if(response.status===400)throw new ProviderRequestRejected();throw unavailable();}
+ if(response.status!==200){void response.body?.cancel().catch(()=>{});if(response.status===400)throw new ProviderRequestRejected();throw new ProviderHttpStatusError(response.status);}
  const reader=response.body?.getReader();if(!reader)throw unavailable();const chunks:Uint8Array[]=[];let bytes=0;
  try{for(;;){const part=await reader.read();assertLive(signal);if(part.done)break;bytes+=part.value.length;if(bytes>65536){void reader.cancel().catch(()=>{});throw unavailable();}chunks.push(part.value);}}finally{reader.releaseLock();}
  assertLive(signal);return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks)));
 }
 export class OpenAiProjectSpendCap{
  private readonly origin='https://api.openai.com/v1/organization';
- private transport=new DeadlineTransport();
+ private readonly timeoutMs:number;
+ private transport:DeadlineTransport;
  private observed:NonNullable<AdminBudgetSnapshot['provider']>={observedAtMs:null,thresholdMicros:null,enforcement:'unknown'};
- constructor(private readonly config:{key:string;projectId:string;fetch:typeof fetch;now?:()=>number;capLinkedAlertId?:string}){
-  if(!/^sk-admin-[A-Za-z0-9_-]{8,512}$/.test(config.key)||!/^proj_[A-Za-z0-9_-]{1,128}$/.test(config.projectId)||typeof config.fetch!=='function'||config.now!==undefined&&typeof config.now!=='function'||config.capLinkedAlertId!==undefined&&!/^[A-Za-z0-9_-]{1,128}$/.test(config.capLinkedAlertId))throw unavailable();
+ constructor(private readonly config:{key:string;projectId:string;fetch:typeof fetch;now?:()=>number;capLinkedAlertId?:string;timeoutMs?:number;onDiagnostic?:(entry:DiagnosticEntry)=>void}){
+  if(!/^sk-admin-[A-Za-z0-9_-]{8,512}$/.test(config.key)||!/^proj_[A-Za-z0-9_-]{1,128}$/.test(config.projectId)||typeof config.fetch!=='function'||config.now!==undefined&&typeof config.now!=='function'||config.capLinkedAlertId!==undefined&&!/^[A-Za-z0-9_-]{1,128}$/.test(config.capLinkedAlertId)||config.timeoutMs!==undefined&&(!integer(config.timeoutMs)||config.timeoutMs<1000||config.timeoutMs>30000)||config.onDiagnostic!==undefined&&typeof config.onDiagnostic!=='function')throw unavailable();
+  this.timeoutMs=config.timeoutMs??7000;
+  this.transport=new DeadlineTransport(this.timeoutMs);
  }
- resetForOwnerResume(){this.transport.fence();this.transport=new DeadlineTransport();}
+ private diag(stage:string,started:number,extra:DiagnosticEntry={}){
+  if(!this.config.onDiagnostic)return;
+  try{const now=(this.config.now??Date.now)();this.config.onDiagnostic({event:'budget_sync_diagnostic',stage,elapsedMs:Math.max(0,now-started),...extra});}catch{}
+ }
+ resetForOwnerResume(){this.transport.fence();this.transport=new DeadlineTransport(this.timeoutMs);}
  /** A sanitized observation is diagnostic only; it never grants spending authority. */
  observation():NonNullable<AdminBudgetSnapshot['provider']>{return {...this.observed};}
  private clock(){const value=(this.config.now??Date.now)();if(!integer(value)||!Number.isFinite(new Date(value).getTime()))throw unavailable();return value;}
@@ -62,20 +73,23 @@ export class OpenAiProjectSpendCap{
   * https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/spend_limit/methods/retrieve
   * https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/projects/subresources/spend_limit/methods/retrieve
   * An arbitrary inactive status or POST response cannot produce this proof. */
- private async configuredLimit(kind:'project'|'organization',headers:Record<string,string>,signal:AbortSignal):Promise<ConfiguredHardLimit>{
+ private async configuredLimit(kind:'project'|'organization',headers:Record<string,string>,signal:AbortSignal,callStarted=this.clock()):Promise<ConfiguredHardLimit>{
   const started=this.clock(),url=this.origin+(kind==='project'?'/projects/'+this.config.projectId:'')+'/spend_limit';
-  const data=this.receipt(await boundedJson(this.config.fetch,url,{method:'GET',headers},signal),kind),observedAtMs=this.clock();
+  let raw:any;
+  try{raw=await boundedJson(this.config.fetch,url,{method:'GET',headers},signal);}
+  catch(error){this.diag('provider_get_'+kind+'_failed',callStarted,{httpStatus:error instanceof ProviderHttpStatusError?error.status:error instanceof ProviderRequestRejected?400:null});throw error;}
+  const data=this.receipt(raw,kind),observedAtMs=this.clock();
   const utcMonth=new Date(observedAtMs).toISOString().slice(0,7);
-  if(observedAtMs<started||observedAtMs-started>=7000||utcMonth!==new Date(started).toISOString().slice(0,7))throw unavailable();
+  if(observedAtMs<started||observedAtMs-started>=this.timeoutMs||utcMonth!==new Date(started).toISOString().slice(0,7))throw unavailable();
   assertLive(signal);return Object.freeze({proof:'official-hard-limit-get',scope:kind,projectId:kind==='project'?this.config.projectId:null,
    currency:'USD',interval:'month',...data,observedAtMs,utcMonth,currentlyBlocking:data.enforcement==='enforcing'});
  }
  private acceptConfiguration(project:ConfiguredHardLimit,organization:ConfiguredHardLimit,cents:number,started:number,requestedCeiling=cents){
   const now=this.clock(),month=new Date(now).toISOString().slice(0,7);
-  if(now<started||now-started>=7000||project.proof!=='official-hard-limit-get'||project.scope!=='project'||project.projectId!==this.config.projectId
+  if(now<started||now-started>=this.timeoutMs||project.proof!=='official-hard-limit-get'||project.scope!=='project'||project.projectId!==this.config.projectId
    ||organization.proof!=='official-hard-limit-get'||organization.scope!=='organization'||organization.projectId!==null
    ||project.utcMonth!==month||organization.utcMonth!==month||project.observedAtMs>now||organization.observedAtMs>now
-   ||now-project.observedAtMs>=7000||now-organization.observedAtMs>=7000||project.amountCents!==cents||requestedCeiling>organization.amountCents)throw unavailable();
+   ||now-project.observedAtMs>=this.timeoutMs||now-organization.observedAtMs>=this.timeoutMs||project.amountCents!==cents||requestedCeiling>organization.amountCents)throw unavailable();
  }
  private observe(receipt:{amountCents:number;enforcement:'inactive'|'enforcing'}){
   const observedAtMs=this.clock();
@@ -83,7 +97,8 @@ export class OpenAiProjectSpendCap{
  }
  /** Explicit opt-in for one existing 100%-of-cap alert. No discovery, recipient
   * changes, percentage inference, deletion, or runtime enablement is implied. */
- private async synchronizeLinkedAlert(cents:number,baseline:number,organization:ConfiguredHardLimit,started:number,headers:Record<string,string>,signal:AbortSignal):Promise<void>{
+ private async synchronizeLinkedAlert(cents:number,current:ConfiguredHardLimit,organization:ConfiguredHardLimit,started:number,headers:Record<string,string>,signal:AbortSignal,allowTargetBaseline=false,expectedCents:number|null=null):Promise<void>{
+  const baseline=current.amountCents;
   const capUrl=this.origin+'/projects/'+this.config.projectId+'/spend_limit';
   const listUrl=this.origin+'/projects/'+this.config.projectId+'/spend_alerts?limit=100';
   const alertUrl=this.origin+'/projects/'+this.config.projectId+'/spend_alerts/'+this.config.capLinkedAlertId;
@@ -100,14 +115,19 @@ export class OpenAiProjectSpendCap{
     ...(Object.prototype.hasOwnProperty.call(channel,'subject_prefix')?{subject_prefix:channel.subject_prefix}:{})}};
   };
   const list=async()=>{
-   const raw=await boundedJson(this.config.fetch,listUrl,{method:'GET',headers},signal);
+   let raw:any;
+   try{raw=await boundedJson(this.config.fetch,listUrl,{method:'GET',headers},signal);}
+   catch(error){this.diag('provider_get_alerts_failed',started,{httpStatus:error instanceof ProviderHttpStatusError?error.status:error instanceof ProviderRequestRejected?400:null});throw error;}
    if(raw?.object!=='list'||raw.has_more!==false||!Array.isArray(raw.data)||raw.data.length!==1)throw unavailable();return parseAlert(raw.data[0]);
   };
-  const original=await list();if(baseline<1||original.amount!==baseline)throw unavailable();
+  const original=await list();
+  const baselineValid=baseline>=1&&(original.amount===baseline||allowTargetBaseline&&(cents<baseline&&original.amount===cents||baseline===cents&&expectedCents!==null&&cents>expectedCents&&original.amount===expectedCents));
+  if(!baselineValid){this.diag('linked_alert_baseline_mismatch',started,{targetCents:cents,observedCents:baseline,alertCents:original.amount,expectedCents,reconciling:allowTargetBaseline});throw unavailable();}
   const channelMatches=(alert:ReturnType<typeof parseAlert>)=>JSON.stringify(alert.channel)===JSON.stringify(original.channel);
-  const readCap=async()=>{const cap=await this.configuredLimit('project',headers,signal);this.observe(cap);return cap;};
+  const readCap=async()=>{const cap=await this.configuredLimit('project',headers,signal,started);this.observe(cap);return cap;};
+  const allowed=allowTargetBaseline&&expectedCents!==null?[baseline,cents,expectedCents]:[baseline,cents];
   const inspect=async()=>{
-   const cap=await readCap(),alert=await list();if(!channelMatches(alert)||![baseline,cents].includes(cap.amountCents)||![baseline,cents].includes(alert.amount))throw unavailable();return {cap:cap.amountCents,alert:alert.amount};
+   const [cap,alert]=await Promise.all([readCap(),list()]);if(!channelMatches(alert)||!allowed.includes(cap.amountCents)||!allowed.includes(alert.amount))throw unavailable();return {cap:cap.amountCents,alert:alert.amount,capReceipt:cap,alertReceipt:alert};
   };
   let touched=false,uncertain=false;
   const write=async(kind:'cap'|'alert',amount:number)=>{
@@ -118,17 +138,29 @@ export class OpenAiProjectSpendCap{
     if(kind==='cap'){if(this.receipt(raw,'project').amountCents!==amount)throw unavailable();}
     else{const alert=parseAlert(raw);if(alert.amount!==amount||!channelMatches(alert))throw unavailable();}
     assertLive(signal);uncertain=false;
-   }catch(error){if(error instanceof ProviderRequestRejected)uncertain=false;throw error;}
+   }catch(error){
+    if(error instanceof ProviderRequestRejected)uncertain=false;
+    this.diag('provider_post_'+kind+'_failed',started,{targetCents:amount,httpStatus:error instanceof ProviderHttpStatusError?error.status:error instanceof ProviderRequestRejected?400:null});
+    throw error;
+   }
   };
-  const change=async(kind:'cap'|'alert',amount:number,expected:{cap:number;alert:number})=>{
-   const before=await inspect();if(before.cap!==expected.cap||before.alert!==expected.alert)throw unavailable();
+  const change=async(kind:'cap'|'alert',amount:number,expected:{cap:number;alert:number},knownBefore?:{cap:number;alert:number})=>{
+   const before=knownBefore??await inspect();if(before.cap!==expected.cap||before.alert!==expected.alert)throw unavailable();
    await write(kind,amount);const after=await inspect();
    if(after.cap!==(kind==='cap'?amount:expected.cap)||after.alert!==(kind==='alert'?amount:expected.alert))throw unavailable();
+   return after;
   };
   try{
-   if(cents<baseline){await change('alert',cents,{cap:baseline,alert:baseline});await change('cap',cents,{cap:baseline,alert:cents});}
-   else if(cents>baseline){await change('cap',cents,{cap:baseline,alert:baseline});await change('alert',cents,{cap:cents,alert:baseline});}
-   const alert=await list(),confirmed=await readCap();
+   let finalState:{capReceipt:ConfiguredHardLimit;alertReceipt:ReturnType<typeof parseAlert>}|undefined;
+   if(cents<baseline){
+    if(original.amount===cents)finalState=await change('cap',cents,{cap:baseline,alert:cents},{cap:baseline,alert:cents});
+    else{const mid=await change('alert',cents,{cap:baseline,alert:baseline},{cap:baseline,alert:baseline});finalState=await change('cap',cents,{cap:baseline,alert:cents},mid);}
+   }else if(cents>baseline){
+    const mid=await change('cap',cents,{cap:baseline,alert:baseline},{cap:baseline,alert:baseline});finalState=await change('alert',cents,{cap:cents,alert:baseline},mid);
+   }else if(allowTargetBaseline&&expectedCents!==null&&cents>expectedCents&&original.amount===expectedCents){
+    finalState=await change('alert',cents,{cap:cents,alert:expectedCents},{cap:cents,alert:expectedCents});
+   }
+   const [confirmed,alert]=finalState?[finalState.capReceipt,finalState.alertReceipt]:await Promise.all([readCap(),list()]);
    this.acceptConfiguration(confirmed,organization,cents,started);
    if(alert.amount!==cents||!channelMatches(alert))throw unavailable();
   }catch(error){
@@ -144,39 +176,47 @@ export class OpenAiProjectSpendCap{
    throw error;
   }
  }
- async synchronize(thresholdMicros:number,signal?:AbortSignal,expectedBaselineMicros?:number|null):Promise<number>{
+ async synchronize(thresholdMicros:number,signal?:AbortSignal,expectedBaselineMicros?:number|null,allowTargetBaseline=false):Promise<number>{
   if(!integer(thresholdMicros)||thresholdMicros<10000||thresholdMicros%10000!==0
    ||expectedBaselineMicros!==undefined&&expectedBaselineMicros!==null&&(!integer(expectedBaselineMicros)||expectedBaselineMicros<10000||expectedBaselineMicros%10000!==0))throw unavailable();
+  const outerStarted=this.clock();
   return this.transport.run(async boundedSignal=>{
   this.observed={observedAtMs:null,thresholdMicros:null,enforcement:'unknown'};
   const started=this.clock(),cents=thresholdMicros/10000,headers={Authorization:'Bearer '+this.config.key};
-  const organization=await this.configuredLimit('organization',headers,boundedSignal);
+  const expectedCents=expectedBaselineMicros!==undefined&&expectedBaselineMicros!==null?expectedBaselineMicros/10000:null;
+  const organization=await this.configuredLimit('organization',headers,boundedSignal,started);
   // This is a ceiling check, not proof of the organization's remaining balance.
   // The documented API does not define a 404 as an absent/optional cap. Any
   // organization read error remains fail-closed; no organization setting is changed.
   const url=this.origin+'/projects/'+this.config.projectId+'/spend_limit';
-  const current=await this.configuredLimit('project',headers,boundedSignal);
+  const current=await this.configuredLimit('project',headers,boundedSignal,started);
   assertLive(boundedSignal);this.observe(current);
   // A Console/operator change is not permission to overwrite the observed value.
   // This is a comparison guard, not an atomic conditional-write API guarantee.
-  if(expectedBaselineMicros!==undefined&&expectedBaselineMicros!==null&&current.amountCents*10000!==expectedBaselineMicros)throw unavailable();
+  if(expectedCents!==null&&current.amountCents!==expectedCents&&!(allowTargetBaseline&&current.amountCents===cents)){
+   this.diag('baseline_mismatch',started,{targetCents:cents,observedCents:current.amountCents,expectedCents,reconciling:allowTargetBaseline});
+   throw unavailable();
+  }
   // Keep project diagnostics visible even when the configured organization
   // ceiling blocks a write. Neither raw status nor a POST grants authority.
   this.acceptConfiguration(current,organization,current.amountCents,started,cents);
-  if(cents>organization.amountCents)throw unavailable();
-  if(this.config.capLinkedAlertId!==undefined){await this.synchronizeLinkedAlert(cents,current.amountCents,organization,started,headers,boundedSignal);return thresholdMicros;}
+  if(cents>organization.amountCents){this.diag('org_ceiling_exceeded',started,{targetCents:cents,orgCents:organization.amountCents});throw unavailable();}
+  if(this.config.capLinkedAlertId!==undefined){await this.synchronizeLinkedAlert(cents,current,organization,started,headers,boundedSignal,allowTargetBaseline,expectedCents);return thresholdMicros;}
   if(current.amountCents!==cents){
    // A valid configured baseline can be updated. Only the separate, fresh GET
    // below can publish the exact configuration; a POST cannot substitute for it.
    this.observed={observedAtMs:null,thresholdMicros:null,enforcement:'unknown'};
-   const updated=this.receipt(await boundedJson(this.config.fetch,url,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({threshold_amount:cents,currency:'USD',interval:'month'})},boundedSignal),'project');
+   let updatedRaw:any;
+   try{updatedRaw=await boundedJson(this.config.fetch,url,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({threshold_amount:cents,currency:'USD',interval:'month'})},boundedSignal);}
+   catch(error){this.diag('provider_post_cap_failed',started,{targetCents:cents,httpStatus:error instanceof ProviderHttpStatusError?error.status:error instanceof ProviderRequestRejected?400:null});throw error;}
+   const updated=this.receipt(updatedRaw,'project');
    if(updated.amountCents!==cents)throw unavailable();
   }
   this.observed={observedAtMs:null,thresholdMicros:null,enforcement:'unknown'};
-  const confirmed=await this.configuredLimit('project',headers,boundedSignal);
+  const confirmed=await this.configuredLimit('project',headers,boundedSignal,started);
   assertLive(boundedSignal);this.observe(confirmed);
   this.acceptConfiguration(confirmed,organization,cents,started);return thresholdMicros;
-  },signal);
+  },signal,()=>this.diag('provider_deadline_timeout',outerStarted,{targetCents:thresholdMicros/10000,timeoutMs:this.timeoutMs,reconciling:allowTargetBaseline}));
  }
 }
 const labels:Record<AdminBudgetAlertCode,string>={budget_80_percent:'예산 80% 사용',budget_100_percent:'예산 한도 도달',ai_stopped:'AI 요청 중단',provider_sync_failed:'공급자 예산 연결 확인 필요',infrastructure_stale:'서버 비용 갱신 필요',policy_changed:'예산 정책 변경',reconciliation_required:'사용량 대조 필요'};
@@ -201,7 +241,7 @@ type BudgetStore=Pick<ManagedAiBudget,'snapshot'|'changeApplied'|'setPolicy'|'se
 export class ManagedBudgetController implements AdminBudgetController{
  private lane:Promise<unknown>=Promise.resolve();private closed=false;private armed=false;
  private activeSync:AbortController|undefined;private readonly abort=new AbortController();
- constructor(private readonly config:{budget:BudgetStore;project:Pick<OpenAiProjectSpendCap,'synchronize'>&Partial<Pick<OpenAiProjectSpendCap,'observation'>>;alerts?:Pick<GmailBudgetAlerts,'send'>;refreshInputs:()=>Promise<void>;ownerIdentitySha256?:string}){if(config.ownerIdentitySha256!==undefined&&!/^[a-f0-9]{64}$/.test(config.ownerIdentitySha256))throw unavailable();}
+ constructor(private readonly config:{budget:BudgetStore;project:Pick<OpenAiProjectSpendCap,'synchronize'>&Partial<Pick<OpenAiProjectSpendCap,'observation'>>;alerts?:Pick<GmailBudgetAlerts,'send'>;refreshInputs:()=>Promise<void>;ownerIdentitySha256?:string;onDiagnostic?:(entry:DiagnosticEntry)=>void}){if(config.ownerIdentitySha256!==undefined&&!/^[a-f0-9]{64}$/.test(config.ownerIdentitySha256))throw unavailable();}
  snapshot():AdminBudgetSnapshot{if(this.closed)throw unavailable();const snapshot=this.config.budget.snapshot();return this.config.project.observation?{...snapshot,provider:this.config.project.observation()}:snapshot;}
  private assert(actor?:AdminBudgetActor){if(this.closed||this.abort.signal.aborted||actor?.signal.aborted||actor&&this.config.ownerIdentitySha256!==undefined&&actor.identitySha256!==this.config.ownerIdentitySha256)throw unavailable();actor?.assertCurrent();}
  private enqueue<T>(action:()=>Promise<T>):Promise<T>{const work=trackMaintenanceWork(()=>this.lane.then(action));this.lane=work.catch(()=>{});return work;}
@@ -231,19 +271,28 @@ export class ManagedBudgetController implements AdminBudgetController{
   if(!actor){const snap=this.config.budget.snapshot();if((snap.usage.free.reserved??0)>0||(snap.usage.paid.reserved??0)>0||(snap.costs.reservedMicros??0)>0)return;}
   await this.synchronize(actor);
  });}
- private async synchronize(actor?:AdminBudgetActor,afterReceipt?:()=>void):Promise<void>{
+ private async synchronize(actor?:AdminBudgetActor,afterReceipt?:()=>void,allowTargetBaseline=false):Promise<void>{
   this.assert(actor);
   let plan:ReturnType<BudgetStore['plan']>|undefined,refreshing=true,begun=false,remoteConfirmed=false;
+  let stage:'refresh_inputs'|'plan'|'begin_sync'|'provider_sync'|'apply_receipt'|'deliver_alert'='refresh_inputs';
+  const started=Date.now();
   const linked=new AbortController(),stop=()=>linked.abort();this.activeSync=linked;
   this.abort.signal.addEventListener('abort',stop,{once:true});actor?.signal.addEventListener('abort',stop,{once:true});
   const current=()=>{this.assert(actor);assertLive(linked.signal);};
   try{
    await this.config.refreshInputs();refreshing=false;current();
-   plan=this.config.budget.plan();this.config.budget.beginProviderSync(plan);begun=true;
-   const actual=await this.config.project.synchronize(plan.thresholdMicros,linked.signal,plan.appliedThresholdMicros);
+   stage='plan';plan=this.config.budget.plan();
+   stage='begin_sync';this.config.budget.beginProviderSync(plan);begun=true;
+   stage='provider_sync';
+   const synchronize=this.config.project.synchronize as (thresholdMicros:number,signal?:AbortSignal,expectedBaselineMicros?:number|null,allowTargetBaseline?:boolean)=>Promise<number>;
+   const actual=allowTargetBaseline
+    ?await synchronize.call(this.config.project,plan.thresholdMicros,linked.signal,plan.appliedThresholdMicros,true)
+    :await this.config.project.synchronize(plan.thresholdMicros,linked.signal,plan.appliedThresholdMicros);
    if(actual===plan.thresholdMicros)remoteConfirmed=true;
-   current();this.config.budget.applyProjectReceipt(plan,actual,current);afterReceipt?.();
+   stage='apply_receipt';current();this.config.budget.applyProjectReceipt(plan,actual,current);afterReceipt?.();
+   stage='deliver_alert';
   }catch{
+   try{this.config.onDiagnostic?.({event:'budget_sync_diagnostic',stage,elapsedMs:Math.max(0,Date.now()-started),reconciling:allowTargetBaseline,actorPresent:!!actor,begun,remoteConfirmed,targetCents:plan?plan.thresholdMicros/10000:null,appliedCents:plan?.appliedThresholdMicros!=null?plan.appliedThresholdMicros/10000:null});}catch{}
    if(!actor&&begun&&plan&&remoteConfirmed&&plan.appliedThresholdMicros!==null&&plan.thresholdMicros===plan.appliedThresholdMicros&&typeof this.config.budget.abortReadOnlySync==='function'){
     try{this.config.budget.abortReadOnlySync(plan);return;}catch{}
    }
@@ -282,11 +331,12 @@ export class ManagedBudgetController implements AdminBudgetController{
    this.assert(actor);if(this.applied(change,[true]))return this.snapshot();
    const currentSnapshot=this.config.budget.snapshot();
    if(currentSnapshot.policy.revision!==change.expectedRevision)throw new AdminBudgetCommandError('OPERATIONS_CONFLICT');
-   if(currentSnapshot.automation?.syncState==='uncertain'){
+   const reconciling=currentSnapshot.automation?.syncState==='uncertain';
+   if(reconciling){
     this.command(()=>this.config.budget.clearUncertainSyncForOwner?.(change.expectedRevision,()=>this.assert(actor)),change.expectedRevision);
     (this.config.project as {resetForOwnerResume?:()=>void}).resetForOwnerResume?.();
    }
-   await this.synchronize(actor);this.assert(actor);
+   await this.synchronize(actor,undefined,reconciling);this.assert(actor);
    this.command(()=>this.config.budget.setRunning(change.changeId,change.expectedRevision,true,()=>this.assert(actor)),change.expectedRevision);
    this.armed=true;return this.snapshot();
   });
