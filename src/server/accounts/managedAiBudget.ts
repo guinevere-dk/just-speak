@@ -322,6 +322,14 @@ export class ManagedAiBudget {
   assertCurrent();this.db.prepare('UPDATE control SET project_limit=?,project_at=?,project_month=?,desired_limit=?,server_at=? WHERE id=1').run(actualMicros,this.now(),fresh.month,actualMicros,this.now());
   this.db.prepare("UPDATE sync_journal SET state='idle',plan_sha=NULL,started=NULL WHERE id=1").run();
  }));}
+ abortReadOnlySync(plan:ReturnType<ManagedAiBudget['plan']>){this.tx(()=>{this.readControl();const state=this.syncState();
+  if(plan.appliedThresholdMicros===null||plan.thresholdMicros!==plan.appliedThresholdMicros||state.state!=='syncing'||state.plan_sha!==hash(plan))fail();
+  this.db.prepare("UPDATE sync_journal SET state='idle',plan_sha=NULL,started=NULL WHERE id=1").run();
+ });}
+ clearUncertainSyncForOwner(expectedRevision:number,assertCurrent:()=>void){this.tx(()=>{const c=this.readControl(),state=this.syncState(),u=this.usage();
+  if(c.held!==1||c.revision!==expectedRevision||state.state!=='uncertain'||u.unsettled!==0)fail();
+  assertCurrent();this.db.prepare("UPDATE sync_journal SET state='idle',plan_sha=NULL,started=NULL WHERE id=1").run();
+ });}
  private alert(code:AdminBudgetAlertCode,incident?:string){const id=hash([code,this.period(this.now()).key,...(incident?[incident]:[])]);this.db.prepare("INSERT OR IGNORE INTO alerts VALUES(?,?,?,'pending')").run(id,code,this.now());}
  failProvider(expectedRevision?:number){this.diagnose('provider_sync_failed',expectedRevision);}
  changeApplied(changeId:string,payload:unknown){return this.tx(()=>{this.readControl();if(!/^[A-Za-z0-9_-]{16,128}$/.test(changeId))fail();const row=this.db.prepare('SELECT payload FROM audit WHERE change_id=?').get(changeId) as {payload:string}|undefined;if(!row)return false;if(row.payload!==hash([this.generation,payload]))fail();return true;});}

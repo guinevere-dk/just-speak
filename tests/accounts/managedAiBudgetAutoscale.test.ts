@@ -151,3 +151,40 @@ test('schema v1 is preserved byte-for-byte and requires an explicit migration',(
  const before=readFileSync(legacyPath);expect(()=>new ManagedAiBudget(legacyPath,root,tariff,policy,()=>liability(),()=>null,()=>now)).toThrow(ManagedBudgetMigrationRequiredError);
  expect(readFileSync(legacyPath)).toEqual(before);const proof=new Database(legacyPath,{readonly:true});try{expect(proof.prepare('SELECT value FROM preserved').get()).toEqual({value:'old-money-evidence'});}finally{proof.close();}
 });
+
+test('abortReadOnlySync clears syncing only for matching no-op plans, and clearUncertainSyncForOwner requires held + settled',()=>{
+ balances={free:1,real:0,test:0,unknown:0};
+ start();
+ const noop=writer.plan();
+ writer.beginProviderSync(noop);
+ writer.abortReadOnlySync(noop);
+ expect(writer.snapshot().automation!.syncState).toBe('idle');
+
+ // Cannot abort a plan that intended a write (thresholdMicros !== appliedThresholdMicros)
+ balances.real=10;
+ const writePlan=writer.plan();
+ expect(writePlan.thresholdMicros).not.toBe(writePlan.appliedThresholdMicros);
+ writer.beginProviderSync(writePlan);
+ expect(()=>writer.abortReadOnlySync(writePlan)).toThrow();
+ writer.failProviderSync(writePlan);
+ expect(writer.snapshot()).toMatchObject({control:{state:'held'},automation:{syncState:'uncertain'}});
+
+ // Rejects wrong revision or unsettled attempts
+ const rev=writer.snapshot().policy.revision;
+ expect(()=>writer.clearUncertainSyncForOwner(rev+1,()=>{})).toThrow();
+ writer.clearUncertainSyncForOwner(rev,()=>{});
+ expect(writer.snapshot().automation!.syncState).toBe('idle');
+ sync();start();
+ expect(writer.snapshot().control.state).toBe('running');
+
+ // Rejects clearing uncertain when an unsettled attempt exists
+ const pendingRef=reserve('paid-unsettled',10000);
+ balances.real++;
+ const p2=writer.plan();
+ writer.beginProviderSync(p2);
+ writer.failProviderSync(p2);
+ expect(()=>writer.clearUncertainSyncForOwner(writer.snapshot().policy.revision,()=>{})).toThrow();
+ writer.finish(pendingRef,'success');
+ writer.clearUncertainSyncForOwner(writer.snapshot().policy.revision,()=>{});
+ expect(writer.snapshot().automation!.syncState).toBe('idle');
+});

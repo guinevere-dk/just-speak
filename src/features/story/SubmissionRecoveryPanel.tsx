@@ -15,7 +15,7 @@ import {FeedbackBugReport} from './FeedbackBugReport';
 import {feedbackFailure,FeedbackFailure} from './feedbackFailure';
 
 /** Existing owner job only; archive keeps every recording and never starts a replacement request. */
-export function SubmissionRecoveryPanel({vault,items,experience,active=true,initialFailure,onOpenProfile,onSaved,onChanged,onBack,registerLeaveGuard}:{vault:VaultSession;items:SubmissionSummary[];experience?:AccountExperienceHandle;active?:boolean;
+export function SubmissionRecoveryPanel({vault,items,experience,active=true,inNotes=false,initialFailure,onOpenProfile,onSaved,onChanged,onBack,registerLeaveGuard}:{vault:VaultSession;items:SubmissionSummary[];experience?:AccountExperienceHandle;active?:boolean;inNotes?:boolean;
  initialFailure?:unknown;onOpenProfile?:()=>void;registerLeaveGuard?:RegisterLeaveGuard;onSaved:(noteId:string,recordId:string)=>void;onChanged:()=>void;onBack:()=>void}){
  const [busy,setBusy]=useState(false),[failure,setFailure]=useState<FeedbackFailure|null>(initialFailure?feedbackFailure(initialFailure):null),[audio,setAudio]=useState<{job:string;asset:AudioAsset}|null>(null),[checkedEmpty,setCheckedEmpty]=useState<Record<string,boolean>>({});
  const alive=useRef(true),locked=useRef(false),requested=useRef(false),view=useRef({active}),disclosure=useAiDisclosure(false,true);view.current={active};
@@ -74,10 +74,10 @@ export function SubmissionRecoveryPanel({vault,items,experience,active=true,init
      {showResume?<ActionButton testID={'submission-resume-'+item.jobId} label={item.readyToSave?'저장된 결과 열기':['prepared','answer_prepared'].includes(item.stage)?'이어서 처리':'기존 결과 확인'} busy={busy} onPress={()=>void resume(item)}/>:null}
      {showRetry?<ActionButton testID={'submission-retry-'+item.jobId} label="AI 코칭 다시 요청" busy={busy} variant="primary" onPress={()=>void retry(item)}/>:null}
      {failure?.action==='account'&&onOpenProfile?<ActionButton testID="submission-open-profile" label="계정·이용 상태 확인" disabled={busy} onPress={onOpenProfile}/>:null}
-     <ActionButton testID={'submission-archive-'+item.jobId} label="답변노트에 보관" disabled={busy} variant="quiet" onPress={()=>archive(item)}/>
+     {!inNotes?<ActionButton testID={'submission-archive-'+item.jobId} label="답변노트에 보관" disabled={busy} variant="quiet" onPress={()=>archive(item)}/>:null}
     </>:<>
      {!item.readyToSave?<ActionButton testID={'submission-retry-'+item.jobId} label="AI 코칭 다시 요청" busy={busy} variant="primary" onPress={()=>void retry(item)}/>:null}
-     <ActionButton testID={'submission-reopen-'+item.jobId} label="기존 작업 확인" disabled={busy} variant={item.readyToSave?'secondary':'quiet'} onPress={()=>void run(async()=>{await vault.learning.reopenSubmission(item.jobId);if(current())onChanged();})}/>
+     {!inNotes||item.readyToSave?<ActionButton testID={'submission-reopen-'+item.jobId} label="기존 작업 확인" disabled={busy} variant={item.readyToSave?'secondary':'quiet'} onPress={()=>void run(async()=>{await vault.learning.reopenSubmission(item.jobId);if(current())onChanged();})}/>:null}
     </>}
     <ActionButton testID={'submission-audio-'+item.jobId} label="녹음 듣기" disabled={busy} variant="secondary" onPress={()=>void run(async()=>{const asset=await vault.learning.getSubmissionAudio(item.jobId);if(current())setAudio({job:item.jobId,asset});})}/>
     <ActionButton testID={'submission-discard-'+item.jobId} label="보관한 녹음 삭제" disabled={busy} variant="quiet" onPress={()=>discard(item)}/>

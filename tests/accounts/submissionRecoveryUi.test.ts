@@ -118,3 +118,16 @@ test('discard prompts confirmation and deletes stored submission on confirm',asy
  expect(f.props.onChanged).toHaveBeenCalledTimes(1);
  expect(f.props.onBack).toHaveBeenCalledTimes(1);
 });
+
+test('inNotes hides redundant archive button on pending items and reopen button on non-ready archived items',()=>{
+ const pending=fixture(false,false);draw({...pending.props,inNotes:true});
+ expect(id('submission-archive-learning_audio')).toBeUndefined();
+ expect(id('submission-resume-learning_audio')).toBeDefined();
+ expect(id('submission-discard-learning_audio')).toBeDefined();
+
+ const archived=fixture(false,true);draw({...archived.props,inNotes:true});
+ expect(id('submission-reopen-learning_audio')).toBeUndefined();
+ expect(id('submission-retry-learning_audio')).toBeDefined();
+ expect(id('submission-audio-learning_audio')).toBeDefined();
+ expect(id('submission-discard-learning_audio')).toBeDefined();
+});

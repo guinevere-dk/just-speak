@@ -237,3 +237,22 @@ test.each(['close','account-switch'] as const)('late resume result after %s cann
  expect(scrollTo).not.toHaveBeenCalled();expect(find('operations-control-state')).toBeUndefined();expect(previous.operationsControl).toHaveBeenCalledTimes(1);
  if(boundary==='close')expect(find('operations-dialog').props.visible).toBe(false);else expect(row()).toBeUndefined();
 });
+
+test('uncertain syncState offers reconcile-sync resume button that invokes owner resume on confirmation',async()=>{
+ const status=adminAutomationBudgetFixture();status.budget.control={state:'held',reason:'provider_unavailable',changedAtMs:Date.now()};
+ status.budget.automation!.syncState='uncertain';
+ const resumed=adminAutomationBudgetFixture();resumed.budget.control={state:'running',reason:'none',changedAtMs:Date.now()};
+ resumed.budget.automation!.syncState='idle';
+ client.operationsStatusV2=jest.fn(async()=>status);
+ client.operationsControl=jest.fn(async()=>resumed);
+ await openOwner();
+ const btn=find('operations-reconcile-sync');
+ expect(btn).toBeDefined();
+ expect(btn.props.disabled).toBe(false);
+ btn.props.onPress();
+ expect(client.operationsControl).not.toHaveBeenCalled();
+ confirm();await settle();
+ expect(client.operationsControl).toHaveBeenCalledWith({expectedRevision:3,action:'resume'});
+ expect(find('operations-control-state').props.children).toBe('운영 중');
+ expect(find('operations-reconcile-sync')).toBeUndefined();
+});

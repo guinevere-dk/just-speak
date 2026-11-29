@@ -301,3 +301,21 @@ test('owner trial purchase changes the same provider lane within its trial cap a
  expect(credits.status(owner.principal)).toMatchObject({purchasedRemaining:5,reserved:0});
  expect(generationReceived).toBe(0);expect(tokenCountsReceived).toBe(0);
 });
+
+test('background sync skips while AI request is in flight without locking sync_journal, and owner resume clears uncertain sync',async()=>{
+ expect((await control('resume')).status).toBe(200);
+ blockGeneration=new Promise<void>(done=>{releaseGeneration=done;});
+ const reached=new Promise<void>(done=>{waitForGeneration=done;});
+ const inFlight=generate('admin-sync-race-0001');await reached;
+ await controller.sync();
+ expect((await view()).budget).toMatchObject({control:{state:'running'},automation:{syncState:'idle'}});
+ releaseGeneration!();expect((await inFlight).status).toBe(200);
+
+ // Simulate an uncertain sync_journal left behind by an aborted provider write; owner resume clears it cleanly
+ const stuckPlan=budget.plan();
+ budget.beginProviderSync(stuckPlan);
+ budget.failProviderSync(stuckPlan);
+ expect((await view()).budget).toMatchObject({control:{state:'held'},automation:{syncState:'uncertain'}});
+ expect((await control('resume')).status).toBe(200);
+ expect((await view()).budget).toMatchObject({control:{state:'running'},automation:{syncState:'idle'}});
+});
