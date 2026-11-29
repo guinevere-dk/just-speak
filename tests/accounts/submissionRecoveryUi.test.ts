@@ -14,7 +14,7 @@ let tree:any;const nodes=(v:any):any[]=>!v||typeof v!=='object'?[]:Array.isArray
 const draw=(props:any)=>{mockCursor=0;mockEffectCursor=0;tree=SubmissionRecoveryPanel(props);mockEffects.splice(0).forEach(fn=>fn());};
 const id=(value:string)=>nodes(tree).find(n=>n.props?.testID===value);
 const settle=async()=>{for(let i=0;i<10;i++)await Promise.resolve();};
-function fixture(readyToSave=false,archived=false){let active=true;const learning={resumeSubmission:jest.fn(async()=>({note:{id:'note'},learningRecord:{id:'learning_audio'}})),archiveSubmission:jest.fn(async()=>{}),reopenSubmission:jest.fn(async()=>{}),getSubmissionAudio:jest.fn(async()=>({id:'audio',file_uri:'file:///synthetic/audio.m4a'}))};
+function fixture(readyToSave=false,archived=false){let active=true;const learning={resumeSubmission:jest.fn(async()=>({note:{id:'note'},learningRecord:{id:'learning_audio'}})),retrySubmission:jest.fn(async()=>({note:{id:'note'},learningRecord:{id:'learning_audio'}})),archiveSubmission:jest.fn(async()=>{}),reopenSubmission:jest.fn(async()=>{}),discardSubmission:jest.fn(async()=>{}),getSubmissionAudio:jest.fn(async()=>({id:'audio',file_uri:'file:///synthetic/audio.m4a'}))};
  const vault={assertActive:()=>{if(!active)throw Error('VAULT_SESSION_STALE');},learning};
  const experience:any={controller:{vault,refresh:jest.fn(async()=>{}),beforeAnswer:jest.fn(async()=>{}),runAnswer:jest.fn(async(replay,action)=>{await experience.controller.beforeAnswer(replay);try{return await action();}finally{try{await experience.controller.refresh();}catch{}}})}};
  const props={vault,experience,items:[{jobId:'learning_audio',question:'Synthetic?',topic:'Home',createdAt:'synthetic',readyToSave,archived}],active:true,onSaved:jest.fn(),onChanged:jest.fn(),onBack:jest.fn(),registerLeaveGuard:jest.fn()};
@@ -79,4 +79,30 @@ test('terminal failure keeps original audio and never restores an ineffective re
  expect(id('submission-failure-message').props.children).toContain('녹음은 안전하게 보관되며');
  expect(id('submission-resume-learning_audio')).toBeUndefined();id('submission-audio-learning_audio').props.onPress();await settle();draw(p);
  expect(nodes(tree).some(n=>n.type==='AudioPlayback')).toBe(true);expect(id('submission-resume-learning_audio')).toBeUndefined();expect(f.learning.resumeSubmission).not.toHaveBeenCalled();expect(mockProviders).not.toHaveBeenCalled();
+});
+
+test('archived/failed submission can be manually retried via retrySubmission with fresh authorization',async()=>{
+ const f=fixture(false,true);draw(f.props);
+ const retryBtn=id('submission-retry-learning_audio');
+ expect(retryBtn).toBeDefined();
+ retryBtn.props.onPress();await settle();
+ expect(f.experience.controller.beforeAnswer).toHaveBeenCalledWith(false);
+ expect(f.learning.retrySubmission).toHaveBeenCalledTimes(1);
+ expect(f.props.onSaved).toHaveBeenCalledWith('note','learning_audio');
+});
+
+test('discard prompts confirmation and deletes stored submission on confirm',async()=>{
+ const {Alert}=require('react-native');
+ const f=fixture(false,true);draw(f.props);
+ const discardBtn=id('submission-discard-learning_audio');
+ expect(discardBtn).toBeDefined();
+ discardBtn.props.onPress();
+ expect(Alert.alert).toHaveBeenCalledTimes(1);
+ const buttons=Alert.alert.mock.calls[0][2];
+ const confirm=buttons.find((b:any)=>b.style==='destructive');
+ expect(f.learning.discardSubmission).not.toHaveBeenCalled();
+ confirm.onPress();await settle();
+ expect(f.learning.discardSubmission).toHaveBeenCalledWith('learning_audio');
+ expect(f.props.onChanged).toHaveBeenCalledTimes(1);
+ expect(f.props.onBack).toHaveBeenCalledTimes(1);
 });

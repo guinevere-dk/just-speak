@@ -297,7 +297,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
       {submissionLoadError?<View style={ui.section}><Text style={ui.body}>제출 중인 기록을 확인하지 못했어요.</Text><ActionButton testID="submission-load-retry" label="다시 확인" onPress={()=>setSubmissionRefresh(n=>n+1)}/></View>:null}
       {showSubmissionRecovery?<SubmissionRecoveryPanel vault={vault!} items={showSubmissionArchive?(selectedSubmission?submissions.filter(item=>item.jobId===selectedSubmission):submissions):pendingSubmissions} experience={accountExperience} initialFailure={submissionFailure} onOpenProfile={()=>changeTab('profile')} active={tab==='speaking'} registerLeaveGuard={registerSpeaking}
         onChanged={()=>setSubmissionRefresh(n=>n+1)} onBack={()=>{setShowSubmissionArchive(false);setSelectedSubmission(null);setAdditionalAnswer(null);changeTab('notes');}}
-        onSaved={(noteId,recordId)=>{setSubmissionFailure(null);setNote(null);setAdditionalAnswer(null);setShowSubmissionArchive(false);setRefresh(n=>n+1);setPendingFeedbackReveal({noteId,recordId});setFeedbackDeferred(false);}}/>:null}
+        onSaved={(noteId,recordId)=>{setSubmissionFailure(null);setSelectedSubmission(null);setNote(null);setAdditionalAnswer(null);setShowSubmissionArchive(false);setRefresh(n=>n+1);setPendingFeedbackReveal({noteId,recordId});setFeedbackDeferred(false);}}/>:null}
       {!selected && discoveryBusy ? <ActivityIndicator color={colors.primary} /> : null}
       {discoveryError ? <View style={ui.section} accessibilityRole="alert">
         <Text style={ui.body}>질문을 저장하지 못했어요. 다시 시도해 주세요.</Text>

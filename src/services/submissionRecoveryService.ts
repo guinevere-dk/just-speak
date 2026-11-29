@@ -20,3 +20,18 @@ export async function resumeQueuedSubmission(vault:VaultSession,jobId:string,exp
  };
  return item.readyToSave?resume():experience!.controller.runAnswer(item.stage!=='prepared',resume);
 }
+export async function retryQueuedSubmission(vault:VaultSession,jobId:string,experience:AccountExperienceHandle|undefined){
+ vault.assertActive();const item=(await vault.learning.listSubmissions(true)).find(entry=>entry.jobId===jobId);vault.assertActive();
+ if(!item)throw Error('SUBMISSION_NOT_FOUND');
+ if(item.readyToSave){
+  if(item.archived)await vault.learning.reopenSubmission(jobId);
+  return resumeQueuedSubmission(vault,jobId,experience,true);
+ }
+ if(!experience)throw new GatewayError('SERVICE_NOT_READY');
+ if(experience.controller.vault!==vault)throw Error('VAULT_ACCESS_DENIED');
+ return experience.controller.runAnswer(false,async()=>{
+  vault.assertActive();
+  const result=await vault.learning.retrySubmission(jobId,createGatewayAiProviders(undefined,{session:vault}));
+  vault.assertActive();return result;
+ });
+}

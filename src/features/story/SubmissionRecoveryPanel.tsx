@@ -1,13 +1,13 @@
 import type {RegisterLeaveGuard} from '../../services/recordingDraft';
 import React,{useEffect,useRef,useState} from 'react';
-import {Text,View} from 'react-native';
+import {Alert,Text,View} from 'react-native';
 import {ActionButton,PageScroll,Screen,ScreenHeader,ui} from '../../ui/primitives';
 import {AudioPlayback} from '../../ui/AudioPlayback';
 import type {VaultSession} from '../../accounts/localVaultCoordinator';
 import type {AccountExperienceHandle} from '../../accounts/accountExperience';
 import type {SubmissionSummary} from '../../services/submissionJournal';
 import type {AudioAsset} from '../../domain/types';
-import {resumeQueuedSubmission} from '../../services/submissionRecoveryService';
+import {resumeQueuedSubmission,retryQueuedSubmission} from '../../services/submissionRecoveryService';
 import {useAiDisclosure} from '../settings/AiDataDisclosure';
 import {space} from '../../ui/theme';
 import {submissionStatus} from './submissionStatus';
@@ -35,9 +35,24 @@ export function SubmissionRecoveryPanel({vault,items,experience,active=true,init
   },true);
   try{if(item.readyToSave)await work();else await disclosure.run(work);}finally{requested.current=false;}
  };
+ const retry=async(item:SubmissionSummary)=>{
+  if(locked.current||requested.current||!view.current.active||!current())return;requested.current=true;
+  const work=()=>run(async()=>{
+   const result=await retryQueuedSubmission(vault,item.jobId,experience);
+   if(current()){onChanged();if(view.current.active)onSaved(result.note.id,result.learningRecord.id);}
+  },true);
+  try{if(item.readyToSave)await work();else await disclosure.run(work);}finally{requested.current=false;}
+ };
  const archive=(item:SubmissionSummary)=>{
   if(locked.current||requested.current||!view.current.active||!current())return;
   void run(async()=>{await vault.learning.archiveSubmission(item.jobId);if(current()&&view.current.active){onChanged();onBack();}});
+ };
+ const discard=(item:SubmissionSummary)=>{
+  if(locked.current||requested.current||!view.current.active||!current())return;
+  Alert.alert('보관한 녹음 삭제','AI 코칭을 완료하지 않은 녹음을 목록에서 삭제할까요?\n삭제한 녹음은 복구할 수 없어요.',[
+   {text:'취소',style:'cancel'},
+   {text:'삭제',style:'destructive',onPress:()=>void run(async()=>{await vault.learning.discardSubmission(item.jobId);if(current()&&view.current.active){onChanged();if(items.length<=1)onBack();}})},
+  ]);
  };
  return <Screen focus testID="submission-recovery"><PageScroll>
   <ScreenHeader title={failure?'코칭 확인':'보관된 답변'} onBack={onBack} disabled={busy}/>
@@ -48,10 +63,15 @@ export function SubmissionRecoveryPanel({vault,items,experience,active=true,init
    {failure?.action==='recover'?<Text testID="submission-recovery-message" style={ui.muted}>새로 요청하지 않고 기존 결과를 확인해요.</Text>:null}
    {!item.archived?<>
     {(!failure||failure.action==='recover'||item.readyToSave)?<ActionButton testID={'submission-resume-'+item.jobId} label={item.readyToSave?'저장된 결과 열기':['prepared','answer_prepared'].includes(item.stage)?'이어서 처리':'기존 결과 확인'} busy={busy} onPress={()=>void resume(item)}/>:null}
+    {!item.readyToSave?<ActionButton testID={'submission-retry-'+item.jobId} label="AI 코칭 다시 요청" busy={busy} variant={failure?.action==='keep'?'primary':'secondary'} onPress={()=>void retry(item)}/>:null}
     {failure?.action==='account'&&onOpenProfile?<ActionButton testID="submission-open-profile" label="계정·이용 상태 확인" disabled={busy} onPress={onOpenProfile}/>:null}
-    <ActionButton testID={'submission-archive-'+item.jobId} label="답변노트에 보관" disabled={busy} variant={failure?.action==='keep'?'primary':'quiet'} onPress={()=>archive(item)}/>
-   </>:<ActionButton testID={'submission-reopen-'+item.jobId} label="기존 작업 확인" disabled={busy} variant="secondary" onPress={()=>void run(async()=>{await vault.learning.reopenSubmission(item.jobId);if(current())onChanged();})}/>}
+    <ActionButton testID={'submission-archive-'+item.jobId} label="답변노트에 보관" disabled={busy} variant="quiet" onPress={()=>archive(item)}/>
+   </>:<>
+    {!item.readyToSave?<ActionButton testID={'submission-retry-'+item.jobId} label="AI 코칭 다시 요청" busy={busy} variant="primary" onPress={()=>void retry(item)}/>:null}
+    <ActionButton testID={'submission-reopen-'+item.jobId} label="기존 작업 확인" disabled={busy} variant={item.readyToSave?'secondary':'quiet'} onPress={()=>void run(async()=>{await vault.learning.reopenSubmission(item.jobId);if(current())onChanged();})}/>
+   </>}
    <ActionButton testID={'submission-audio-'+item.jobId} label="녹음 듣기" disabled={busy} variant="secondary" onPress={()=>void run(async()=>{const asset=await vault.learning.getSubmissionAudio(item.jobId);if(current())setAudio({job:item.jobId,asset});})}/>
+   <ActionButton testID={'submission-discard-'+item.jobId} label="보관한 녹음 삭제" disabled={busy} variant="quiet" onPress={()=>discard(item)}/>
    {audio?.job===item.jobId?<AudioPlayback asset={audio.asset} active={active} authorize={()=>vault.learning.getSubmissionAudio(item.jobId)}/>:null}
    <FeedbackBugReport reporter={experience?.controller} screen="submission-recovery" code={failure?.code??(item.readyToSave?'LOCAL_SAVE_PENDING':'RESULT_PENDING')} contextKey={item.jobId}/>
   </View>)}

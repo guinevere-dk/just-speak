@@ -44,11 +44,12 @@ export class QuestionDiscoverySession {
       if (await getPendingFeedbackRevealAnswer(this.db, this.userId)) {
         return { state, selection: { kind: 'exhausted' }, blockedByReveal: true };
       }
+      const topicByFamilyId = new Map(this.catalog.families.map(f => [f.id, f.topic]));
       const pool = buildDiscoveryPool(this.catalog, preferences, await getSubmittedQuestions(this.db, this.userId));
       let selection = currentDiscoverySelection(pool, state.currentVariantId);
       if (!state.starterConsumed) selection = currentDiscoverySelection(pool, STARTER_VARIANT_ID);
-      if (selection.kind !== 'selected' || skip) selection = selectDiscoveryQuestion(pool, state, this.rng, this.catalog.families.find(f =>
-        f.id === this.catalog.variants.find(v => v.id === state.currentVariantId)?.family_id)?.topic);
+      if (selection.kind !== 'selected' || skip) selection = selectDiscoveryQuestion(pool, state, this.rng,
+        topicByFamilyId.get(this.catalog.variants.find(v => v.id === state.currentVariantId)?.family_id ?? ''), topicByFamilyId);
       const next = { ...visitDiscoveryQuestion(state, selection, skip), starterConsumed: true as const };
       // Also persists sanitized history and the one-time starter allocation as one atomic value.
       getVaultSession(this.db)?.assertActive();

@@ -45,7 +45,7 @@ function pick<T>(items: readonly T[], rng: () => number): T {
   return items[Math.floor(value * items.length)];
 }
 export function selectDiscoveryQuestion(pool: readonly DiscoveryPool[], state: DiscoveryState,
-  rng: () => number = Math.random, previousTopic?: string): DiscoverySelection {
+  rng: () => number = Math.random, previousTopic?: string, topicByFamilyId?: ReadonlyMap<string, string>): DiscoverySelection {
   if (!pool.length) return { kind: 'exhausted' };
   const current = currentDiscoverySelection(pool, state.currentVariantId);
   // A lone Family remains usable, but alternate wording is never presented as another discovery.
@@ -57,10 +57,17 @@ export function selectDiscoveryQuestion(pool: readonly DiscoveryPool[], state: D
     if (fresh.length) { candidates = fresh; break; }
     history = history.slice(1); // Relax oldest visits first, after topic preference has yielded.
   }
-  const topic = current.kind === 'selected' ? current.family.topic : previousTopic;
-  if (topic) {
-    const otherTopics = candidates.filter(p => p.family.topic !== topic);
-    if (otherTopics.length) candidates = otherTopics;
+  let recentTopics: string[] = [];
+  for (const visit of state.recentVisits.slice(-DISCOVERY_HISTORY_LIMIT)) {
+    const visitTopic = topicByFamilyId?.get(visit.familyId) ?? pool.find(p => p.family.id === visit.familyId)?.family.topic;
+    if (visitTopic) recentTopics.push(visitTopic);
+  }
+  const currentTopic = current.kind === 'selected' ? current.family.topic : previousTopic;
+  if (currentTopic && recentTopics[recentTopics.length - 1] !== currentTopic) recentTopics.push(currentTopic);
+  while (recentTopics.length) {
+    const freshTopic = candidates.filter(p => !recentTopics.includes(p.family.topic));
+    if (freshTopic.length) { candidates = freshTopic; break; }
+    recentTopics = recentTopics.slice(1);
   }
   const item = pick(candidates, rng);
   return { kind: 'selected', family: item.family, variant: pick(item.variants, rng), hasAlternative: pool.length > 1 };

@@ -79,3 +79,27 @@ test('production eligibility is required and retired metadata alone does not hol
 test.each([-1, 1, NaN])('invalid RNG %s fails safely', value => {
   expect(() => selectDiscoveryQuestion(pool(), empty, () => value)).toThrow('INVALID_DISCOVERY_RANDOMNESS');
 });
+
+test('consecutive picks avoid repeating any topic from the last 5 visits even across answered removals', () => {
+  const fullPool = pool();
+  const topicByFamily = new Map(QUESTION_CATALOG.families.map(f => [f.id, f.topic]));
+  let state = visitDiscoveryQuestion(empty, currentDiscoverySelection(fullPool, 'var_travel_desc_1'), false);
+  // Simulate submitting the starter travel family (so it leaves the pool) while keeping it in recentVisits
+  let remainingPool = fullPool.filter(p => p.family.id !== 'fam_travel_desc');
+  const pickedTopics = ['travel'];
+  for (let i = 0; i < 6; i++) {
+    const next = selectDiscoveryQuestion(remainingPool, state, () => 0, pickedTopics[pickedTopics.length - 1], topicByFamily);
+    if (next.kind !== 'selected') throw Error('expected selection');
+    expect(pickedTopics.slice(-5)).not.toContain(next.family.topic);
+    pickedTopics.push(next.family.topic);
+    state = visitDiscoveryQuestion(state, next, true);
+    remainingPool = remainingPool.filter(p => p.family.id !== next.family.id);
+  }
+  // When fewer than 6 topics remain, oldest topics relax gracefully
+  const twoTopics = fullPool.filter(p => p.family.topic === 'travel' || p.family.topic === 'music');
+  const firstSmallTopic = twoTopics[0].family.topic;
+  const otherSmallTopic = firstSmallTopic === 'music' ? 'travel' : 'music';
+  const smallState = visitDiscoveryQuestion(empty, currentDiscoverySelection(twoTopics, twoTopics[0].variants[0].id), false);
+  const nextSmall = selectDiscoveryQuestion(twoTopics, smallState, () => 0, firstSmallTopic, topicByFamily);
+  expect(nextSmall.kind === 'selected' && nextSmall.family.topic).toBe(otherSmallTopic);
+});

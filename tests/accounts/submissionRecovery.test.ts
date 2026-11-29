@@ -132,3 +132,60 @@ test('a lost final response is recovered before showing failure without a second
  expect((await f.db.getAllAsync('SELECT * FROM question_learning_records WHERE id=?',[s.job]))).toHaveLength(1);
  expect(recover.mock.calls.every(call=>call[0]===s.job)).toBe(true);
 });
+
+test('manual retry succeeds when server confirms not_started and never duplicates active or ready jobs',async()=>{
+ const s=await setup('manual-retry');
+ s.providers.transcriptionProvider.transcribe.mockRejectedValueOnce(new GatewayError('UPSTREAM_TIMEOUT'));
+ const recover=jest.fn(async():Promise<SubmissionRecovery>=>({state:'not_started'}));
+ await expect(s.session.learning.executeNewAnswer({...s.input,providers:{...s.providers,resultProvider:{recover}}})).rejects.toBeDefined();
+ await s.session.learning.archiveSubmission(s.job);
+
+ // Refuses to duplicate while server job is still pending or terminal
+ const pendingRecover=jest.fn(async():Promise<SubmissionRecovery>=>({state:'pending'}));
+ await expect(s.session.learning.retrySubmission(s.job,{...s.providers,resultProvider:{recover:pendingRecover}})).rejects.toMatchObject({code:'ACCOUNT_RESULT_PENDING'});
+ const failedRecover=jest.fn(async():Promise<SubmissionRecovery>=>({state:'failed'}));
+ await expect(s.session.learning.retrySubmission(s.job,{...s.providers,resultProvider:{recover:failedRecover}})).rejects.toMatchObject({code:'ACCOUNT_RESULT_FAILED'});
+ const expiredRecover=jest.fn(async():Promise<SubmissionRecovery>=>({state:'expired'}));
+ await expect(s.session.learning.retrySubmission(s.job,{...s.providers,resultProvider:{recover:expiredRecover}})).rejects.toMatchObject({code:'ACCOUNT_RESULT_EXPIRED'});
+
+ // When server confirms not_started, manual retry resets dispatch flag and succeeds
+ const result=await s.session.learning.retrySubmission(s.job,{...s.providers,resultProvider:{recover}});
+ expect(result.learningRecord.id).toBe(s.job);
+ expect(s.fake.asrCalls).toBe(1);
+ expect(s.fake.answerGenCalls).toBe(1);
+ expect(await s.session.learning.listSubmissions(true)).toEqual([]);
+});
+
+test('manual retry recovers a server-ready result without invoking ASR or generation again',async()=>{
+ const s=await setup('manual-retry-ready');let asrOutput:any;
+ s.providers.transcriptionProvider.transcribe.mockImplementationOnce(async req=>{asrOutput=await s.fake.transcribe(req);throw new GatewayError('REQUEST_TIMEOUT');});
+ const recoverDuringRun=jest.fn(async():Promise<SubmissionRecovery>=>({state:'pending'}));
+ await expect(s.session.learning.executeNewAnswer({...s.input,providers:{...s.providers,resultProvider:{recover:recoverDuringRun}}})).rejects.toBeDefined();
+ await s.session.learning.archiveSubmission(s.job);
+
+ const ports=offlineProviders();
+ const recoverReady=jest.fn(async(_job:string,op:string):Promise<SubmissionRecovery>=>op==='transcription'?{state:'ready',output:asrOutput}:{state:'not_started'});
+ const result=await s.session.learning.retrySubmission(s.job,{transcriptionProvider:ports.transcriptionProvider,answerGenerationProvider:s.providers.answerGenerationProvider,resultProvider:{recover:recoverReady}});
+ expect(result.learningRecord.id).toBe(s.job);
+ expect(ports.transcriptionProvider.transcribe).not.toHaveBeenCalled();
+ expect(s.fake.answerGenCalls).toBe(1);
+});
+
+test('discardSubmission removes pending or archived jobs, isolates owners, and refuses saved jobs',async()=>{
+ const s=await setup('discard-one');
+ s.providers.transcriptionProvider.transcribe.mockRejectedValueOnce(new GatewayError('UNSUPPORTED_MEDIA'));
+ await expect(s.session.learning.executeNewAnswer(s.input)).rejects.toBeDefined();
+ await s.session.learning.archiveSubmission(s.job);
+ expect(await s.session.learning.listSubmissions(true)).toHaveLength(1);
+
+ const b=await f.claim(accountB,'separate');
+ await expect(b.learning.discardSubmission(s.job)).rejects.toThrow('SUBMISSION_NOT_FOUND');
+
+ const a=await f.coordinator.login(accountA);
+ await a.learning.discardSubmission(s.job);
+ expect(await a.learning.listSubmissions(true)).toEqual([]);
+
+ const s2=await setup('discard-saved');
+ await s2.session.learning.executeNewAnswer(s2.input);
+ await expect(s2.session.learning.discardSubmission(s2.job)).rejects.toThrow('SUBMISSION_ALREADY_SAVED');
+});

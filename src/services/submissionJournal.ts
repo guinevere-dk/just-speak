@@ -46,6 +46,26 @@ export class SubmissionJournal{
  });}
  async archive(job:string){await this.store(async db=>{if(!await this.row(db,job))throw Error('SUBMISSION_NOT_FOUND');await db.runAsync("UPDATE vault_submissions SET status='archived',updated_at=? WHERE profile_id=? AND owner_key=? AND job_id=? AND status='pending'",[new Date().toISOString(),this.profileId,this.ownerKey,job]);});}
  async reopen(job:string){await this.store(async db=>{if(!await this.row(db,job))throw Error('SUBMISSION_NOT_FOUND');await db.runAsync("UPDATE vault_submissions SET status='pending',updated_at=? WHERE profile_id=? AND owner_key=? AND job_id=? AND status='archived'",[new Date().toISOString(),this.profileId,this.ownerKey,job]);});}
+ async discard(job:string){await this.store(async db=>{const row=await this.row(db,job);if(!row)throw Error('SUBMISSION_NOT_FOUND');if(row.status==='saved')throw Error('SUBMISSION_ALREADY_SAVED');await db.runAsync("DELETE FROM vault_submissions WHERE profile_id=? AND owner_key=? AND job_id=? AND status IN('pending','archived')",[this.profileId,this.ownerKey,job]);});}
+ async resetForManualRetry(job:string,resultProvider?:SubmissionResultProvider):Promise<void>{
+  const row=await this.load(job);
+  if(row.status==='saved')throw Error('SUBMISSION_ALREADY_SAVED');
+  if(row.asr_json&&row.answer_json){if(row.status==='archived')await this.reopen(job);return;}
+  const stage:SubmissionOperation=row.asr_json?'answer_generation':'transcription';
+  const flag=row.asr_json?'answer_dispatched':'asr_dispatched';
+  if(row[flag]){
+   if(resultProvider){
+    const recovered=await resultProvider.recover(job,stage);
+    if(recovered.state==='ready'){if(row.status==='archived')await this.reopen(job);return;}
+    if(recovered.state==='pending')throw new GatewayError('ACCOUNT_RESULT_PENDING');
+    if(recovered.state==='failed')throw new GatewayError('ACCOUNT_RESULT_FAILED');
+    if(recovered.state==='expired')throw new GatewayError('ACCOUNT_RESULT_EXPIRED');
+    if(recovered.state!=='not_started')throw new GatewayError('ACCOUNT_RESULT_PENDING');
+   }
+   await this.store(async db=>{const fresh=await this.row(db,job);if(!fresh)throw Error('SUBMISSION_NOT_FOUND');if(fresh.status==='saved')throw Error('SUBMISSION_ALREADY_SAVED');
+    await db.runAsync(`UPDATE vault_submissions SET ${flag}=0,status='pending',updated_at=? WHERE profile_id=? AND owner_key=? AND job_id=? AND status IN('pending','archived')`,[new Date().toISOString(),this.profileId,this.ownerKey,job]);});
+  }else if(row.status==='archived'){await this.reopen(job);}
+ }
  async saved(job:string){await this.store(async db=>{if(!await this.row(db,job))throw Error('SUBMISSION_NOT_FOUND');await db.runAsync("UPDATE vault_submissions SET status='saved',asr_json=NULL,answer_json=NULL,updated_at=? WHERE profile_id=? AND owner_key=? AND job_id=?",[new Date().toISOString(),this.profileId,this.ownerKey,job]);});}
  checkpoint(job:string,resultProvider?:SubmissionResultProvider):PipelineCheckpoint{
   return {run:async<T>(stage:SubmissionOperation,invoke:()=>Promise<T>,valid:(value:T)=>boolean)=>{

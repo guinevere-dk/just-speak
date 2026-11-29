@@ -63,6 +63,13 @@ export class ScopedLearningRepository {
   listSubmissions(includeArchived=false):Promise<SubmissionSummary[]>{if(this.#lifecycle.ownerKey()==='guest')return Promise.resolve([]);return this.journal().list(includeArchived);}
   archiveSubmission(job:string){return this.journal().archive(job);}
   reopenSubmission(job:string){return this.journal().reopen(job);}
+  discardSubmission(job:string){return this.journal().discard(job);}
+  async retrySubmission(job:string,providers:NonNullable<import('../services/learningPipelineService').ExecuteLearningPipelineParams['providers']>,onProgress?:import('../services/learningPipelineService').ExecuteLearningPipelineParams['onProgress']){
+    await this.getSubmissionAudio(job);
+    const wrappedResultProvider=providers.resultProvider?{recover:(...args:Parameters<NonNullable<typeof providers.resultProvider>['recover']>)=>this.#lifecycle.request(async()=>{await this.getSubmissionAudio(job);const result=await providers.resultProvider!.recover(...args);this.#lifecycle.assertActive();return result;})}:undefined;
+    await this.journal().resetForManualRetry(job,wrappedResultProvider);
+    return this.resumeSubmission(job,providers,onProgress);
+  }
   async getSubmissionAudio(job:string){const row=await this.journal().load(job),asset=this.journal().audio(row);await this.#transaction(async(db,check)=>{await check(row.file_identity,asset.file_uri,true);await this.recording(db,asset);});return asset;}
   async resumeSubmission(job:string,providers:NonNullable<import('../services/learningPipelineService').ExecuteLearningPipelineParams['providers']>,onProgress?:import('../services/learningPipelineService').ExecuteLearningPipelineParams['onProgress']){
     const journal=this.journal(),row=await journal.load(job);if(row.status!=='pending')throw Error('SUBMISSION_NOT_PENDING');
