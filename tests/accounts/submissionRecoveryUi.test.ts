@@ -81,6 +81,18 @@ test('terminal failure keeps original audio and never restores an ineffective re
  expect(nodes(tree).some(n=>n.type==='AudioPlayback')).toBe(true);expect(id('submission-resume-learning_audio')).toBeUndefined();expect(f.learning.resumeSubmission).not.toHaveBeenCalled();expect(mockProviders).not.toHaveBeenCalled();
 });
 
+test('pending item hides retry until existing result check fails, then swaps check for primary retry',async()=>{
+ const f=fixture(false,false);draw(f.props);
+ expect(id('submission-resume-learning_audio')).toBeDefined();
+ expect(id('submission-retry-learning_audio')).toBeUndefined();
+ f.learning.resumeSubmission.mockRejectedValue(new GatewayError('ACCOUNT_RESULT_PENDING'));
+ id('submission-resume-learning_audio').props.onPress();await settle();draw(f.props);
+ expect(id('submission-resume-learning_audio')).toBeUndefined();
+ const retryBtn=id('submission-retry-learning_audio');
+ expect(retryBtn).toBeDefined();
+ expect(retryBtn.props.variant).toBe('primary');
+});
+
 test('archived/failed submission can be manually retried via retrySubmission with fresh authorization',async()=>{
  const f=fixture(false,true);draw(f.props);
  const retryBtn=id('submission-retry-learning_audio');

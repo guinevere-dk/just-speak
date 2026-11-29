@@ -21,6 +21,7 @@ interface SettingsScreenProps {
   surveySection?:React.ReactNode;
   updates?:AppUpdates;
   onUpdate?:()=>void;
+  updateBlocked?:boolean;
   localOnly?:boolean;
   accountSection?:React.ReactNode|((openBilling:()=>void)=>React.ReactNode);
   active?: boolean;
@@ -32,7 +33,7 @@ interface SettingsScreenProps {
   onPreferenceChange: (next: TopicPreferences) => Promise<void>;
 }
 
-export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onOpenSurvey,surveySection,updates,onUpdate,localOnly=false,accountSection, active, db, userId, onBack, preferences, activeFamilies, onPreferenceChange }) => {
+export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onOpenSurvey,surveySection,updates,onUpdate,updateBlocked=false,localOnly=false,accountSection, active, db, userId, onBack, preferences, activeFamilies, onPreferenceChange }) => {
   const saving = false;
   const [detail,setDetail]=useState<'topics'|'privacy'|'billing'|'account'|'about'|null>(null);
   const titles={topics:'내 오픽 서베이',privacy:'개인정보·데이터',billing:'횟수권·결제',account:'계정·백업',about:'앱 정보·업데이트'};
@@ -99,7 +100,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onOpenSurvey,sur
         </TouchableOpacity>
 
         </>:null}
-        {detail==='about'&&updates&&onUpdate?<AppUpdateSection updates={updates} onUpdate={onUpdate}/>:null}
+        {detail==='about'&&updates&&onUpdate?<AppUpdateSection updates={updates} onUpdate={onUpdate} blocked={updateBlocked}/>:null}
         {detail==='about'&&developerTools&&!localOnly ? (
           <View testID="developer-tools" style={styles.devSection}>
             <Text style={styles.groupTitle}>개발 도구</Text>

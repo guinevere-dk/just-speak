@@ -17,11 +17,12 @@ export function useAppUpdates(shared?:AppUpdates):AppUpdates{
   return()=>{off();listener?.remove();service.close();};
  },[service,!!shared]);return shared??{service,state};
 }
-export function AppUpdateSection({updates,onUpdate}:{updates:AppUpdates;onUpdate:()=>void}){
+export function AppUpdateSection({updates,onUpdate,blocked=false}:{updates:AppUpdates;onUpdate:()=>void;blocked?:boolean}){
  const {service,state}=updates,busy=state.phase==='checking'||state.phase==='updating',available=!!state.info&&(state.info.available||state.info.inProgress||state.info.downloaded);
  return <View style={ui.section} testID="app-update-settings">
   <ActionButton testID="app-update-check" label="업데이트 확인" busy={state.phase==='checking'} disabled={busy} variant="secondary" onPress={()=>void service.check(true)}/>
-  {available?<ActionButton testID="app-update-install" label={state.info?.downloaded?'업데이트 후 다시 시작':'업데이트'} busy={state.phase==='updating'} disabled={busy} onPress={onUpdate}/>:null}
+  {available?<ActionButton testID="app-update-install" label={state.info?.downloaded?'업데이트 후 다시 시작':'업데이트'} busy={state.phase==='updating'} disabled={busy||blocked} onPress={onUpdate}/>:null}
+  {available&&blocked?<Text testID="app-update-blocked-message" style={ui.muted}>진행 중인 답변을 먼저 확인하거나 보관한 뒤 업데이트할 수 있어요.</Text>:null}
   {state.message?<Text accessibilityLiveRegion="polite" style={ui.muted}>{state.message}</Text>:null}
   {state.phase==='error'||state.phase==='unavailable'?<ActionButton label="Play 스토어 열기" variant="secondary" onPress={()=>void service.openStore()}/>:null}
  </View>;
