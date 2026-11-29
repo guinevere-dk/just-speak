@@ -54,9 +54,9 @@ function inspectM4aContainer(bytes, signal) {
     const top = boxes(0, bytes.length, ['ftyp', 'free', 'mdat', 'moov']);
     const ftyp = one(top, 'ftyp'), media = one(top, 'mdat'), moov = one(top, 'moov');
     check(top[0] === ftyp && ftyp.end - ftyp.body >= 8 && (ftyp.end - ftyp.body) % 4 === 0 && ftyp.end - ftyp.body <= 64);
-    check(['M4A ', 'isom', 'mp42'].includes(bytes.toString('latin1', ftyp.body, ftyp.body + 4)));
+    check(['M4A ', 'isom', 'mp41', 'mp42'].includes(bytes.toString('latin1', ftyp.body, ftyp.body + 4)));
     check(media.end > media.body);
-    const movie = boxes(moov.body, moov.end, ['mvhd', 'trak', 'udta', 'free']);
+    const movie = boxes(moov.body, moov.end, ['mvhd', 'trak', 'udta', 'meta', 'free']);
     const mvhd = one(movie, 'mvhd');
     full(mvhd);
     length(mvhd, 100);
@@ -65,7 +65,7 @@ function inspectM4aContainer(bytes, signal) {
     const tr = boxes(track.body, track.end, ['tkhd', 'mdia', 'free']);
     const tkhd = one(tr, 'tkhd');
     length(tkhd, 84);
-    check((u32(tkhd, 0) & 0xfffffffc) === 0 && u32(tkhd, 12) > 0);
+    check((u32(tkhd, 0) & 0xfffffff8) === 0 && u32(tkhd, 12) > 0);
     const mdia = one(tr, 'mdia');
     const md = boxes(mdia.body, mdia.end, ['mdhd', 'hdlr', 'minf', 'free']);
     const header = one(md, 'mdhd');
@@ -101,8 +101,12 @@ function inspectM4aContainer(bytes, signal) {
     const channels = bytes.readUInt16BE(entry.body + 16);
     check((channels === 1 || channels === 2) && bytes.readUInt16BE(entry.body + 18) === 16);
     check(u32(entry, 20) === 0 && u32(entry, 24) === timescale * 65_536);
-    const esds = one(boxes(entry.body + 28, entry.end, ['esds']), 'esds');
+    const mp4aChildren = boxes(entry.body + 28, entry.end, ['esds', 'btrt']);
+    const esds = one(mp4aChildren, 'esds');
     full(esds);
+    const btrt = optional(mp4aChildren, 'btrt');
+    if (btrt)
+        length(btrt, 12);
     // MPEG-4 descriptors, bounded varint (including the conventional four-byte length).
     function descriptor(start, end, tag) {
         check(start < end && bytes[start++] === tag);
@@ -146,14 +150,16 @@ function inspectM4aContainer(bytes, signal) {
     let count = 0n, ticks = 0n;
     for (let i = 0; i < runs; i++) {
         const n = u32(stts, 8 + i * 8), delta = u32(stts, 12 + i * 8);
-        check(n > 0 && delta > 0 && delta <= 1024);
-        // LC samples must occupy one frame; only the final single sample may be trimmed.
-        check(delta === 1024 || (i === runs - 1 && n === 1));
+        check(n > 0 && delta > 0 && delta <= 1088);
+        // AAC-LC frames are 1024 samples; allow bounded timestamp rounding jitter (e.g., Android MPEG4Writer 1023..1025) and a trimmed final sample.
+        check((delta >= 960 && delta <= 1088) || (i === runs - 1 && n === 1));
         count += BigInt(n);
         ticks += BigInt(n) * BigInt(delta);
         check(count <= BigInt(samples) && ticks <= BigInt(recordingLimits_1.MAX_DECODED_RECORDING_SECONDS) * BigInt(timescale));
     }
-    check(count === BigInt(samples) && ticks === BigInt(declared));
+    const drift = ticks >= BigInt(declared) ? ticks - BigInt(declared) : BigInt(declared) - ticks;
+    check(count === BigInt(samples) && declared > 0 && drift <= BigInt(samples));
+    check(BigInt(samples) * 1024n <= BigInt(recordingLimits_1.MAX_DECODED_RECORDING_SECONDS) * BigInt(timescale) + 1024n);
     // A final AAC frame may contain padding. The real decoder counts every emitted
     // PCM frame and applies the inclusive 185s limit; this timeline is not authority.
     const offsets = tables.filter(b => ['stco', 'co64'].includes(b.kind));
@@ -208,6 +214,18 @@ function inspectM4aContainer(bytes, signal) {
         const encoder = one(boxes(ilst.body, ilst.end, ['©too']), '©too');
         const data = one(boxes(encoder.body, encoder.end, ['data']), 'data');
         check(data.end - data.body >= 8 && data.end - data.body <= 256 && u32(data, 0) === 1 && u32(data, 4) === 0);
+    }
+    const moovMeta = optional(movie, 'meta');
+    if (moovMeta) {
+        check(moovMeta.end - moovMeta.body <= 4096);
+        full(moovMeta);
+        const metaChildren = boxes(moovMeta.body + 4, moovMeta.end, ['hdlr', 'keys', 'ilst', 'free']);
+        const metaHdlr = one(metaChildren, 'hdlr');
+        full(metaHdlr);
+        check(metaHdlr.end - metaHdlr.body >= 24 && metaHdlr.end - metaHdlr.body <= 128);
+        check(bytes.toString('latin1', metaHdlr.body + 8, metaHdlr.body + 12) === 'mdta');
+        optional(metaChildren, 'keys');
+        optional(metaChildren, 'ilst');
     }
     alive();
     return Object.freeze({ evidence: 'M4A_CONTAINER_TIMELINE', seconds: Number(ticks) / timescale,
