@@ -92,6 +92,7 @@ class OpenAiProjectSpendCap {
         if (!/^sk-admin-[A-Za-z0-9_-]{8,512}$/.test(config.key) || !/^proj_[A-Za-z0-9_-]{1,128}$/.test(config.projectId) || typeof config.fetch !== 'function' || config.now !== undefined && typeof config.now !== 'function' || config.capLinkedAlertId !== undefined && !/^[A-Za-z0-9_-]{1,128}$/.test(config.capLinkedAlertId))
             throw unavailable();
     }
+    resetForOwnerResume() { this.transport.fence(); this.transport = new DeadlineTransport(); }
     /** A sanitized observation is diagnostic only; it never grants spending authority. */
     observation() { return { ...this.observed }; }
     clock() { const value = (this.config.now ?? Date.now)(); if (!integer(value) || !Number.isFinite(new Date(value).getTime()))
@@ -388,12 +389,17 @@ class ManagedBudgetController {
             this.assert(actor);
             if (!actor && !this.armed)
                 return;
+            if (!actor) {
+                const snap = this.config.budget.snapshot();
+                if ((snap.usage.free.reserved ?? 0) > 0 || (snap.usage.paid.reserved ?? 0) > 0 || (snap.costs.reservedMicros ?? 0) > 0)
+                    return;
+            }
             await this.synchronize(actor);
         });
     }
     async synchronize(actor, afterReceipt) {
         this.assert(actor);
-        let plan, refreshing = true, begun = false;
+        let plan, refreshing = true, begun = false, remoteConfirmed = false;
         const linked = new AbortController(), stop = () => linked.abort();
         this.activeSync = linked;
         this.abort.signal.addEventListener('abort', stop, { once: true });
@@ -407,11 +413,20 @@ class ManagedBudgetController {
             this.config.budget.beginProviderSync(plan);
             begun = true;
             const actual = await this.config.project.synchronize(plan.thresholdMicros, linked.signal, plan.appliedThresholdMicros);
+            if (actual === plan.thresholdMicros)
+                remoteConfirmed = true;
             current();
             this.config.budget.applyProjectReceipt(plan, actual, current);
             afterReceipt?.();
         }
         catch {
+            if (!actor && begun && plan && remoteConfirmed && plan.appliedThresholdMicros !== null && plan.thresholdMicros === plan.appliedThresholdMicros && typeof this.config.budget.abortReadOnlySync === 'function') {
+                try {
+                    this.config.budget.abortReadOnlySync(plan);
+                    return;
+                }
+                catch { }
+            }
             this.armed = false;
             try {
                 if (begun && plan)
@@ -479,8 +494,13 @@ class ManagedBudgetController {
             this.assert(actor);
             if (this.applied(change, [true]))
                 return this.snapshot();
-            if (this.config.budget.snapshot().policy.revision !== change.expectedRevision)
+            const currentSnapshot = this.config.budget.snapshot();
+            if (currentSnapshot.policy.revision !== change.expectedRevision)
                 throw new adminMonitor_1.AdminBudgetCommandError('OPERATIONS_CONFLICT');
+            if (currentSnapshot.automation?.syncState === 'uncertain') {
+                this.command(() => this.config.budget.clearUncertainSyncForOwner?.(change.expectedRevision, () => this.assert(actor)), change.expectedRevision);
+                this.config.project.resetForOwnerResume?.();
+            }
             await this.synchronize(actor);
             this.assert(actor);
             this.command(() => this.config.budget.setRunning(change.changeId, change.expectedRevision, true, () => this.assert(actor)), change.expectedRevision);
