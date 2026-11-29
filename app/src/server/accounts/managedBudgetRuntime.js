@@ -54,7 +54,7 @@ function gmailSendToken(serialized) {
 function openManagedBudgetRuntime(options) {
     if (!/^[a-f0-9]{64}$/.test(options.ownerIdentitySha256))
         throw Error('MANAGED_BUDGET_OWNER_REQUIRED');
-    const now = options.now ?? Date.now, project = new budgetConnections_1.OpenAiProjectSpendCap({ key: options.adminKey, projectId: options.projectId, fetch: options.fetchImpl, now, capLinkedAlertId: options.config.capLinkedAlertId });
+    const now = options.now ?? Date.now, project = new budgetConnections_1.OpenAiProjectSpendCap({ key: options.adminKey, projectId: options.projectId, fetch: options.fetchImpl, now, capLinkedAlertId: options.config.capLinkedAlertId, timeoutMs: 15000, onDiagnostic: options.onDiagnostic });
     const counter = new accountInputTokenCounter_1.VerifiedInputTokenCounter({ credential: options.inferenceKey, projectId: options.projectId, fetchImpl: options.fetchImpl });
     const parser = (0, verifiedFfmpegDecoder_1.createVerifiedFfmpegDecoder)(options.config.ffmpeg);
     let costs = null, costsEpoch = 0;
@@ -90,13 +90,18 @@ function openManagedBudgetRuntime(options) {
     // stores. This covers this constructor only, not other stores/processes.
     const openBudget = () => new managedAiBudget_1.ManagedAiBudget((0, path_1.join)(options.root, 'managed-ai-budget.sqlite'), options.root, options.config.tariff, options.config.policy, () => options.ledger.fundingSnapshot(), () => options.infrastructure.read(), now, (account, job) => options.ledger.reservationForCost(account, job), { trialMonthlyBudgetKrw: options.config.trialMonthlyBudgetKrw }, accountId => options.ledger.fundingSnapshot(new Set([accountId])), () => costs, { projectId: options.projectId, ownerIdentitySha256: options.ownerIdentitySha256 });
     const budget = options.quiescence ? options.quiescence.runSync('managed-budget-startup', openBudget) : openBudget();
-    const controller = new budgetConnections_1.ManagedBudgetController({ budget, project, ownerIdentitySha256: options.ownerIdentitySha256, alerts: new budgetConnections_1.GmailBudgetAlerts({ token: options.gmailToken, fetch: options.fetchImpl }), refreshInputs: async () => {
+    const controller = new budgetConnections_1.ManagedBudgetController({ budget, project, ownerIdentitySha256: options.ownerIdentitySha256, onDiagnostic: options.onDiagnostic, alerts: new budgetConnections_1.GmailBudgetAlerts({ token: options.gmailToken, fetch: options.fetchImpl }), refreshInputs: async () => {
             // Absence/failure is never converted into a zero invoice. The core decides
             // whether existing authority can be retained or a fresh receipt is required.
             const epoch = invalidateCosts();
             await options.infrastructure.refresh();
-            if (!options.infrastructure.read())
+            if (!options.infrastructure.read()) {
+                try {
+                    options.onDiagnostic?.({ event: 'budget_sync_diagnostic', stage: 'refresh_infra_empty', infraStatus: 'unavailable' });
+                }
+                catch { }
                 throw Error('INFRASTRUCTURE_UNAVAILABLE');
+            }
             if (epoch !== costsEpoch)
                 throw unavailable();
             let observed;

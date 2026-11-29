@@ -40,7 +40,7 @@ function createAccountRouteHandler(service, participation, deletions, reports, m
                 if (typeof session !== 'string' || typeof token !== 'string' || token.length > 8192)
                     throw new gatewayError_1.GatewayError('AUTH_REQUIRED');
                 const timeout = new Promise((_, reject) => { timeoutReject = reject; });
-                timer = setTimeout(() => { cancel(); timeoutReject(new gatewayError_1.GatewayError('REQUEST_TIMEOUT')); }, 10000);
+                timer = setTimeout(() => { cancel(); timeoutReject(new gatewayError_1.GatewayError('REQUEST_TIMEOUT')); }, mutation ? 25000 : 10000);
                 const authenticating = (0, maintenanceWork_1.trackMaintenanceWork)(() => service.authenticate(req.headers.authorization, session, token, controller.signal));
                 void authenticating.then(a => { if (controller.signal.aborted)
                     a.dispose(); }, () => { });

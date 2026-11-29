@@ -10,22 +10,38 @@ const assertLive = (signal) => { if (signal.aborted)
     throw unavailable(); };
 class ProviderRequestRejected extends Error {
 }
+class ProviderHttpStatusError extends Error {
+    status;
+    constructor(status) {
+        super('HTTP_' + status);
+        this.status = status;
+    }
+}
 /** Cancellation is not proof that a remote write stopped. Keep this instance unusable
  * after a deadline/cancellation, including when an injected transport ignores abort. */
 class DeadlineTransport {
+    timeoutMs;
     poisoned = false;
     active = false;
+    constructor(timeoutMs = 7000) {
+        this.timeoutMs = timeoutMs;
+    }
     fence() { this.poisoned = true; }
-    async run(action, signal) {
+    async run(action, signal, onTimeout) {
         if (this.poisoned || this.active || signal?.aborted)
             throw unavailable();
         this.active = true;
         const controller = new AbortController();
         let rejectDeadline;
         const deadline = new Promise((_resolve, reject) => { rejectDeadline = reject; });
-        const cancel = () => { this.poisoned = true; controller.abort(); rejectDeadline(unavailable()); };
-        const timer = setTimeout(cancel, 7000);
-        signal?.addEventListener('abort', cancel, { once: true });
+        const cancel = (timedOut = false) => { this.poisoned = true; if (timedOut)
+            try {
+                onTimeout?.();
+            }
+            catch { } controller.abort(); rejectDeadline(unavailable()); };
+        const onAbort = () => cancel(false);
+        const timer = setTimeout(() => cancel(true), this.timeoutMs);
+        signal?.addEventListener('abort', onAbort, { once: true });
         // Keep the actual transport alive in the writer inventory after the caller's
         // timeout/cancellation. Aborting a fetch is not proof a remote write stopped.
         const work = (0, maintenanceWork_1.trackMaintenanceWork)(() => Promise.resolve().then(() => { assertLive(controller.signal); return action(controller.signal); }).finally(() => { this.active = false; }));
@@ -37,7 +53,7 @@ class DeadlineTransport {
         }
         finally {
             clearTimeout(timer);
-            signal?.removeEventListener('abort', cancel);
+            signal?.removeEventListener('abort', onAbort);
         }
     }
 }
@@ -55,7 +71,7 @@ async function boundedJson(fetcher, url, options, signal) {
         void response.body?.cancel().catch(() => { });
         if (response.status === 400)
             throw new ProviderRequestRejected();
-        throw unavailable();
+        throw new ProviderHttpStatusError(response.status);
     }
     const reader = response.body?.getReader();
     if (!reader)
@@ -85,14 +101,26 @@ async function boundedJson(fetcher, url, options, signal) {
 class OpenAiProjectSpendCap {
     config;
     origin = 'https://api.openai.com/v1/organization';
-    transport = new DeadlineTransport();
+    timeoutMs;
+    transport;
     observed = { observedAtMs: null, thresholdMicros: null, enforcement: 'unknown' };
     constructor(config) {
         this.config = config;
-        if (!/^sk-admin-[A-Za-z0-9_-]{8,512}$/.test(config.key) || !/^proj_[A-Za-z0-9_-]{1,128}$/.test(config.projectId) || typeof config.fetch !== 'function' || config.now !== undefined && typeof config.now !== 'function' || config.capLinkedAlertId !== undefined && !/^[A-Za-z0-9_-]{1,128}$/.test(config.capLinkedAlertId))
+        if (!/^sk-admin-[A-Za-z0-9_-]{8,512}$/.test(config.key) || !/^proj_[A-Za-z0-9_-]{1,128}$/.test(config.projectId) || typeof config.fetch !== 'function' || config.now !== undefined && typeof config.now !== 'function' || config.capLinkedAlertId !== undefined && !/^[A-Za-z0-9_-]{1,128}$/.test(config.capLinkedAlertId) || config.timeoutMs !== undefined && (!integer(config.timeoutMs) || config.timeoutMs < 1000 || config.timeoutMs > 30000) || config.onDiagnostic !== undefined && typeof config.onDiagnostic !== 'function')
             throw unavailable();
+        this.timeoutMs = config.timeoutMs ?? 7000;
+        this.transport = new DeadlineTransport(this.timeoutMs);
     }
-    resetForOwnerResume() { this.transport.fence(); this.transport = new DeadlineTransport(); }
+    diag(stage, started, extra = {}) {
+        if (!this.config.onDiagnostic)
+            return;
+        try {
+            const now = (this.config.now ?? Date.now)();
+            this.config.onDiagnostic({ event: 'budget_sync_diagnostic', stage, elapsedMs: Math.max(0, now - started), ...extra });
+        }
+        catch { }
+    }
+    resetForOwnerResume() { this.transport.fence(); this.transport = new DeadlineTransport(this.timeoutMs); }
     /** A sanitized observation is diagnostic only; it never grants spending authority. */
     observation() { return { ...this.observed }; }
     clock() { const value = (this.config.now ?? Date.now)(); if (!integer(value) || !Number.isFinite(new Date(value).getTime()))
@@ -107,11 +135,19 @@ class OpenAiProjectSpendCap {
      * https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/spend_limit/methods/retrieve
      * https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/projects/subresources/spend_limit/methods/retrieve
      * An arbitrary inactive status or POST response cannot produce this proof. */
-    async configuredLimit(kind, headers, signal) {
+    async configuredLimit(kind, headers, signal, callStarted = this.clock()) {
         const started = this.clock(), url = this.origin + (kind === 'project' ? '/projects/' + this.config.projectId : '') + '/spend_limit';
-        const data = this.receipt(await boundedJson(this.config.fetch, url, { method: 'GET', headers }, signal), kind), observedAtMs = this.clock();
+        let raw;
+        try {
+            raw = await boundedJson(this.config.fetch, url, { method: 'GET', headers }, signal);
+        }
+        catch (error) {
+            this.diag('provider_get_' + kind + '_failed', callStarted, { httpStatus: error instanceof ProviderHttpStatusError ? error.status : error instanceof ProviderRequestRejected ? 400 : null });
+            throw error;
+        }
+        const data = this.receipt(raw, kind), observedAtMs = this.clock();
         const utcMonth = new Date(observedAtMs).toISOString().slice(0, 7);
-        if (observedAtMs < started || observedAtMs - started >= 7000 || utcMonth !== new Date(started).toISOString().slice(0, 7))
+        if (observedAtMs < started || observedAtMs - started >= this.timeoutMs || utcMonth !== new Date(started).toISOString().slice(0, 7))
             throw unavailable();
         assertLive(signal);
         return Object.freeze({ proof: 'official-hard-limit-get', scope: kind, projectId: kind === 'project' ? this.config.projectId : null,
@@ -119,10 +155,10 @@ class OpenAiProjectSpendCap {
     }
     acceptConfiguration(project, organization, cents, started, requestedCeiling = cents) {
         const now = this.clock(), month = new Date(now).toISOString().slice(0, 7);
-        if (now < started || now - started >= 7000 || project.proof !== 'official-hard-limit-get' || project.scope !== 'project' || project.projectId !== this.config.projectId
+        if (now < started || now - started >= this.timeoutMs || project.proof !== 'official-hard-limit-get' || project.scope !== 'project' || project.projectId !== this.config.projectId
             || organization.proof !== 'official-hard-limit-get' || organization.scope !== 'organization' || organization.projectId !== null
             || project.utcMonth !== month || organization.utcMonth !== month || project.observedAtMs > now || organization.observedAtMs > now
-            || now - project.observedAtMs >= 7000 || now - organization.observedAtMs >= 7000 || project.amountCents !== cents || requestedCeiling > organization.amountCents)
+            || now - project.observedAtMs >= this.timeoutMs || now - organization.observedAtMs >= this.timeoutMs || project.amountCents !== cents || requestedCeiling > organization.amountCents)
             throw unavailable();
     }
     observe(receipt) {
@@ -131,7 +167,8 @@ class OpenAiProjectSpendCap {
     }
     /** Explicit opt-in for one existing 100%-of-cap alert. No discovery, recipient
      * changes, percentage inference, deletion, or runtime enablement is implied. */
-    async synchronizeLinkedAlert(cents, baseline, organization, started, headers, signal) {
+    async synchronizeLinkedAlert(cents, current, organization, started, headers, signal, allowTargetBaseline = false, expectedCents = null) {
+        const baseline = current.amountCents;
         const capUrl = this.origin + '/projects/' + this.config.projectId + '/spend_limit';
         const listUrl = this.origin + '/projects/' + this.config.projectId + '/spend_alerts?limit=100';
         const alertUrl = this.origin + '/projects/' + this.config.projectId + '/spend_alerts/' + this.config.capLinkedAlertId;
@@ -149,21 +186,32 @@ class OpenAiProjectSpendCap {
                     ...(Object.prototype.hasOwnProperty.call(channel, 'subject_prefix') ? { subject_prefix: channel.subject_prefix } : {}) } };
         };
         const list = async () => {
-            const raw = await boundedJson(this.config.fetch, listUrl, { method: 'GET', headers }, signal);
+            let raw;
+            try {
+                raw = await boundedJson(this.config.fetch, listUrl, { method: 'GET', headers }, signal);
+            }
+            catch (error) {
+                this.diag('provider_get_alerts_failed', started, { httpStatus: error instanceof ProviderHttpStatusError ? error.status : error instanceof ProviderRequestRejected ? 400 : null });
+                throw error;
+            }
             if (raw?.object !== 'list' || raw.has_more !== false || !Array.isArray(raw.data) || raw.data.length !== 1)
                 throw unavailable();
             return parseAlert(raw.data[0]);
         };
         const original = await list();
-        if (baseline < 1 || original.amount !== baseline)
+        const baselineValid = baseline >= 1 && (original.amount === baseline || allowTargetBaseline && (cents < baseline && original.amount === cents || baseline === cents && expectedCents !== null && cents > expectedCents && original.amount === expectedCents));
+        if (!baselineValid) {
+            this.diag('linked_alert_baseline_mismatch', started, { targetCents: cents, observedCents: baseline, alertCents: original.amount, expectedCents, reconciling: allowTargetBaseline });
             throw unavailable();
+        }
         const channelMatches = (alert) => JSON.stringify(alert.channel) === JSON.stringify(original.channel);
-        const readCap = async () => { const cap = await this.configuredLimit('project', headers, signal); this.observe(cap); return cap; };
+        const readCap = async () => { const cap = await this.configuredLimit('project', headers, signal, started); this.observe(cap); return cap; };
+        const allowed = allowTargetBaseline && expectedCents !== null ? [baseline, cents, expectedCents] : [baseline, cents];
         const inspect = async () => {
-            const cap = await readCap(), alert = await list();
-            if (!channelMatches(alert) || ![baseline, cents].includes(cap.amountCents) || ![baseline, cents].includes(alert.amount))
+            const [cap, alert] = await Promise.all([readCap(), list()]);
+            if (!channelMatches(alert) || !allowed.includes(cap.amountCents) || !allowed.includes(alert.amount))
                 throw unavailable();
-            return { cap: cap.amountCents, alert: alert.amount };
+            return { cap: cap.amountCents, alert: alert.amount, capReceipt: cap, alertReceipt: alert };
         };
         let touched = false, uncertain = false;
         const write = async (kind, amount) => {
@@ -189,28 +237,38 @@ class OpenAiProjectSpendCap {
             catch (error) {
                 if (error instanceof ProviderRequestRejected)
                     uncertain = false;
+                this.diag('provider_post_' + kind + '_failed', started, { targetCents: amount, httpStatus: error instanceof ProviderHttpStatusError ? error.status : error instanceof ProviderRequestRejected ? 400 : null });
                 throw error;
             }
         };
-        const change = async (kind, amount, expected) => {
-            const before = await inspect();
+        const change = async (kind, amount, expected, knownBefore) => {
+            const before = knownBefore ?? await inspect();
             if (before.cap !== expected.cap || before.alert !== expected.alert)
                 throw unavailable();
             await write(kind, amount);
             const after = await inspect();
             if (after.cap !== (kind === 'cap' ? amount : expected.cap) || after.alert !== (kind === 'alert' ? amount : expected.alert))
                 throw unavailable();
+            return after;
         };
         try {
+            let finalState;
             if (cents < baseline) {
-                await change('alert', cents, { cap: baseline, alert: baseline });
-                await change('cap', cents, { cap: baseline, alert: cents });
+                if (original.amount === cents)
+                    finalState = await change('cap', cents, { cap: baseline, alert: cents }, { cap: baseline, alert: cents });
+                else {
+                    const mid = await change('alert', cents, { cap: baseline, alert: baseline }, { cap: baseline, alert: baseline });
+                    finalState = await change('cap', cents, { cap: baseline, alert: cents }, mid);
+                }
             }
             else if (cents > baseline) {
-                await change('cap', cents, { cap: baseline, alert: baseline });
-                await change('alert', cents, { cap: cents, alert: baseline });
+                const mid = await change('cap', cents, { cap: baseline, alert: baseline }, { cap: baseline, alert: baseline });
+                finalState = await change('alert', cents, { cap: cents, alert: baseline }, mid);
             }
-            const alert = await list(), confirmed = await readCap();
+            else if (allowTargetBaseline && expectedCents !== null && cents > expectedCents && original.amount === expectedCents) {
+                finalState = await change('alert', cents, { cap: cents, alert: expectedCents }, { cap: cents, alert: expectedCents });
+            }
+            const [confirmed, alert] = finalState ? [finalState.capReceipt, finalState.alertReceipt] : await Promise.all([readCap(), list()]);
             this.acceptConfiguration(confirmed, organization, cents, started);
             if (alert.amount !== cents || !channelMatches(alert))
                 throw unavailable();
@@ -241,49 +299,63 @@ class OpenAiProjectSpendCap {
             throw error;
         }
     }
-    async synchronize(thresholdMicros, signal, expectedBaselineMicros) {
+    async synchronize(thresholdMicros, signal, expectedBaselineMicros, allowTargetBaseline = false) {
         if (!integer(thresholdMicros) || thresholdMicros < 10000 || thresholdMicros % 10000 !== 0
             || expectedBaselineMicros !== undefined && expectedBaselineMicros !== null && (!integer(expectedBaselineMicros) || expectedBaselineMicros < 10000 || expectedBaselineMicros % 10000 !== 0))
             throw unavailable();
+        const outerStarted = this.clock();
         return this.transport.run(async (boundedSignal) => {
             this.observed = { observedAtMs: null, thresholdMicros: null, enforcement: 'unknown' };
             const started = this.clock(), cents = thresholdMicros / 10000, headers = { Authorization: 'Bearer ' + this.config.key };
-            const organization = await this.configuredLimit('organization', headers, boundedSignal);
+            const expectedCents = expectedBaselineMicros !== undefined && expectedBaselineMicros !== null ? expectedBaselineMicros / 10000 : null;
+            const organization = await this.configuredLimit('organization', headers, boundedSignal, started);
             // This is a ceiling check, not proof of the organization's remaining balance.
             // The documented API does not define a 404 as an absent/optional cap. Any
             // organization read error remains fail-closed; no organization setting is changed.
             const url = this.origin + '/projects/' + this.config.projectId + '/spend_limit';
-            const current = await this.configuredLimit('project', headers, boundedSignal);
+            const current = await this.configuredLimit('project', headers, boundedSignal, started);
             assertLive(boundedSignal);
             this.observe(current);
             // A Console/operator change is not permission to overwrite the observed value.
             // This is a comparison guard, not an atomic conditional-write API guarantee.
-            if (expectedBaselineMicros !== undefined && expectedBaselineMicros !== null && current.amountCents * 10000 !== expectedBaselineMicros)
+            if (expectedCents !== null && current.amountCents !== expectedCents && !(allowTargetBaseline && current.amountCents === cents)) {
+                this.diag('baseline_mismatch', started, { targetCents: cents, observedCents: current.amountCents, expectedCents, reconciling: allowTargetBaseline });
                 throw unavailable();
+            }
             // Keep project diagnostics visible even when the configured organization
             // ceiling blocks a write. Neither raw status nor a POST grants authority.
             this.acceptConfiguration(current, organization, current.amountCents, started, cents);
-            if (cents > organization.amountCents)
+            if (cents > organization.amountCents) {
+                this.diag('org_ceiling_exceeded', started, { targetCents: cents, orgCents: organization.amountCents });
                 throw unavailable();
+            }
             if (this.config.capLinkedAlertId !== undefined) {
-                await this.synchronizeLinkedAlert(cents, current.amountCents, organization, started, headers, boundedSignal);
+                await this.synchronizeLinkedAlert(cents, current, organization, started, headers, boundedSignal, allowTargetBaseline, expectedCents);
                 return thresholdMicros;
             }
             if (current.amountCents !== cents) {
                 // A valid configured baseline can be updated. Only the separate, fresh GET
                 // below can publish the exact configuration; a POST cannot substitute for it.
                 this.observed = { observedAtMs: null, thresholdMicros: null, enforcement: 'unknown' };
-                const updated = this.receipt(await boundedJson(this.config.fetch, url, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ threshold_amount: cents, currency: 'USD', interval: 'month' }) }, boundedSignal), 'project');
+                let updatedRaw;
+                try {
+                    updatedRaw = await boundedJson(this.config.fetch, url, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ threshold_amount: cents, currency: 'USD', interval: 'month' }) }, boundedSignal);
+                }
+                catch (error) {
+                    this.diag('provider_post_cap_failed', started, { targetCents: cents, httpStatus: error instanceof ProviderHttpStatusError ? error.status : error instanceof ProviderRequestRejected ? 400 : null });
+                    throw error;
+                }
+                const updated = this.receipt(updatedRaw, 'project');
                 if (updated.amountCents !== cents)
                     throw unavailable();
             }
             this.observed = { observedAtMs: null, thresholdMicros: null, enforcement: 'unknown' };
-            const confirmed = await this.configuredLimit('project', headers, boundedSignal);
+            const confirmed = await this.configuredLimit('project', headers, boundedSignal, started);
             assertLive(boundedSignal);
             this.observe(confirmed);
             this.acceptConfiguration(confirmed, organization, cents, started);
             return thresholdMicros;
-        }, signal);
+        }, signal, () => this.diag('provider_deadline_timeout', outerStarted, { targetCents: thresholdMicros / 10000, timeoutMs: this.timeoutMs, reconciling: allowTargetBaseline }));
     }
 }
 exports.OpenAiProjectSpendCap = OpenAiProjectSpendCap;
@@ -397,9 +469,11 @@ class ManagedBudgetController {
             await this.synchronize(actor);
         });
     }
-    async synchronize(actor, afterReceipt) {
+    async synchronize(actor, afterReceipt, allowTargetBaseline = false) {
         this.assert(actor);
         let plan, refreshing = true, begun = false, remoteConfirmed = false;
+        let stage = 'refresh_inputs';
+        const started = Date.now();
         const linked = new AbortController(), stop = () => linked.abort();
         this.activeSync = linked;
         this.abort.signal.addEventListener('abort', stop, { once: true });
@@ -409,17 +483,29 @@ class ManagedBudgetController {
             await this.config.refreshInputs();
             refreshing = false;
             current();
+            stage = 'plan';
             plan = this.config.budget.plan();
+            stage = 'begin_sync';
             this.config.budget.beginProviderSync(plan);
             begun = true;
-            const actual = await this.config.project.synchronize(plan.thresholdMicros, linked.signal, plan.appliedThresholdMicros);
+            stage = 'provider_sync';
+            const synchronize = this.config.project.synchronize;
+            const actual = allowTargetBaseline
+                ? await synchronize.call(this.config.project, plan.thresholdMicros, linked.signal, plan.appliedThresholdMicros, true)
+                : await this.config.project.synchronize(plan.thresholdMicros, linked.signal, plan.appliedThresholdMicros);
             if (actual === plan.thresholdMicros)
                 remoteConfirmed = true;
+            stage = 'apply_receipt';
             current();
             this.config.budget.applyProjectReceipt(plan, actual, current);
             afterReceipt?.();
+            stage = 'deliver_alert';
         }
         catch {
+            try {
+                this.config.onDiagnostic?.({ event: 'budget_sync_diagnostic', stage, elapsedMs: Math.max(0, Date.now() - started), reconciling: allowTargetBaseline, actorPresent: !!actor, begun, remoteConfirmed, targetCents: plan ? plan.thresholdMicros / 10000 : null, appliedCents: plan?.appliedThresholdMicros != null ? plan.appliedThresholdMicros / 10000 : null });
+            }
+            catch { }
             if (!actor && begun && plan && remoteConfirmed && plan.appliedThresholdMicros !== null && plan.thresholdMicros === plan.appliedThresholdMicros && typeof this.config.budget.abortReadOnlySync === 'function') {
                 try {
                     this.config.budget.abortReadOnlySync(plan);
@@ -497,11 +583,12 @@ class ManagedBudgetController {
             const currentSnapshot = this.config.budget.snapshot();
             if (currentSnapshot.policy.revision !== change.expectedRevision)
                 throw new adminMonitor_1.AdminBudgetCommandError('OPERATIONS_CONFLICT');
-            if (currentSnapshot.automation?.syncState === 'uncertain') {
+            const reconciling = currentSnapshot.automation?.syncState === 'uncertain';
+            if (reconciling) {
                 this.command(() => this.config.budget.clearUncertainSyncForOwner?.(change.expectedRevision, () => this.assert(actor)), change.expectedRevision);
                 this.config.project.resetForOwnerResume?.();
             }
-            await this.synchronize(actor);
+            await this.synchronize(actor, undefined, reconciling);
             this.assert(actor);
             this.command(() => this.config.budget.setRunning(change.changeId, change.expectedRevision, true, () => this.assert(actor)), change.expectedRevision);
             this.armed = true;
