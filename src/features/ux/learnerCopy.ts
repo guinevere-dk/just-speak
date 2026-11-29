@@ -7,7 +7,7 @@ export const LEARNER_TERMS = {
   practiceScript: '연습 대본',
   tenReads: '10번 읽기',
   recallSpeaking: '대본 없이 다시 말하기',
-  aiFeedback: '피드백',
+  aiFeedback: 'AI 코칭',
   questionMeaning: '뜻 보기',
   questionAudio: '질문 듣기',
   topicPreferences: '연습 주제',
@@ -20,7 +20,7 @@ export function getLearningProgressCopy(stage: PipelineStage): string {
     case 'generating_answer':
       return '추천 답변을 만들고 있어요...';
     case 'analyzing_practice':
-      return '피드백을 정리하고 있어요...';
+      return '코칭을 정리하고 있어요...';
     case 'persisting':
       return '답변노트에 저장하고 있어요...';
     default:
@@ -45,7 +45,7 @@ export function getPipelineErrorCopy(stage: PipelineErrorType, error?: unknown):
 
 export function getRecallProgressCopy(status?: string | null): string {
   return status === 'analyzing' || status === 'transcribed'
-    ? '피드백을 정리하고 있어요...'
+    ? '코칭을 정리하고 있어요...'
     : '녹음을 확인하고 있어요...';
 }
 

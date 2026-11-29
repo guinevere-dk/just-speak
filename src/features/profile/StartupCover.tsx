@@ -26,7 +26,7 @@ function PendingSegment(){
  * No network, navigation, minimum display time or account data lives here. */
 export function StartupCover({stage='account',failed=false,failureMessage,onRetry,onLocalRecords,onLogin}:{stage?:StartupStage;failed?:boolean;failureMessage?:string;onRetry?:()=>void;onLocalRecords?:()=>void;onLogin?:()=>void}){
  const index=stage==='feedback'?1:0,steps=stage==='update'?[0]:[0,1];
- const status=failed?(failureMessage??(stage==='account'?'계정을 확인하지 못했어요.':'피드백을 확인하지 못했어요.')):(stage==='update'?'업데이트 확인 중':stage==='account'?'계정 확인 중':'피드백 확인 중');
+ const status=failed?(failureMessage??(stage==='account'?'계정을 확인하지 못했어요.':'AI 코칭을 확인하지 못했어요.')):(stage==='update'?'업데이트 확인 중':stage==='account'?'계정 확인 중':'AI 코칭 확인 중');
  return <Screen focus testID="startup-cover"><PageScroll testID="startup-cover-scroll" contentContainerStyle={styles.page}>
   <View style={styles.brand}>
    <Image source={require('../../../assets/brand/speaking-mark.png')} style={styles.mark} accessible={false} resizeMode="contain"/>

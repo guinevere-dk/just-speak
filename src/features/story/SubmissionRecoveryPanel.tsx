@@ -40,10 +40,11 @@ export function SubmissionRecoveryPanel({vault,items,experience,active=true,init
   void run(async()=>{await vault.learning.archiveSubmission(item.jobId);if(current()&&view.current.active){onChanged();onBack();}});
  };
  return <Screen focus testID="submission-recovery"><PageScroll>
-  <ScreenHeader title={failure?'피드백 확인':'보관된 답변'} onBack={onBack} disabled={busy}/>
+  <ScreenHeader title={failure?'코칭 확인':'보관된 답변'} onBack={onBack} disabled={busy}/>
   {items.map(item=><View key={item.jobId} style={[ui.section,{gap:space.md}]} testID={'submission-'+item.jobId}>
    <Text style={ui.heading}>{item.topic}</Text>
    <View testID="submission-status-facts" style={{gap:space.xs}}>{submissionStatus(item).map((text,index)=><Text key={text} testID={'submission-status-'+index} style={index===2?ui.body:ui.muted}>{text}</Text>)}</View>
+   {failure?<Text testID="submission-failure-message" style={ui.body}>{failure.message}</Text>:null}
    {failure?.action==='recover'?<Text testID="submission-recovery-message" style={ui.muted}>새로 요청하지 않고 기존 결과를 확인해요.</Text>:null}
    {!item.archived?<>
     {(!failure||failure.action==='recover'||item.readyToSave)?<ActionButton testID={'submission-resume-'+item.jobId} label={item.readyToSave?'저장된 결과 열기':['prepared','answer_prepared'].includes(item.stage)?'이어서 처리':'기존 결과 확인'} busy={busy} onPress={()=>void resume(item)}/>:null}

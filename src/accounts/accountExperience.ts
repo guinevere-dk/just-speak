@@ -175,7 +175,7 @@ export class AccountExperience {
     if(this.connection.snapshot().service?.ageDeclaration?.band!=='19_plus')throw new PurchasePreflightError('GUARDIAN_PURCHASE_APPROVAL_REQUIRED');
     if(!this.#seller)throw new PurchasePreflightError('SUBSCRIPTION_SALE_NOT_READY');
     if(!review||review.ticket!==ticket||review.session!==this.connection.client.sessionKey()||review.version!==CREDIT_PACK_TERMS_VERSION||!sameCreditOffer(review.offer,selected))throw new PurchasePreflightError('PURCHASE_TERMS_REQUIRED');
-    this.#creditView=await this.#credit.purchase(selected);this.#assert();await this.connection.connect();
+    this.#creditView=await this.#credit.purchase(selected);this.#assert();await this.connection.refresh();
   });}
   /** Inert account/session/offer-bound capability. Closing or refreshing invalidates it. */
   reviewPurchase(offer:SubscriptionOffer):PurchaseReviewTicket{

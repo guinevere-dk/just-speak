@@ -11,12 +11,12 @@ export function parseStored<T>(json: string | null | undefined): T | null {
 }
 
 export function AnalysisContent({ analysis: a }: { analysis: PracticeAnalysisOutput | null }) {
-  if (!a) return <Text style={styles.emptyText}>저장된 피드백이 없어요.</Text>;
+  if (!a) return <Text style={styles.emptyText}>저장된 코칭이 없어요.</Text>;
 
   return (
     <View style={styles.container}>
       {a.provider_metadata?.provider === 'gateway_mock' ? (
-        <Text style={styles.mockBadge}>예시 피드백이며 실제 음성 분석 결과가 아닙니다.</Text>
+        <Text style={styles.mockBadge}>예시 코칭이며 실제 음성 분석 결과가 아닙니다.</Text>
       ) : null}
 
       {a.question_fit ? (
@@ -299,10 +299,10 @@ export function FeedbackCarousel({
     return (
       <View style={styles.feedbackContainer}>
         <View style={styles.carouselHeader}>
-          <Text style={styles.sectionHeaderTitle}>피드백</Text>
+          <Text style={styles.sectionHeaderTitle}>코칭</Text>
         </View>
         <View style={styles.carouselCard}>
-          <Text style={styles.emptyText}>저장된 피드백이 없어요.</Text>
+          <Text style={styles.emptyText}>저장된 코칭이 없어요.</Text>
         </View>
       </View>
     );
@@ -326,15 +326,15 @@ export function FeedbackCarousel({
   return (
     <View style={styles.feedbackContainer} testID="feedback-carousel">
       {analysis?.provider_metadata?.provider === 'gateway_mock' || answer?.provider_metadata?.provider === 'gateway_mock' ? (
-        <Text style={styles.mockBadge}>예시 피드백이며 실제 음성 분석 결과가 아닙니다.</Text>
+        <Text style={styles.mockBadge}>예시 코칭이며 실제 음성 분석 결과가 아닙니다.</Text>
       ) : null}
       <View style={styles.carouselHeader}>
-        <Text style={styles.sectionHeaderTitle}>피드백</Text>
+        <Text style={styles.sectionHeaderTitle}>코칭</Text>
         <View style={styles.carouselNavRow}>
           <TouchableOpacity
             onPress={goPrev}
             disabled={safeIndex <= 0}
-            accessibilityLabel="이전 피드백"
+            accessibilityLabel="이전 코칭"
             accessibilityRole="button"
             testID="feedback-prev-btn"
             style={[styles.carouselArrowBtn, safeIndex <= 0 && styles.carouselArrowDisabled]}
@@ -347,7 +347,7 @@ export function FeedbackCarousel({
           <TouchableOpacity
             onPress={goNext}
             disabled={safeIndex >= items.length - 1}
-            accessibilityLabel="다음 피드백"
+            accessibilityLabel="다음 코칭"
             accessibilityRole="button"
             testID="feedback-next-btn"
             style={[styles.carouselArrowBtn, safeIndex >= items.length - 1 && styles.carouselArrowDisabled]}
@@ -440,7 +440,7 @@ export function CompactExpressionsList({
                     <Text style={styles.expressionExample}>예문: {exp.usage_example}</Text>
                   ) : null}
                   {exp.source_type ? (
-                    <Text style={styles.expressionExample}>출처: {exp.source_type === 'user_actual_expression' ? '내 표현' : 'AI 추천'} · {exp.source_group === 'analysis' ? '피드백' : '답변 추천'}</Text>
+                    <Text style={styles.expressionExample}>출처: {exp.source_type === 'user_actual_expression' ? '내 표현' : 'AI 추천'} · {exp.source_group === 'analysis' ? '코칭' : '답변 추천'}</Text>
                   ) : null}
                 </View>
               ) : null}

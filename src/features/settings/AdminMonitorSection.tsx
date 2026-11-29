@@ -159,7 +159,7 @@ export function AdminMonitorSection({experience,accountAccess}:{experience?:Acco
     <View style={styles.row}><ActionButton label="새로고침" variant="quiet" busy={busy} onPress={()=>void load(true)}/>{view?<TouchableOpacity testID="operations-info-toggle" accessibilityRole="button" accessibilityLabel="집계 안내" accessibilityState={{expanded:info}} style={styles.infoButton} onPress={()=>setInfo(v=>!v)}><Icon name="info" size={16} color={colors.muted}/><Text style={styles.caption}>안내</Text><Icon name={info?'chevron-up':'chevron-down'} size={16} color={colors.muted}/></TouchableOpacity>:null}</View>
     {view&&info?<View testID="operations-info" style={styles.info}>
      <Text style={styles.caption}>OpenAI 보고 금액이며 UTC 기준으로 집계해요. 반영이 늦을 수 있어요. 서버 비용·세금은 제외되며 최종 결제액은 청구서에서 확인해 주세요.</Text>
-     <Text style={styles.caption}>음성 인식·답변 생성 API 호출 기준이에요. 피드백 차감 횟수와는 달라요.</Text>
+     <Text style={styles.caption}>음성 인식·답변 생성 API 호출 기준이에요. AI 코칭 차감 횟수와는 달라요.</Text>
      {total?<Text style={styles.caption}>성공 {total.success}회 · 미확인 {total.unknown}회</Text>:null}
      <Text style={styles.caption}>수집 시작 {stamp(view.collectionStartedAtMs)}{`\n`}최근 기록 {stamp(view.operationsUpdatedAtMs)}</Text>
     </View>:null}

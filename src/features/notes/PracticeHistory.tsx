@@ -107,7 +107,7 @@ export function PracticeHistory({ reporter,db, recordId, noteId, active, refresh
             {analyses.some(a => a.practice_attempt_id === attempt.id) ? (
               <ActionButton
                 variant="quiet"
-                label={expanded === attempt.id ? '저장된 피드백 접기' : '저장된 피드백 보기'}
+                label={expanded === attempt.id ? '저장된 코칭 접기' : '저장된 코칭 보기'}
                 icon={expanded === attempt.id ? 'chevron-up' : 'chevron-down'}
                 onPress={() => setExpanded(expanded === attempt.id ? null : attempt.id)}
               />

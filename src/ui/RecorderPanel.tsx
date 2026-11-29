@@ -201,8 +201,8 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
                 style={styles.compactAction}
               />
               <ActionButton
-                label="피드백"
-                accessibilityLabel="피드백 받기"
+                label="AI 코칭"
+                accessibilityLabel="AI 코칭 받기"
                 variant="primary"
                 disabled={busy || submitDisabled}
                 onPress={() => void onSubmit()}

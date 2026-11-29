@@ -105,7 +105,7 @@ test.each([
 });
 
 test('card uses neutral user-facing categories, recommendation hierarchy and compact tap progress', () => {
-  expect(feedbackCategoryLabel(item({ category: 'CORE_ISSUE' }))).toBe('핵심 피드백');
+  expect(feedbackCategoryLabel(item({ category: 'CORE_ISSUE' }))).toBe('핵심 코칭');
   expect(feedbackCategoryLabel(item({ category: 'MEANING_CLARITY' }))).toBe('의미를 분명하게');
   expect(feedbackCategoryLabel(item({ category: 'NEXT_PRACTICE' }))).toBe('다음 연습');
   expect(card).toContain('styles.recommendation');
@@ -118,7 +118,7 @@ test('card uses neutral user-facing categories, recommendation hierarchy and com
 
 test('card tap remains primary navigation and accessibility names both next and final actions', () => {
   expect(card).toContain('onPress={onAdvance}');
-  expect(card).toContain('다음 피드백 보기');
+  expect(card).toContain('다음 코칭 보기');
   expect(card).toContain('답변노트로 이동');
   expect(modal).toContain('onPrevious={() => void moveTo(index - 1)}');
 });

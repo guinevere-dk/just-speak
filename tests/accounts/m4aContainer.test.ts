@@ -139,3 +139,21 @@ test('a telemetry hint stays immutable across async parsing even though it is no
   };
   await expect(measureAccountAsr(request,{...containerM4aParser,inspect},signal)).rejects.toMatchObject({code:'SERVICE_NOT_READY'});
 });
+test('Android MediaRecorder M4A boxes (mp42, moov/meta mdta, tkhd 0x07, btrt, bounded stts/mdhd jitter) pass while malformed moov/meta fails',()=>{
+  let b=rewrite(realM4a(),'ftyp',p=>{const next=Buffer.from(p);next.write('mp42',0,'latin1');return next;});
+  b=rewrite(b,'tkhd',p=>{const next=Buffer.from(p);next.writeUInt32BE(0x00000007,0);return next;});
+  b=rewrite(b,'mp4a',p=>Buffer.concat([p,box('btrt',u32s(0,128000,128000))]));
+  const metaHdlr=Buffer.concat([u32s(0,0),Buffer.from('mdta','latin1'),u32s(0,0,0),Buffer.from([0])]);
+  const metaBox=box('meta',Buffer.concat([u32s(0),box('hdlr',metaHdlr),box('keys',u32s(0,0)),box('ilst')]));
+  b=rewrite(b,'moov',p=>Buffer.concat([p,metaBox]));
+  // Replace last stts sample from 736 to jitter around 1024 (12*1024 -> 6*1023 + 6*1025 + 1*736 = 13024, mdhd drift +2)
+  b=rewrite(b,'stts',()=>u32s(0,3,6,1023,6,1025,1,736));
+  b=rewrite(b,'mdhd',p=>{const next=Buffer.from(p);next.writeUInt32BE(13026,16);return next;});
+  expect(inspect(b)).toMatchObject({evidence:'M4A_CONTAINER_TIMELINE',ticks:13024,sampleCount:13});
+
+  // Oversized moov/meta (>4096 bytes) and unknown child inside moov/meta must fail closed
+  const oversized=rewrite(realM4a(),'moov',p=>Buffer.concat([p,box('meta',Buffer.concat([u32s(0),box('hdlr',metaHdlr),box('free',Buffer.alloc(4096))]))]));
+  expect(()=>inspect(oversized)).toThrow();
+  const wrongHdlr=rewrite(realM4a(),'moov',p=>Buffer.concat([p,box('meta',Buffer.concat([u32s(0),box('hdlr',Buffer.concat([u32s(0,0),Buffer.from('soun','latin1'),u32s(0,0,0),Buffer.from([0])]))]))]));
+  expect(()=>inspect(wrongHdlr)).toThrow();
+});

@@ -258,7 +258,7 @@ export function SpeakingFeedbackRevealModal({ reporter,db, userId, pending, onCo
           </> : null}
           <View testID="feedback-result-footer" style={[styles.resultFooter,{minHeight:footerHeight}]}><AiResultSafety compact contextKey={pending.recordId} answer={answer} reporter={reporter}/></View>
         </> : phase === 'error' ? <ScrollView style={{flex:1}} contentContainerStyle={[styles.center,{flex:undefined,flexGrow:1}]} accessibilityRole="alert">
-          <Text style={styles.errorTitle}>피드백을 불러오지 못했어요</Text>
+          <Text style={styles.errorTitle}>코칭을 불러오지 못했어요</Text>
           <Text style={styles.errorBody}>저장된 결과 확인 필요</Text>
           <Text testID="feedback-display-no-extra-charge" style={styles.errorBody}>새 요청·추가 차감 없음</Text>
           {onDefer?<ActionButton testID="feedback-read-defer" label="답변노트에서 확인" variant="secondary" onPress={onDefer}/>:null}

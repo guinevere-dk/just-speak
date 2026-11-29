@@ -20,9 +20,13 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
   const show=()=>{
     if(!active)return;if(!authenticated){onRequestLogin?.();return;}
     experience?.controller.cancelPurchaseReview();panelOpen.current=true;setDetails(false);setError(false);setOpen(true);
-    if(experience&&!state?.busy)void run(async()=>{
+    const current=experience?.controller.snapshot();
+    const hasLoadedOffers=!!(current?.phase==='ready'&&current.creditBilling?.status?.available&&current.creditBilling.offers.length>0&&!current.billingError);
+    if(experience&&!current?.busy&&!hasLoadedOffers)void run(async()=>{
       if(experience.controller.snapshot().phase!=='ready')await experience.controller.connect();
-      if(panelOpen.current&&live.current.experience===experience&&experience.controller.snapshot().phase==='ready')await experience.controller.loadBilling();
+      const next=experience.controller.snapshot();
+      const readyWithOffers=!!(next.creditBilling?.status?.available&&next.creditBilling.offers.length>0&&!next.billingError);
+      if(panelOpen.current&&live.current.experience===experience&&next.phase==='ready'&&!readyWithOffers)await experience.controller.loadBilling();
     });
   };
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;panelOpen.current=false;experience?.controller.cancelPurchaseReview();};},[experience?.controller]);
@@ -62,16 +66,16 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
         <ScrollView style={{flexShrink:1,minHeight:0}} contentContainerStyle={styles.content}>
           <View style={styles.titleBlock}><Text style={styles.brand}>매일 오픽</Text><Text accessibilityRole="header" style={styles.title}>AI 코칭 구매하기</Text></View>
           <View style={styles.sheetBalance}><Text style={ui.muted}>남은 AI 코칭</Text><Text style={styles.sheetBalanceNumber}>{balance?`${balance.remaining}회`:'—'}</Text></View>
-          <View testID="credit-pack-options" style={{gap:space.sm}}>{CREDIT_PACKS.map(pack=>{
+          {!offers.length&&(state?.busy||state?.phase==='connecting')?<View testID="credit-pack-loading" style={styles.loadingBox}><ActivityIndicator size="small" color={colors.ink}/><Text accessibilityLiveRegion="polite" style={ui.muted}>구매 정보를 불러오고 있어요.</Text></View>:<View testID="credit-pack-options" style={{gap:space.sm}}>{CREDIT_PACKS.map(pack=>{
             const offer=offers.find(o=>o.productId===pack.productId),disabled=!canBuy||!offer;
             return <TouchableOpacity key={pack.productId} testID={'buy-pack-'+pack.credits} accessibilityRole="button" accessibilityLabel={`${pack.name} ${offer?.formattedPrice??pack.priceKrw.toLocaleString('ko-KR')+'원'} 구매하기`} accessibilityState={{disabled}} disabled={disabled} onPress={()=>{if(offer)buy(offer);}} style={[styles.packCard,disabled&&styles.packDisabled]}>
               <View style={styles.packIdentity}><Text style={styles.packCount}>{pack.credits}<Text style={styles.packUnit}>회</Text></Text><Text style={styles.packName}>{pack.name.replace(/ \d+회권$/,'')}</Text></View>
               <View style={styles.packPrice}><Text style={styles.price}>{offer?.formattedPrice??pack.priceKrw.toLocaleString('ko-KR')+'원'}</Text><Text style={styles.unitPrice}>회당 {pack.unitPrice}</Text></View>
               <Icon name="chevron-right" size={18} color={colors.muted}/>
             </TouchableOpacity>;
-          })}</View>
+          })}</View>}
           <Text style={styles.purchaseNote}>자동 결제 없음 · 구매 횟수 만료 없음</Text>
-          {state?.busy&&open?<Text accessibilityLiveRegion="polite" style={ui.muted}>{state.operation==='purchase'?'결제를 확인하고 있어요.':state.operation==='restore'?'구매 내역을 확인하고 있어요.':'구매 정보를 불러오고 있어요.'}</Text>:null}
+          {state?.busy&&open&&offers.length>0?<Text accessibilityLiveRegion="polite" style={ui.muted}>{state.operation==='purchase'?'결제를 확인하고 있어요.':state.operation==='restore'?'구매 내역을 확인하고 있어요.':'구매 정보를 불러오고 있어요.'}</Text>:null}
           {state?.creditBilling?.pending?<Text style={ui.muted}>결제 대기 중이에요. 결제 완료와 확인 후 횟수가 지급돼요.</Text>:null}
           {state?.service?.ageDeclaration&&state.service.ageDeclaration.band!=='19_plus'?<Text style={ui.muted}>새 결제는 보호자 결제 동의 절차를 준비 중이에요. 무료 코칭과 복습은 계속 이용할 수 있어요.</Text>:null}
           {!state?.busy&&(!state?.creditBilling?.status?.available||state.billingError)?<View style={{gap:space.xs}}><Text testID="credit-pack-sale-unavailable" style={ui.muted}>구매 정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.</Text><ActionButton label="구매 정보 다시 확인" variant="quiet" onPress={()=>{if(experience)void run(async()=>{if(experience.controller.snapshot().phase!=='ready')await experience.controller.connect();if(panelOpen.current)await experience.controller.loadBilling();});}}/></View>:null}
@@ -104,7 +108,7 @@ const styles={
   balance:{fontSize:30,lineHeight:40,color:colors.ink,fontWeight:'700' as const,fontVariant:['tabular-nums'] as 'tabular-nums'[]},balanceUnit:{fontSize:16,fontWeight:'500' as const},refresh:{width:44,minHeight:48,alignItems:'center' as const,justifyContent:'center' as const},
   scrim:{flex:1,backgroundColor:'#00000055',justifyContent:'flex-end' as const},sheet:{backgroundColor:colors.canvas,borderTopLeftRadius:radius.xl,borderTopRightRadius:radius.xl,width:'100%' as const,maxWidth:560,alignSelf:'center' as const},
   content:{padding:space.xl,paddingBottom:space.sm,gap:space.lg},titleBlock:{gap:space.xs},brand:{fontSize:13,lineHeight:18,color:colors.muted},title:{fontSize:22,lineHeight:30,fontWeight:'700' as const,color:colors.ink},
-  sheetBalance:{flexDirection:'row' as const,justifyContent:'space-between' as const,alignItems:'center' as const,paddingVertical:space.xs},sheetBalanceNumber:{fontSize:20,lineHeight:28,fontWeight:'700' as const,color:colors.ink},
+  sheetBalance:{flexDirection:'row' as const,justifyContent:'space-between' as const,alignItems:'center' as const,paddingVertical:space.xs},sheetBalanceNumber:{fontSize:20,lineHeight:28,fontWeight:'700' as const,color:colors.ink},loadingBox:{minHeight:140,alignItems:'center' as const,justifyContent:'center' as const,gap:space.sm,paddingVertical:space.xl},
   packCard:{flexDirection:'row' as const,alignItems:'center' as const,gap:space.sm,paddingHorizontal:space.lg,paddingVertical:space.lg,borderWidth:1,borderColor:colors.line,borderRadius:radius.lg,backgroundColor:colors.surface,minHeight:82},packDisabled:{opacity:0.55},packIdentity:{flex:1,flexDirection:'row' as const,flexWrap:'wrap' as const,alignItems:'center' as const,gap:space.sm},packCount:{fontSize:26,lineHeight:34,fontWeight:'700' as const,color:colors.ink},packUnit:{fontSize:17},packName:{fontSize:13,lineHeight:20,color:colors.inkSubtle},packPrice:{alignItems:'flex-end' as const,gap:2},price:{fontSize:18,lineHeight:26,fontWeight:'700' as const,color:colors.ink},unitPrice:{fontSize:12,lineHeight:18,color:colors.muted},
   purchaseNote:{fontSize:12,lineHeight:20,color:colors.muted,textAlign:'center' as const},guide:{borderTopWidth:1,borderTopColor:colors.lineSubtle},guideToggle:{minHeight:48,flexDirection:'row' as const,alignItems:'center' as const,justifyContent:'space-between' as const,gap:space.sm},guideLabel:{fontSize:14,lineHeight:22,color:colors.inkSubtle},guideBody:{gap:space.md,paddingBottom:space.sm},supportLinks:{flexDirection:'row' as const,flexWrap:'wrap' as const},supportLink:{width:'50%' as const,paddingHorizontal:space.sm},footer:{paddingHorizontal:space.xl,paddingBottom:space.md,paddingTop:space.sm},error:{fontSize:14,lineHeight:22,color:colors.danger},
 };

@@ -165,7 +165,7 @@ describe('FeedbackCarousel component', () => {
       used_learned_expressions: ['grab a coffee'], comparison_evidence: [{ before_quote: 'I go cafe', after_quote: 'I go to a cafe' }],
       provider_metadata: { provider: 'gateway_mock' } };
     const tree = FeedbackCarousel({ analysis, answer: sampleAnswer }) as React.ReactElement;
-    expect(renderedText(tree)).toContain('예시 피드백이며 실제 음성 분석 결과가 아닙니다.');
+    expect(renderedText(tree)).toContain('예시 코칭이며 실제 음성 분석 결과가 아닙니다.');
     expect(renderedText(tree)).toContain('1 / 8');
   });
 
@@ -182,7 +182,7 @@ describe('FeedbackCarousel component', () => {
     }) as React.ReactElement;
 
     const allText = collectNodes(element).map(n => React.Children.toArray(n.props.children).join('')).join(' ');
-    expect(allText).toContain('저장된 피드백이 없어요');
+    expect(allText).toContain('저장된 코칭이 없어요');
   });
 
   test('new coaching cards are content-driven and suppress historical rubric cards', () => {
@@ -337,7 +337,7 @@ describe('RecorderPanel simultaneous controls and state flow', () => {
     expect(playback?.props.compactActions).toBeDefined();
     const actions = collectNodes(playback?.props.compactActions);
     expect(actions.find(n => n.props.testID === 'record-start')?.props.label).toBe('다시 녹음');
-    expect(actions.find(n => n.props.testID === 'speaking-submit')?.props.accessibilityLabel).toBe('피드백 받기');
+    expect(actions.find(n => n.props.testID === 'speaking-submit')?.props.accessibilityLabel).toBe('AI 코칭 받기');
     actions.find(n => n.props.testID === 'speaking-submit')?.props.onPress?.();
     expect(submit).toHaveBeenCalledTimes(1);
     actions.find(n => n.props.testID === 'record-start')?.props.onPress?.();

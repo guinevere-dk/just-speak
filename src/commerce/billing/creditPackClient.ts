@@ -25,16 +25,17 @@ export class CreditPackClient {
     const offers=await this.store.getCreditPackOffers(s.products.map(p=>p.productId));this.current(t);if(!Array.isArray(offers)||offers.length>32)throw Error('BILLING_UNAVAILABLE');
     this.state.offers=offers.filter(o=>approvedCreditOffer(o)&&s.products.some(p=>p.productId===o.productId)).map(o=>({...o}));
   }
-  private async verify(purchases:StorePurchase[],t:{generation:number;session:string}){this.current(t);if(!Array.isArray(purchases)||purchases.length>100)throw Error('BILLING_UNAVAILABLE');const seen=new Set<string>();
+  private async verify(purchases:StorePurchase[],t:{generation:number;session:string}){this.current(t);if(!Array.isArray(purchases)||purchases.length>100)throw Error('BILLING_UNAVAILABLE');const seen=new Set<string>();let verified=0;
     for(const p of purchases){if(!p||!isPurchaseToken(p.purchaseToken)||!Array.isArray(p.productIds))throw Error('BILLING_UNAVAILABLE');if(!p.productIds.some(id=>!!creditPack(id))||seen.has(p.purchaseToken))continue;seen.add(p.purchaseToken);
       // Device pending state never causes a grant. It stays in Play inventory.
       if(p.state!=='purchased'){this.state.pending=true;continue;}
-      const s=await this.account.request('/api/v1/billing/verify',{purchaseToken:p.purchaseToken});this.current(t);if(!validPurchase(s))throw Error('BILLING_UNAVAILABLE');
+      const s=await this.account.request('/api/v1/billing/verify',{purchaseToken:p.purchaseToken});this.current(t);if(!validPurchase(s))throw Error('BILLING_UNAVAILABLE');verified++;
     }
+    return verified;
   }
-  async load(restore=false){const t=this.begin();try{await this.refresh(t);if(restore){const purchases=await this.store.queryCreditPacks();this.current(t);await this.verify(purchases,t);const pending=this.state.pending;await this.refresh(t);this.state.pending=this.state.pending||pending;}return this.view();}catch(e){if(this.generation===t.generation)this.state=empty();throw e;}finally{if(this.operation===t)this.operation=null;}}
+  async load(restore=false){const t=this.begin();try{await this.refresh(t);if(restore){const purchases=await this.store.queryCreditPacks();this.current(t);const verified=await this.verify(purchases,t);if(verified>0){const pending=this.state.pending;await this.refresh(t);this.state.pending=this.state.pending||pending;}}return this.view();}catch(e){if(this.generation===t.generation)this.state=empty();throw e;}finally{if(this.operation===t)this.operation=null;}}
   async purchase(selected:CreditPackOffer){const copy={...selected},t=this.begin();try{await this.refresh(t);const s=this.state.status,offer=this.state.offers.find(o=>sameCreditOffer(o,copy));if(!s?.available||!s.obfuscatedAccountId||!offer||!approvedCreditOffer(copy)||this.state.pending)throw Error('OFFER_UNAVAILABLE');this.current(t);
-    const purchases=await this.store.purchaseCreditPack(offer,s.obfuscatedAccountId);this.current(t);await this.verify(purchases,t);const pending=this.state.pending;await this.refresh(t);this.state.pending=this.state.pending||pending;return this.view();
+    const purchases=await this.store.purchaseCreditPack(offer,s.obfuscatedAccountId);this.current(t);this.queued=false;await this.verify(purchases,t);const pending=this.state.pending;await this.refresh(t);this.state.pending=this.state.pending||pending;return this.view();
   }catch(e){if(this.generation===t.generation)this.state=empty();throw e;}finally{if(this.operation===t)this.operation=null;}}
   subscribe(onChange:(view:CreditPackClientState)=>void,onError:(e:unknown)=>void){let removed=false;const reconcile=async()=>{if(removed||!this.account.sessionKey())return;if(this.operation){this.queued=true;return;}const session=this.account.sessionKey(),work=this.load(true),generation=this.generation;
     try{const view=await work;if(!removed&&session===this.account.sessionKey()&&generation===this.generation)onChange(view);}catch(e){if(!removed&&session===this.account.sessionKey()&&generation===this.generation)onError(e);}};

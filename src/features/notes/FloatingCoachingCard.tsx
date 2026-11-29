@@ -36,7 +36,7 @@ export function FloatingCoachingCard({
 }) {
   const categoryLabel = feedbackCategoryLabel(item);
   const accessibilityText = [
-    `피드백 ${index + 1} / ${total}`,
+    `코칭 ${index + 1} / ${total}`,
     categoryLabel,
     item.improvedExpression ? `추천 표현: ${item.improvedExpression}` : '',
     !item.improvedExpression ? item.title : '',
@@ -46,7 +46,7 @@ export function FloatingCoachingCard({
   return <Animated.View
     testID="floating-coaching-card"
     onLayout={event => onHeight(event.nativeEvent.layout.height)}
-    accessibilityLabel={`${accessibilityText}. ${index < total - 1 ? '다음 피드백 보기' : '답변노트로 이동'}`}
+    accessibilityLabel={`${accessibilityText}. ${index < total - 1 ? '다음 코칭 보기' : '답변노트로 이동'}`}
     style={[styles.card, { top: anchorTop, maxHeight, opacity: animatedValue, transform: [
       { translateY: animatedValue.interpolate({ inputRange: [0, 0.72, 1], outputRange: [10, -1, 0] }) },
       { scale: animatedValue.interpolate({ inputRange: [0, 0.72, 1], outputRange: [0.96, 1.02, 1] }) },
@@ -63,7 +63,7 @@ export function FloatingCoachingCard({
         style={styles.coachingContent}
         accessibilityRole="button"
         accessibilityLabel={accessibilityText}
-        accessibilityHint={index < total - 1 ? '다음 피드백 보기' : '답변노트로 이동'}
+        accessibilityHint={index < total - 1 ? '다음 코칭 보기' : '답변노트로 이동'}
         disabled={busy}
         onPress={onAdvance}
         testID={index < total - 1 ? 'feedback-reveal-next' : 'feedback-reveal-finish'}

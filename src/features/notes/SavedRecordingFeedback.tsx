@@ -21,7 +21,7 @@ export function SavedRecordingFeedback({vault,recordId,experience,active,registe
   if(locked.current||requested.current||!current())return;
   if(!experience||experience.controller.vault!==vault){setFailureCode('AUTH_REQUIRED');setFailureAction('account');setMessage('내 정보에서 계정 연결을 확인해 주세요.');return;}
   if(experience.state.phase==='consent'){onOpenProfile();return;}
-  if(!experience.state.aiReady){setFailureCode('SERVICE_NOT_READY');setFailureAction('account');setMessage('지금은 피드백을 이용할 수 없어요. 녹음은 보관돼요.');return;}
+  if(!experience.state.aiReady){setFailureCode('SERVICE_NOT_READY');setFailureAction('account');setMessage('지금은 AI 코칭을 이용할 수 없어요. 녹음은 안전하게 보관돼요.');return;}
   requested.current=true;
   try{await disclosure.run(async()=>{
     if(locked.current||!current())return;
@@ -43,5 +43,5 @@ export function SavedRecordingFeedback({vault,recordId,experience,active,registe
   finally{requested.current=false;}
 
  };
- return <View>{!message?<ActionButton testID="saved-recording-feedback" label="피드백 받기" busy={busy} disabled={!active} onPress={()=>void request()}/>:null}{message?<Text testID="saved-recording-feedback-message" accessibilityRole="alert" style={ui.body}>{message}</Text>:null}{message&&failureAction==='account'?<ActionButton testID="saved-feedback-open-profile" label="계정·이용 상태 확인" variant="secondary" onPress={onOpenProfile}/>:null}{message&&failureAction==='recover'?<ActionButton testID="saved-feedback-open-pending" label="기존 결과 확인" variant="secondary" onPress={onPending}/>:null}{message?<FeedbackBugReport reporter={experience?.controller} screen="saved-feedback" code={failureCode} contextKey={recordId}/>:null}{disclosure.notice}</View>;
+ return <View>{!message?<ActionButton testID="saved-recording-feedback" label="AI 코칭 받기" busy={busy} disabled={!active} onPress={()=>void request()}/>:null}{message?<Text testID="saved-recording-feedback-message" accessibilityRole="alert" style={ui.body}>{message}</Text>:null}{message&&failureAction==='account'?<ActionButton testID="saved-feedback-open-profile" label="계정·이용 상태 확인" variant="secondary" onPress={onOpenProfile}/>:null}{message&&failureAction==='recover'?<ActionButton testID="saved-feedback-open-pending" label="기존 결과 확인" variant="secondary" onPress={onPending}/>:null}{message?<FeedbackBugReport reporter={experience?.controller} screen="saved-feedback" code={failureCode} contextKey={recordId}/>:null}{disclosure.notice}</View>;
 }

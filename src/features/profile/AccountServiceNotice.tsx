@@ -17,7 +17,7 @@ export function AccountServiceNotice({card=false}:{card?:boolean}={}){
    <SafeAreaProvider><SafeWindow><Screen>
     <ScreenHeader title="서비스 이용 안내" backLabel="이용 안내 닫기" testID="account-service-notice-close" onBack={()=>setOpen(false)}/>
     <PageScroll contentContainerStyle={{gap:space.xl}}>
-     <View style={styles.section}><Text style={ui.heading}>피드백 이용</Text><Text style={ui.body}>{ACCOUNT_SERVICE_COPY}</Text></View>
+     <View style={styles.section}><Text style={ui.heading}>AI 코칭 이용</Text><Text style={ui.body}>{ACCOUNT_SERVICE_COPY}</Text></View>
      <View style={styles.section}><Text style={ui.heading}>연령 확인</Text><Text style={ui.body}>{AGE_COPY.explanation}</Text><Text style={ui.body}>{AGE_COPY.child}</Text></View>
      <View style={styles.section}><Text style={ui.heading}>청소년의 AI 이용</Text><Text style={ui.body}>만 16~18세는 보호자와 이용 안내를 함께 읽고 AI 이용 허락을 받은 뒤 이용할 수 있어요.</Text><Text style={ui.body}>{AGE_COPY.teen}</Text></View>
      <View style={styles.section}><Text style={ui.heading}>미성년자 결제</Text><Text style={ui.body}>{AGE_COPY.purchase}</Text></View>

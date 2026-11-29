@@ -50,7 +50,7 @@ export function useAiDisclosure(reviewOnly = false, inlineAction = false) {
     run: (action: () => Promise<void>) => gate.run(action, reviewOnly, inlineAction&&!reviewOnly),
     notice: inlineAction&&!reviewOnly?<View testID="ai-processing-footer" style={styles.footer}>
       {state.error?<Text accessibilityRole="alert" style={styles.error}>{state.error}</Text>:null}
-      <TouchableOpacity testID="ai-processing-details" accessibilityRole="link" accessibilityLabel="AI 처리 안내: 피드백용 녹음과 질문을 매일 오픽 서버를 거쳐 OpenAI로 전송합니다. 자세히 보기" style={styles.footerLink} onPress={()=>setDetailsOpen(true)}><Text style={styles.footerLinkText}>AI 처리 안내 · 녹음·질문 → OpenAI</Text></TouchableOpacity>
+      <TouchableOpacity testID="ai-processing-details" accessibilityRole="link" accessibilityLabel="AI 처리 안내: 코칭용 녹음과 질문을 매일 오픽 서버를 거쳐 OpenAI로 전송합니다. 자세히 보기" style={styles.footerLink} onPress={()=>setDetailsOpen(true)}><Text style={styles.footerLinkText}>AI 처리 안내 · 녹음·질문 → OpenAI</Text></TouchableOpacity>
       <AiDataDisclosureNotice visible={detailsOpen} reviewOnly onCancel={()=>setDetailsOpen(false)}/>
     </View>:<AiDataDisclosureNotice reviewOnly={reviewOnly} visible={state.phase === 'prompt' || state.phase === 'saving'}
       saving={state.phase === 'saving'} error={state.error} onCancel={() => gate.cancel()} onConfirm={reviewOnly?undefined:() => { void gate.confirm(); }} />,

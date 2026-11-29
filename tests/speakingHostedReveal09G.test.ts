@@ -60,7 +60,7 @@ test('the first coaching card opens automatically without another AI call or sta
 test('card itself advances, final tap persists completion, and previous remains secondary', () => {
   expect(card).toContain('onPress={onAdvance}');
   expect(card.indexOf('<ScrollView')).toBeLessThan(card.indexOf('<Pressable'));
-  expect(card).toContain("accessibilityHint={index < total - 1 ? '다음 피드백 보기' : '답변노트로 이동'}");
+  expect(card).toContain("accessibilityHint={index < total - 1 ? '다음 코칭 보기' : '답변노트로 이동'}");
   expect(card).not.toMatch(/label="다음"/);
   expect(card).toContain('label="이전"');
   expect(modal).toMatch(/const finish[\s\S]*completeFeedbackReveal[\s\S]*onCompletedRef.current\(data.noteId, data.recordId\)/);

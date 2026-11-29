@@ -83,15 +83,15 @@ export function FeedbackSignal({db,userId,recordId,answer}:{db:IDatabase;userId:
   const allow=async()=>{if(busy)return;setBusy(true);try{const consent=await setQualityConsent(db,userId,true,false,'allowed');setMessage(qualityConsentStatusCopy(consent));setShowConsent(false);void uploadQualityCaseIfConsented(db,userId,recordId).catch(()=>{});}catch{setMessage('선택을 저장하지 못했어요. 학습 기록은 그대로예요.');}finally{setBusy(false);}};
   const later=async()=>{if(busy)return;setBusy(true);try{await dismissQualityConsentPrompt(db,userId);setShowConsent(false);}catch{setMessage('선택을 저장하지 못했어요. 학습 기록은 그대로예요.');}finally{setBusy(false);}};
   const saved=hydrated&&vote!==null&&!editing;
-  const accessibilitySummary=vote===true?'피드백 도움됐어요. 피드백 바꾸기.':
-    `피드백 아쉬워요.${reason?` 이유: ${QUALITY_SIGNAL_REASONS[reason]}.`:''} 피드백 바꾸기.`;
+  const accessibilitySummary=vote===true?'코칭 도움됐어요. 코칭 평가 바꾸기.':
+    `코칭 아쉬워요.${reason?` 이유: ${QUALITY_SIGNAL_REASONS[reason]}.`:''} 코칭 평가 바꾸기.`;
   return <View style={styles.wrap} testID="feedback-helpfulness">
     {saved?<View style={styles.lockedCard} accessible accessibilityLabel={accessibilitySummary}>
       <SavedSignalSummary helpful={vote===true} reason={reason} animateKey={animationKey} />
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel="피드백 바꾸기" onPress={()=>{setEditing(true);setMessage('');}}
-        style={styles.changeButton} testID="quality-change-feedback"><Text style={styles.changeText}>피드백 바꾸기</Text></TouchableOpacity>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="코칭 평가 바꾸기" onPress={()=>{setEditing(true);setMessage('');}}
+        style={styles.changeButton} testID="quality-change-feedback"><Text style={styles.changeText}>코칭 평가 바꾸기</Text></TouchableOpacity>
     </View>:<>
-      <Text style={ui.muted}>이 피드백 어땠나요?</Text>
+      <Text style={ui.muted}>이 코칭 어땠나요?</Text>
       <View style={styles.actions} testID={editing?'quality-edit-actions':'quality-initial-actions'}>
         <ActionButton label="도움됐어요" icon="thumbs-up" variant="secondary" disabled={busy} onPress={()=>void save(true)} />
         <ActionButton label="아쉬워요" icon="thumbs-down" variant="secondary" disabled={busy} onPress={()=>setReasonPicker(true)} />

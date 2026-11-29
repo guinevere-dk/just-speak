@@ -194,7 +194,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
         </View>
 
         {onCancelAdditional?<View style={ui.section}><Text style={ui.muted}>같은 질문에 새 답변을 남겨요.</Text><ActionButton testID="additional-answer-cancel" label="답변노트로 돌아가기" variant="quiet" onPress={onCancelAdditional}/></View>:null}
-        {!accountExperience&&remaining===0&&!accountAllowance?<Text style={ui.muted}>이번 베타의 피드백을 모두 사용했어요. 저장된 노트와 연습은 계속 이용할 수 있어요.</Text>:null}
+        {!accountExperience&&remaining===0&&!accountAllowance?<Text style={ui.muted}>이번 베타의 AI 코칭을 모두 사용했어요. 저장된 노트와 연습은 계속 이용할 수 있어요.</Text>:null}
         {progress ? (
           <View style={styles.progressCard}>
             <ActivityIndicator size="large" color={colors.primary} />
@@ -242,7 +242,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
 
         {errorCopy ? (
           <View style={styles.alertCard} accessibilityRole="alert">
-            <Text style={styles.alertTitle}>피드백을 마치지 못했어요</Text>
+            <Text style={styles.alertTitle}>AI 코칭을 마치지 못했어요</Text>
             <Text style={styles.alertMessage}>{errorCopy.message}</Text>
             <FeedbackBugReport reporter={accountExperience?.controller} screen="recording-feedback" code={errorCopy.code} contextKey={state.asset?.id??variant.id}/>
           </View>
@@ -252,8 +252,8 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
         <View style={styles.quotaScrim}>
           <View style={styles.quotaCard} accessibilityViewIsModal>
             <ScrollView contentContainerStyle={styles.quotaContent}>
-              <Text testID="speaking-quota-title" accessibilityRole="header" style={styles.quotaTitle}>{displayedAllowance?.model==='credit-packs'?'AI 코칭 횟수를 모두 사용했어요.':'이번 달 피드백을 모두 사용했어요.'}</Text>
-              <Text testID="speaking-quota-balance" accessibilityLabel={displayedAllowance?.model==='credit-packs'?'AI 코칭 0회 남음':`피드백 0 / ${displayedAllowance?.total}회 남음`} style={styles.quotaBalance}>{displayedAllowance?.model==='credit-packs'?'0회 남음':`0 / ${displayedAllowance?.total}`}</Text>
+              <Text testID="speaking-quota-title" accessibilityRole="header" style={styles.quotaTitle}>{displayedAllowance?.model==='credit-packs'?'AI 코칭 횟수를 모두 사용했어요.':'이번 달 AI 코칭을 모두 사용했어요.'}</Text>
+              <Text testID="speaking-quota-balance" accessibilityLabel={displayedAllowance?.model==='credit-packs'?'AI 코칭 0회 남음':`AI 코칭 0 / ${displayedAllowance?.total}회 남음`} style={styles.quotaBalance}>{displayedAllowance?.model==='credit-packs'?'0회 남음':`0 / ${displayedAllowance?.total}`}</Text>
               {(displayedAllowance?.model==='credit-packs'||displayedAllowance?.plan==='free')&&onOpenSubscription?<ActionButton testID="speaking-quota-subscribe" label={displayedAllowance?.model==='credit-packs'?'횟수권 보기':'구독하러 가기'} onPress={()=>{setQuotaOpen(false);onOpenSubscription();}}/>:null}
               <ActionButton testID="speaking-quota-close" label="닫기" variant="secondary" onPress={()=>setQuotaOpen(false)}/>
             </ScrollView>

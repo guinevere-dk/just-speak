@@ -7,7 +7,7 @@ const id=(tree:any,name:string)=>nodes(tree).find(v=>v.props?.testID===name);
 test('header distinguishes known zero, loading, unknown and explicit retry without inventing a grant',()=>{
  const retry=jest.fn(),identity={displayName:'Synthetic long learner name',email:'synthetic-long-address@example.invalid'};
  let tree=AccountStatusHeader({identity,allowance:{plan:'free',total:3,remaining:0,exhausted:true,renewsAtMs:1}});expect(id(tree,'learning-feedback-count').props.children[0]).toBe(0);expect(id(tree,'learning-account-name').props.numberOfLines).toBe(1);expect(id(tree,'learning-account-name').props.children).toBe('매일 오픽');expect(nodes(tree).some(n=>n.props?.children===identity.email||n.props?.children===identity.displayName)).toBe(false);expect(id(tree,'learning-account-email')).toBeUndefined();expect(id(tree,'learning-login')).toBeUndefined();
- tree=AccountStatusHeader({identity,loading:true});expect(id(tree,'learning-feedback-loading')).toBeDefined();expect(id(tree,'learning-feedback-count')).toBeUndefined();expect(id(tree,'learning-account-allowance').props.accessibilityLabel).toBe('피드백 횟수 확인 중');
+ tree=AccountStatusHeader({identity,loading:true});expect(id(tree,'learning-feedback-loading')).toBeDefined();expect(id(tree,'learning-feedback-count')).toBeUndefined();expect(id(tree,'learning-account-allowance').props.accessibilityLabel).toBe('AI 코칭 횟수 확인 중');
  tree=AccountStatusHeader({identity,error:true,onRetry:retry});expect(id(tree,'learning-feedback-count').props.children[0]).toBe('—');expect(retry).not.toHaveBeenCalled();id(tree,'learning-feedback-retry').props.onPress();expect(retry).toHaveBeenCalledTimes(1);
 });
 test('unaccepted service notice is explicit and never accepts consent by rendering the header',()=>{
@@ -18,7 +18,7 @@ test('unaccepted service notice is explicit and never accepts consent by renderi
 test('a refresh keeps a verified zero visible instead of replacing it with a spinner',()=>{
  const tree=AccountStatusHeader({loading:true,allowance:{plan:'free',total:3,remaining:0,exhausted:true,renewsAtMs:1}});
  expect(id(tree,'learning-feedback-loading')).toBeUndefined();expect(id(tree,'learning-feedback-count').props.children[0]).toBe(0);
- expect(id(tree,'learning-account-allowance').props.accessibilityLabel).toBe('피드백 0 / 3회 남음');
+ expect(id(tree,'learning-account-allowance').props.accessibilityLabel).toBe('AI 코칭 0 / 3회 남음');
 });
 test('credit packs show a persistent remaining count and announce free/purchased split and holds without a monthly denominator',()=>{
  const tree=AccountStatusHeader({allowance:{model:'credit-packs',plan:'paid',total:33,remaining:7,freeRemaining:2,purchasedRemaining:5,reserved:1,available:6,refundDebt:0,exhausted:false,renewsAtMs:1}});

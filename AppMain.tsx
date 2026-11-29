@@ -284,8 +284,8 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     <AppUpdateNotice updates={updates} onUpdate={installUpdate} blocked={updateBlocked}/>
     {commonAccountHeader&&tab!=='profile'&&!settingsOpen?<AccountStatusHeader identity={vault?.snapshot.ownerKey==='guest'?null:accountIdentity} allowance={accountExperience?.state.allowance} loading={accountExperience?.state.phase==='connecting'||accountExperience?.state.operation==='connect'||accountExperience?.state.operation==='refresh'} error={accountExperience?.state.phase==='error'} needsConsent={accountExperience?.state.phase==='consent'} onRetry={accountExperience?retryAccountStatus:undefined} onOpenProfile={()=>changeTab('profile')} onRequestLogin={onRequestLogin&&vault?.snapshot.ownerKey==='guest'?()=>void navigate(()=>{setSettingsOpen(false);setTab('profile');onTabChange?.('profile');onRequestLogin();}):undefined}/>:null}
     {pendingFeedbackReveal&&feedbackDeferred?<View style={ui.section} testID="feedback-deferred">
-      <Text style={ui.body}>새 답변을 시작하기 전에 저장된 피드백을 확인해 주세요.</Text>
-      <ActionButton testID="feedback-resume" label="미완료 피드백 다시 확인" variant="secondary" onPress={()=>setFeedbackDeferred(false)}/>
+      <Text style={ui.body}>새 답변을 시작하기 전에 저장된 코칭을 확인해 주세요.</Text>
+      <ActionButton testID="feedback-resume" label="미완료 코칭 다시 확인" variant="secondary" onPress={()=>setFeedbackDeferred(false)}/>
     </View>:null}
     {surveyOpen&&SurveyScreen?<SurveyScreen key={profile.id} db={db} userId={profile.id} initial={surveyState} onChanged={state=>setSurveyState(current=>state.revision>=current.revision?state:current)} onClose={()=>setSurveyOpen(false)} onApplied={async state=>{
       const next=await loadTopicPreferences(db,profile.id);if(!isVaultDatabaseActive(db))return;setSurveyState(state);setPreferences(next);setSurveyOpen(false);

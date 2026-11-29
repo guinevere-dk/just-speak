@@ -21,11 +21,11 @@ export function AccountStatusHeader({identity,allowance,remaining=allowance?.rem
       {!identity&&onRequestLogin?<ActionButton testID="learning-login" label="로그인" variant="secondary" style={styles.login} onPress={onRequestLogin}/>:null}
     </View>
     <View style={styles.feedback}>
-      <View testID="learning-account-allowance" style={styles.balance} accessible accessibilityLiveRegion="polite" accessibilityLabel={credits?`AI 코칭 ${remaining}회 남음, 무료 ${allowance.freeRemaining}회, 구매 ${allowance.purchasedRemaining}회${allowance.reserved?`, ${allowance.reserved}회 처리 중`:''}`:loading&&remaining===null?'피드백 횟수 확인 중':remaining!==null?`피드백 ${remaining}${allowance?` / ${allowance.total}`:''}회 남음`:'피드백 횟수 확인 전'}>
-        <Text style={styles.label}>{credits?'AI 코칭':'피드백'}</Text>
+      <View testID="learning-account-allowance" style={styles.balance} accessible accessibilityLiveRegion="polite" accessibilityLabel={credits?`AI 코칭 ${remaining}회 남음, 무료 ${allowance.freeRemaining}회, 구매 ${allowance.purchasedRemaining}회${allowance.reserved?`, ${allowance.reserved}회 처리 중`:''}`:loading&&remaining===null?'AI 코칭 횟수 확인 중':remaining!==null?`AI 코칭 ${remaining}${allowance?` / ${allowance.total}`:''}회 남음`:'AI 코칭 횟수 확인 전'}>
+        <Text style={styles.label}>AI 코칭</Text>
         <View testID="learning-feedback-value-slot" style={{minHeight:Math.ceil(26*Math.max(1,fontScale)),justifyContent:'center'}}>{loading&&remaining===null?<ActivityIndicator testID="learning-feedback-loading" size="small" color={colors.ink}/>:<Text testID="learning-feedback-count" style={styles.count}>{remaining??'—'}{credits?<Text style={styles.total}>회</Text>:allowance?<Text style={styles.total}> / {allowance.total}</Text>:null}</Text>}</View>
       </View>
-      {error&&onRetry&&!loading?<TouchableOpacity testID="learning-feedback-retry" accessibilityRole="button" accessibilityLabel="피드백 횟수 다시 확인" style={styles.action} onPress={onRetry}><Icon name="refresh-cw" size={18} color={colors.ink}/></TouchableOpacity>:null}
+      {error&&onRetry&&!loading?<TouchableOpacity testID="learning-feedback-retry" accessibilityRole="button" accessibilityLabel="AI 코칭 횟수 다시 확인" style={styles.action} onPress={onRetry}><Icon name="refresh-cw" size={18} color={colors.ink}/></TouchableOpacity>:null}
       {needsConsent&&onOpenProfile&&!loading?<TouchableOpacity testID="learning-feedback-open-profile" accessibilityRole="button" accessibilityLabel="AI 이용 안내 확인" style={styles.action} onPress={onOpenProfile}><Icon name="chevron-right" size={18} color={colors.ink}/></TouchableOpacity>:null}
     </View>
   </View>;

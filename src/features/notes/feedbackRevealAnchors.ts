@@ -66,7 +66,7 @@ export function feedbackCategoryLabel(item: AtomicFeedbackItem): string {
   switch (item.category) {
     case 'CORE_ISSUE':
     case 'QUESTION_FIT':
-      return '핵심 피드백';
+      return '핵심 코칭';
     case 'MEANING_CLARITY':
       return '의미를 분명하게';
     case 'STORY_FLOW':

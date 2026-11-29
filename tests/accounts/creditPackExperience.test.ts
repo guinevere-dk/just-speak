@@ -48,3 +48,23 @@ test('canceling Google checkout preserves the separately verified balance and do
   await expect(experience.purchaseCreditPack(offer,ticket)).rejects.toThrow('PURCHASE_CANCELED');
   expect(experience.snapshot()).toMatchObject({phase:'ready',error:false,message:'결제를 취소했어요.',allowance:{remaining:1}});expect(store.purchaseCreditPack).toHaveBeenCalledTimes(1);
 });
+test('completing purchase refreshes allowance cleanly without wiping ready state or repeating session exchange',async()=>{
+  await experience.connect();await experience.loadBilling();
+  const offer=experience.snapshot().creditBilling!.offers[0],ticket=experience.reviewCreditPurchase(offer);
+  store.purchaseCreditPack.mockResolvedValueOnce([{purchaseToken:'a'.repeat(40),productIds:[offer.productId],state:'purchased'}]);
+  paid=5;
+  fetcher.mockImplementation(async(url:string,opts:RequestInit)=>{
+    const body=opts.body?JSON.parse(opts.body as string):null;
+    if(url.endsWith('/billing/verify'))return json({purchaseRef:'play_'+'c'.repeat(64),productId:offer.productId,state:'purchased',consumptionPending:false});
+    if(url.endsWith('/billing/status'))return json({model:'credit-packs',available:true,obfuscatedAccountId:'b'.repeat(64),products:CREDIT_PACKS.map(p=>({productId:p.productId})),purchases:[]});
+    if(url.endsWith('/service/status'))return json({version:ACCOUNT_SERVICE_VERSION,accepted:true,acceptedAtMs:now-1000,researchRequired:false,ageDeclaration:{band:'19_plus',guardianPermission:false,assurance:'self_declared',policyVersion:ACCOUNT_AGE_POLICY_VERSION,recordedAtMs:now-1000}});
+    if(url.endsWith('/billing/allowance'))return json({model:'credit-packs',plan:'paid',total:8,remaining:free+paid,freeRemaining:free,purchasedRemaining:paid,reserved:0,available:free+paid,refundDebt:0,exhausted:false,renewsAtMs:now+86400000});
+    if(url.endsWith('/logout'))return json({status:'signed_out'});
+    throw Error('UNEXPECTED_SYNTHETIC_REQUEST:'+url+':'+Boolean(body));
+  });
+  const phases:string[]=[];const unsub=experience.subscribe(()=>phases.push(experience.snapshot().phase));
+  await experience.purchaseCreditPack(offer,ticket);unsub();
+  expect(phases).not.toContain('connecting');
+  expect(experience.snapshot()).toMatchObject({phase:'ready',error:false,allowance:{remaining:6,purchasedRemaining:5}});
+  expect(fetcher.mock.calls.filter(([u])=>u.endsWith('/billing/status'))).toHaveLength(3);
+});

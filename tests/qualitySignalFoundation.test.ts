@@ -71,7 +71,7 @@ test('quality upload failure never removes reaction or Answer Note; dismiss is o
 
 test('production UI exposes compact whole-result feedback and separate optional text choice and no unsupported audio pre-consent',()=>{
   const feedback=readFileSync('src/features/notes/FeedbackSignal.tsx','utf8'),settings=readFileSync('src/features/settings/QualityImprovementSection.tsx','utf8');
-  for(const copy of ['이 피드백 어땠나요?','도움됐어요','아쉬워요','매일 오픽 개선에 도움을 주시겠어요?','나중에','허용'])expect(feedback).toContain(copy);
+  for(const copy of ['이 코칭 어땠나요?','도움됐어요','아쉬워요','매일 오픽 개선에 도움을 주시겠어요?','나중에','허용'])expect(feedback).toContain(copy);
   for(const reason of ['내 말을 잘못 이해했어요','사실과 다른 내용이 생겼어요','전사가 잘못됐어요','추천 대본이 마음에 안 들어요'])expect(readFileSync('src/config/qualitySignal.ts','utf8')).toContain(reason);
   expect(settings).toContain('학습 데이터 사용 허용');expect(settings).toContain('음성 원본은 품질 개선 자료로 수집하지 않습니다');expect(settings).not.toContain('quality-audio-consent');expect(settings).toContain('disabled={disabled}');
   expect(feedback).not.toMatch(/generateAnswer|transcribe|analyzePractice/);

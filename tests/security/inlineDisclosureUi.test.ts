@@ -12,7 +12,7 @@ beforeEach(()=>{mockSlots=[];mockCursor=0;mockVersion=null;jest.clearAllMocks();
 test('footer link is read-only and feedback proceeds directly without an automatic notice screen',async()=>{
  const store=require('../../src/services/aiDataDisclosure').aiDataDisclosure,action=jest.fn(async()=>{});let view=draw();
  expect(store.acknowledge).not.toHaveBeenCalled();expect(view.notice.props.testID).toBe('ai-processing-footer');
- const text=JSON.stringify(view.notice);expect(text).toContain('녹음·질문');expect(text).toContain('OpenAI');expect(text).toContain('피드백용');expect(text).not.toContain('동의해요');
+ const text=JSON.stringify(view.notice);expect(text).toContain('녹음·질문');expect(text).toContain('OpenAI');expect(text).toContain('코칭용');expect(text).not.toContain('동의해요');
  nodes(view.notice).find(n=>n.props?.testID==='ai-processing-details').props.onPress();view=draw();
  const details=nodes(view.notice).find(n=>n.type===AiDataDisclosureNotice);expect(details.props.reviewOnly).toBe(true);expect(details.props.visible).toBe(true);expect(details.props.onConfirm).toBeUndefined();expect(store.acknowledge).not.toHaveBeenCalled();
  details.props.onCancel();await view.run(action);expect(store.acknowledge).toHaveBeenCalledTimes(1);expect(action).toHaveBeenCalledTimes(1);expect(nodes(draw().notice).find(n=>n.type===AiDataDisclosureNotice).props.visible).toBe(false);

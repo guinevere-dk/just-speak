@@ -84,3 +84,29 @@ function clientFixture(){const offer:CreditPackOffer={...CREDIT_PACKS[0],purchas
   const account:BillingAccountClient={sessionKey:()=>session,request:async<T>(path:'/api/v1/billing/status'|'/api/v1/billing/verify',body?:{purchaseToken:string}):Promise<T>=>(path.endsWith('verify')?await server.verify(auth,body!.purchaseToken):server.status(auth)) as T};return {client:new CreditPackClient(account,store),store,offer};}
 test('production client/server checkout, duplicate callbacks, reinstall with empty Play inventory retain one grant',async()=>{const {client,store,offer}=clientFixture();await client.load();await client.purchase(offer);await client.load(true);await client.load(true);expect(ledger.status(p()).purchasedRemaining).toBe(5);client.clearAccount();session='new-device-session';const next=clientFixture();await next.client.load(true);expect(next.client.view().status?.purchases).toHaveLength(1);expect(ledger.status(p()).remaining).toBe(8);expect(store.purchaseCreditPack).toHaveBeenCalledTimes(1);});
 test('price/offer changes and session switches fence checkout before device launch',async()=>{const {client,store,offer}=clientFixture();await client.load();(store.getCreditPackOffers as jest.Mock).mockResolvedValue([{...offer,priceAmountMicros:'1'}]);await expect(client.purchase(offer)).rejects.toThrow('OFFER_UNAVAILABLE');expect(store.purchaseCreditPack).not.toHaveBeenCalled();const wait=deferred<CreditPackOffer[]>();(store.getCreditPackOffers as jest.Mock).mockReturnValue(wait.promise);const work=client.load();await Promise.resolve();session='different';wait.resolve([offer]);await expect(work).rejects.toThrow('ACCOUNT_CHANGED');expect(client.view().status).toBeNull();});
+test('load(true) with empty Play inventory avoids a second billing status call and purchase clears queued store callbacks emitted during checkout',async()=>{
+  jest.useFakeTimers();
+  try{
+    let listener:(()=>void)|undefined,statusCalls=0;
+    const offer:CreditPackOffer={...CREDIT_PACKS[0],purchaseOptionId:'buy',offerToken:'fixture-offer',formattedPrice:'2,900원'};
+    const store:CreditPackStoreClient={
+      getCreditPackOffers:jest.fn(async()=>[offer]),
+      queryCreditPacks:jest.fn(async()=>[]),
+      purchaseCreditPack:jest.fn(async()=>{listener?.();return [{purchaseToken:token,productIds:[offer.productId],state:'purchased' as const}];}),
+      cancelPendingPurchase:jest.fn(),
+      subscribe:fn=>{listener=fn;return{remove:jest.fn()};},
+    };
+    const account:BillingAccountClient={sessionKey:()=>session,request:async<T>(path:'/api/v1/billing/status'|'/api/v1/billing/verify',body?:{purchaseToken:string}):Promise<T>=>{if(path==='/api/v1/billing/status')statusCalls++;return(path.endsWith('verify')?await server.verify(auth,body!.purchaseToken):server.status(auth)) as T;}};
+    const client=new CreditPackClient(account,store);
+    const sub=client.subscribe(jest.fn(),jest.fn());
+    await client.load(true);
+    expect(statusCalls).toBe(1);
+    await client.purchase(offer);
+    expect(statusCalls).toBe(3);
+    jest.advanceTimersByTime(1500);
+    await Promise.resolve();
+    expect(statusCalls).toBe(3);
+    expect(store.queryCreditPacks).toHaveBeenCalledTimes(1);
+    sub.remove();
+  }finally{jest.useRealTimers();}
+});

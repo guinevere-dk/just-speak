@@ -2,7 +2,7 @@ import { readFileSync } from 'fs';
 
 test('saved quality reaction collapses to a locked compact summary with explicit edit/cancel paths', () => {
   const source = readFileSync('src/features/notes/FeedbackSignal.tsx','utf8');
-  for (const contract of ['quality-saved-summary','피드백 바꾸기','quality-edit-cancel','quality-reason-picker','Modal','SavedSignalSummary']) expect(source).toContain(contract);
+  for (const contract of ['quality-saved-summary','코칭 평가 바꾸기','quality-edit-cancel','quality-reason-picker','Modal','SavedSignalSummary']) expect(source).toContain(contract);
   expect(source).toContain('setEditing(false)');
   expect(source).not.toContain('quality-reason-sheet');
 });

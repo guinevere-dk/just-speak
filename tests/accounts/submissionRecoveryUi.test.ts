@@ -76,6 +76,7 @@ test('an experience for a different vault cannot refresh credentials or recover 
 
 test('terminal failure keeps original audio and never restores an ineffective resume after listening',async()=>{
  const f=fixture(),p={...f.props,initialFailure:new GatewayError('INVALID_UPSTREAM_OUTPUT')};draw(p);await settle();draw(p);
+ expect(id('submission-failure-message').props.children).toContain('녹음은 안전하게 보관되며');
  expect(id('submission-resume-learning_audio')).toBeUndefined();id('submission-audio-learning_audio').props.onPress();await settle();draw(p);
  expect(nodes(tree).some(n=>n.type==='AudioPlayback')).toBe(true);expect(id('submission-resume-learning_audio')).toBeUndefined();expect(f.learning.resumeSubmission).not.toHaveBeenCalled();expect(mockProviders).not.toHaveBeenCalled();
 });

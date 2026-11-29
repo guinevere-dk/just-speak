@@ -36,3 +36,10 @@ test('policy, restore and support are available only after expanding the guide',
 test('balance refresh is an accessible icon and retries after connection error',()=>{experience.state.phase='error';experience.state.allowance=null;draw();const refresh=find('credit-balance-refresh');expect(refresh.props.accessibilityLabel).toBe('AI 코칭 횟수 새로고침');refresh.props.onPress();expect(experience.controller.refresh).toHaveBeenCalledTimes(1);expect(text(tree)).not.toContain('확인 전');});
 test('opening while balance refresh is busy loads the catalog once the read finishes',()=>{experience.state.busy=true;experience.state.creditBilling=null;open();expect(experience.controller.loadBilling).not.toHaveBeenCalled();experience.state.busy=false;draw();expect(experience.controller.loadBilling).toHaveBeenCalledTimes(1);draw();expect(experience.controller.loadBilling).toHaveBeenCalledTimes(1);});
 test('unauthenticated purchase requests login without catalog or invented zero',()=>{props={active:true,authenticated:false,onRequestLogin:jest.fn()};draw();find('profile-credit-packs').props.onPress();expect(props.onRequestLogin).toHaveBeenCalledTimes(1);expect(find('buy-pack-5')).toBeUndefined();expect(text(find('profile-ai-balance'))).toBe('—회');});
+test('reopening with already-loaded offers avoids redundant loadBilling and disabled card flash',()=>{
+ open();expect(experience.controller.loadBilling).not.toHaveBeenCalled();expect(find('buy-pack-5').props.disabled).toBe(false);
+});
+test('initial loading with empty offers shows a clean loading indicator instead of flashing disabled cards',()=>{
+ experience.state.busy=true;experience.state.creditBilling=null;open();
+ expect(find('credit-pack-loading')).toBeDefined();expect(find('credit-pack-options')).toBeUndefined();
+});
