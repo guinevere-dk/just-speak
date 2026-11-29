@@ -157,3 +157,47 @@ test('Android MediaRecorder M4A boxes (mp42, moov/meta mdta, tkhd 0x07, btrt, bo
   const wrongHdlr=rewrite(realM4a(),'moov',p=>Buffer.concat([p,box('meta',Buffer.concat([u32s(0),box('hdlr',Buffer.concat([u32s(0,0),Buffer.from('soun','latin1'),u32s(0,0,0),Buffer.from([0])]))]))]));
   expect(()=>inspect(wrongHdlr)).toThrow();
 });
+test('Samsung Galaxy MediaRecorder M4A boxes (64-bit mdat largesize, QuickTime moov/meta, Samsung udta) pass while malformed variants fail closed',()=>{
+  const metaHdlr=Buffer.concat([u32s(0,0),Buffer.from('mdta','latin1'),u32s(0,0,0),Buffer.from([0])]);
+  const qtMeta=box('meta',Buffer.concat([box('hdlr',metaHdlr),box('keys',u32s(0,0)),box('ilst')]));
+  const samsungUdta=Buffer.concat([
+    box('SDLN',Buffer.from('SEQ_PLAY','latin1')),
+    box('smrd',Buffer.from('TRUEBLUE','latin1')),
+    box('smta',Buffer.concat([u32s(0),box('mdln',Buffer.from('SM-F731N','latin1'))])),
+  ]);
+  const base=realM4a();
+  const mdatBodyOff=locate(base,'mdat');
+  const mdatPayload=base.subarray(mdatBodyOff,mdatBodyOff-8+base.readUInt32BE(mdatBodyOff-8));
+  const largeHead=Buffer.alloc(16);
+  largeHead.writeUInt32BE(1,0);
+  largeHead.write('mdat',4,4,'latin1');
+  largeHead.writeBigUInt64BE(BigInt(16+mdatPayload.length),8);
+  const largeMdat=Buffer.concat([largeHead,mdatPayload]);
+
+  let b=rewrite(base,'udta',()=>samsungUdta);
+  b=rewrite(b,'moov',p=>Buffer.concat([p,qtMeta]));
+  b=rewrite(b,'stco',()=>{const v=Buffer.alloc(8);v.writeBigUInt64BE(BigInt(mdatBodyOff+8));return Buffer.concat([u32s(0,1),v]);},'co64');
+  // Replace the top-level 32-bit mdat box with the 64-bit largesize mdat box.
+  const bMdatStart=locate(b,'mdat')-8;
+  const bMdatSize=b.readUInt32BE(bMdatStart);
+  b=Buffer.concat([b.subarray(0,bMdatStart),largeMdat,b.subarray(bMdatStart+bMdatSize)]);
+  expect(inspect(b)).toEqual({evidence:'M4A_CONTAINER_TIMELINE',seconds:13024/48000,ticks:13024,timescale:48000,sampleCount:13,mediaBytes:mdatPayload.length});
+
+  // 64-bit mdat largesize invalid bounds (<16 or > remaining bytes) must fail closed
+  const tooSmallLarge=Buffer.from(b);
+  tooSmallLarge.writeBigUInt64BE(15n,bMdatStart+8);
+  expect(()=>inspect(tooSmallLarge)).toThrow();
+  const pastEndLarge=Buffer.from(b);
+  pastEndLarge.writeBigUInt64BE(BigInt(b.length-bMdatStart+1),bMdatStart+8);
+  expect(()=>inspect(pastEndLarge)).toThrow();
+
+  // Unknown or oversized child inside udta must fail closed
+  const badUdtaChild=rewrite(base,'udta',()=>box('covr',Buffer.from('art','latin1')));
+  expect(()=>inspect(badUdtaChild)).toThrow();
+  const oversizedUdtaChild=rewrite(base,'udta',()=>box('SDLN',Buffer.alloc(249)));
+  expect(()=>inspect(oversizedUdtaChild)).toThrow();
+
+  // Non-FullBox QuickTime moov/meta with non-mdta handler must fail closed
+  const badQtMeta=rewrite(base,'moov',p=>Buffer.concat([p,box('meta',box('hdlr',Buffer.concat([u32s(0,0),Buffer.from('soun','latin1'),u32s(0,0,0),Buffer.from([0])])))]));
+  expect(()=>inspect(badQtMeta)).toThrow();
+});
