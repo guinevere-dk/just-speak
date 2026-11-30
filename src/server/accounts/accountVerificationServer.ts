@@ -97,6 +97,7 @@ export function createAccountVerificationServer(deps:VerificationDependencies){
   try{withMaintenanceWriter(writer,work);}finally{writer.finish();}
  };
  const server=createGatewayServer({upstreamMode:'mock',...(deps.phase==='ai-approved'?deps.ai!.upstream:{}),store:deps.store,safety:deps.safety,
+  ...(closedBeta?{accountReadRequestsPerMinute:60}:{}),
   appUpdatePolicy:deps.appUpdatePolicy,playIntegrityVerifier:deps.playIntegrityVerifier,onLog:deps.onLog,readinessCheck:deps.isReady,...composition,quiescence:deps.quiescence});
  // Coverage is a local inventory, never an assertion about the supplied stores,
  // their constructors, pre-existing timers, other processes or provider SDKs.
