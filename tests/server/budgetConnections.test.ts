@@ -489,7 +489,7 @@ test('spend_alert POST omits null subject_prefix and empty recipients, and 400 d
  expect(await fxEmpty.project.synchronize(1000000)).toBe(1000000);
  const alertPost2=fxEmpty.fetcher.mock.calls.find(([url,init])=>url===linkedAlertUrl&&init.method==='POST');
  expect(alertPost2).toBeDefined();
- expect(JSON.parse(alertPost2![1].body)).toEqual({threshold_amount:100,currency:'USD',interval:'month'});
+ expect(JSON.parse(alertPost2![1].body)).toEqual({threshold_amount:100,currency:'USD',interval:'month',notification_channel:{type:'email',recipients:[]}});
 
  const diagnostics:any[]=[],fxErr=linkedFixture(),original=fxErr.fetcher.getMockImplementation()!;
  fxErr.fetcher.mockImplementation(async(url,init)=>url===linkedAlertUrl&&init.method==='POST'

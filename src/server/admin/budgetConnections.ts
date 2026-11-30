@@ -153,8 +153,7 @@ export class OpenAiProjectSpendCap{
   const write=async(kind:'cap'|'alert',amount:number)=>{
    assertLive(signal);touched=true;uncertain=true;this.observed={observedAtMs:null,thresholdMicros:null,enforcement:'unknown'};
    try{
-    const alertPayload:Record<string,unknown>={threshold_amount:amount,currency:'USD',interval:'month'};
-    if(kind==='alert'&&original.channel.recipients.length>0)alertPayload.notification_channel=original.channel;
+    const alertPayload:Record<string,unknown>={threshold_amount:amount,currency:'USD',interval:'month',...(kind==='alert'?{notification_channel:original.channel}:{})};
     const raw=await boundedJson(this.config.fetch,kind==='cap'?capUrl:alertUrl,{method:'POST',headers:{...headers,'Content-Type':'application/json'},
      body:JSON.stringify(alertPayload)},signal);
     if(kind==='cap'){if(this.receipt(raw,'project').amountCents!==amount)throw unavailable();}
