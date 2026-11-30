@@ -1,6 +1,6 @@
 import {persistLocalSpokenAnswer,LocalSpokenQuestion} from './localSpokenAnswer';
 import {BackupJournal} from '../services/backupState';
-import {SubmissionJournal,SubmissionStore,SubmissionSummary} from '../services/submissionJournal';
+import {SubmissionJournal,SubmissionStore,SubmissionSummary,serverSubmissionId} from '../services/submissionJournal';
 import { IDatabase } from './databaseInterface';
 import * as notes from './repository';
 import * as answers from './answerLearning';
@@ -68,7 +68,12 @@ export class ScopedLearningRepository {
     await this.getSubmissionAudio(job);
     const wrappedResultProvider=providers.resultProvider?{recover:(...args:Parameters<NonNullable<typeof providers.resultProvider>['recover']>)=>this.#lifecycle.request(async()=>{await this.getSubmissionAudio(job);const result=await providers.resultProvider!.recover(...args);this.#lifecycle.assertActive();return result;})}:undefined;
     await this.journal().resetForManualRetry(job,wrappedResultProvider);
-    return this.resumeSubmission(job,providers,onProgress);
+    try {
+      return await this.resumeSubmission(job,providers,onProgress);
+    } catch (error) {
+      try { await this.journal().archive(job); } catch {}
+      throw error;
+    }
   }
   async getSubmissionAudio(job:string){const row=await this.journal().load(job),asset=this.journal().audio(row);await this.#transaction(async(db,check)=>{await check(row.file_identity,asset.file_uri,true);await this.recording(db,asset);});return asset;}
   async resumeSubmission(job:string,providers:NonNullable<import('../services/learningPipelineService').ExecuteLearningPipelineParams['providers']>,onProgress?:import('../services/learningPipelineService').ExecuteLearningPipelineParams['onProgress']){
@@ -266,7 +271,8 @@ export class ScopedLearningRepository {
       })}};
       const pipeline=await import('../services/learningPipelineService');this.#lifecycle.assertActive();
       const frozenGoal=saved?journal!.input(saved).practiceGoal??null:value.practiceGoal??null;
-      const result=await pipeline.executeLearningPipeline({...value,practiceGoal:frozenGoal,checkpoint,providers:guardedProviders,onProgress:(...args)=>{this.#lifecycle.assertActive();onProgress?.(...args);},db,userId:this.#profileId,audioAsset:asset});
+      const serverSubmission=saved?serverSubmissionId(saved.job_id,journal!.input(saved).retryAttempt):undefined;
+      const result=await pipeline.executeLearningPipeline({...value,submissionId:serverSubmission,practiceGoal:frozenGoal,checkpoint,providers:guardedProviders,onProgress:(...args)=>{this.#lifecycle.assertActive();onProgress?.(...args);},db,userId:this.#profileId,audioAsset:asset});
       if(journal)await journal.saved(saved!.job_id);return result;
     });
   }

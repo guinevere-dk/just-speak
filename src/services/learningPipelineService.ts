@@ -93,6 +93,8 @@ export interface ExecuteLearningPipelineParams {
   practiceGoal?: import('../domain/practiceGoal').PracticeGoal | null;
   /** Internal owner-scoped checkpoint; UI facade callers cannot supply this. */
   checkpoint?:PipelineCheckpoint;
+  /** Optional server-side submission identifier when a failed job rotates. */
+  submissionId?:string;
   /** Existing audio-only record, validated in the owner-scoped repository. */
   sourceRecordId?:string;
   db: IDatabase;
@@ -206,6 +208,7 @@ export async function executeLearningPipeline(
   }
 
   const recordId=params.sourceRecordId??'learning_'+audioAsset.id;
+  const serverSubmission=params.submissionId??('learning_'+audioAsset.id);
   const existing = await db.getFirstAsync<QuestionLearningRecord>('SELECT * FROM question_learning_records WHERE id=?',[recordId]);
   if(params.sourceRecordId){
     if(!existing||recordId!=='local_learning_'+audioAsset.id||existing.audio_asset_id!==audioAsset.id||existing.question_variant_id!==variant.id||existing.practice_session_id||existing.practice_attempt_id)throw new PipelineError('persistence_error','SAVED_RECORDING_MISMATCH');
@@ -240,7 +243,7 @@ export async function executeLearningPipeline(
 
   const asrRequest: TranscriptionRequest = {
     requestId: 'asr_' + audioAsset.id,
-    submissionId: 'learning_' + audioAsset.id,
+    submissionId: serverSubmission,
     audioAsset: {
       uri: audioAsset.file_uri,
       duration_ms: audioAsset.duration_ms || 0,
@@ -288,7 +291,7 @@ export async function executeLearningPipeline(
   const answerGenRequest: AnswerGenerationRequest = {
     practiceGoal,
     requestId: 'gen_' + audioAsset.id,
-    submissionId: 'learning_' + audioAsset.id,
+    submissionId: serverSubmission,
     topicId: family.topic,
     questionFamilyId: family.id,
     variantId: variant.id,

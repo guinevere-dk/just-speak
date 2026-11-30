@@ -36,7 +36,7 @@ interface InitialStoryScreenProps {
   active: boolean; registerLeaveGuard: RegisterLeaveGuard; onNextQuestion: () => void | Promise<void>;
   discoveryBusy?: boolean; hasAlternative?: boolean; beforeRecord?: () => Promise<void>;
   onLocalRecordingSaved?:(noteId:string,recordId:string)=>void;
-  onSubmissionSettled?:(error:unknown)=>void; onCancelAdditional?:()=>void;
+  onSubmissionSettled?:(error:unknown,jobId?:string|null)=>void; onCancelAdditional?:()=>void;
   onStorySaved: (noteId: string, learningRecordId: string) => void;
 }
 
@@ -103,10 +103,10 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
       await disclosure.run(async () => {
         setError(null);
         setProgress('답변을 정리하고 있어요...');
-        let submissionError:unknown=null;
+        let submissionError:unknown=null,preparedJobId:string|null=null;
+        const scope=getVaultSession(db);
         try {
-          const scope=getVaultSession(db);
-          if(scope&&scope.snapshot.ownerKey!=='guest')await scope.learning.prepareNewAnswer({family,variant,requestedStyle:'simple',practiceGoal:recordingGoal.current,recording:getScopedRecording(db,state.asset!)});
+          if(scope&&scope.snapshot.ownerKey!=='guest')preparedJobId=await scope.learning.prepareNewAnswer({family,variant,requestedStyle:'simple',practiceGoal:recordingGoal.current,recording:getScopedRecording(db,state.asset!)});
           const dispatch=async()=>{
            attemptedAsset.current=state.asset!.id;
            await submissionRef.current.submit(() => {
@@ -124,8 +124,12 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
           else{await ensureSpeakingAllowance();await syncBetaCompletions(db);await dispatch();}
         } catch (cause: any) {
           submissionError=cause;
+          if(preparedJobId&&scope&&scope.snapshot.ownerKey!=='guest'){
+            try{await scope.learning.archiveSubmission(preparedJobId);}catch{}
+            draft.markCommitted();
+          }
           setError(cause instanceof PipelineError ? cause : new PipelineError('asr_error', cause?.message || String(cause), 1, cause));
-        } finally { setProgress(null); notifyBetaChange();onSubmissionSettled?.(submissionError); }
+        } finally { setProgress(null); notifyBetaChange();onSubmissionSettled?.(submissionError,preparedJobId); }
       });
     } finally { disclosurePending.current = false; }
   };

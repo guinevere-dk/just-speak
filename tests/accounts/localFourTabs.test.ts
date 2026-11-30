@@ -138,15 +138,19 @@ test('an unreadable pending journal blocks new submission but keeps existing not
 });
 
 
-test('startup pending work routes to recovery without allocating a new question; archive remains reachable from settings',async()=>{
+test('startup leftover pending work auto-archives into Notes without blocking Speaking; failure redirects immediately to Notes',async()=>{
  const vault=await f.claim(accountA),asset=f.recording('root-pending'),reservation=await vault.learning.beginRecordingDraft(asset.file_uri);
  writeFileSync(new URL(asset.file_uri),'synthetic-root-pending',{flag:'wx'});asset.file_size_bytes=22;
  const recording=await vault.learning.finishRecordingDraft(reservation,asset),family=(await vault.learning.getQuestionFamilies()).find(item=>item.id===f.f.variant.family_id)!;
  const job=await vault.learning.prepareNewAnswer({family,variant:f.f.variant,recording}),before=await f.snapshot(),hash=f.hash();
- const h=await app(()=>AppContent({vault,localOnly:true})).render().settle();expect(h.id('submission-open-pending')).toBeUndefined();expect(h.type('InitialStoryScreen')).toBeUndefined();
- const notes=h.type('NotesListScreen');expect(notes.props.storedSubmissions[0].jobId).toBe(job);notes.props.onOpenSubmission(job);await h.settle();expect(selected(h)).toEqual(['tab-notes']);const panel=h.type('SubmissionRecoveryPanel');expect(panel.props.items[0].jobId).toBe(job);expect(panel.props.registerLeaveGuard).toBeDefined();
- await vault.learning.archiveSubmission(job!);panel.props.onChanged();panel.props.onBack();await h.settle();expect(selected(h)).toEqual(['tab-notes']);expect(h.type('NotesListScreen').props.storedSubmissions[0].archived).toBe(true);h.type('NotesListScreen').props.onOpenSubmission(job);await h.settle();expect(selected(h)).toEqual(['tab-notes']);expect(h.type('SubmissionRecoveryPanel').props.items[0].jobId).toBe(job);h.type('SubmissionRecoveryPanel').props.onBack();await h.settle();h.id('tab-profile').props.onPress();await h.settle();h.type('ProfileScreen').props.onSettings();await h.settle();
+ const h=await app(()=>AppContent({vault,localOnly:true})).render().settle();expect(h.id('submission-open-pending')).toBeUndefined();expect(h.type('InitialStoryScreen')).toBeDefined();
+ const notes=h.type('NotesListScreen');expect(notes.props.storedSubmissions[0].jobId).toBe(job);expect(notes.props.storedSubmissions[0].archived).toBe(true);
+ notes.props.onOpenSubmission(job);await h.settle();expect(selected(h)).toEqual(['tab-notes']);const panel=h.type('SubmissionRecoveryPanel');expect(panel.props.items[0].jobId).toBe(job);expect(panel.props.inNotes).toBe(true);expect(panel.props.registerLeaveGuard).toBeDefined();
+ panel.props.onBack();await h.settle();h.id('tab-profile').props.onPress();await h.settle();h.type('ProfileScreen').props.onSettings();await h.settle();
  const archived=h.nodes(h.type('SettingsScreen').props.accountSection(jest.fn())).find(n=>n.props?.testID==='settings-submission-archive');expect(archived).toBeDefined();archived.props.onPress();await h.settle();expect(selected(h)).toEqual(['tab-notes']);expect(h.type('SubmissionRecoveryPanel').props.items[0].archived).toBe(true);
+ h.type('SubmissionRecoveryPanel').props.onBack();await h.settle();h.id('tab-speaking').props.onPress();await h.settle();
+ const failure=Error('SYNTHETIC_FAILURE');h.type('InitialStoryScreen').props.onSubmissionSettled(failure,job);await h.settle();
+ expect(selected(h)).toEqual(['tab-notes']);const settledPanel=h.type('SubmissionRecoveryPanel');expect(settledPanel).toBeDefined();expect(settledPanel.props.inNotes).toBe(true);expect(settledPanel.props.items[0].jobId).toBe(job);expect(settledPanel.props.initialFailure).toBe(failure);
  expect(await f.snapshot()).toBe(before);expect(f.hash()).toBe(hash);
 });
 

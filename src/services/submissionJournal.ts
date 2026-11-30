@@ -7,7 +7,10 @@ export type SubmissionOperation='transcription'|'answer_generation';
 export type SubmissionRecovery={state:'ready';output:unknown}|{state:'not_started'|'pending'|'failed'|'expired'};
 export interface SubmissionResultProvider{recover(jobId:string,operation:SubmissionOperation):Promise<SubmissionRecovery>}
 export interface PipelineCheckpoint{run<T>(stage:SubmissionOperation,invoke:()=>Promise<T>,valid:(value:T)=>boolean):Promise<T>}
-export type SubmissionInput={practiceGoal?:PracticeGoal|null;sourceRecordId?:string;family:QuestionFamily;variant:QuestionVariant;requestedStyle?:'simple'|'rich';costInvocationId?:string;costRetryKind?:'initial'|'manual';costRetryOfInvocationId?:string};
+export type SubmissionInput={practiceGoal?:PracticeGoal|null;sourceRecordId?:string;family:QuestionFamily;variant:QuestionVariant;requestedStyle?:'simple'|'rich';costInvocationId?:string;costRetryKind?:'initial'|'manual';costRetryOfInvocationId?:string;retryAttempt?:number};
+export function serverSubmissionId(jobId:string,retryAttempt?:number):string{
+ return retryAttempt&&Number.isSafeInteger(retryAttempt)&&retryAttempt>0?`${jobId}_r${retryAttempt}`:jobId;
+}
 export type SubmissionRow={job_id:string;profile_id:string;owner_key:string;audio_id:string;file_uri:string;file_identity:string;status:'pending'|'archived'|'saved';
  asr_dispatched:number;answer_dispatched:number;input_json:string;audio_json:string;asr_json:string|null;answer_json:string|null;created_at:string;updated_at:string};
 export type SubmissionSummary={jobId:string;question:string;topic:string;createdAt:string;archived:boolean;readyToSave:boolean;stage:'prepared'|'asr_pending'|'answer_prepared'|'answer_pending'|'save_pending'};
@@ -48,20 +51,25 @@ export class SubmissionJournal{
  async reopen(job:string){await this.store(async db=>{if(!await this.row(db,job))throw Error('SUBMISSION_NOT_FOUND');await db.runAsync("UPDATE vault_submissions SET status='pending',updated_at=? WHERE profile_id=? AND owner_key=? AND job_id=? AND status='archived'",[new Date().toISOString(),this.profileId,this.ownerKey,job]);});}
  async discard(job:string){await this.store(async db=>{const row=await this.row(db,job);if(!row)throw Error('SUBMISSION_NOT_FOUND');if(row.status==='saved')throw Error('SUBMISSION_ALREADY_SAVED');await db.runAsync("DELETE FROM vault_submissions WHERE profile_id=? AND owner_key=? AND job_id=? AND status IN('pending','archived')",[this.profileId,this.ownerKey,job]);});}
  async resetForManualRetry(job:string,resultProvider?:SubmissionResultProvider):Promise<void>{
-  const row=await this.load(job);
+  const row=await this.load(job),input=this.input(row),serverJob=serverSubmissionId(job,input.retryAttempt);
   if(row.status==='saved')throw Error('SUBMISSION_ALREADY_SAVED');
   if(row.asr_json&&row.answer_json){if(row.status==='archived')await this.reopen(job);return;}
   const stage:SubmissionOperation=row.asr_json?'answer_generation':'transcription';
   const flag=row.asr_json?'answer_dispatched':'asr_dispatched';
-  if(row[flag]){
-   if(resultProvider){
-    const recovered=await resultProvider.recover(job,stage);
-    if(recovered.state==='ready'){if(row.status==='archived')await this.reopen(job);return;}
-    if(recovered.state==='pending')throw new GatewayError('ACCOUNT_RESULT_PENDING');
-    if(recovered.state==='failed')throw new GatewayError('ACCOUNT_RESULT_FAILED');
-    if(recovered.state==='expired')throw new GatewayError('ACCOUNT_RESULT_EXPIRED');
-    if(recovered.state!=='not_started')throw new GatewayError('ACCOUNT_RESULT_PENDING');
+  if(resultProvider&&(row[flag]||stage==='answer_generation')){
+   const recovered=await resultProvider.recover(serverJob,stage);
+   if(recovered.state==='ready'){if(row.status==='archived')await this.reopen(job);return;}
+   if(recovered.state==='pending')throw new GatewayError('ACCOUNT_RESULT_PENDING');
+   if(recovered.state==='expired')throw new GatewayError('ACCOUNT_RESULT_EXPIRED');
+   if(recovered.state==='failed'){
+    const nextInput:SubmissionInput={...input,retryAttempt:(input.retryAttempt??0)+1};
+    await this.store(async db=>{const fresh=await this.row(db,job);if(!fresh)throw Error('SUBMISSION_NOT_FOUND');if(fresh.status==='saved')throw Error('SUBMISSION_ALREADY_SAVED');
+     await db.runAsync(`UPDATE vault_submissions SET input_json=?,${flag}=0,status='pending',updated_at=? WHERE profile_id=? AND owner_key=? AND job_id=? AND status IN('pending','archived')`,[json(nextInput),new Date().toISOString(),this.profileId,this.ownerKey,job]);});
+    return;
    }
+   if(recovered.state!=='not_started')throw new GatewayError('ACCOUNT_RESULT_PENDING');
+  }
+  if(row[flag]){
    await this.store(async db=>{const fresh=await this.row(db,job);if(!fresh)throw Error('SUBMISSION_NOT_FOUND');if(fresh.status==='saved')throw Error('SUBMISSION_ALREADY_SAVED');
     await db.runAsync(`UPDATE vault_submissions SET ${flag}=0,status='pending',updated_at=? WHERE profile_id=? AND owner_key=? AND job_id=? AND status IN('pending','archived')`,[new Date().toISOString(),this.profileId,this.ownerKey,job]);});
   }else if(row.status==='archived'){await this.reopen(job);}
@@ -82,7 +90,7 @@ export class SubmissionJournal{
    // Even a missing server record is never permission to repeat an earlier upload.
    if(row[flag]||stage==='answer_generation'&&resultProvider){
     if(!resultProvider)throw new GatewayError('ACCOUNT_RESULT_PENDING');
-    const recovered=await resultProvider.recover(job,stage);
+    const recovered=await resultProvider.recover(serverSubmissionId(job,this.input(row).retryAttempt),stage);
     if(recovered.state==='ready')return retain(recovered.output as T);
     if(recovered.state==='failed')throw new GatewayError('ACCOUNT_RESULT_FAILED');
     if(recovered.state==='expired')throw new GatewayError('ACCOUNT_RESULT_EXPIRED');
@@ -99,7 +107,7 @@ export class SubmissionJournal{
     if(resultProvider&&code&&['REQUEST_TIMEOUT','UPSTREAM_TIMEOUT','CONNECTION_ERROR'].includes(code)){
      // A durable dispatch marker permits lookup only, never another upload.
      let recovered:SubmissionRecovery;
-     try{recovered=await resultProvider.recover(job,stage);}catch{throw error;}
+     try{recovered=await resultProvider.recover(serverSubmissionId(job,this.input(row).retryAttempt),stage);}catch{throw error;}
      if(recovered.state==='ready')return retain(recovered.output as T);
      if(recovered.state==='failed')throw new GatewayError('ACCOUNT_RESULT_FAILED');
      if(recovered.state==='expired')throw new GatewayError('ACCOUNT_RESULT_EXPIRED');

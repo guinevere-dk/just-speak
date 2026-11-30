@@ -140,11 +140,9 @@ test('manual retry succeeds when server confirms not_started and never duplicate
  await expect(s.session.learning.executeNewAnswer({...s.input,providers:{...s.providers,resultProvider:{recover}}})).rejects.toBeDefined();
  await s.session.learning.archiveSubmission(s.job);
 
- // Refuses to duplicate while server job is still pending or terminal
+ // Refuses to duplicate while server job is still pending or expired
  const pendingRecover=jest.fn(async():Promise<SubmissionRecovery>=>({state:'pending'}));
  await expect(s.session.learning.retrySubmission(s.job,{...s.providers,resultProvider:{recover:pendingRecover}})).rejects.toMatchObject({code:'ACCOUNT_RESULT_PENDING'});
- const failedRecover=jest.fn(async():Promise<SubmissionRecovery>=>({state:'failed'}));
- await expect(s.session.learning.retrySubmission(s.job,{...s.providers,resultProvider:{recover:failedRecover}})).rejects.toMatchObject({code:'ACCOUNT_RESULT_FAILED'});
  const expiredRecover=jest.fn(async():Promise<SubmissionRecovery>=>({state:'expired'}));
  await expect(s.session.learning.retrySubmission(s.job,{...s.providers,resultProvider:{recover:expiredRecover}})).rejects.toMatchObject({code:'ACCOUNT_RESULT_EXPIRED'});
 
@@ -153,6 +151,35 @@ test('manual retry succeeds when server confirms not_started and never duplicate
  expect(result.learningRecord.id).toBe(s.job);
  expect(s.fake.asrCalls).toBe(1);
  expect(s.fake.answerGenCalls).toBe(1);
+ expect(await s.session.learning.listSubmissions(true)).toEqual([]);
+});
+
+test('manual retry rotates submissionId when server proves released/failed, skips already-saved ASR, and re-archives on failure',async()=>{
+ const s=await setup('manual-retry-failed-asr');
+ s.providers.answerGenerationProvider.generateAnswer.mockRejectedValueOnce(new GatewayError('RATE_LIMITED'));
+ await expect(s.session.learning.executeNewAnswer(s.input)).rejects.toBeDefined();
+ await s.session.learning.archiveSubmission(s.job);
+
+ // Server reports { state: 'failed' } for old job_id (e.g. ASR expired / released credit).
+ // Retry must fail back into archive if the new generation attempt also fails.
+ const ports=offlineProviders();
+ const failedOnOldThenFail=jest.fn(async(jobId:string):Promise<SubmissionRecovery>=>jobId===s.job?{state:'failed'}:{state:'not_started'});
+ const failGen=jest.fn(async(_req:any)=>{throw new GatewayError('SERVICE_NOT_READY');});
+ await expect(s.session.learning.retrySubmission(s.job,{transcriptionProvider:ports.transcriptionProvider,answerGenerationProvider:{providerName:'fake_gen',generateAnswer:failGen},resultProvider:{recover:failedOnOldThenFail}})).rejects.toBeDefined();
+ expect(ports.transcriptionProvider.transcribe).not.toHaveBeenCalled();
+ expect(failGen).toHaveBeenCalledTimes(1);
+ expect(failGen.mock.calls[0][0].submissionId).toBe(s.job+'_r1');
+ const listed=await s.session.learning.listSubmissions(true);
+ expect(listed).toHaveLength(1);
+ expect(listed[0].archived).toBe(true);
+
+ // Next manual retry checks `${job}_r1` first; when server proves it failed too, rotates to `${job}_r2` and succeeds without re-running ASR
+ const failedOnR1=jest.fn(async(jobId:string):Promise<SubmissionRecovery>=>jobId===s.job+'_r1'?{state:'failed'}:{state:'not_started'});
+ const result=await s.session.learning.retrySubmission(s.job,{transcriptionProvider:ports.transcriptionProvider,answerGenerationProvider:s.providers.answerGenerationProvider,resultProvider:{recover:failedOnR1}});
+ expect(failedOnR1).toHaveBeenCalledWith(s.job+'_r1','answer_generation');
+ expect(ports.transcriptionProvider.transcribe).not.toHaveBeenCalled();
+ expect(s.providers.answerGenerationProvider.generateAnswer.mock.calls.at(-1)![0].submissionId).toBe(s.job+'_r2');
+ expect(result.learningRecord.id).toBe(s.job);
  expect(await s.session.learning.listSubmissions(true)).toEqual([]);
 });
 
