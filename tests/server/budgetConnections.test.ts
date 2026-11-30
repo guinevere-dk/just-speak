@@ -145,7 +145,7 @@ function linkedFixture(){
    return response(receipt('project',cap,{enforcement:{status:enforcement}}),url);
   }
   if(url===linkedListUrl)return response({object:'list',has_more:hasMore,data:[alertReceipt()]},url);
-  if(url===linkedAlertUrl&&init.method==='POST'){const body=JSON.parse(init.body);if(body.threshold_amount>cap)return withUrl(new Response('PRIVATE_PROVIDER_BODY',{status:400}),url);alert=body.threshold_amount;channel=body.notification_channel;return response(alertReceipt(),url);}
+  if(url===linkedAlertUrl&&init.method==='POST'){const body=JSON.parse(init.body);if(body.threshold_amount>cap)return withUrl(new Response('PRIVATE_PROVIDER_BODY',{status:400}),url);alert=body.threshold_amount;if(body.notification_channel!==undefined)channel=body.notification_channel;return response(alertReceipt(),url);}
   throw Error('UNEXPECTED_TEST_ENDPOINT');
  });
  const project=new OpenAiProjectSpendCap({key:'sk-admin-synthetic-never-real',projectId:'proj_synthetic',fetch:fetcher as unknown as typeof fetch,capLinkedAlertId:linkedAlertId});
@@ -475,3 +475,28 @@ test('armed background sync skips while reservations or in-flight costs are acti
 function activeSnapWithCost(snap:ReturnType<typeof adminBudgetFixture>){
  return {...snap,costs:{...snap.costs,reservedMicros:500000}};
 }
+
+test('spend_alert POST omits null subject_prefix and empty recipients, and 400 diagnostics capture schema tokens without secret message',async()=>{
+ const fxNull=linkedFixture();
+ fxNull.setChannel({type:'email',recipients:['owner@example.invalid'],subject_prefix:null});
+ expect(await fxNull.project.synchronize(1000000)).toBe(1000000);
+ const alertPost1=fxNull.fetcher.mock.calls.find(([url,init])=>url===linkedAlertUrl&&init.method==='POST');
+ expect(alertPost1).toBeDefined();
+ expect(JSON.parse(alertPost1![1].body).notification_channel).toEqual({type:'email',recipients:['owner@example.invalid']});
+
+ const fxEmpty=linkedFixture();
+ fxEmpty.setChannel({type:'email',recipients:[],subject_prefix:null});
+ expect(await fxEmpty.project.synchronize(1000000)).toBe(1000000);
+ const alertPost2=fxEmpty.fetcher.mock.calls.find(([url,init])=>url===linkedAlertUrl&&init.method==='POST');
+ expect(alertPost2).toBeDefined();
+ expect(JSON.parse(alertPost2![1].body)).toEqual({threshold_amount:100,currency:'USD',interval:'month'});
+
+ const diagnostics:any[]=[],fxErr=linkedFixture(),original=fxErr.fetcher.getMockImplementation()!;
+ fxErr.fetcher.mockImplementation(async(url,init)=>url===linkedAlertUrl&&init.method==='POST'
+  ?withUrl(new Response(JSON.stringify({error:{message:'PRIVATE_SECRET_VALUE',type:'invalid_request_error',code:'invalid_type',param:'notification_channel.subject_prefix'}}),{status:400}),url)
+  :original(url,init));
+ const capErr=new OpenAiProjectSpendCap({key:'sk-admin-synthetic-never-real',projectId:'proj_synthetic',fetch:fxErr.fetcher as unknown as typeof fetch,capLinkedAlertId:linkedAlertId,onDiagnostic:e=>diagnostics.push(e)});
+ await expect(capErr.synchronize(1000000)).rejects.toThrow(/^OPERATIONS_UNAVAILABLE$/);
+ expect(diagnostics.some(d=>d.stage==='provider_post_alert_failed'&&d.httpStatus===400&&d.errorType==='invalid_request_error'&&d.errorCode==='invalid_type'&&d.errorParam==='notification_channel.subject_prefix')).toBe(true);
+ expect(JSON.stringify(diagnostics)).not.toContain('PRIVATE_SECRET_VALUE');
+});

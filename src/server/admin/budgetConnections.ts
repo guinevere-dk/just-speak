@@ -8,8 +8,11 @@ const codes:readonly AdminBudgetAlertCode[]=['budget_80_percent','budget_100_per
 const integer=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0;
 const unavailable=()=>new AdminBudgetCommandError('OPERATIONS_UNAVAILABLE');
 const assertLive=(signal:AbortSignal)=>{if(signal.aborted)throw unavailable();};
-class ProviderRequestRejected extends Error{}
+type ProviderErrorMeta={errorType:string|null;errorCode:string|null;errorParam:string|null};
+class ProviderRequestRejected extends Error{constructor(readonly meta:ProviderErrorMeta={errorType:null,errorCode:null,errorParam:null}){super('PROVIDER_REJECTED');}}
 class ProviderHttpStatusError extends Error{constructor(readonly status:number){super('HTTP_'+status);}}
+const SAFE_ERR_TOKEN=/^[A-Za-z0-9_.-]{1,64}$/;
+const safeErrorToken=(value:unknown):string|null=>typeof value==='string'&&SAFE_ERR_TOKEN.test(value)?value:null;
 type DiagnosticEntry=Record<string,string|number|boolean|null>;
 type ConfiguredHardLimit=Readonly<{proof:'official-hard-limit-get';scope:'project'|'organization';projectId:string|null;
  currency:'USD';interval:'month';amountCents:number;observedAtMs:number;utcMonth:string;
@@ -41,7 +44,23 @@ async function boundedJson(fetcher:typeof fetch,url:string,options:RequestInit,s
  if(response.url!==url||response.redirected||length!==null&&(!/^(0|[1-9][0-9]*)$/.test(length)||!Number.isSafeInteger(Number(length))||Number(length)>65536)){
   void response.body?.cancel().catch(()=>{});throw unavailable();
  }
- if(response.status!==200){void response.body?.cancel().catch(()=>{});if(response.status===400)throw new ProviderRequestRejected();throw new ProviderHttpStatusError(response.status);}
+ if(response.status!==200){
+  if(response.status===400){
+   let meta:ProviderErrorMeta={errorType:null,errorCode:null,errorParam:null};
+   try{
+    const errReader=response.body?.getReader();
+    if(errReader){
+     const errChunks:Uint8Array[]=[];let errBytes=0;
+     try{for(;;){const part=await errReader.read();assertLive(signal);if(part.done)break;errBytes+=part.value.length;if(errBytes>4096){void errReader.cancel().catch(()=>{});break;}errChunks.push(part.value);}}
+     finally{errReader.releaseLock();}
+     const parsed=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(errChunks)));
+     meta={errorType:safeErrorToken(parsed?.error?.type),errorCode:safeErrorToken(parsed?.error?.code),errorParam:safeErrorToken(parsed?.error?.param)};
+    }
+   }catch{void response.body?.cancel().catch(()=>{});}
+   assertLive(signal);throw new ProviderRequestRejected(meta);
+  }
+  void response.body?.cancel().catch(()=>{});throw new ProviderHttpStatusError(response.status);
+ }
  const reader=response.body?.getReader();if(!reader)throw unavailable();const chunks:Uint8Array[]=[];let bytes=0;
  try{for(;;){const part=await reader.read();assertLive(signal);if(part.done)break;bytes+=part.value.length;if(bytes>65536){void reader.cancel().catch(()=>{});throw unavailable();}chunks.push(part.value);}}finally{reader.releaseLock();}
  assertLive(signal);return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks)));
@@ -110,9 +129,10 @@ export class OpenAiProjectSpendCap{
     ||channel.type!=='email'||!Array.isArray(channel.recipients)||channel.recipients.length>100
     ||channel.recipients.some((value:unknown)=>typeof value!=='string'||value.length<3||value.length>254||/[\s\x00-\x1f\x7f]/.test(value)||!value.includes('@'))
     ||channel.subject_prefix!==undefined&&channel.subject_prefix!==null&&(typeof channel.subject_prefix!=='string'||channel.subject_prefix.length>256||/[\x00-\x1f\x7f]/.test(channel.subject_prefix)))throw unavailable();
-   // Reconstruct only documented fields, preserving values and optional absence.
-   return {amount:raw.threshold_amount as number,channel:{type:'email',recipients:[...channel.recipients],
-    ...(Object.prototype.hasOwnProperty.call(channel,'subject_prefix')?{subject_prefix:channel.subject_prefix}:{})}};
+   // Reconstruct only documented fields, omitting null subject_prefix so POST accepts it.
+   const rebuilt:{type:'email';recipients:string[];subject_prefix?:string}={type:'email',recipients:[...channel.recipients]};
+   if(typeof channel.subject_prefix==='string')rebuilt.subject_prefix=channel.subject_prefix;
+   return {amount:raw.threshold_amount as number,channel:rebuilt,subjectPrefixWasNull:channel.subject_prefix===null};
   };
   const list=async()=>{
    let raw:any;
@@ -133,14 +153,16 @@ export class OpenAiProjectSpendCap{
   const write=async(kind:'cap'|'alert',amount:number)=>{
    assertLive(signal);touched=true;uncertain=true;this.observed={observedAtMs:null,thresholdMicros:null,enforcement:'unknown'};
    try{
+    const alertPayload:Record<string,unknown>={threshold_amount:amount,currency:'USD',interval:'month'};
+    if(kind==='alert'&&original.channel.recipients.length>0)alertPayload.notification_channel=original.channel;
     const raw=await boundedJson(this.config.fetch,kind==='cap'?capUrl:alertUrl,{method:'POST',headers:{...headers,'Content-Type':'application/json'},
-     body:JSON.stringify({threshold_amount:amount,currency:'USD',interval:'month',...(kind==='alert'?{notification_channel:original.channel}:{})})},signal);
+     body:JSON.stringify(alertPayload)},signal);
     if(kind==='cap'){if(this.receipt(raw,'project').amountCents!==amount)throw unavailable();}
     else{const alert=parseAlert(raw);if(alert.amount!==amount||!channelMatches(alert))throw unavailable();}
     assertLive(signal);uncertain=false;
    }catch(error){
     if(error instanceof ProviderRequestRejected)uncertain=false;
-    this.diag('provider_post_'+kind+'_failed',started,{targetCents:amount,httpStatus:error instanceof ProviderHttpStatusError?error.status:error instanceof ProviderRequestRejected?400:null});
+    this.diag('provider_post_'+kind+'_failed',started,{targetCents:amount,httpStatus:error instanceof ProviderHttpStatusError?error.status:error instanceof ProviderRequestRejected?400:null,errorType:error instanceof ProviderRequestRejected?error.meta.errorType:null,errorCode:error instanceof ProviderRequestRejected?error.meta.errorCode:null,errorParam:error instanceof ProviderRequestRejected?error.meta.errorParam:null,recipientCount:original.channel.recipients.length,hasSubjectPrefix:typeof original.channel.subject_prefix==='string',subjectPrefixWasNull:original.subjectPrefixWasNull});
     throw error;
    }
   };
