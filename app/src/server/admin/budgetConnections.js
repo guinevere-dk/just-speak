@@ -9,6 +9,11 @@ const unavailable = () => new adminMonitor_1.AdminBudgetCommandError('OPERATIONS
 const assertLive = (signal) => { if (signal.aborted)
     throw unavailable(); };
 class ProviderRequestRejected extends Error {
+    meta;
+    constructor(meta = { errorType: null, errorCode: null, errorParam: null }) {
+        super('PROVIDER_REJECTED');
+        this.meta = meta;
+    }
 }
 class ProviderHttpStatusError extends Error {
     status;
@@ -17,6 +22,8 @@ class ProviderHttpStatusError extends Error {
         this.status = status;
     }
 }
+const SAFE_ERR_TOKEN = /^[A-Za-z0-9_.-]{1,64}$/;
+const safeErrorToken = (value) => typeof value === 'string' && SAFE_ERR_TOKEN.test(value) ? value : null;
 /** Cancellation is not proof that a remote write stopped. Keep this instance unusable
  * after a deadline/cancellation, including when an injected transport ignores abort. */
 class DeadlineTransport {
@@ -68,9 +75,41 @@ async function boundedJson(fetcher, url, options, signal) {
         throw unavailable();
     }
     if (response.status !== 200) {
+        if (response.status === 400) {
+            let meta = { errorType: null, errorCode: null, errorParam: null };
+            try {
+                const errReader = response.body?.getReader();
+                if (errReader) {
+                    const errChunks = [];
+                    let errBytes = 0;
+                    try {
+                        for (;;) {
+                            const part = await errReader.read();
+                            assertLive(signal);
+                            if (part.done)
+                                break;
+                            errBytes += part.value.length;
+                            if (errBytes > 4096) {
+                                void errReader.cancel().catch(() => { });
+                                break;
+                            }
+                            errChunks.push(part.value);
+                        }
+                    }
+                    finally {
+                        errReader.releaseLock();
+                    }
+                    const parsed = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(errChunks)));
+                    meta = { errorType: safeErrorToken(parsed?.error?.type), errorCode: safeErrorToken(parsed?.error?.code), errorParam: safeErrorToken(parsed?.error?.param) };
+                }
+            }
+            catch {
+                void response.body?.cancel().catch(() => { });
+            }
+            assertLive(signal);
+            throw new ProviderRequestRejected(meta);
+        }
         void response.body?.cancel().catch(() => { });
-        if (response.status === 400)
-            throw new ProviderRequestRejected();
         throw new ProviderHttpStatusError(response.status);
     }
     const reader = response.body?.getReader();
@@ -181,9 +220,11 @@ class OpenAiProjectSpendCap {
                 || channel.recipients.some((value) => typeof value !== 'string' || value.length < 3 || value.length > 254 || /[\s\x00-\x1f\x7f]/.test(value) || !value.includes('@'))
                 || channel.subject_prefix !== undefined && channel.subject_prefix !== null && (typeof channel.subject_prefix !== 'string' || channel.subject_prefix.length > 256 || /[\x00-\x1f\x7f]/.test(channel.subject_prefix)))
                 throw unavailable();
-            // Reconstruct only documented fields, preserving values and optional absence.
-            return { amount: raw.threshold_amount, channel: { type: 'email', recipients: [...channel.recipients],
-                    ...(Object.prototype.hasOwnProperty.call(channel, 'subject_prefix') ? { subject_prefix: channel.subject_prefix } : {}) } };
+            // Reconstruct only documented fields, omitting null subject_prefix so POST accepts it.
+            const rebuilt = { type: 'email', recipients: [...channel.recipients] };
+            if (typeof channel.subject_prefix === 'string')
+                rebuilt.subject_prefix = channel.subject_prefix;
+            return { amount: raw.threshold_amount, channel: rebuilt, subjectPrefixWasNull: channel.subject_prefix === null };
         };
         const list = async () => {
             let raw;
@@ -220,8 +261,11 @@ class OpenAiProjectSpendCap {
             uncertain = true;
             this.observed = { observedAtMs: null, thresholdMicros: null, enforcement: 'unknown' };
             try {
+                const alertPayload = { threshold_amount: amount, currency: 'USD', interval: 'month' };
+                if (kind === 'alert' && original.channel.recipients.length > 0)
+                    alertPayload.notification_channel = original.channel;
                 const raw = await boundedJson(this.config.fetch, kind === 'cap' ? capUrl : alertUrl, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ threshold_amount: amount, currency: 'USD', interval: 'month', ...(kind === 'alert' ? { notification_channel: original.channel } : {}) }) }, signal);
+                    body: JSON.stringify(alertPayload) }, signal);
                 if (kind === 'cap') {
                     if (this.receipt(raw, 'project').amountCents !== amount)
                         throw unavailable();
@@ -237,7 +281,7 @@ class OpenAiProjectSpendCap {
             catch (error) {
                 if (error instanceof ProviderRequestRejected)
                     uncertain = false;
-                this.diag('provider_post_' + kind + '_failed', started, { targetCents: amount, httpStatus: error instanceof ProviderHttpStatusError ? error.status : error instanceof ProviderRequestRejected ? 400 : null });
+                this.diag('provider_post_' + kind + '_failed', started, { targetCents: amount, httpStatus: error instanceof ProviderHttpStatusError ? error.status : error instanceof ProviderRequestRejected ? 400 : null, errorType: error instanceof ProviderRequestRejected ? error.meta.errorType : null, errorCode: error instanceof ProviderRequestRejected ? error.meta.errorCode : null, errorParam: error instanceof ProviderRequestRejected ? error.meta.errorParam : null, recipientCount: original.channel.recipients.length, hasSubjectPrefix: typeof original.channel.subject_prefix === 'string', subjectPrefixWasNull: original.subjectPrefixWasNull });
                 throw error;
             }
         };
