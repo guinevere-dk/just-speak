@@ -37,6 +37,7 @@ exports.mockBetaUpstream = mockBetaUpstream;
 exports.createGatewayServer = createGatewayServer;
 const publicLiveBoundary_1 = require("./publicLiveBoundary");
 const appUpdate_1 = require("../config/appUpdate");
+const adminMonitor_1 = require("../config/adminMonitor");
 const privacyPolicyPage_1 = require("./accounts/privacyPolicyPage");
 const http = __importStar(require("http"));
 const crypto_1 = require("crypto");
@@ -72,6 +73,20 @@ async function mockBetaUpstream(operation, request, signal) {
     return { ...output, provider_metadata: { ...output.provider_metadata, provider: 'gateway_mock' } };
 }
 const routes = { '/api/v1/transcribe': 'transcription', '/api/v1/generate-answer': 'answer_generation', '/api/v1/analyze-practice': 'practice_analysis' };
+const ACCOUNT_READ_RATE_PATHS = new Set([
+    '/api/v1/account/challenge',
+    '/api/v1/account/session',
+    '/api/v1/account/status',
+    '/api/v1/account/logout',
+    '/api/v1/account/service/status',
+    '/api/v1/account/deletion/status',
+    '/api/v1/billing/allowance',
+    '/api/v1/billing/status',
+    '/api/v1/billing/receipts',
+    '/api/v1/account/ai-result',
+    adminMonitor_1.ADMIN_MONITOR_ACCESS,
+    adminMonitor_1.ADMIN_MONITOR_STATUS,
+]);
 function createGatewayServer(options) {
     if (options.upstreamMode === 'live')
         (0, publicLiveBoundary_1.assertPublicLiveBlocked)();
@@ -86,12 +101,19 @@ function createGatewayServer(options) {
     if (budget && (!config || !Number.isSafeInteger(budget.maximumActive) || budget.maximumActive !== 1 || budget.reservedGlobalSlots !== 1
         || config.globalConcurrency <= budget.reservedGlobalSlots || !Number.isSafeInteger(budget.maximumRequestsPerMinute) || budget.maximumRequestsPerMinute < 1 || budget.maximumRequestsPerMinute > 12))
         throw Error('ACCOUNT_BUDGET_INVALID');
+    const readLimit = options.accountReadRequestsPerMinute;
+    if (readLimit !== undefined && (!config || !Number.isSafeInteger(readLimit) || readLimit < config.requestsPerMinute || readLimit > 60)) {
+        throw Error('ACCOUNT_READ_LIMIT_INVALID');
+    }
     const modeValid = options.upstreamMode === 'mock' || options.upstreamMode === 'live';
     const ready = () => (!options.quiescence || options.quiescence.snapshot().state === 'ACTIVE') && modeValid && (0, betaConfig_1.validSafetyConfig)(config) && store?.path === (0, path_1.resolve)(config.storePath) && store.ready() && (options.readinessCheck?.() ?? true)
         && (options.upstreamMode === 'mock' || (options.isLiveCallAuthorized === true && Boolean(options.openAiKey?.trim()) && !options.mockUpstream));
     const active = new Map();
     let globalActive = 0;
     const minuteCounts = new Map();
+    const aiMinuteCounts = new Map();
+    const accountReadMinuteCounts = new Map();
+    const accountWriteMinuteCounts = new Map();
     let activationMinute = -1, activationCount = 0, activationActive = 0;
     let bootstrapMinute = -1, bootstrapCount = 0, bootstrapActive = 0;
     let notificationMinute = -1, notificationCount = 0;
@@ -281,14 +303,35 @@ function createGatewayServer(options) {
                         throw new gatewayError_1.GatewayError('CONCURRENCY_LIMIT');
                     accountCount++;
                 }
-                for (const [id, value] of minuteCounts)
-                    if (value.minute !== minute)
-                        minuteCounts.delete(id);
-                const rate = minuteCounts.get(tokenId) || { minute, count: 0 };
-                if (rate.count >= config.requestsPerMinute)
-                    throw new gatewayError_1.GatewayError('RATE_LIMITED');
-                rate.count++;
-                minuteCounts.set(tokenId, rate);
+                if (readLimit === undefined) {
+                    for (const [id, value] of minuteCounts)
+                        if (value.minute !== minute)
+                            minuteCounts.delete(id);
+                    const rate = minuteCounts.get(tokenId) || { minute, count: 0 };
+                    if (rate.count >= config.requestsPerMinute)
+                        throw new gatewayError_1.GatewayError('RATE_LIMITED');
+                    rate.count++;
+                    minuteCounts.set(tokenId, rate);
+                }
+                else {
+                    const aiDispatchRequest = accountAiRequest && !accountRecovery;
+                    const bucket = aiDispatchRequest
+                        ? aiMinuteCounts
+                        : ACCOUNT_READ_RATE_PATHS.has(path)
+                            ? accountReadMinuteCounts
+                            : accountWriteMinuteCounts;
+                    const limit = !aiDispatchRequest && ACCOUNT_READ_RATE_PATHS.has(path)
+                        ? readLimit
+                        : config.requestsPerMinute;
+                    for (const [id, value] of bucket)
+                        if (value.minute !== minute)
+                            bucket.delete(id);
+                    const rate = bucket.get(tokenId) || { minute, count: 0 };
+                    if (rate.count >= limit)
+                        throw new gatewayError_1.GatewayError('RATE_LIMITED');
+                    rate.count++;
+                    bucket.set(tokenId, rate);
+                }
                 if (globalActive >= config.globalConcurrency || (active.get(tokenId) || 0) >= config.perTokenConcurrency)
                     throw new gatewayError_1.GatewayError('CONCURRENCY_LIMIT');
                 globalActive++;
