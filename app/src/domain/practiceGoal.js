@@ -6,6 +6,7 @@ exports.isPracticeGoal = isPracticeGoal;
 exports.goalClass = goalClass;
 exports.recordingDuration = recordingDuration;
 exports.estimateSpokenSentences = estimateSpokenSentences;
+exports.shouldRecommendLevelUp = shouldRecommendLevelUp;
 exports.practiceGoalPrompt = practiceGoalPrompt;
 exports.PRACTICE_CLASSES = [
     { id: 1, name: '기초반', sentences: 6, title: '한 문장씩, 내 이야기부터', description: '짧은 사실을 한 문장씩.\n한국어가 섞여도 이어가요.', hint: '짧은 사실을 한 문장씩 말해봐요.' },
@@ -47,7 +48,27 @@ function estimateSpokenSentences(text) {
     }
     return seen.size || null;
 }
-function practiceGoalPrompt(goal) {
+function shouldRecommendLevelUp(goal, recent) {
+    if (!goal || !isPracticeGoal(goal) || goal.classId >= 4)
+        return null;
+    const matching = recent.filter(entry => entry.practiceGoal?.classId === goal.classId).slice(0, 3);
+    if (matching.length < 3)
+        return null;
+    const qualified = matching.filter(entry => (entry.durationMs == null || entry.durationMs <= 120_000)
+        && (estimateSpokenSentences(entry.transcript ?? '') ?? 0) > goal.sentences);
+    if (qualified.length < 3)
+        return null;
+    const next = exports.PRACTICE_CLASSES.find(item => item.id === goal.classId + 1);
+    if (!next)
+        return null;
+    return {
+        nextClassId: next.id,
+        nextClassName: next.name,
+        nextSentences: next.sentences,
+        streakCount: 3,
+    };
+}
+function practiceGoalPrompt(goal, metrics) {
     if (!goal)
         return '';
     if (!isPracticeGoal(goal))
@@ -58,5 +79,36 @@ function practiceGoalPrompt(goal) {
         'Concrete supported experiences, with a clear situation, event, outcome and feeling where the question calls for an experience.',
         'Natural spoken phrasing, varied connections, balanced detail and reduced repetition. Fluency is a practice intention, never an assessed acoustic result.',
     ][goal.classId - 1];
-    return `Learner-selected practice goal: ${goalClass(goal).name}, around ${goal.sentences} meaningful sentences in a 90-second practice window. ${focus} Follow the actual question task; do not force a narrative on description, comparison or roleplay. Preserve the learner's facts. Never invent events or pad, repeat, split sentences mechanically, or insert Korean to meet a target. Fewer truthful sentences are preferable when source detail is limited. Coach concisely in Korean: only necessary high-impact corrections and ONE concrete next action. Do not repeat the goal, judge the learner's class, predict a grade, or claim acoustic fluency, pronunciation or intonation.`;
+    const base = `Learner-selected practice goal: ${goalClass(goal).name}, around ${goal.sentences} meaningful sentences in a 90-second practice window. ${focus} Follow the actual question task; do not force a narrative on description, comparison or roleplay. Preserve the learner's facts. Never invent events, specific personal episodes, places, or people. If the learner's answer is shorter than ${goal.sentences} meaningful sentences, preserve their facts and add natural, general supporting sentences fitting the question (such as a relatable reason, everyday comparison, feeling, or wrap-up frame) so the practice script reaches close to ${goal.sentences} sentences; do not pad mechanically or repeat ideas. Coach concisely in Korean: only necessary high-impact corrections and ONE concrete next action. Do not repeat the goal, judge the learner's class, predict a grade, or claim acoustic fluency, pronunciation or intonation.`;
+    const durationSec = metrics?.durationMs != null && Number.isFinite(metrics.durationMs) && metrics.durationMs > 0
+        ? Math.round(metrics.durationMs / 1000)
+        : null;
+    const count = metrics?.spokenSentenceCount != null && Number.isSafeInteger(metrics.spokenSentenceCount) && metrics.spokenSentenceCount >= 0
+        ? metrics.spokenSentenceCount
+        : null;
+    if (durationSec === null && count === null)
+        return base;
+    const pacingNotes = [];
+    if (durationSec !== null && durationSec > 120) {
+        const expectedForDuration = Math.max(goal.sentences, Math.round(goal.sentences * (durationSec / 90)));
+        if (count !== null && count < goal.sentences) {
+            pacingNotes.push(`Actual recording took ${durationSec}s (over 120s, expected ~${expectedForDuration} sentences at target pace) with only ~${count} English sentences, which suggests long pauses or Korean/hesitation. Add natural non-fabricated supporting sentences toward ${goal.sentences} sentences and advise aiming first to say core sentences steadily within 90s.`);
+        }
+        else {
+            pacingNotes.push(`Actual recording took ${durationSec}s (over 120s, vs ${expectedForDuration} proportional target sentences) with ~${count ?? 'unknown'} sentences. Even if the content is solid, advise in Korean to trim and tighten spoken volume toward ~90–120s so key points stay focused in the exam.`);
+        }
+    }
+    else if (durationSec !== null && durationSec < 90 && count !== null && count < goal.sentences) {
+        pacingNotes.push(`Actual recording was ${durationSec}s (<90s) with ~${count}/${goal.sentences} target sentences. Encourage the learner warmly in Korean and add natural, non-fabricated supporting sentences to bring the practice script closer to ${goal.sentences} sentences.`);
+    }
+    else if (durationSec !== null && durationSec >= 90 && count !== null && count < goal.sentences) {
+        pacingNotes.push(`Actual recording reached ${durationSec}s with ~${count}/${goal.sentences} target sentences. Add natural, non-fabricated supporting sentences toward ${goal.sentences} sentences and advise reducing mid-sentence pauses.`);
+    }
+    else if (count !== null && count > goal.sentences) {
+        pacingNotes.push(`Learner spoke ~${count} sentences in ${durationSec !== null ? `${durationSec}s` : 'good time'}, exceeding the ${goal.sentences}-sentence target for ${goalClass(goal).name}. Praise this richness concretely in Korean without reducing their substance${goal.classId < 4 ? ', and note that if they keep exceeding the target comfortably, moving up a class is worth considering' : ''}.`);
+    }
+    else {
+        pacingNotes.push(`Actual pace (~${count ?? '?'} sentences${durationSec !== null ? ` in ${durationSec}s` : ''}) fits the ${goal.sentences}-sentence target; focus coaching on expression clarity, tense, and flow without unnecessary padding.`);
+    }
+    return `${base}\nPacing calibration: ${pacingNotes.join(' ')}`;
 }
