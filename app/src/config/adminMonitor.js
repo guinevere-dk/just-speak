@@ -106,11 +106,21 @@ function captureAdminBudgetSnapshot(value, generatedAtMs) {
     if (!['fresh', 'stale', 'unavailable'].includes(v.infrastructure.status) || infrastructure.observedAtMs !== null && infrastructure.observedAtMs > generatedAtMs || v.infrastructure.status === 'fresh' && (infrastructure.monthlyEstimateMicros === null || infrastructure.observedAtMs === null || infrastructure.expiresAtMs === null || infrastructure.expiresAtMs <= generatedAtMs))
         return invalid();
     const disk = ['diskCapacityGb', 'diskUsedGb', 'diskAlert'].some(key => Object.hasOwn(v.infrastructure, key)) ? captureAdminDiskObservation(v.infrastructure, v.infrastructure.status === 'fresh') : undefined;
+    let capacity;
+    if (Object.hasOwn(v, 'capacity') && v.capacity !== undefined) {
+        if (!record(v.capacity))
+            return invalid();
+        const c = v.capacity;
+        if (![c.freeDailyUsed, c.freeDailyLimit, c.globalDailyUsed, c.globalDailyLimit, c.globalConcurrencyLimit, c.accountRequestsPerMinute].every(integer)
+            || c.freeDailyLimit < 1 || c.globalDailyLimit < 1 || c.globalConcurrencyLimit < 1 || c.accountRequestsPerMinute < 1)
+            return invalid();
+        capacity = { freeDailyUsed: c.freeDailyUsed, freeDailyLimit: c.freeDailyLimit, globalDailyUsed: c.globalDailyUsed, globalDailyLimit: c.globalDailyLimit, globalConcurrencyLimit: c.globalConcurrencyLimit, accountRequestsPerMinute: c.accountRequestsPerMinute };
+    }
     if (!v.control || !['running', 'stopped', 'held', 'unavailable'].includes(v.control.state) || !['none', 'manual_stop', 'budget_exhausted', 'provider_unavailable', 'infrastructure_stale', 'reconciliation_required', 'not_configured', 'policy_pending'].includes(v.control.reason) || !nullableInteger(v.control.changedAtMs) || v.control.changedAtMs !== null && v.control.changedAtMs > generatedAtMs || !Array.isArray(v.alerts) || v.alerts.length > 20)
         return invalid();
     const alerts = v.alerts.map(a => { if (!a || !['budget_80_percent', 'budget_100_percent', 'ai_stopped', 'provider_sync_failed', 'infrastructure_stale', 'policy_changed', 'reconciliation_required'].includes(a.code) || !['pending', 'sent', 'failed'].includes(a.delivery) || !integer(a.occurredAtMs) || a.occurredAtMs > generatedAtMs)
         return invalid(); return { code: a.code, delivery: a.delivery, occurredAtMs: a.occurredAtMs }; });
-    return { policy: { revision: v.policy.revision, freeMonthlyBudgetKrw: v.policy.freeMonthlyBudgetKrw, safetyBufferBps: v.policy.safetyBufferBps, ...(v.policy.totalMonthlyBudgetKrw !== undefined ? { totalMonthlyBudgetKrw: v.policy.totalMonthlyBudgetKrw } : {}) }, periodStartMs: v.periodStartMs, periodEndMs: v.periodEndMs, observedAtMs: v.observedAtMs, limits: { ...limits, projectStatus: v.limits.projectStatus }, usage: { ...usage, free, paid, ...sourceBalances }, costs, ...(provider ? { provider } : {}), ...(automation ? { automation } : {}), infrastructure: { ...infrastructure, ...disk, status: v.infrastructure.status }, control: { state: v.control.state, reason: v.control.reason, changedAtMs: v.control.changedAtMs }, alerts };
+    return { policy: { revision: v.policy.revision, freeMonthlyBudgetKrw: v.policy.freeMonthlyBudgetKrw, safetyBufferBps: v.policy.safetyBufferBps, ...(v.policy.totalMonthlyBudgetKrw !== undefined ? { totalMonthlyBudgetKrw: v.policy.totalMonthlyBudgetKrw } : {}) }, periodStartMs: v.periodStartMs, periodEndMs: v.periodEndMs, observedAtMs: v.observedAtMs, limits: { ...limits, projectStatus: v.limits.projectStatus }, usage: { ...usage, free, paid, ...sourceBalances }, costs, ...(provider ? { provider } : {}), ...(automation ? { automation } : {}), ...(capacity ? { capacity } : {}), infrastructure: { ...infrastructure, ...disk, status: v.infrastructure.status }, control: { state: v.control.state, reason: v.control.reason, changedAtMs: v.control.changedAtMs }, alerts };
 }
 function captureAdminMonitorV2(value) {
     const v = value;

@@ -14,6 +14,7 @@ const path_1 = require("path");
 const crypto_1 = require("crypto");
 const google_auth_library_1 = require("google-auth-library");
 const betaStore_1 = require("../betaStore");
+const adaptiveAiLimits_1 = require("../adaptiveAiLimits");
 const playIntegrity_1 = require("../playIntegrity");
 const firebaseTokenVerifier_1 = require("./firebaseTokenVerifier");
 const sqliteAccountStore_1 = require("./sqliteAccountStore");
@@ -187,6 +188,15 @@ function openAccountVerificationRuntime(env) {
                     managed = (0, managedBudgetRuntime_1.openManagedBudgetRuntime)({ root: config.root, config: managedConfig, ledger: creditPacks.ledger,
                         projectId: operationsConfig.costs.projectId, adminKey: operationsConfig.costs.key, inferenceKey: env.OPENAI_API_KEY, ownerIdentitySha256: operationsConfig.ownerIdentitySha256,
                         fetchImpl: fetch, infrastructure, gmailToken: (0, managedBudgetRuntime_1.gmailSendToken)(env.VERORY_BUDGET_GMAIL_OAUTH_JSON),
+                        autoPilot: true,
+                        capacity: () => ({
+                            freeDailyUsed: store.freeDailyUsage(),
+                            freeDailyLimit: adaptiveAiLimits_1.ADAPTIVE_AI_LIMITS.freeDailyAttempts,
+                            globalDailyUsed: store.globalUsage(),
+                            globalDailyLimit: config.safety.globalDailyAttempts,
+                            globalConcurrencyLimit: config.safety.globalConcurrency,
+                            accountRequestsPerMinute: adaptiveAiLimits_1.ADAPTIVE_AI_LIMITS.accountRequestsPerMinute,
+                        }),
                         onDiagnostic: entry => console.log(JSON.stringify(entry)),
                         providerCosts: async () => {
                             if (!providerCosts)

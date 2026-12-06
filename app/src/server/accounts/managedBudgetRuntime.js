@@ -88,9 +88,9 @@ function openManagedBudgetRuntime(options) {
     };
     // Callers supplying a tracker must bind both named surfaces BEFORE opening
     // stores. This covers this constructor only, not other stores/processes.
-    const openBudget = () => new managedAiBudget_1.ManagedAiBudget((0, path_1.join)(options.root, 'managed-ai-budget.sqlite'), options.root, options.config.tariff, options.config.policy, () => options.ledger.fundingSnapshot(), () => options.infrastructure.read(), now, (account, job) => options.ledger.reservationForCost(account, job), { trialMonthlyBudgetKrw: options.config.trialMonthlyBudgetKrw }, accountId => options.ledger.fundingSnapshot(new Set([accountId])), () => costs, { projectId: options.projectId, ownerIdentitySha256: options.ownerIdentitySha256 });
+    const openBudget = () => new managedAiBudget_1.ManagedAiBudget((0, path_1.join)(options.root, 'managed-ai-budget.sqlite'), options.root, options.config.tariff, options.config.policy, () => options.ledger.fundingSnapshot(), () => options.infrastructure.read(), now, (account, job) => options.ledger.reservationForCost(account, job), { trialMonthlyBudgetKrw: options.config.trialMonthlyBudgetKrw }, accountId => options.ledger.fundingSnapshot(new Set([accountId])), () => costs, { projectId: options.projectId, ownerIdentitySha256: options.ownerIdentitySha256 }, { autoPilot: options.autoPilot, capacity: options.capacity });
     const budget = options.quiescence ? options.quiescence.runSync('managed-budget-startup', openBudget) : openBudget();
-    const controller = new budgetConnections_1.ManagedBudgetController({ budget, project, ownerIdentitySha256: options.ownerIdentitySha256, onDiagnostic: options.onDiagnostic, alerts: new budgetConnections_1.GmailBudgetAlerts({ token: options.gmailToken, fetch: options.fetchImpl }), refreshInputs: async () => {
+    const controller = new budgetConnections_1.ManagedBudgetController({ budget, project, ownerIdentitySha256: options.ownerIdentitySha256, onDiagnostic: options.onDiagnostic, autoPilot: options.autoPilot, alerts: new budgetConnections_1.GmailBudgetAlerts({ token: options.gmailToken, fetch: options.fetchImpl, summary: () => budget.alertSummary() }), refreshInputs: async () => {
             // Absence/failure is never converted into a zero invoice. The core decides
             // whether existing authority can be retained or a fresh receipt is required.
             const epoch = invalidateCosts();
@@ -238,7 +238,12 @@ function openManagedBudgetRuntime(options) {
         return options.quiescence ? (0, maintenanceWork_1.runMaintenanceAsync)(options.quiescence, 'managed-budget-sync', work) : work();
     };
     return { gate, controller, budget, prepareProviderBaseline, reconcileProviderBaseline, start() { if (started || closed)
-            return; started = true; tick(); },
+            return; started = true; if (options.autoPilot) {
+            timer = setTimeout(tick, 3000);
+            timer.unref();
+        }
+        else
+            tick(); },
         close() { if (closed)
             return; closed = true; prepared = undefined; ++costsEpoch; if (timer)
             clearTimeout(timer); controller.close(); if (inFlight)

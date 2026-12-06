@@ -96,7 +96,9 @@ class ManagedAiBudget {
     funding;
     baselineBinding;
     poisoned = false;
-    constructor(path, root, tariff, initial, liability, infrastructure, now = Date.now, reservationForCost, funding = { trialMonthlyBudgetKrw: 0 }, trialLiability, providerCosts, baselineBinding) {
+    autoPilot;
+    capacity;
+    constructor(path, root, tariff, initial, liability, infrastructure, now = Date.now, reservationForCost, funding = { trialMonthlyBudgetKrw: 0 }, trialLiability, providerCosts, baselineBinding, options) {
         this.path = path;
         this.liability = liability;
         this.infrastructure = infrastructure;
@@ -104,6 +106,8 @@ class ManagedAiBudget {
         this.reservationForCost = reservationForCost;
         this.trialLiability = trialLiability;
         this.providerCosts = providerCosts;
+        this.autoPilot = Boolean(options?.autoPilot);
+        this.capacity = options?.capacity;
         validateManagedPolicy(initial);
         if (baselineBinding && (!/^proj_[A-Za-z0-9_-]{1,128}$/.test(baselineBinding.projectId) || !SHA.test(baselineBinding.ownerIdentitySha256) || Object.keys(baselineBinding).sort().join(',') !== 'ownerIdentitySha256,projectId'))
             fail();
@@ -130,7 +134,12 @@ class ManagedAiBudget {
                 if (!rows.length && this.db.pragma('application_id', { simple: true }) === 0 && this.db.pragma('user_version', { simple: true }) === 0) {
                     Object.values(SQL).forEach(sql => this.db.exec(sql));
                     this.db.exec('PRAGMA application_id=1447252790;PRAGMA user_version=3;');
-                    this.db.prepare("INSERT INTO control VALUES(1,?,0,1,'reconciliation_required',?,?,?,NULL,NULL,NULL,0,NULL)").run(this.generation, this.now(), this.now(), JSON.stringify(initial));
+                    if (this.autoPilot) {
+                        this.db.prepare("INSERT INTO control VALUES(1,?,0,0,'none',?,?,?,NULL,NULL,NULL,0,NULL)").run(this.generation, this.now(), this.now(), JSON.stringify(initial));
+                    }
+                    else {
+                        this.db.prepare("INSERT INTO control VALUES(1,?,0,1,'reconciliation_required',?,?,?,NULL,NULL,NULL,0,NULL)").run(this.generation, this.now(), this.now(), JSON.stringify(initial));
+                    }
                     this.db.prepare("INSERT INTO sync_journal VALUES(1,'idle',NULL,NULL)").run();
                 }
                 else {
@@ -146,13 +155,28 @@ class ManagedAiBudget {
                 }
                 if (this.db.pragma('integrity_check', { simple: true }) !== 'ok')
                     fail();
-                // Reopening a restored or restarted DB always invalidates any applied receipt.
-                this.db.prepare("UPDATE control SET generation=?,held=1,reason='reconciliation_required',revision=revision+1,project_at=NULL,project_month=NULL,changed=? WHERE id=1").run(this.generation, this.now());
-                this.db.prepare("UPDATE sync_journal SET state='uncertain' WHERE state='syncing'").run();
-                this.db.prepare("UPDATE trial_sessions SET state='stopped' WHERE state='active'").run();
-                this.readControl();
-                this.syncState();
-                this.alert('reconciliation_required');
+                if (this.autoPilot) {
+                    const prev = this.db.prepare('SELECT reason FROM control WHERE id=1').get();
+                    if (prev?.reason === 'manual_stop') {
+                        this.db.prepare("UPDATE control SET generation=?,held=1,reason='manual_stop',revision=revision+1,changed=? WHERE id=1").run(this.generation, this.now());
+                    }
+                    else {
+                        this.db.prepare("UPDATE control SET generation=?,held=0,reason='none',revision=revision+1,changed=? WHERE id=1").run(this.generation, this.now());
+                    }
+                    this.db.prepare("UPDATE sync_journal SET state='idle',plan_sha=NULL,started=NULL WHERE state IN ('syncing','uncertain')").run();
+                    this.db.prepare("UPDATE trial_sessions SET state='stopped' WHERE state='active'").run();
+                    this.readControl();
+                    this.syncState();
+                }
+                else {
+                    // Reopening a restored or restarted DB always invalidates any applied receipt.
+                    this.db.prepare("UPDATE control SET generation=?,held=1,reason='reconciliation_required',revision=revision+1,project_at=NULL,project_month=NULL,changed=? WHERE id=1").run(this.generation, this.now());
+                    this.db.prepare("UPDATE sync_journal SET state='uncertain' WHERE state='syncing'").run();
+                    this.db.prepare("UPDATE trial_sessions SET state='stopped' WHERE state='active'").run();
+                    this.readControl();
+                    this.syncState();
+                    this.alert('reconciliation_required');
+                }
             }).immediate();
         }
         catch (error) {
@@ -202,10 +226,20 @@ class ManagedAiBudget {
             if (!this.tariffCurrent())
                 code = 'reconciliation_required';
             const reason = code === 'provider_sync_failed' ? 'provider_unavailable' : code;
-            if (c.reason !== 'manual_stop' && (c.held !== 1 || c.reason !== reason))
-                this.db.prepare('UPDATE control SET held=1,reason=?,changed=?,last_ms=? WHERE id=1').run(reason, this.now(), this.now());
-            else
-                this.db.prepare('UPDATE control SET last_ms=? WHERE id=1').run(this.now());
+            if (this.autoPilot) {
+                if (!this.tariffCurrent() && c.reason !== 'manual_stop') {
+                    this.db.prepare('UPDATE control SET held=1,reason=?,changed=?,last_ms=? WHERE id=1').run(reason, this.now(), this.now());
+                }
+                else {
+                    this.db.prepare('UPDATE control SET last_ms=? WHERE id=1').run(this.now());
+                }
+            }
+            else {
+                if (c.reason !== 'manual_stop' && (c.held !== 1 || c.reason !== reason))
+                    this.db.prepare('UPDATE control SET held=1,reason=?,changed=?,last_ms=? WHERE id=1').run(reason, this.now(), this.now());
+                else
+                    this.db.prepare('UPDATE control SET last_ms=? WHERE id=1').run(this.now());
+            }
             this.alert(code, !this.tariffCurrent() ? 'tariff:' + this.tariff.validFromMs + ':' + this.tariff.validUntilMs : undefined);
         });
     }
@@ -461,6 +495,13 @@ class ManagedAiBudget {
     failProviderSync(plan) {
         this.tx(() => {
             const c = this.readControl(), state = this.syncState();
+            if (this.autoPilot) {
+                if (state.state === 'syncing' && state.plan_sha === hash(plan))
+                    this.db.prepare("UPDATE sync_journal SET state='idle',plan_sha=NULL,started=NULL WHERE id=1").run();
+                if (c.reason !== 'manual_stop')
+                    this.alert('provider_sync_failed');
+                return;
+            }
             if (state.state === 'syncing' && state.plan_sha === hash(plan))
                 this.db.prepare("UPDATE sync_journal SET state='uncertain' WHERE id=1").run();
             if (c.reason !== 'manual_stop')
@@ -564,6 +605,11 @@ class ManagedAiBudget {
         change(); }
     ready(c, resuming = false) {
         const v = this.calculate(c), infra = this.infrastructure();
+        if (this.autoPilot) {
+            if (!this.tariffCurrent() || v.floor > v.ceiling || c.reason === 'manual_stop' || (!resuming && c.held))
+                fail();
+            return v;
+        }
         if (this.syncState().state !== 'idle' || !this.tariffCurrent() || v.observation.unreconciled || resuming && !v.observation.fresh || v.floor > v.ceiling || !resuming && c.held || c.project_month !== v.u.month || c.project_limit === null || c.project_at === null || this.now() - c.project_at > 900000 || c.project_at > this.now() || c.project_limit > v.ceiling || !infra || ![infra.monthlyEstimateMicros, infra.observedAtMs, infra.expiresAtMs].every(integer) || infra.observedAtMs > this.now() || infra.expiresAtMs <= this.now() || resuming && v.u.unsettled > 0 || this.db.prepare("SELECT 1 FROM attempts WHERE state='unknown' LIMIT 1").get())
             fail();
         return v;
@@ -621,8 +667,9 @@ class ManagedAiBudget {
             if (this.db.prepare('SELECT 1 FROM attempts WHERE ref=?').get(ref) || v.u.unsettled >= v.p.maxConcurrent)
                 fail();
             const realProtection = Math.min(v.paidLiability, Math.max(0, v.ceiling - v.floor));
-            if (v.u.daily + amount > v.p.dailyLimitMicros || v.floor + amount > Math.min(c.project_limit, v.ceiling)
-                || funding !== 'real' && v.floor + amount + realProtection > Math.min(c.project_limit, v.ceiling)
+            const capLimit = this.autoPilot ? (c.project_limit !== null ? Math.min(c.project_limit, v.ceiling) : v.ceiling) : Math.min(c.project_limit, v.ceiling);
+            if (v.u.daily + amount > v.p.dailyLimitMicros || v.floor + amount > capLimit
+                || funding !== 'real' && v.floor + amount + realProtection > capLimit
                 || funding === 'free' && v.u.free + amount > v.freeBase || funding === 'test' && (!v.t.active || v.t.row?.account_id !== context.accountId || v.trialSpent + amount > v.trialBase || v.u.trial + amount > v.trialMonthlyBase)) {
                 this.alert('budget_100_percent');
                 return false;
@@ -640,15 +687,50 @@ class ManagedAiBudget {
             this.db.prepare('UPDATE control SET last_ms=? WHERE id=1').run(n);
             if (context.pool === 'free' && (v.u.free + amount) * 100 >= v.freeBase * 80)
                 this.alert((v.u.free + amount) >= v.freeBase ? 'budget_100_percent' : 'budget_80_percent');
+            if ((v.floor + amount) * 100 >= v.ceiling * 80)
+                this.alert('budget_80_percent', 'monthly-cap-80');
+            this.recordPreWarnings(v);
             return true;
         }));
         if (!accepted)
             fail();
     }
+    recordPreWarnings(v) {
+        if (v.required * 100 >= v.ceiling * 80)
+            this.alert('budget_80_percent', 'required-cap-80');
+        if (this.capacity) {
+            const cap = this.capacity();
+            if (cap.freeDailyLimit > 0 && cap.freeDailyUsed * 100 >= cap.freeDailyLimit * 80)
+                this.alert('budget_80_percent', 'free-daily-80:' + v.u.day);
+        }
+    }
+    checkCapacityAlerts() { this.tx(() => { const c = this.readControl(); this.recordPreWarnings(this.calculate(c)); }); }
+    alertSummary() {
+        try {
+            const s = this.snapshot();
+            const fx = s.costs.fxKrwPerUsdMicros;
+            const fmt = (micros) => micros === null ? '확인 불가' : fx !== null ? Math.round(micros / 1e6 * fx / 1e6).toLocaleString('ko-KR') + '원 ($' + (micros / 1e6).toFixed(2) + ')' : '$' + (micros / 1e6).toFixed(2);
+            const pct = (num, den) => num !== null && den !== null && den > 0 ? Math.round(num / den * 100) + '%' : '-';
+            const maxMicros = s.automation?.monthlyMaximumMicros ?? null;
+            const lines = [
+                `적용 한도: ${fmt(s.limits.appliedServerLimitMicros)}`,
+                `월 사용액 / 최대액: ${fmt(s.costs.estimatedMicros)} / ${fmt(maxMicros)} (${pct(s.costs.estimatedMicros, maxMicros)})`,
+                `필요 예산 / 최대액: ${fmt(s.automation?.requiredMicros ?? null)} / ${fmt(maxMicros)} (${pct(s.automation?.requiredMicros ?? null, maxMicros)})`,
+                `무료 잔여 횟수: ${s.usage.free.remaining ?? '-'}회 (사용 ${s.usage.free.used ?? 0}회) · 유료 잔여: ${s.usage.paid.remaining ?? '-'}회`,
+            ];
+            if (s.capacity) {
+                lines.push(`오늘 무료 일일 풀: ${s.capacity.freeDailyUsed} / ${s.capacity.freeDailyLimit}회 (${pct(s.capacity.freeDailyUsed, s.capacity.freeDailyLimit)}) · 동시 한도: ${s.capacity.globalConcurrencyLimit}건`);
+            }
+            return lines.join('\n');
+        }
+        catch {
+            return '';
+        }
+    }
     finish(ref, outcome) { this.tx(() => { this.readControl(); if (!SHA.test(ref) || !['success', 'unknown'].includes(outcome))
         fail(); const row = this.db.prepare('SELECT state FROM attempts WHERE ref=?').get(ref); if (!row)
         fail(); if (row.state === 'pending')
-        this.db.prepare('UPDATE attempts SET state=? WHERE ref=?').run(outcome, ref); if (outcome === 'unknown' || row.state === 'unknown') {
+        this.db.prepare('UPDATE attempts SET state=? WHERE ref=?').run(outcome, ref); if (!this.autoPilot && (outcome === 'unknown' || row.state === 'unknown')) {
         this.db.prepare("UPDATE control SET held=1,reason='reconciliation_required',changed=? WHERE id=1").run(this.now());
         this.alert('reconciliation_required');
     } }); }
@@ -760,6 +842,7 @@ class ManagedAiBudget {
             return { policy: { revision: c.revision, totalMonthlyBudgetKrw: v.p.totalMonthlyBudgetKrw, freeMonthlyBudgetKrw: v.p.freeMonthlyBudgetKrw, safetyBufferBps: v.p.safetyBufferBps }, periodStartMs: v.u.period.start, periodEndMs: v.u.period.end, observedAtMs: n,
                 limits: { expectedRevenueMicros: null, freeBudgetMicros: currentTariff ? v.freeCap : null, infrastructureMicros: infra?.monthlyEstimateMicros ?? null, safetyReserveMicros: currentTariff ? v.buffer : null, effectiveLimitMicros: currentTariff ? v.target : null, appliedServerLimitMicros: c.project_limit, appliedProjectLimitMicros: c.project_limit, serverAppliedAtMs: c.server_at, projectAppliedAtMs: c.project_at, projectStatus: currentTariff && c.project_at !== null && c.project_at <= n && n - c.project_at <= 900000 && c.project_month === v.u.month && c.project_limit !== null && c.project_limit >= v.target ? 'applied' : 'pending' },
                 usage: { asrAttempts: count('transcription'), generationAttempts: count('answer_generation'), free: { used: freeUsed, remaining: v.l.freeAvailable, reserved: v.l.freeReserved }, paid: { used: paidUsed, remaining: v.l.paidAvailable, reserved: v.l.paidReserved }, ...(hasFunding(v.l) ? { paidReal: { used: null, remaining: v.l.paidRealAvailable + v.l.paidRealReserved, reserved: v.l.paidRealReserved }, paidTest: { used: null, remaining: v.l.paidTestAvailable + v.l.paidTestReserved, reserved: v.l.paidTestReserved }, paidUnknown: { used: null, remaining: v.l.paidUnknownAvailable + v.l.paidUnknownReserved, reserved: v.l.paidUnknownReserved } } : {}) },
+                ...(this.capacity ? { capacity: this.capacity() } : {}),
                 automation: { monthlyMaximumMicros: currentTariff ? v.ceiling : null, requiredMicros: currentTariff ? v.required : null, shortfallMicros: currentTariff ? Math.max(0, v.required - v.ceiling) : null, syncState: this.syncState().state,
                     trial: { state: v.t.state, budgetMicros: currentTariff ? v.trialCap : null, remainingMicros: currentTariff && v.t.active ? ceil(Math.max(0, Math.min(v.trialBase - v.trialSpent, v.trialMonthlyBase - v.u.trial)), 10000 + v.p.safetyBufferBps, 10000) : currentTariff ? 0 : null, expiresAtMs: v.t.row?.expires ?? null, projectedMicros: currentTariff ? ceil(v.trialRemaining, 10000 + v.p.safetyBufferBps, 10000) : null } },
                 costs: { estimatedMicros: v.u.monthly, reservedMicros: v.u.pending, paidLiabilityMicros: currentTariff ? v.paidLiability : null, fxKrwPerUsdMicros: currentTariff ? this.tariff.fxKrwPerUsdMicros : null, testPurchaseProjectedMicros: currentTariff ? v.testPurchaseProjectedMicros : null }, infrastructure: { status: !infra ? 'unavailable' : fresh ? 'fresh' : 'stale', monthlyEstimateMicros: infra?.monthlyEstimateMicros ?? null, observedAtMs: infra?.observedAtMs ?? null, expiresAtMs: infra?.expiresAtMs ?? null, ...disk },

@@ -424,8 +424,9 @@ class GmailBudgetAlerts {
             assertLive(boundedSignal);
             if (typeof token !== 'string' || token.length < 8 || token.length > 16384 || /[\s\x00-\x1f\x7f]/.test(token))
                 throw unavailable();
+            const extra = this.config.summary ? this.config.summary() : '';
             const subject = Buffer.from('[매일 오픽] ' + labels[alert.code]).toString('base64');
-            const body = Buffer.from(labels[alert.code] + '\n발생 시각: ' + new Date(alert.at_ms).toISOString() + '\n앱의 운영 현황에서 예산과 AI 상태를 확인해 주세요.').toString('base64');
+            const body = Buffer.from(labels[alert.code] + '\n발생 시각: ' + new Date(alert.at_ms).toISOString() + (extra ? '\n\n' + extra : '') + '\n\n앱의 운영 현황에서 예산과 AI 상태를 확인해 주세요.').toString('base64');
             const mime = ['To: support.dksoft@gmail.com', 'Subject: =?UTF-8?B?' + subject + '?=', 'Message-ID: <budget-' + alert.id + '@dksoft.invalid>', 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', body].join('\r\n');
             const result = await boundedJson(this.config.fetch, 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ raw: Buffer.from(mime).toString('base64url') }) }, boundedSignal);
             if (!result || typeof result.id !== 'string' || !result.id || result.id.length > 256)
@@ -446,6 +447,14 @@ class ManagedBudgetController {
         this.config = config;
         if (config.ownerIdentitySha256 !== undefined && !/^[a-f0-9]{64}$/.test(config.ownerIdentitySha256))
             throw unavailable();
+        if (config.autoPilot) {
+            try {
+                this.armed = config.budget.snapshot().control.reason !== 'manual_stop';
+            }
+            catch {
+                this.armed = false;
+            }
+        }
     }
     snapshot() { if (this.closed)
         throw unavailable(); const snapshot = this.config.budget.snapshot(); return this.config.project.observation ? { ...snapshot, provider: this.config.project.observation() } : snapshot; }
@@ -501,6 +510,12 @@ class ManagedBudgetController {
     sync(actor) {
         return this.enqueue(async () => {
             this.assert(actor);
+            if (this.config.autoPilot) {
+                try {
+                    this.config.budget.checkCapacityAlerts?.();
+                }
+                catch { }
+            }
             if (!actor && !this.armed)
                 return;
             if (!actor) {
@@ -555,7 +570,8 @@ class ManagedBudgetController {
                 }
                 catch { }
             }
-            this.armed = false;
+            if (!this.config.autoPilot)
+                this.armed = false;
             try {
                 if (begun && plan)
                     this.config.budget.failProviderSync(plan);
@@ -565,7 +581,7 @@ class ManagedBudgetController {
                     this.config.budget.failProvider(plan?.revision);
             }
             finally {
-                if (actor)
+                if (actor || this.config.autoPilot)
                     await this.deliver(actor);
             }
             throw unavailable();
