@@ -68,8 +68,8 @@ export function readAccountVerificationConfig(env:Readonly<Record<string,string|
   ||[env.GOOGLE_APPLICATION_CREDENTIALS,env.VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE,env.VERORY_SUBSCRIPTION_KEY_FILE,env.VERORY_AI_RESULT_KEY_FILE].includes(env.VERORY_AI_REPORT_KEY_FILE)))fail();
  // Read all limits in strict/live mode even while AI is absent; no mock defaults.
  const safety=safetyConfigFromEnv({...env},'live'),port=Number(env.PORT??10000);
- if(ai&&safety&&(safety.perTokenDailyAsr>(adaptiveAiLimits?66:closedBeta&&(env.VERORY_SUBSCRIPTION_SALES_ENABLED==='1'||env.VERORY_CREDIT_PACK_SALES_ENABLED==='1')?33:closedBeta||internalFree?3:1)||safety.perTokenDailyLlm>(adaptiveAiLimits?66:closedBeta&&(env.VERORY_SUBSCRIPTION_SALES_ENABLED==='1'||env.VERORY_CREDIT_PACK_SALES_ENABLED==='1')?33:closedBeta||internalFree?3:1)||safety.globalDailyAttempts>(closedBeta?48:internalFree?6:2)))fail();
- if(closedBeta&&safety&&(safety.requestsPerMinute>12||safety.perTokenConcurrency!==1||safety.globalConcurrency>3))fail();
+ if(ai&&safety&&(safety.perTokenDailyAsr>(adaptiveAiLimits?66:closedBeta&&(env.VERORY_SUBSCRIPTION_SALES_ENABLED==='1'||env.VERORY_CREDIT_PACK_SALES_ENABLED==='1')?33:closedBeta||internalFree?3:1)||safety.perTokenDailyLlm>(adaptiveAiLimits?66:closedBeta&&(env.VERORY_SUBSCRIPTION_SALES_ENABLED==='1'||env.VERORY_CREDIT_PACK_SALES_ENABLED==='1')?33:closedBeta||internalFree?3:1)||safety.globalDailyAttempts>(closedBeta?200:internalFree?6:2)))fail();
+ if(closedBeta&&safety&&(safety.requestsPerMinute>12||safety.perTokenConcurrency!==1||safety.globalConcurrency>10))fail();
  if(!safety||safety.globalConcurrency<2||!Number.isSafeInteger(port)||port<1||port>65535)fail();
  return {phase,reports,adaptiveAiLimits,stagedSecrets,testProfile,admissionPolicy:(closedBeta?'play-licensed':'allowlist') as 'play-licensed'|'allowlist',aiExecutionUntilMs,root:VERIFICATION_ROOT,origin:origin!,identities,installs,safety:safety!,port,host:'0.0.0.0' as const};
 }

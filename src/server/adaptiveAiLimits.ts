@@ -7,7 +7,7 @@ export interface AccountAttemptBudget extends AccountDispatchIdentity {
   activePaidAccounts:number;freeDailyAttempts:number;paidDailyAttempts:number;
   accountDailyStageAttempts:number;accountRequestsPerMinute:number;
 }
-export const ADAPTIVE_AI_LIMITS={freeDailyAttempts:48,paidAttemptsPerAccount:132,freeStageAttempts:6,paidStageAttempts:66,accountRequestsPerMinute:12} as const;
+export const ADAPTIVE_AI_LIMITS={freeDailyAttempts:200,paidAttemptsPerAccount:132,freeStageAttempts:6,paidStageAttempts:66,accountRequestsPerMinute:12} as const;
 /** 33 feedbacks x ASR/final x two attempt headroom per paid account.
  * Monthly credits and every paid dispatch still require fresh Play evidence. */
 export function accountAttemptBudget(identity:AccountDispatchIdentity,activePaidAccounts:number):AccountAttemptBudget {

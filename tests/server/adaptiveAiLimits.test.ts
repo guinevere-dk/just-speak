@@ -9,19 +9,20 @@ import {purchaseReference} from '../../src/server/billing/playPublisher';
 let root:string,store:BetaStore,now:Date,sequence:number;
 beforeEach(()=>{root=mkdtempSync(join(tmpdir(),'verory-adaptive-ai-'));now=new Date('2026-10-20T00:00:00Z');sequence=0;store=new BetaStore(join(root,'gateway.sqlite'),()=>now);});
 afterEach(()=>{store.close();if(!root.includes('verory-adaptive-ai-'))throw Error('UNSAFE_TEST_PATH');rmSync(root,{recursive:true,force:true});});
-const config=()=>({...mockSafetyConfig(store.path),perTokenDailyAsr:66,perTokenDailyLlm:66,globalDailyAttempts:48});
+const config=()=>({...mockSafetyConfig(store.path),perTokenDailyAsr:66,perTokenDailyLlm:66,globalDailyAttempts:200});
 function dispatch(token:string,account:string,plan:'free'|'paid',paid:number,operation:'transcription'|'answer_generation'='answer_generation'){
   now=new Date(now.getTime()+60000);
   store.reserveAccount(token,operation,'fixture-'+(++sequence),config(),()=>{},accountAttemptBudget({accountId:account,plan},paid));
 }
-test('free exhaustion cannot consume paid capacity; paid cohort grows immediately beyond former 48-call global breaker',()=>{
-  for(let a=0;a<8;a++){const token=store.create('free-'+a).record.id;for(let i=0;i<6;i++)dispatch(token,'free-'+a,'free',1);}
-  expect(store.globalUsage()).toBe(48);
+test('free exhaustion cannot consume paid capacity; paid cohort grows immediately beyond former 200-call free pool',()=>{
+  for(let a=0;a<33;a++){const token=store.create('free-'+a).record.id;for(let i=0;i<6;i++)dispatch(token,'free-'+a,'free',1);}
+  const lastFree=store.create('free-33').record.id;for(let i=0;i<2;i++)dispatch(lastFree,'free-33','free',1);
+  expect(store.globalUsage()).toBe(200);
   expect(()=>dispatch(store.create('free-extra').record.id,'free-extra','free',1)).toThrow(expect.objectContaining({code:'DAILY_QUOTA_EXCEEDED'}));
   const one=store.create('paid-one').record.id;for(let i=0;i<33;i++){dispatch(one,'paid-one','paid',1,'transcription');dispatch(one,'paid-one','paid',1);}
-  expect(store.globalUsage()).toBe(114);
+  expect(store.globalUsage()).toBe(266);
   const two=store.create('paid-two').record.id;for(let i=0;i<33;i++){dispatch(two,'paid-two','paid',2,'transcription');dispatch(two,'paid-two','paid',2);}
-  expect(store.globalUsage()).toBe(180);
+  expect(store.globalUsage()).toBe(332);
 });
 test('all devices of an account share stage ceiling and burst limit; counter rejection is atomic',()=>{
   const first=store.create('first-install').record.id,second=store.create('second-install').record.id;
