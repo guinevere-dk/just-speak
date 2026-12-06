@@ -6,18 +6,31 @@ import { ActionButton, Icon } from '../../ui/primitives';
 import { colors, type } from '../../ui/theme';
 import { usePracticeGoal } from './PracticeGoalContext';
 
-export function PracticeClassPicker({ autoOpenWhenUnset = false, blocked = false, triggerStyle = 'card' }: { autoOpenWhenUnset?: boolean; blocked?: boolean; triggerStyle?: 'card' | 'chip' | 'none' } = {}) {
+export function PracticeClassPicker({ autoOpenWhenUnset = false, blocked = false, triggerStyle = 'card', openRequest = 0, promptText }: { autoOpenWhenUnset?: boolean; blocked?: boolean; triggerStyle?: 'card' | 'chip' | 'none'; openRequest?: number; promptText?: string } = {}) {
   const context = usePracticeGoal();
   const [open, setOpen] = useState(false), [index, setIndex] = useState(0), [busy, setBusy] = useState(false), [message, setMessage] = useState('');
   const [reducedMotion, setReducedMotion] = useState(true);
   const offset = useRef(new Animated.Value(0)).current, animating = useRef(false), saveLock = useRef(false), epoch = useRef(0);
-  const visible=useRef(false),mounted=useRef(true),autoOpenedRef=useRef(false);
+  const visible=useRef(false),mounted=useRef(true),autoOpenedRef=useRef(false),handledOpenRequest=useRef(0);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const trigger = useRef<React.ElementRef<typeof TouchableOpacity>>(null), title = useRef<Text>(null);
   const { width, height, fontScale } = useWindowDimensions(), insets = useSafeAreaInsets();
   const cardWidth = Math.max(160, Math.min(248, width - insets.left - insets.right - 88));
   const cardHeight = Math.min(fontScale > 1.3 ? 520 : Math.round(cardWidth * 1.65), height - insets.top - insets.bottom - 48);
   const openModal = () => { if (!context.ready || saveLock.current) return; visible.current = true; epoch.current++; offset.setValue(0); setIndex((context.goal?.classId ?? 1) - 1); setMessage(''); setOpen(true); };
+  useEffect(() => {
+    if (openRequest > handledOpenRequest.current) {
+      handledOpenRequest.current = openRequest;
+      if (context.available && context.ready && !saveLock.current) {
+        visible.current = true;
+        epoch.current++;
+        offset.setValue(0);
+        setIndex((context.goal?.classId ?? 1) - 1);
+        setMessage('');
+        setOpen(true);
+      }
+    }
+  }, [openRequest, context.available, context.ready, context.goal, offset]);
   useEffect(() => {
     if (!context.available) { autoOpenedRef.current = false; return; }
     if (autoOpenWhenUnset && !blocked && context.ready && !context.goal && !autoOpenedRef.current && !open && !saveLock.current) {
@@ -106,6 +119,7 @@ export function PracticeClassPicker({ autoOpenWhenUnset = false, blocked = false
               <Text ref={title} testID="practice-class-name" accessibilityRole="header" style={{ fontSize: 26, lineHeight: 34, fontWeight: '700', letterSpacing: -1, color: colors.ink, flex: 1 }}>{item.name}</Text>
               <TouchableOpacity testID="practice-class-close" accessibilityRole="button" accessibilityLabel="반 선택 닫기" disabled={busy} onPress={close} style={styles.nav}><Icon name="x" size={18} color={colors.muted} /></TouchableOpacity>
             </View>
+            {promptText && !context.goal ? <Text testID="practice-class-prompt" style={{ paddingHorizontal: 18, paddingTop: 2, paddingBottom: 6, fontSize: 13, lineHeight: 19, color: colors.primary, fontWeight: '600' }}>{promptText}</Text> : null}
             <ScrollView {...gestures} style={{ flex: 1, minHeight: 0 }} contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 12, paddingBottom: 12, gap: 18 }}>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 18, paddingVertical: 15, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.lineSubtle }}>
                 <View style={{ gap: 4 }}><Text style={type.caption}>녹음 시간</Text><Text style={styles.metric}>1분 30초</Text></View>

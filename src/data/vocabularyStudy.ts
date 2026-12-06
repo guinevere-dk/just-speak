@@ -1,6 +1,7 @@
 import { getVaultLearning } from '../accounts/learningAccess';
 import { IDatabase } from './databaseInterface';
 import { collectVocabulary, getAnswerItems, VocabularyItem } from './answerLearning';
+import { getSavedGuideVocabularyItems } from './guideVocabulary';
 
 /** Additive local storage; the existing v8 learning/backup contract stays intact. */
 export const VOCABULARY_STUDY_SQL = `CREATE TABLE IF NOT EXISTS vocabulary_reviews (
@@ -46,7 +47,8 @@ export async function saveVocabularyRating(db: IDatabase, userId: string, key: s
       if (previous.vocabulary_key !== key || previous.rating !== rating) throw Error('VOCABULARY_REVIEW_CONFLICT');
       return getVocabularyProgress(txn, userId);
     }
-    if (!collectVocabulary(await getAnswerItems(txn, userId)).some(item => item.key === key)) throw Error('VOCABULARY_NOT_OWNED');
+    const owned = [...collectVocabulary(await getAnswerItems(txn, userId)), ...(await getSavedGuideVocabularyItems(txn, userId))];
+    if (!owned.some(item => item.key === key)) throw Error('VOCABULARY_NOT_OWNED');
     const progress = (await getVocabularyProgress(txn, userId))[key] ?? emptyVocabularyProgress();
     if (rating !== 'restart' && progress.mastered) throw Error('VOCABULARY_ALREADY_MASTERED');
     await txn.runAsync('INSERT INTO vocabulary_reviews(user_id,vocabulary_key,exposure_id,rating,created_at) VALUES (?,?,?,?,?)',

@@ -95,3 +95,14 @@ test('autoOpenWhenUnset opens once when goal is null and stays closed after dism
   draw({ triggerStyle: 'chip' });
   expect(id('practice-class-modal')).toBeDefined();
 });
+
+test('openRequest increments open the modal and show promptText when goal is unselected', () => {
+  mockContext.goal = null;
+  const prompt = '목표 반을 먼저 선택하면 문장 수와 시간에 맞춰 코칭해 드려요.';
+  draw({ triggerStyle: 'none', openRequest: 0, promptText: prompt });
+  expect(id('practice-class-modal')).toBeUndefined();
+  draw({ triggerStyle: 'none', openRequest: 1, promptText: prompt });
+  draw({ triggerStyle: 'none', openRequest: 1, promptText: prompt });
+  expect(id('practice-class-modal')).toBeDefined();
+  expect(id('practice-class-prompt').props.children).toBe(prompt);
+});

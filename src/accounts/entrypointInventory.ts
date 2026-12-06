@@ -29,6 +29,7 @@ export const VAULT_ENTRYPOINT_INVENTORY:Record<string,Record<string,Target>>={
   'src/data/practiceGoals.ts':{getPracticeGoal:'getPracticeGoal',setPracticeClass:'setPracticeClass',getAudioPracticeGoal:'getAudioPracticeGoal',getAnswerPracticeGoal:'getAnswerPracticeGoal',getRecentClassPerformance:'getRecentClassPerformance',readGoalSnapshot:'blocked_admin',saveGoalSnapshot:'blocked_admin'},
   'src/data/vocabularyStudy.ts':{getVocabularyProgress:'getVocabularyProgress',saveVocabularyRating:'saveVocabularyRating',
     emptyVocabularyProgress:'pure',newVocabularyExposureId:'pure',pickVocabularyCard:'pure',shuffleVocabulary:'pure'},
+  'src/data/guideVocabulary.ts':{getSavedGuideExpressionIds:'getSavedGuideExpressionIds',toggleSavedGuideExpression:'toggleSavedGuideExpression',getSavedGuideVocabularyItems:'getSavedGuideVocabularyItems'},
   'src/data/topicPreferences.ts':{saveTopicPreferences:'saveTopicPreferences',loadTopicPreferences:'loadTopicPreferences'},
   'src/data/questionDiscovery.ts':{getSubmittedQuestions:'getSubmittedQuestions'},
   'src/services/feedbackRevealService.ts':{

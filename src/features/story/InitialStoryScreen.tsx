@@ -73,10 +73,12 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
   const displayedAllowance=accountExperience?accountExperience.state.allowance:accountAllowance;
   const displayedRemaining=accountExperience?displayedAllowance?.remaining??null:remaining;
   const [quotaOpen,setQuotaOpen]=useState(false);
+  const [classPromptRequest,setClassPromptRequest]=useState(0);
   const recordingExhausted=!localPracticeOnly&&!!(displayedAllowance?.exhausted||displayedAllowance?.remaining===0);
   useEffect(()=>{if(!active||!recordingExhausted)setQuotaOpen(false);},[active,recordingExhausted]);
   const requestRecording=()=>{
     if(!active||!goalContext.ready)return false;
+    if(goalContext.available&&!goalContext.goal){setClassPromptRequest(n=>n+1);return false;}
     if(localPracticeOnly)return true;
     if(recordingExhausted){setQuotaOpen(true);return false;}
     return true;
@@ -201,7 +203,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
           </View>
           {speechError ? <Text style={styles.errorText}>{speechError}</Text> : null}
           <PracticeGoalLabel goal={state.phase==='ready'?goalContext.goal:recordingGoal.current} compact />
-          {state.phase==='ready'&&!goalContext.goal&&goalContext.ready&&!goalContext.error?<PracticeClassPicker triggerStyle="chip" />:null}
+          {goalContext.available&&goalContext.ready&&!goalContext.error?<PracticeClassPicker triggerStyle={state.phase==='ready'&&!goalContext.goal?'chip':'none'} openRequest={classPromptRequest} promptText="목표 반을 먼저 선택하면 문장 수와 시간에 맞춰 코칭해 드려요." />:null}
           {goalContext.error?<View><Text style={ui.muted}>연습 목표를 확인하지 못했어요.</Text><ActionButton label="다시 확인" variant="quiet" onPress={goalContext.reload}/></View>:null}
         </View>
 

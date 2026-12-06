@@ -6,7 +6,7 @@ import { TOPIC_DISPLAY } from './topics';
 import { AnswerGenerationOutput, PracticeAnalysisOutput } from '../ai/contracts';
 import { getAnswerPracticeGoal, saveGoalSnapshot } from './practiceGoals';
 
-export const topicLabel = (topic: string) => TOPIC_DISPLAY.find(t => t.id === topic)?.labelKo || '기타 주제';
+export const topicLabel = (topic: string) => TOPIC_DISPLAY.find(t => t.id === topic)?.labelKo || (topic === 'guide' ? '벼락치기' : '기타 주제');
 
 export interface AnswerItem extends QuestionLearningRecord {
   family_id: string; topic: string; title_ko: string; prompt_en: string; meaning_ko: string; variant_version: number;

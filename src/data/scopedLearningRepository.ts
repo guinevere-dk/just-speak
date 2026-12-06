@@ -8,6 +8,7 @@ import * as reveal from '../services/feedbackRevealService';
 import { getSubmittedQuestions } from './questionDiscovery';
 import { loadTopicPreferences, saveTopicPreferences } from './topicPreferences';
 import { getVocabularyProgress, saveVocabularyRating } from './vocabularyStudy';
+import { getSavedGuideExpressionIds, toggleSavedGuideExpression, getSavedGuideVocabularyItems } from './guideVocabulary';
 import { loadSurvey, mutateSurvey, offerSurveyAfterFeedback } from './opicSurvey';
 import * as goals from './practiceGoals';
 import type { PracticeClassId } from '../domain/practiceGoal';
@@ -325,6 +326,9 @@ export class ScopedLearningRepository {
     return this.#transaction(async db=>{await this.owned(db,'record',recordId);return offerSurveyAfterFeedback(db,this.#profileId,recordId);});
   }
   getVocabularyProgress(): ReturnType<typeof getVocabularyProgress> { return this.#transaction(db=>getVocabularyProgress(db,this.#profileId)); }
+  getSavedGuideExpressionIds(): ReturnType<typeof getSavedGuideExpressionIds> { return this.#transaction(db=>getSavedGuideExpressionIds(db,this.#profileId)); }
+  toggleSavedGuideExpression(expressionId:string): ReturnType<typeof toggleSavedGuideExpression> { return this.#transaction(db=>toggleSavedGuideExpression(db,this.#profileId,expressionId)); }
+  getSavedGuideVocabularyItems(): ReturnType<typeof getSavedGuideVocabularyItems> { return this.#transaction(db=>getSavedGuideVocabularyItems(db,this.#profileId)); }
   getPracticeGoal():Promise<import('../domain/practiceGoal').PracticeGoal|null> {return this.#transaction(db=>goals.getPracticeGoal(db,this.#profileId));}
   setPracticeClass(id:PracticeClassId) {return this.#transaction(db=>goals.setPracticeClass(db,this.#profileId,id));}
   getAudioPracticeGoal(id:string):Promise<import('../domain/practiceGoal').PracticeGoal|null> {return this.#transaction(async db=>{await this.audio(db,id);return goals.readGoalSnapshot(db,'audio',id);});}

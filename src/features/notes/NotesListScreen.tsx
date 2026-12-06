@@ -8,6 +8,7 @@ import { IDatabase } from '../../data/databaseInterface';
 import { AnswerItem, AnswerSort, getAnswerItems, topicLabel } from '../../data/answerLearning';
 import { AnswerFamilyGroup, LegacyFamilyNote, answerFamilySelection, browseAnswerFamilies, groupAnswerFamilies, topicSummaries } from '../../data/answerFamilyGroups';
 import { ActionButton, Icon, Screen } from '../../ui/primitives';
+import { CramBoostGuideScreen } from '../guide/CramBoostGuideScreen';
 import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 
 const SORT_OPTIONS: { id: AnswerSort; label: string; short: string }[] = [
@@ -16,10 +17,11 @@ const SORT_OPTIONS: { id: AnswerSort; label: string; short: string }[] = [
   { id: 'most', label: '연습 많은 순', short: '연습 많은순' },
 ];
 
-export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onGoHome, registerBackHandler, storedSubmissions=[], onOpenSubmission }: {
+export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onGoHome, registerBackHandler, storedSubmissions=[], onOpenSubmission, onSavedVocabularyChange, isAdmin = false }: {
   db: IDatabase; userId: string; active: boolean; refresh: number;
   storedSubmissions?:SubmissionSummary[];onOpenSubmission?:(job:string)=>void;
   onSelectNote: (noteId: string, recordId: string | null, contextIds?: string[]) => void; onGoHome: () => void; registerBackHandler?: RegisterLeaveGuard;
+  onSavedVocabularyChange?: () => void; isAdmin?: boolean;
 }) {
   const [items, setItems] = useState<AnswerItem[]>([]), [loading, setLoading] = useState(true), [error, setError] = useState(false);
   const [search, setSearch] = useState('');
@@ -28,6 +30,7 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
   const [sort, setSort] = useState<AnswerSort>('recent');
   const [topic, setTopic] = useState<string | null>(null);
   const [legacy, setLegacy] = useState<LegacyFamilyNote[]>([]);
+  const [section, setSection] = useState<'answers' | 'cram'>('answers');
   const {width,fontScale}=useWindowDimensions();
   const layout=layoutForWindow(width,fontScale);
   const gutter=layout.gutter;
@@ -55,17 +58,75 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
   useEffect(()=>{
     if(!active||!registerBackHandler)return;
     registerBackHandler(async()=>{
+      if(section==='cram'){setSection('answers');return true;}
       if(sortOpen){setSortOpen(false);return true;}
       if(search.trim()){setSearch('');return true;}
       if(mode==='topic'&&topic){setTopic(null);return true;}
       return false;
     });
     return()=>registerBackHandler(null);
-  },[active,registerBackHandler,sortOpen,search,mode,topic]);
+  },[active,registerBackHandler,section,sortOpen,search,mode,topic]);
   const openFamily = (family: AnswerFamilyGroup) => {
     const selected=answerFamilySelection(family,search);
     onSelectNote(selected.noteId,selected.recordId,selected.contextIds);
   };
+
+  const headerTopRow = (
+    <View style={[styles.topRow,layout.stack&&{flexWrap:'wrap',gap:space.xs}]}>
+      <View style={styles.titleSegmentRow}>
+        <Text style={styles.title}>답변노트</Text>
+        <View style={styles.sectionPills}>
+          <TouchableOpacity
+            testID="notes-section-answers"
+            accessibilityRole="tab"
+            accessibilityState={{ selected: section === 'answers' }}
+            onPress={() => setSection('answers')}
+            style={[styles.sectionPill, section === 'answers' && styles.sectionPillActive]}
+          >
+            <Text style={[styles.sectionPillText, section === 'answers' && styles.sectionPillTextActive]}>내 답변</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            testID="notes-section-cram"
+            accessibilityRole="tab"
+            accessibilityState={{ selected: section === 'cram' }}
+            onPress={() => setSection('cram')}
+            style={[styles.sectionPill, section === 'cram' && styles.sectionPillActive]}
+          >
+            <Text style={[styles.sectionPillText, section === 'cram' && styles.sectionPillTextActive]}>벼락치기</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+      <View
+        style={[styles.headerRightControls, (grouping || section === 'cram') && styles.hiddenSortControls]}
+        pointerEvents={(grouping || section === 'cram') ? 'none' : 'auto'}
+        accessibilityElementsHidden={grouping || section === 'cram'}
+        importantForAccessibility={(grouping || section === 'cram') ? 'no-hide-descendants' : 'auto'}
+      >
+        <TouchableOpacity
+          style={styles.sortToggle}
+          disabled={grouping || section === 'cram'}
+          onPress={() => setSortOpen(open => !open)}
+          accessibilityRole="button"
+          accessibilityLabel={`정렬 방식: ${currentSortConfig.label}. 정렬 메뉴 ${sortOpen ? '닫기' : '열기'}`}
+          testID="notes-sort-toggle"
+        >
+          <Icon name="sliders" size={13} color={colors.ink} />
+          {sort!=='recent'?<Text style={styles.sortToggleText}>{currentSortConfig.short}</Text>:null}
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+
+  if (section === 'cram') {
+    return (
+      <Screen>
+        <View style={{ paddingHorizontal: gutter, paddingTop: space.sm }}>
+          {headerTopRow}
+        </View>
+        <CramBoostGuideScreen db={db} userId={userId} active={active} isAdmin={isAdmin} onSavedChange={onSavedVocabularyChange} />
+      </Screen>
+    );
+  }
 
   return (
     <Screen>
@@ -78,27 +139,7 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
         refreshing={loading}
         ListHeaderComponent={
           <View style={styles.header}>
-            <View style={[styles.topRow,layout.stack&&{flexWrap:'wrap',gap:space.xs}]}>
-              <Text style={styles.title}>답변노트</Text>
-              <View
-                style={[styles.headerRightControls, grouping && styles.hiddenSortControls]}
-                pointerEvents={grouping ? 'none' : 'auto'}
-                accessibilityElementsHidden={grouping}
-                importantForAccessibility={grouping ? 'no-hide-descendants' : 'auto'}
-              >
-                <TouchableOpacity
-                  style={styles.sortToggle}
-                  disabled={grouping}
-                  onPress={() => setSortOpen(open => !open)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`정렬 방식: ${currentSortConfig.label}. 정렬 메뉴 ${sortOpen ? '닫기' : '열기'}`}
-                  testID="notes-sort-toggle"
-                >
-                  <Icon name="sliders" size={13} color={colors.ink} />
-                  {sort!=='recent'?<Text style={styles.sortToggleText}>{currentSortConfig.short}</Text>:null}
-                </TouchableOpacity>
-              </View>
-            </View>
+            {headerTopRow}
 
             {onOpenSubmission?<StoredSubmissionList items={storedSubmissions} onOpen={onOpenSubmission}/>:null}
             <View style={[styles.toolbarRow, fontScale >= 1.3 && styles.toolbarStack]}>
@@ -257,6 +298,38 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: space.xs,
+  },
+  titleSegmentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    flex: 1,
+    minWidth: 0,
+  },
+  sectionPills: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.soft,
+    borderRadius: radius.full,
+    padding: 2,
+    gap: 2,
+  },
+  sectionPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.full,
+  },
+  sectionPillActive: {
+    backgroundColor: colors.ink,
+  },
+  sectionPillText: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '600',
+    color: colors.muted,
+  },
+  sectionPillTextActive: {
+    color: colors.surface,
   },
   title: {
     flexShrink:1,

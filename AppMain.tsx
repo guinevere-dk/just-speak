@@ -75,6 +75,18 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
   const [pendingFeedbackReveal, setPendingFeedbackReveal] = useState<PendingFeedbackRevealAnswer | null>(null);
   const [speakingGeneration, setSpeakingGeneration] = useState(0);
   const [refresh, setRefresh] = useState(0);
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    if (!accountExperience || accountExperience.state.phase !== 'ready' || !vault || vault.snapshot.ownerKey === 'guest') {
+      setIsAdmin(false); return;
+    }
+    const ctrl = accountExperience.controller;
+    void (typeof ctrl.operationsCapabilities === 'function' ? ctrl.operationsCapabilities() : ctrl.operationsAccess().then(admin => ({ admin })))
+      .then(res => { if (alive) setIsAdmin(Boolean(res?.admin)); })
+      .catch(() => { if (alive) setIsAdmin(false); });
+    return () => { alive = false; };
+  }, [accountExperience?.controller, accountExperience?.state.phase, vault]);
   const [discovery, setDiscovery] = useState<DiscoverySelection>({ kind: 'exhausted' });
   const [discoveryBusy, setDiscoveryBusy] = useState(false);
   const [discoveryError, setDiscoveryError] = useState(false);
@@ -362,6 +374,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
       {additionalError?<Text testID="additional-answer-error" accessibilityRole="alert" style={ui.body}>{additionalError}</Text>:null}
       <View style={{ flex: 1, display: note || showNotesSubmissionRecovery ? 'none' : 'flex' }}>
         <NotesListScreen storedSubmissions={submissions} onOpenSubmission={job=>void navigate(()=>{setSubmissionFailure(null);setNote(null);setSelectedSubmission(job);setShowSubmissionArchive(true);})} registerBackHandler={registerNotesBack} db={db} userId={profile.id} active={!surveyOpen && tab === 'notes' && !note && !showNotesSubmissionRecovery} refresh={refresh}
+          isAdmin={isAdmin} onSavedVocabularyChange={() => setRefresh(value => value + 1)}
           onSelectNote={(noteId, recordId, contextIds) => void openAnswer(noteId, recordId, contextIds)} onGoHome={() => changeTab('speaking')} />
       </View>
       {showNotesSubmissionRecovery && !note ? <SubmissionRecoveryPanel vault={vault!} inNotes items={selectedSubmission?submissions.filter(item=>item.jobId===selectedSubmission):submissions} experience={accountExperience} initialFailure={submissionFailure} onOpenProfile={()=>changeTab('profile')} active={tab==='notes'} registerLeaveGuard={registerNotes}

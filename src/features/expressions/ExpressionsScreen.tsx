@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { FlatList, Keyboard, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { collectVocabulary, getAnswerItems, topicLabel, VocabularyItem, VocabularySource } from '../../data/answerLearning';
+import { getSavedGuideVocabularyItems } from '../../data/guideVocabulary';
 import { IDatabase } from '../../data/databaseInterface';
 import { ActionButton, Icon, SafeWindow, Screen, ui } from '../../ui/primitives';
 import { getVocabularyProgress, newVocabularyExposureId, pickVocabularyCard, saveVocabularyRating, shuffleVocabulary, VocabularyProgressMap, VocabularyRating } from '../../data/vocabularyStudy';
@@ -28,7 +29,7 @@ export function VocabularyRow({ item, topic, expanded = false, onToggle, onOpenS
       {source.example ? <Text style={styles.exampleText}>"{source.example}"</Text> : <Text style={styles.exampleText}>저장된 예문이 없어요.</Text>}
       <Text style={styles.exampleText}>{topicLabel(source.topic)} · {source.date.slice(0, 10)}{source.mock ? ' · 예시 데이터' : ''}</Text>
       <Text style={styles.exampleText}>{source.question}</Text>
-      {onOpenSource ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="출처 답변 보기" style={styles.sourceLink} testID={'vocabulary-source-' + index} onPress={() => onOpenSource(source)}><Text style={[ui.muted,{color:colors.ink}]}>출처 답변</Text><Icon name="arrow-up-right" size={18}/></TouchableOpacity> : null}
+      {source.recordId.startsWith('guide:') ? <Text style={[ui.muted, { color: colors.ink }]}>벼락치기 가이드에서 담은 표현</Text> : onOpenSource ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="출처 답변 보기" style={styles.sourceLink} testID={'vocabulary-source-' + index} onPress={() => onOpenSource(source)}><Text style={[ui.muted,{color:colors.ink}]}>출처 답변</Text><Icon name="arrow-up-right" size={18}/></TouchableOpacity> : null}
     </View>) : null}
   </View>;
 }
@@ -66,10 +67,19 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
     const request = ++requests.current;
     setLoading(true);
     try {
-      const [answers, savedProgress] = await Promise.all([getAnswerItems(db, userId), getVocabularyProgress(db, userId)]);
+      const [answers, savedProgress, guideItems] = await Promise.all([getAnswerItems(db, userId), getVocabularyProgress(db, userId), getSavedGuideVocabularyItems(db, userId)]);
       if (request !== requests.current || scope.current.db !== db || scope.current.userId !== userId) return;
       owner.current = { db, userId };
-      setItems(shuffleVocabulary(collectVocabulary(answers)));
+      const merged = new Map<string, VocabularyItem>();
+      for (const entry of [...collectVocabulary(answers), ...guideItems]) {
+        const previous = merged.get(entry.key);
+        if (previous) {
+          for (const source of entry.sources) {
+            if (!previous.sources.some(s => s.recordId === source.recordId && s.example === source.example)) previous.sources.push(source);
+          }
+        } else merged.set(entry.key, { ...entry, sources: [...entry.sources] });
+      }
+      setItems(shuffleVocabulary([...merged.values()]));
       setProgress(savedProgress);
       setError(false);
     } catch {
