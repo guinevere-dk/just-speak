@@ -1,7 +1,7 @@
 {
   "format": 1,
   "deploymentProfile": "account-verification",
-  "sourceRevision": "1ac6cda987a3054f1dd7062fbc751e42c2e0779b",
+  "sourceRevision": "b0059884acd7b92a6ffb424bb44c93938f0025e3",
   "compiler": "6.0.3",
   "sources": {
     "deploy/account-verification/.env.example": "902360731240c0f55c1a19fda440021e3bab274d87981e2b3d91671c2cdfdf3b",
@@ -45,7 +45,7 @@
     "src/config/accountDeletion.ts": "25b66404d79ee58f64cd2ff5a6845d28f9f2abec2123113523140a6525f79cde",
     "src/config/accountService.ts": "aa157000931d85352f77cce5dee50591106bfce06d093e1518128f55b8dfe949",
     "src/config/adminMonitor.ts": "dc3643ffaa57554333f70250ac406f3c3e85fd970f4c28c3f427e74dddfb7cf4",
-    "src/config/aiModels.ts": "b14974e1a0692254df24ba2ab135edfba461ba02720a020b00bd16fe64eef203",
+    "src/config/aiModels.ts": "08f9ee3ae80fdbdf71372d8a49d3fc55ff729ff5c1279642fa4014ddd0a782f6",
     "src/config/aiSafety.ts": "e86991fb8ce07e53f3b95165d02d89e3ef599394768df278081deee130958bf9",
     "src/config/appUpdate.ts": "06321498082eb5b9e4a9b09efc2cb18923b565294b8640596b74f1cbb2dd189e",
     "src/config/betaActivation.ts": "1d9128ba770b3a5087e11deb095ba63e236222799f632e83c95a2d63aae65c62",
@@ -184,7 +184,7 @@
     "src/server/runAccountStaging.ts": "927a635987814babd629a3ef5ff86c589bec6871f69c2d5145a504cca83e6238",
     "src/server/runAccountVerification.ts": "1a5dd7c0cf1ad3075583c073f18eb3f7ece8dbc3df485c9ecaa806896a091f34",
     "src/server/runGateway.ts": "4ccd691157e27f7a1f00d34feaf50b730420d00e59bbcfaa7670d0ad877db771",
-    "src/server/serverOpenAiAdapters.ts": "f160a99acd122c354782f4f6b431ab769c87a51d292c46a3ba5c00997121b949",
+    "src/server/serverOpenAiAdapters.ts": "bc26e58f7719fbdb085f17535f06b4c9f19267f624d84e62d9ac680e028f7a3a",
     "src/server/upstreamDeadline.ts": "03779808b50fb1d30b7407b2b265a0dad17cc9ae196503934af2ef1911e4ded8"
   },
   "files": {
@@ -222,7 +222,7 @@
     "app/src/config/accountDeletion.js": "8e4cd918476dcb2d49fb8f49d0044a84f13f97080750748069a7c9458d7c68b6",
     "app/src/config/accountService.js": "5cd6479de106a3b1d4b0f90ad17cc014b6f9ee411c419daa859f19054451f1fc",
     "app/src/config/adminMonitor.js": "b2259f5b2b5808cf55cc2cb5302d97db31b486d70c1dbb8489ae84324997ec37",
-    "app/src/config/aiModels.js": "aa8522a1516587c0699d699ae8d7b516d50535fa42b8d92c4564cb71d0e7a1a0",
+    "app/src/config/aiModels.js": "51d9b4fc611687f210151b82f91d29777b7b48edd37c4fb8020f63bef4b4c5e8",
     "app/src/config/aiSafety.js": "00747124c1c4d2bdc5450a90a4b3ed6b2b3dea1e346d1a9dfe6ddb93cec2fb0d",
     "app/src/config/appUpdate.js": "106932db9610c00240b29db9134eb37265d425d318fe1e7b98a3955a4867e13d",
     "app/src/config/betaActivation.js": "e7ca0bcd0e207f7c0aefa619d87d6032fc91f044cdde59e827f182d177a3e57f",
@@ -361,7 +361,7 @@
     "app/src/server/runAccountStaging.js": "5d24c04c44d78428be1e710876f29cdec82b787f42dad2bcb031c6633b3300a3",
     "app/src/server/runAccountVerification.js": "4bfdc4e21d3d4d0968c22d24f775ecf67fbed9fd0cd0aee8f367ff058d062a13",
     "app/src/server/runGateway.js": "6321683c4ae127d679d700ac6322e55e43b3c183a5c6019efc15d21e506f69c2",
-    "app/src/server/serverOpenAiAdapters.js": "fed9be348a41cdd2cea99ca4f17395afe29e4a2e161845e50a384d07d24fea98",
+    "app/src/server/serverOpenAiAdapters.js": "9a8dbdc71bfdde4f58162b2fc96ea86e0a13e2ff9de4fadd016b9b80f4bd21be",
     "app/src/server/upstreamDeadline.js": "38784836c1ae741745975c4a3dd0069685efb71dcdd34c965ad9bdf7907254f4",
     "backup.cjs": "f564fe274f550a59a8182af2f8f3b6c9818c7b4ecfcb1d4bce0623e5f977ed7f",
     "check.cjs": "0f7e26299128890c459ea59c5c030839fc2a6035b2816502c17b2884ff58ce20",
