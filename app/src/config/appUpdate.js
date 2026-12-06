@@ -1,8 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.DEFAULT_UPDATE_POLICY = exports.APP_UPDATE_POLICY_PATH = void 0;
+exports.DEFAULT_UPDATE_POLICY = exports.SERVER_MIN_IMPORTANT_VERSION_CODE = exports.APP_UPDATE_POLICY_PATH = void 0;
 exports.parseUpdatePolicy = parseUpdatePolicy;
 exports.APP_UPDATE_POLICY_PATH = '/api/v1/app/update-policy';
+exports.SERVER_MIN_IMPORTANT_VERSION_CODE = 101;
 exports.DEFAULT_UPDATE_POLICY = Object.freeze({ version: 1, importantVersionCode: 0, notifyAll: false });
 function parseUpdatePolicy(value) {
     const v = value;

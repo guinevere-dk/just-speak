@@ -7,6 +7,7 @@ exports.readAccountVerificationPreparation = readAccountVerificationPreparation;
 exports.inspectAccountVerificationPreparation = inspectAccountVerificationPreparation;
 const accountVerificationConfig_1 = require("./accountVerificationConfig");
 const appUpdatePolicy_1 = require("../appUpdatePolicy");
+const appUpdate_1 = require("../../config/appUpdate");
 const publicLiveBoundary_1 = require("../publicLiveBoundary");
 const kstFreeAllowancePolicy_1 = require("../../commerce/billing/kstFreeAllowancePolicy");
 // Shared parsing only: no provider SDK/native imports, DB, file reads, writes,
@@ -71,7 +72,8 @@ function operationsConfiguration(env) {
  * persistent mounts, existing DB migrations or deployment approval is made. */
 function readAccountVerificationPreparation(env) {
     (0, publicLiveBoundary_1.assertPublicLiveBlocked)(env);
-    const config = (0, accountVerificationConfig_1.readAccountVerificationConfig)(env), operationsConfig = operationsConfiguration(env), updatePolicy = (0, appUpdatePolicy_1.appUpdatePolicy)(env), managedConfig = managedBudgetConfiguration(env);
+    const config = (0, accountVerificationConfig_1.readAccountVerificationConfig)(env), operationsConfig = operationsConfiguration(env), rawUpdatePolicy = (0, appUpdatePolicy_1.appUpdatePolicy)(env), managedConfig = managedBudgetConfiguration(env);
+    const updatePolicy = { ...rawUpdatePolicy, importantVersionCode: Math.max(rawUpdatePolicy.importantVersionCode, appUpdate_1.SERVER_MIN_IMPORTANT_VERSION_CODE) };
     if (managedConfig && (config.phase !== 'ai-approved' || env.VERORY_BILLING_MODEL !== 'credit-packs' || !operationsConfig?.ownerIdentitySha256 || !operationsConfig.costs || !env.OPENAI_API_KEY || !env.VERORY_BUDGET_GMAIL_OAUTH_JSON || !env.VERORY_MANAGED_INFRASTRUCTURE_JSON || !env.RENDER_READONLY_API_TOKEN))
         throw Error('MANAGED_BUDGET_BINDING_REQUIRED');
     if (env.VERORY_BILLING_MODEL !== undefined && !['subscription', 'credit-packs'].includes(env.VERORY_BILLING_MODEL))
