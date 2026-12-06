@@ -1,6 +1,6 @@
 import type {PipelineCheckpoint,SubmissionResultProvider} from './submissionJournal';
 import { getVaultLearning, getScopedRecording } from '../accounts/learningAccess';
-import { isPracticeGoal } from '../domain/practiceGoal';
+import { estimateSpokenSentences, isPracticeGoal } from '../domain/practiceGoal';
 import { getAnswerPracticeGoal, saveGoalSnapshot } from '../data/practiceGoals';
 /**
  * learningPipelineService.ts
@@ -290,6 +290,8 @@ export async function executeLearningPipeline(
 
   const answerGenRequest: AnswerGenerationRequest = {
     practiceGoal,
+    durationMs: typeof audioAsset.duration_ms === 'number' && Number.isFinite(audioAsset.duration_ms) && audioAsset.duration_ms > 0 ? Math.round(audioAsset.duration_ms) : null,
+    spokenSentenceCount: estimateSpokenSentences(transcriptRaw.text),
     requestId: 'gen_' + audioAsset.id,
     submissionId: serverSubmission,
     topicId: family.topic,

@@ -28,6 +28,7 @@ import { AnswerFlowHint } from './AnswerFlowHint';
 import { QuestionMetadata } from '../../ui/QuestionMetadata';
 import { usePracticeGoal } from '../goals/PracticeGoalContext';
 import { PracticeGoalLabel } from '../goals/PracticeGoalLabel';
+import { PracticeClassPicker } from '../goals/PracticeClassPicker';
 import type { PracticeGoal } from '../../domain/practiceGoal';
 
 interface InitialStoryScreenProps {
@@ -200,6 +201,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
           </View>
           {speechError ? <Text style={styles.errorText}>{speechError}</Text> : null}
           <PracticeGoalLabel goal={state.phase==='ready'?goalContext.goal:recordingGoal.current} compact />
+          {state.phase==='ready'&&!goalContext.goal&&goalContext.ready&&!goalContext.error?<PracticeClassPicker triggerStyle="chip" />:null}
           {goalContext.error?<View><Text style={ui.muted}>연습 목표를 확인하지 못했어요.</Text><ActionButton label="다시 확인" variant="quiet" onPress={goalContext.reload}/></View>:null}
         </View>
 

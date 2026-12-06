@@ -17,6 +17,8 @@ export type AnswerStyle = 'simple' | 'rich';
 
 export interface AnswerGenerationRequest {
   practiceGoal?: import('../../domain/practiceGoal').PracticeGoal | null;
+  durationMs?: number | null;
+  spokenSentenceCount?: number | null;
   costTrace?: CostTrace;
   requestId: string;
   submissionId?: string;

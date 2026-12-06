@@ -195,7 +195,7 @@ export function AdminMonitorSection({experience,accountAccess}:{experience?:Acco
           })}
           {renderLimitMeter({
            testID:'operations-meter-required',
-           label:'자동 계산 필요 예산 vs 월 최대액',
+           label:'남은 횟수 대비 필요 예산 vs 월 최대액',
            valueText:`${money(automation.requiredMicros,budget.costs.fxKrwPerUsdMicros)}`,
            ratio:automation.requiredMicros!==null?automation.requiredMicros/automation.monthlyMaximumMicros:null,
           })}
@@ -215,8 +215,8 @@ export function AdminMonitorSection({experience,accountAccess}:{experience?:Acco
          <View style={styles.grid}>
           <View style={styles.metric}><Text style={styles.caption}>OpenAI 청구</Text><Text testID="operations-actual-cost" style={styles.metricValue}>{usd(view.costs.total)}</Text></View>
           <View style={styles.metric}><Text style={styles.caption}>서버 월 예상</Text><Text style={styles.metricValue}>{money(budget.infrastructure.monthlyEstimateMicros,budget.costs.fxKrwPerUsdMicros)}</Text></View>
-          <View style={styles.metric}><Text style={styles.caption}>무료 잔여</Text><Text style={styles.metricValue}>{count(budget.usage.free.remaining)}</Text></View>
-          <View style={styles.metric}><Text style={styles.caption}>실구매 잔여</Text><Text style={styles.metricValue}>{count(budget.usage.paidReal?.remaining??budget.usage.paid.remaining)}</Text></View>
+          <View style={styles.metric}><Text style={styles.caption}>전체 무료 잔여</Text><Text style={styles.metricValue}>{count(budget.usage.free.remaining)}</Text></View>
+          <View style={styles.metric}><Text style={styles.caption}>전체 실구매 잔여</Text><Text style={styles.metricValue}>{count(budget.usage.paidReal?.remaining??budget.usage.paid.remaining)}</Text></View>
           {total?<View style={styles.metric}><Text style={styles.caption}>AI 호출 · 실패</Text><Text style={styles.metricValue}>{`${total.calls}회 · ${total.failure}회`}</Text></View>:null}
           {total?<View style={styles.metric}><Text style={styles.caption}>평균 응답 시간</Text><Text style={styles.metricValue}>{total.calls?(total.latencyMs/total.calls/1000).toFixed(1)+'초':'—'}</Text></View>:null}
          </View>
@@ -230,7 +230,7 @@ export function AdminMonitorSection({experience,accountAccess}:{experience?:Acco
          <View style={styles.card}><Text style={styles.title}>한도 · 공급자 동기화</Text>
           <Text style={styles.caption}>서버 적용 AI 한도 · LIMIT · 이번 달 UTC</Text>
           <Text testID="operations-applied-limit" style={styles.metricValue}>{money(budget.limits.appliedServerLimitMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
-          <Text testID="operations-effective-limit" style={ui.body}>자동 계산 필요 예산 {money(automation?automation.requiredMicros:budget.limits.effectiveLimitMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
+          <Text testID="operations-effective-limit" style={ui.body}>남은 횟수 대비 필요 예산 {money(automation?automation.requiredMicros:budget.limits.effectiveLimitMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
           {automation?<>
            <Text testID="operations-target-limit" style={ui.body}>월 상한 내 적용 목표 {money(budget.limits.effectiveLimitMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
            <Text testID="operations-budget-shortfall" style={styles.caption}>필요 예산 부족액 {money(automation.shortfallMicros,budget.costs.fxKrwPerUsdMicros)}</Text>

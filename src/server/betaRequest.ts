@@ -44,7 +44,9 @@ export function parseBetaRequest(operation: BetaOperation, raw: Buffer, contentT
   let valid = object(value) && str(value.requestId,128);
   if (operation === 'answer_generation') {
     valid = valid && str(value.promptEn,4000) && str(value.taskType,64) && str(value.originalStoryText)
-      && ['simple','rich'].includes(value.requestedStyle) && (value.promptKo == null || str(value.promptKo,4000));
+      && ['simple','rich'].includes(value.requestedStyle) && (value.promptKo == null || str(value.promptKo,4000))
+      && (value.durationMs == null || (typeof value.durationMs === 'number' && Number.isFinite(value.durationMs) && value.durationMs > 0 && value.durationMs <= 1800000))
+      && (value.spokenSentenceCount == null || (Number.isSafeInteger(value.spokenSentenceCount) && value.spokenSentenceCount >= 0 && value.spokenSentenceCount <= 500));
     const variant=PRACTICE_CATALOG.variants.find(v=>v.id===value?.variantId);
     const family=PRACTICE_CATALOG.families.find(f=>f.id===value?.questionFamilyId);
     valid=valid && str(value.submissionId,128) && /^[A-Za-z0-9_:-]+$/.test(value.submissionId)

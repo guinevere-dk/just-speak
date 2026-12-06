@@ -6,17 +6,30 @@ import { ActionButton, Icon } from '../../ui/primitives';
 import { colors, type } from '../../ui/theme';
 import { usePracticeGoal } from './PracticeGoalContext';
 
-export function PracticeClassPicker() {
+export function PracticeClassPicker({ autoOpenWhenUnset = false, blocked = false, triggerStyle = 'card' }: { autoOpenWhenUnset?: boolean; blocked?: boolean; triggerStyle?: 'card' | 'chip' | 'none' } = {}) {
   const context = usePracticeGoal();
   const [open, setOpen] = useState(false), [index, setIndex] = useState(0), [busy, setBusy] = useState(false), [message, setMessage] = useState('');
   const [reducedMotion, setReducedMotion] = useState(true);
   const offset = useRef(new Animated.Value(0)).current, animating = useRef(false), saveLock = useRef(false), epoch = useRef(0);
-  const visible=useRef(false),mounted=useRef(true);
+  const visible=useRef(false),mounted=useRef(true),autoOpenedRef=useRef(false);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const trigger = useRef<React.ElementRef<typeof TouchableOpacity>>(null), title = useRef<Text>(null);
   const { width, height, fontScale } = useWindowDimensions(), insets = useSafeAreaInsets();
   const cardWidth = Math.max(160, Math.min(248, width - insets.left - insets.right - 88));
   const cardHeight = Math.min(fontScale > 1.3 ? 520 : Math.round(cardWidth * 1.65), height - insets.top - insets.bottom - 48);
+  const openModal = () => { if (!context.ready || saveLock.current) return; visible.current = true; epoch.current++; offset.setValue(0); setIndex((context.goal?.classId ?? 1) - 1); setMessage(''); setOpen(true); };
+  useEffect(() => {
+    if (!context.available) { autoOpenedRef.current = false; return; }
+    if (autoOpenWhenUnset && !blocked && context.ready && !context.goal && !autoOpenedRef.current && !open && !saveLock.current) {
+      autoOpenedRef.current = true;
+      visible.current = true;
+      epoch.current++;
+      offset.setValue(0);
+      setIndex(0);
+      setMessage('');
+      setOpen(true);
+    }
+  }, [autoOpenWhenUnset, blocked, context.available, context.ready, context.goal, open, offset]);
   const close = () => { if (saveLock.current) return; visible.current=false;epoch.current++; offset.stopAnimation(); animating.current = false; setOpen(false); };
   useEffect(() => {
     let alive = true;mounted.current=true;
@@ -59,16 +72,23 @@ export function PracticeClassPicker() {
   const item = PRACTICE_CLASSES[index];
   if (!context.available) return null;
   return <>
-    <TouchableOpacity ref={trigger} testID="practice-class-open" accessibilityRole="button"
+    {triggerStyle === 'card' ? <TouchableOpacity ref={trigger} testID="practice-class-open" accessibilityRole="button"
       accessibilityLabel={context.goal ? `${PRACTICE_CLASSES[context.goal.classId - 1].name}, 반 변경` : '연습 목표 선택'}
       accessibilityState={{ expanded: open, disabled: !context.ready }} disabled={!context.ready}
-      onPress={() => { if(!context.ready||saveLock.current)return;visible.current=true;epoch.current++; offset.setValue(0); setIndex((context.goal?.classId ?? 1) - 1); setMessage(''); setOpen(true); }}
+      onPress={openModal}
       style={{ minWidth: 76, minHeight: 52, flexShrink: 0, marginLeft: 'auto', paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' }}>
       <View accessible={false}>
         <View style={[styles.miniCard, { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, transform: [{ translateX: 3 }, { rotate: '6deg' }], backgroundColor: colors.soft }]} />
         <View style={[styles.miniCard, { minWidth: 64, minHeight: 38, paddingHorizontal: 8, paddingVertical: 6, alignItems: 'center', justifyContent: 'center' }]}><Text testID="practice-class-current" style={{ fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.ink }}>{context.goal ? PRACTICE_CLASSES[context.goal.classId - 1].name : '반 선택'}</Text></View>
       </View>
-    </TouchableOpacity>
+    </TouchableOpacity> : triggerStyle === 'chip' ? <TouchableOpacity ref={trigger} testID="practice-class-chip" accessibilityRole="button"
+      accessibilityLabel={context.goal ? `${PRACTICE_CLASSES[context.goal.classId - 1].name}, 반 변경` : '목표 반 선택하기'}
+      accessibilityState={{ expanded: open, disabled: !context.ready }} disabled={!context.ready}
+      onPress={openModal}
+      style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: colors.soft, borderWidth: 1, borderColor: colors.line }}>
+      <Icon name="layers" size={14} color={colors.ink} />
+      <Text style={{ fontSize: 13, lineHeight: 18, fontWeight: '600', color: colors.ink }}>{context.goal ? `${PRACTICE_CLASSES[context.goal.classId - 1].name} · ${context.goal.sentences}문장` : '목표 반 선택하기'}</Text>
+    </TouchableOpacity> : null}
     <Modal visible={open} transparent animationType="none" onRequestClose={close} onShow={() => focus(title.current)} onDismiss={() => focus(trigger.current)}>
       <View testID="practice-class-modal" accessibilityViewIsModal style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, paddingHorizontal: 16 }}>
         <TouchableOpacity testID="practice-class-dismiss" accessible={false} importantForAccessibility="no" disabled={busy} onPress={close}

@@ -74,7 +74,7 @@ test('stop requires confirmation and a confirmation from a closed account view c
 });
 test('required budget is distinct from server-applied limit, pending provider confirmation and unknown amounts',async()=>{
  const status=adminMonitorV2Fixture();status.budget.limits.effectiveLimitMicros=200000000;status.budget.limits.appliedServerLimitMicros=150000000;status.budget.limits.projectStatus='pending';status.budget.control={state:'held',reason:'policy_pending',changedAtMs:Date.now()};client.operationsStatusV2=jest.fn(async()=>status);
- await openOwner();openDetails();expect(find('operations-applied-limit').props.children).toBe('240,000원 · $150.00');expect(find('operations-effective-limit').props.children.join('')).toBe('자동 계산 필요 예산 320,000원 · $200.00');expect(find('operations-project-limit').props.children).toContain('적용 대기');expect(find('operations-project-limit').props.children).toContain('확인 불가');expect(find('operations-control-state').props.children).toBe('보호를 위해 대기');expect(find('operations-next-step').props.children).toContain('정책은 저장됐지만');
+ await openOwner();openDetails();expect(find('operations-applied-limit').props.children).toBe('240,000원 · $150.00');expect(find('operations-effective-limit').props.children.join('')).toBe('남은 횟수 대비 필요 예산 320,000원 · $200.00');expect(find('operations-project-limit').props.children).toContain('적용 대기');expect(find('operations-project-limit').props.children).toContain('확인 불가');expect(find('operations-control-state').props.children).toBe('보호를 위해 대기');expect(find('operations-next-step').props.children).toContain('정책은 저장됐지만');
  status.budget.limits.appliedServerLimitMicros=null;button('새로고침').props.onPress();await settle();expect(find('operations-applied-limit').props.children).toBe('확인 불가');
 });
 

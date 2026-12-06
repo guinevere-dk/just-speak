@@ -571,11 +571,22 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
 // =============================================================================
 /** Single source for the generation wire body and input-token counting. No client model/schema overrides. */
 export function buildAnswerGenerationPayload(request: AnswerGenerationRequest, model: 'gpt-5.6-luna'|'gpt-5.6-terra'=PRODUCT_AI_MODELS.answerGeneration) {
+  const goalText = request.practiceGoal
+    ? '\n' + practiceGoalPrompt(request.practiceGoal, { durationMs: request.durationMs, spokenSentenceCount: request.spokenSentenceCount })
+    : '';
+  const metricsLines = [
+    request.durationMs != null && Number.isFinite(request.durationMs) && request.durationMs > 0
+      ? `Recording Duration: ${Math.round(request.durationMs / 1000)}s`
+      : null,
+    request.spokenSentenceCount != null && Number.isSafeInteger(request.spokenSentenceCount)
+      ? `Estimated Spoken Sentences: ${request.spokenSentenceCount}`
+      : null,
+  ].filter(Boolean).join('\n');
   return {
       model: model,
       input: [
-        { role: 'system', content: ANSWER_GENERATION_SYSTEM_PROMPT + (request.practiceGoal ? '\n' + practiceGoalPrompt(request.practiceGoal) : '') },
-        { role: 'user', content: `Question (EN): ${request.promptEn}\nQuestion (KO): ${request.promptKo || ''}\nUser Story: ${request.originalStoryText}\nRequested Style: ${request.requestedStyle}` },
+        { role: 'system', content: ANSWER_GENERATION_SYSTEM_PROMPT + goalText },
+        { role: 'user', content: `Question (EN): ${request.promptEn}\nQuestion (KO): ${request.promptKo || ''}\nUser Story: ${request.originalStoryText}\nRequested Style: ${request.requestedStyle}${metricsLines ? '\n' + metricsLines : ''}` },
       ],
       store: false,
       reasoning: { effort: 'none' },

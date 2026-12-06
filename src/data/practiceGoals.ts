@@ -50,3 +50,38 @@ export async function saveGoalSnapshot(db: IDatabase, kind: 'audio' | 'version',
   const saved = await db.getFirstAsync<{ goal_json: string }>('SELECT goal_json FROM practice_goal_snapshots WHERE kind=? AND entity_id=?', [kind, entityId]);
   if (saved?.goal_json !== canonical) throw Error('PRACTICE_GOAL_CONFLICT');
 }
+export async function getRecentClassPerformance(
+  db: IDatabase,
+  userId: string,
+  classId: PracticeClassId,
+  limit = 3,
+): Promise<Array<{ durationMs: number | null; transcript: string; practiceGoal: PracticeGoal }>> {
+  const scoped = getVaultLearning(db, userId); if (scoped) return scoped.getRecentClassPerformance(classId, limit);
+  practiceGoal(classId);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 20) throw Error('PRACTICE_GOAL_INVALID');
+  if (!await db.getFirstAsync("SELECT name FROM sqlite_master WHERE type='table' AND name='practice_goal_snapshots'")) return [];
+  const rows = await db.getAllAsync<{ duration_ms: number | null; transcript_raw: string; goal_json: string }>(`
+    SELECT a.duration_ms, r.transcript_raw, COALESCE(gv.goal_json, ga.goal_json) AS goal_json
+    FROM question_learning_records r
+    JOIN user_question_notes n ON n.id = r.note_id
+    LEFT JOIN audio_assets a ON a.id = r.audio_asset_id
+    LEFT JOIN practice_goal_snapshots gv ON gv.kind = 'version' AND gv.entity_id = r.answer_version_id
+    LEFT JOIN practice_goal_snapshots ga ON ga.kind = 'audio' AND ga.entity_id = r.audio_asset_id
+    WHERE n.user_id = ?
+      AND r.answer_generation_json IS NOT NULL
+      AND r.answer_generation_json <> 'null'
+      AND COALESCE(gv.goal_json, ga.goal_json) IS NOT NULL
+      AND COALESCE(gv.goal_json, ga.goal_json) <> 'null'
+    ORDER BY r.created_at DESC, r.id DESC
+    LIMIT 50
+  `, [userId]);
+  const out: Array<{ durationMs: number | null; transcript: string; practiceGoal: PracticeGoal }> = [];
+  for (const row of rows) {
+    let parsed: unknown;
+    try { parsed = JSON.parse(row.goal_json); } catch { continue; }
+    if (!isPracticeGoal(parsed) || parsed.classId !== classId) continue;
+    out.push({ durationMs: row.duration_ms ?? null, transcript: row.transcript_raw ?? '', practiceGoal: parsed });
+    if (out.length >= limit) break;
+  }
+  return out;
+}

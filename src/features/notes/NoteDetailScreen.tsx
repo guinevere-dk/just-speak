@@ -22,7 +22,7 @@ import { FeedbackSignal } from './FeedbackSignal';
 import { PracticeHistory } from './PracticeHistory';
 import {AudioPlayback} from '../../ui/AudioPlayback';
 import { AnswerPractice } from '../practice/AnswerPractice';
-import { PracticeGoalLabel, RecordingFacts } from '../goals/PracticeGoalLabel';
+import { LevelUpSuggestionBanner, PracticeGoalLabel, RecordingFacts } from '../goals/PracticeGoalLabel';
 
 export function NoteDetailScreen({ surveyPrompt,feedbackBlocked=false,accountExperience,onFeedbackSaved,onFeedbackPending,onOpenProfile,onOpenSubscription,reporter,localOnly=false,db, userId, noteId, learningRecordId, contextIds, active, registerLeaveGuard, onBack, backLabel, onAnswerChange, onDataChange, onNewAnswer }: {
   surveyPrompt?:React.ReactNode;
@@ -182,6 +182,7 @@ export function NoteDetailScreen({ surveyPrompt,feedbackBlocked=false,accountExp
           </Text>
           <Text style={styles.promptText}>{current.prompt_en}</Text>
           <RecordingFacts durationMs={audio?.duration_ms} transcript={current.transcript_raw} goal={script?.practice_goal}/>
+          <LevelUpSuggestionBanner db={db} userId={userId} refreshKey={current.id + ':' + refresh} />
         </View>
 
         {/* ============================================================ */}

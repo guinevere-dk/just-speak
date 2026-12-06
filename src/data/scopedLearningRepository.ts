@@ -329,6 +329,7 @@ export class ScopedLearningRepository {
   setPracticeClass(id:PracticeClassId) {return this.#transaction(db=>goals.setPracticeClass(db,this.#profileId,id));}
   getAudioPracticeGoal(id:string):Promise<import('../domain/practiceGoal').PracticeGoal|null> {return this.#transaction(async db=>{await this.audio(db,id);return goals.readGoalSnapshot(db,'audio',id);});}
   getAnswerPracticeGoal(id:string):Promise<import('../domain/practiceGoal').PracticeGoal|null> {return this.#transaction(async db=>{await this.owned(db,'version',id);return goals.readGoalSnapshot(db,'version',id);});}
+  getRecentClassPerformance(classId:PracticeClassId,limit=3) {return this.#transaction(db=>goals.getRecentClassPerformance(db,this.#profileId,classId,limit));}
   saveVocabularyRating(key:string, exposureId:string, rating:Parameters<typeof saveVocabularyRating>[4]):ReturnType<typeof saveVocabularyRating> {
     return this.#transaction(db=>saveVocabularyRating(db,this.#profileId,key,exposureId,rating));
   }

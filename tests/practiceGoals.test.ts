@@ -5,7 +5,7 @@ import { randomUUID } from 'crypto';
 import { vaultFixture, accountA, accountB } from './accounts/fixture';
 import { createVaultDatabase } from '../src/accounts/learningAccess';
 import { getPracticeGoal, setPracticeClass, saveGoalSnapshot } from '../src/data/practiceGoals';
-import { practiceGoal, isPracticeGoal, practiceGoalPrompt, estimateSpokenSentences, recordingDuration } from '../src/domain/practiceGoal';
+import { practiceGoal, isPracticeGoal, practiceGoalPrompt, estimateSpokenSentences, recordingDuration, shouldRecommendLevelUp } from '../src/domain/practiceGoal';
 import { validateTransferShape } from '../src/accounts/learningTransfer';
 import { FakeAiQualityProvider } from '../src/ai/adapters/fakeAiQualityProvider';
 
@@ -116,4 +116,50 @@ test('time and conservative sentence facts exclude fillers/repeats and never cla
     expect(prompt).toContain('ONE concrete next action'); expect(prompt).toContain('Never invent events');
     expect(prompt).toContain('Do not repeat the goal');
   }
+});
+
+test('practiceGoalPrompt calibrates 5 pacing/sentence scenarios without fabricating personal episodes', () => {
+  const g2 = practiceGoal(2); // 90s, 8 sentences
+  expect(practiceGoalPrompt(g2, { durationMs: 45_000, spokenSentenceCount: 4 })).toContain('(<90s) with ~4/8');
+  expect(practiceGoalPrompt(g2, { durationMs: 100_000, spokenSentenceCount: 5 })).toContain('reached 100s with ~5/8');
+  expect(practiceGoalPrompt(g2, { durationMs: 92_000, spokenSentenceCount: 8 })).toContain('fits the 8-sentence target');
+  const exceed = practiceGoalPrompt(g2, { durationMs: 95_000, spokenSentenceCount: 11 });
+  expect(exceed).toContain('exceeding the 8-sentence target');
+  expect(exceed).toContain('moving up a class');
+  const overlongDense = practiceGoalPrompt(g2, { durationMs: 150_000, spokenSentenceCount: 14 });
+  expect(overlongDense).toContain('over 120s');
+  expect(overlongDense).toContain('trim and tighten spoken volume');
+  const overlongSparse = practiceGoalPrompt(g2, { durationMs: 150_000, spokenSentenceCount: 4 });
+  expect(overlongSparse).toContain('suggests long pauses');
+});
+
+test('shouldRecommendLevelUp triggers only on 3 recent <=120s exceedances below class 4', () => {
+  const g2 = practiceGoal(2); // 8 sentences
+  const tenSentences = 'One two. Three four. Five six. Seven eight. Nine ten. Eleven twelve. Thirteen fourteen. Fifteen sixteen. Seventeen eighteen.';
+  const shortSentences = 'One two. Three four.';
+  expect(shouldRecommendLevelUp(g2, [
+    { durationMs: 80_000, transcript: tenSentences, practiceGoal: g2 },
+    { durationMs: 85_000, transcript: tenSentences, practiceGoal: g2 },
+  ])).toBeNull();
+  expect(shouldRecommendLevelUp(g2, [
+    { durationMs: 80_000, transcript: tenSentences, practiceGoal: g2 },
+    { durationMs: 130_000, transcript: tenSentences, practiceGoal: g2 },
+    { durationMs: 85_000, transcript: tenSentences, practiceGoal: g2 },
+  ])).toBeNull();
+  expect(shouldRecommendLevelUp(g2, [
+    { durationMs: 80_000, transcript: tenSentences, practiceGoal: g2 },
+    { durationMs: 85_000, transcript: shortSentences, practiceGoal: g2 },
+    { durationMs: 90_000, transcript: tenSentences, practiceGoal: g2 },
+  ])).toBeNull();
+  expect(shouldRecommendLevelUp(g2, [
+    { durationMs: 80_000, transcript: tenSentences, practiceGoal: g2 },
+    { durationMs: 120_000, transcript: tenSentences, practiceGoal: g2 },
+    { durationMs: 90_000, transcript: tenSentences, practiceGoal: g2 },
+  ])).toEqual({ nextClassId: 3, nextClassName: '중급반', nextSentences: 10, streakCount: 3 });
+  const g4 = practiceGoal(4);
+  expect(shouldRecommendLevelUp(g4, [
+    { durationMs: 80_000, transcript: tenSentences + ' Extra one. Extra two. Extra three. Extra four.', practiceGoal: g4 },
+    { durationMs: 85_000, transcript: tenSentences + ' Extra one. Extra two. Extra three. Extra four.', practiceGoal: g4 },
+    { durationMs: 90_000, transcript: tenSentences + ' Extra one. Extra two. Extra three. Extra four.', practiceGoal: g4 },
+  ])).toBeNull();
 });

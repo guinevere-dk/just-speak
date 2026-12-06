@@ -23,7 +23,7 @@ jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({
 jest.mock('../src/ui/primitives', () => ({ ActionButton: 'ActionButton', Icon: 'Icon' }));
 const nodes = (v: any): any[] => !v || typeof v !== 'object' ? [] : Array.isArray(v) ? v.flatMap(nodes) : [v, ...(v.type === 'Modal' && !v.props.visible ? [] : nodes(v.props?.children))];
 let tree: any;
-const draw = () => { mockCursor = mockEffectCursor = 0; tree = PracticeClassPicker(); mockEffects.splice(0).forEach(fn => fn()); };
+const draw = (props?: Parameters<typeof PracticeClassPicker>[0]) => { mockCursor = mockEffectCursor = 0; tree = PracticeClassPicker(props); mockEffects.splice(0).forEach(fn => fn()); };
 const id = (name: string) => nodes(tree).find(node => node.props?.testID === name);
 const open = () => { draw(); id('practice-class-open').props.onPress(); draw(); };
 beforeEach(() => { mockSlots = []; mockDeps = []; mockEffects = []; mockCursor = mockEffectCursor = 0; mockContext.goal = practiceGoal(2); mockContext.ready = mockContext.available = true; mockContext.save.mockReset().mockResolvedValue(undefined); });
@@ -76,4 +76,22 @@ test('unselected goals stay unassigned; large text scrolls inside the card while
   expect(scroll).toBeDefined(); expect(nodes(scroll).some(node => node.props?.testID === 'practice-class-save')).toBe(false);
   expect(nodes(id('practice-class-front')).some(node => node.props?.testID === 'practice-class-save')).toBe(true);
   expect(id('practice-class-open').props.accessibilityLabel).toBe('연습 목표 선택');
+});
+
+test('autoOpenWhenUnset opens once when goal is null and stays closed after dismiss; chip trigger opens modal', () => {
+  mockContext.goal = null;
+  draw({ autoOpenWhenUnset: true, triggerStyle: 'none' });
+  draw({ autoOpenWhenUnset: true, triggerStyle: 'none' });
+  expect(id('practice-class-modal')).toBeDefined();
+  id('practice-class-close').props.onPress();
+  draw({ autoOpenWhenUnset: true, triggerStyle: 'none' });
+  draw({ autoOpenWhenUnset: true, triggerStyle: 'none' });
+  expect(id('practice-class-modal')).toBeUndefined();
+
+  mockSlots = []; mockDeps = []; mockEffects = [];
+  draw({ triggerStyle: 'chip' });
+  expect(id('practice-class-chip')).toBeDefined();
+  id('practice-class-chip').props.onPress();
+  draw({ triggerStyle: 'chip' });
+  expect(id('practice-class-modal')).toBeDefined();
 });

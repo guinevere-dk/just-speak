@@ -5,7 +5,7 @@ import { PARK_SELECTED_PRIORITY_ISSUE_TYPES } from './fixtures/feedbackPriority0
 import { BALANCED_CASE_EXPECTS_OVERALL, MOVIE_DOMINANT_ISSUE } from './fixtures/dominantCoaching09I';
 
 test('09D-J prompt has explicit immutable attribution and preserves canonical models', () => {
-  expect(ANSWER_PROMPT_REVISION).toBe('p5-09d-j-bedac86');
+  expect(ANSWER_PROMPT_REVISION).toBe('p5-09d-k-v103');
   expect(createHash('sha256').update(ANSWER_GENERATION_SYSTEM_PROMPT).digest('hex')).toBe('bedac8661e21cfeea3d17a69043dea2bb028adf616945c4cb7f2081116c9362d');
   expect(PRODUCT_AI_MODELS).toEqual({ provider: 'openai', transcription: 'gpt-transcribe', answerGeneration: 'gpt-5.6-terra' });
 });
