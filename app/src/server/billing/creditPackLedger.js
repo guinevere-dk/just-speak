@@ -43,7 +43,7 @@ function purchaseOrigin(p) {
         return 'unknown';
     }
     if (!contractShape(c) || !['real', 'test'].includes(c.purchaseOrigin) || c.version !== creditPacks_1.CREDIT_PACK_TERMS_VERSION || JSON.stringify(c.terms) !== JSON.stringify(creditPacks_1.CREDIT_PACK_TERMS)
-        || c.productId !== p.product_id || c.credits !== p.credits || c.catalogPriceKrw !== (0, creditPacks_1.creditPack)(p.product_id)?.priceKrw
+        || c.productId !== p.product_id || c.credits !== p.credits || c.catalogPriceKrw !== (0, creditPacks_1.storeProduct)(p.product_id)?.priceKrw
         || typeof c.orderId !== 'string' || !c.orderId.length || c.orderId.length > 256 || /[\x00-\x20\x7f]/.test(c.orderId)
         || typeof c.purchaseCompletionTime !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?(?:Z|[+-]\d\d:\d\d)$/.test(c.purchaseCompletionTime)
         || !Number.isSafeInteger(Date.parse(c.purchaseCompletionTime)) || Date.parse(c.purchaseCompletionTime) < 0
@@ -294,8 +294,8 @@ class SqliteCreditPackLedger {
     grantForAccount(account, token, productId, contract) {
         if (!validId(account) || !(0, contracts_1.isPurchaseToken)(token))
             throw Error('ACCOUNT_REQUIRED');
-        const ref = (0, playPublisher_1.purchaseReference)(token), pack = (0, creditPacks_1.creditPack)(productId);
-        if (!pack || typeof contract !== 'string' || contract.length > 16384)
+        const ref = (0, playPublisher_1.purchaseReference)(token), prod = (0, creditPacks_1.storeProduct)(productId), grantCredits = (0, creditPacks_1.creditPack)(productId)?.credits ?? prod?.grants.aiCredits ?? 0;
+        if (!prod || !grantCredits || typeof contract !== 'string' || contract.length > 16384)
             throw Error('PURCHASE_PRODUCT_MISMATCH');
         return this.db.transaction(() => {
             this.owner(account);
@@ -309,7 +309,7 @@ class SqliteCreditPackLedger {
                     throw Error('PURCHASE_PRODUCT_MISMATCH');
                 return false;
             }
-            this.db.prepare('INSERT INTO credit_purchases VALUES(?,?,?,?,?,?,0,?)').run(ref, account, productId, pack.credits, this.time(), this.crypt(token, ref, account), contract);
+            this.db.prepare('INSERT INTO credit_purchases VALUES(?,?,?,?,?,?,0,?)').run(ref, account, productId, grantCredits, this.time(), this.crypt(token, ref, account), contract);
             return true;
         }).immediate();
     }

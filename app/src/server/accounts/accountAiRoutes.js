@@ -54,6 +54,17 @@ function createAccountAiRoutes(deps) {
             account = p.account.identity.accountId;
             const assertParticipation = () => { authority.assertCurrent(); deps.participation.assertActive(p); };
             assertParticipation();
+            const jobLedger = (accountId, jobId, examSessionId) => {
+                const useExam = !!(deps.entitlements && (deps.entitlements.jobInfo(accountId, jobId) || examSessionId));
+                return {
+                    isExam: useExam,
+                    jobInfo: (principal, idVal) => useExam ? deps.entitlements.jobInfo(accountId, idVal) : deps.allowances.jobInfo(principal, idVal),
+                    assertReserved: (principal, idVal) => useExam ? deps.entitlements.assertReserved(accountId, idVal) : deps.allowances.assertReserved(principal, idVal),
+                    reserve: (principal, idVal, fp) => useExam ? deps.entitlements.reserveExamJob(accountId, examSessionId, idVal, fp) : deps.allowances.reserve(principal, idVal, fp),
+                };
+            };
+            const rawExamHeader = req.headers['x-verory-mock-exam-session'];
+            const examSessionId = typeof rawExamHeader === 'string' && /^[A-Za-z0-9_:-]{1,128}$/.test(rawExamHeader) ? rawExamHeader : undefined;
             if (req.url === '/api/v1/account/ai-result') {
                 if (final !== 'answer_generation' || req.headers['content-encoding'] || !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type'] ?? ''))
                     throw new gatewayError_1.GatewayError('INVALID_REQUEST');
@@ -68,13 +79,14 @@ function createAccountAiRoutes(deps) {
                     throw new gatewayError_1.GatewayError('INVALID_REQUEST');
                 job = body.job_id;
                 settlements.reconcileJob(account, job);
-                const operation = body.operation, prior = deps.allowances.jobInfo(p, job);
+                const jl = jobLedger(account, job);
+                const operation = body.operation, prior = jl.jobInfo(p, job);
                 const state = deps.results.recoveryStage(account, job, operation);
                 if (!prior) {
                     send(200, { state: state.flow ? 'pending' : 'not_started' });
                     return;
                 }
-                if ((prior.state !== 'committed' || !('model' in deps.allowances)) && prior.purchaseRef && deps.allowances.purchaseBlocked(prior.purchaseRef, prior.period_id))
+                if (!jl.isExam && (prior.state !== 'committed' || !('model' in deps.allowances)) && prior.purchaseRef && deps.allowances.purchaseBlocked(prior.purchaseRef, prior.period_id))
                     throw Error('PURCHASE_REVOKED');
                 if (state.state === 'expired')
                     throw Error('ACCOUNT_RESULT_EXPIRED');
@@ -87,7 +99,7 @@ function createAccountAiRoutes(deps) {
                     if (!await Promise.race([(0, maintenanceWork_1.trackMaintenanceWork)(() => authority.revalidate()), timeout]))
                         throw new gatewayError_1.GatewayError('AUTH_INVALID');
                     assertParticipation();
-                    deps.allowances.assertReserved(p, job);
+                    jl.assertReserved(p, job);
                 };
                 if (state.state === 'retained') {
                     const result = deps.results.recover(account, job, operation);
@@ -129,15 +141,16 @@ function createAccountAiRoutes(deps) {
             job = String(input.submissionId);
             const fingerprint = digest(input), flowFingerprint = digest([job, final]);
             authority.assertCurrent();
-            const existing = deps.allowances.jobInfo(p, job);
+            const jl = jobLedger(account, job, examSessionId);
+            const existing = jl.jobInfo(p, job);
             if (!existing || !['reserved', 'committed'].includes(existing.state)) {
                 deps.admission?.store.assertAllowed(account, deps.admission.right(account));
                 deps.allowances.enroll(p);
             }
             settlements.reconcileJob(account, job);
-            const prior = deps.allowances.jobInfo(p, job);
+            const prior = jl.jobInfo(p, job);
             deps.results.check(account, job, p.account.session.sessionId, final, prior?.state === 'committed');
-            if ((prior?.state !== 'committed' || !('model' in deps.allowances)) && prior?.purchaseRef && deps.allowances.purchaseBlocked(prior.purchaseRef, prior.period_id))
+            if (!jl.isExam && (prior?.state !== 'committed' || !('model' in deps.allowances)) && prior?.purchaseRef && deps.allowances.purchaseBlocked(prior.purchaseRef, prior.period_id))
                 throw Error('PURCHASE_REVOKED');
             const stage = deps.results.stage(account, job, ctx.operation, fingerprint);
             if (stage === 'expired')
@@ -208,12 +221,12 @@ function createAccountAiRoutes(deps) {
                 assertMeasuredInput();
             }
             deps.results.observeJob(account, job);
-            const reservation = deps.allowances.reserve(p, job, flowFingerprint);
+            const reservation = jl.reserve(p, job, flowFingerprint);
             if (reservation.kind === 'replay')
-                deps.allowances.assertReserved(p, job);
+                jl.assertReserved(p, job);
             const output = await Promise.race([(0, maintenanceWork_1.trackMaintenanceWork)(() => ctx.execute(asrInput ?? input, controller.signal, safetyAdmission => {
                     authority.assertCurrent();
-                    deps.allowances.assertReserved(p, job);
+                    jl.assertReserved(p, job);
                     if (deps.cost) {
                         ctx.assertDispatchReady?.();
                         assertParticipation();
@@ -300,7 +313,7 @@ function createAccountAiRoutes(deps) {
                 settlements.reconcileJob(account, job, { forceRelease: true, reason: 'PROVEN_FAILURE' });
             }
             const code = error instanceof Error ? error.message : '';
-            const mapped = { ALLOWANCE_EXHAUSTED: 'ACCOUNT_ALLOWANCE_EXHAUSTED', ACCOUNT_RESULT_PENDING: 'ACCOUNT_RESULT_PENDING', ACCOUNT_RESULT_FAILED: 'ACCOUNT_RESULT_FAILED',
+            const mapped = { ALLOWANCE_EXHAUSTED: 'ACCOUNT_ALLOWANCE_EXHAUSTED', MOCK_EXAM_TICKET_REQUIRED: 'ACCOUNT_ALLOWANCE_EXHAUSTED', MOCK_EXAM_QUOTA_EXCEEDED: 'ACCOUNT_ALLOWANCE_EXHAUSTED', ACCOUNT_RESULT_PENDING: 'ACCOUNT_RESULT_PENDING', ACCOUNT_RESULT_FAILED: 'ACCOUNT_RESULT_FAILED',
                 ACCOUNT_RESULT_CONFLICT: 'ACCOUNT_RESULT_CONFLICT', IDEMPOTENCY_CONFLICT: 'ACCOUNT_RESULT_CONFLICT', ACCOUNT_RESULT_EXPIRED: 'ACCOUNT_RESULT_EXPIRED', PURCHASE_REVOKED: 'ACCOUNT_PURCHASE_REVOKED' };
             const safe = error instanceof gatewayError_1.GatewayError ? error : new gatewayError_1.GatewayError((mapped[code] ?? (dispatch && !retained ? 'UPSTREAM_ERROR' : 'SERVICE_NOT_READY')));
             send(safe.status, safe.toJSON());

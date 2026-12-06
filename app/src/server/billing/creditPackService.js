@@ -16,7 +16,7 @@ function verifyCreditPackResponse(raw, token, binding, allowTest) {
         throw Error('TEST_PURCHASE_NOT_ALLOWED');
     if (!Array.isArray(raw.productLineItem) || raw.productLineItem.length !== 1)
         throw Error('PURCHASE_PRODUCT_MISMATCH');
-    const item = raw.productLineItem[0], details = item?.productOfferDetails, pack = (0, creditPacks_1.creditPack)(item?.productId);
+    const item = raw.productLineItem[0], details = item?.productOfferDetails, pack = (0, creditPacks_1.storeProduct)(item?.productId);
     if (!pack || !details || details.quantity !== 1 || details.offerId != null || details.rentOfferDetails != null || details.preorderOfferDetails != null || details.purchaseOptionId !== 'buy')
         throw Error('PURCHASE_PRODUCT_MISMATCH');
     const state = raw.purchaseStateContext?.purchaseState;
@@ -24,18 +24,57 @@ function verifyCreditPackResponse(raw, token, binding, allowTest) {
         throw Error('PLAY_RESPONSE_INVALID');
     if (state === 'PURCHASED' && (typeof raw.orderId !== 'string' || !raw.orderId.length || raw.orderId.length > 256 || /[\x00-\x20\x7f]/.test(raw.orderId) || typeof raw.purchaseCompletionTime !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?(?:Z|[+-]\d\d:\d\d)$/.test(raw.purchaseCompletionTime) || !Number.isSafeInteger(Date.parse(raw.purchaseCompletionTime))))
         throw Error('PLAY_RESPONSE_INVALID');
-    return { purchaseRef: (0, playPublisher_1.purchaseReference)(token), productId: pack.productId, state: state === 'PURCHASED' ? 'purchased' : state === 'PENDING' ? 'pending' : 'canceled', consumptionPending: details.consumptionState !== 'CONSUMPTION_STATE_CONSUMED', orderId: raw.orderId, purchaseCompletionTime: raw.purchaseCompletionTime, purchaseOrigin: raw.testPurchaseContext == null ? 'real' : 'test' };
+    return {
+        purchaseRef: (0, playPublisher_1.purchaseReference)(token),
+        productId: pack.productId,
+        state: state === 'PURCHASED' ? 'purchased' : state === 'PENDING' ? 'pending' : 'canceled',
+        consumptionPending: pack.consumable ? details.consumptionState !== 'CONSUMPTION_STATE_CONSUMED' : false,
+        acknowledgementPending: raw.acknowledgementState !== 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED',
+        consumable: pack.consumable,
+        orderId: raw.orderId,
+        purchaseCompletionTime: raw.purchaseCompletionTime,
+        purchaseOrigin: raw.testPurchaseContext == null ? 'real' : 'test',
+    };
 }
 function purchaseContract(s, now) {
-    const pack = (0, creditPacks_1.creditPack)(s.productId);
-    return JSON.stringify({ version: creditPacks_1.CREDIT_PACK_TERMS_VERSION, terms: creditPacks_1.CREDIT_PACK_TERMS, productId: pack.productId, credits: pack.credits, catalogPriceKrw: pack.priceKrw, orderId: s.orderId, purchaseCompletionTime: s.purchaseCompletionTime, recordedAtMs: now, purchaseOrigin: s.purchaseOrigin });
+    const pack = (0, creditPacks_1.storeProduct)(s.productId);
+    return JSON.stringify({
+        version: creditPacks_1.CREDIT_PACK_TERMS_VERSION,
+        terms: creditPacks_1.CREDIT_PACK_TERMS,
+        productId: pack.productId,
+        credits: pack.grants.aiCredits,
+        catalogPriceKrw: pack.priceKrw,
+        orderId: s.orderId,
+        purchaseCompletionTime: s.purchaseCompletionTime,
+        recordedAtMs: now,
+        purchaseOrigin: s.purchaseOrigin,
+    });
 }
 class CreditPackService {
     deps;
     constructor(deps) {
         this.deps = deps;
     }
-    status(authority) { authority.assertCurrent(); this.deps.ledger.enroll(authority.principal); return { model: 'credit-packs', available: this.deps.salesEnabled, obfuscatedAccountId: this.deps.salesEnabled ? authority.principal.obfuscatedAccountId : null, products: this.deps.salesEnabled ? creditPacks_1.CREDIT_PACKS.map(p => ({ productId: p.productId })) : [], purchases: this.deps.ledger.purchases(authority.principal) }; }
+    status(authority) {
+        authority.assertCurrent();
+        this.deps.ledger.enroll(authority.principal);
+        const allCreditPurchases = this.deps.ledger.purchases(authority.principal);
+        const legacyPurchases = allCreditPurchases.filter(p => creditPacks_1.CREDIT_PACKS.some(c => c.productId === p.productId));
+        const entitlements = this.deps.entitlements;
+        const accountId = authority.principal.account.kind === 'signed_in' ? authority.principal.account.identity.accountId : '';
+        return {
+            model: 'credit-packs',
+            available: this.deps.salesEnabled,
+            obfuscatedAccountId: this.deps.salesEnabled ? authority.principal.obfuscatedAccountId : null,
+            products: this.deps.salesEnabled ? creditPacks_1.CREDIT_PACKS.map(p => ({ productId: p.productId })) : [],
+            purchases: legacyPurchases,
+            ...(entitlements ? {
+                storeProducts: this.deps.salesEnabled ? creditPacks_1.PLANNED_STORE_PRODUCTS.map(p => ({ productId: p.productId })) : [],
+                storePurchases: entitlements.purchases(accountId),
+                entitlements: entitlements.entitlements(accountId),
+            } : {}),
+        };
+    }
     async verify(authority, token) {
         if (!(0, contracts_1.isPurchaseToken)(token))
             throw Error('INVALID_PURCHASE_TOKEN');
@@ -43,48 +82,87 @@ class CreditPackService {
         const p = authority.principal;
         if (!this.deps.deferEnrollmentUntilVerified)
             this.deps.ledger.enroll(p);
-        const owner = this.deps.ledger.boundOwner(token);
-        if (owner && p.account.kind === 'signed_in' && owner !== p.account.identity.accountId)
+        const accountId = p.account.kind === 'signed_in' ? p.account.identity.accountId : '';
+        const owner = this.deps.ledger.boundOwner(token) ?? this.deps.entitlements?.boundOwner(token) ?? null;
+        if (owner && accountId && owner !== accountId)
             throw Error('PURCHASE_ACCOUNT_MISMATCH');
         const raw = await this.deps.publisher.getProductPurchase(token);
         if (!await authority.revalidate())
             throw Error('ACCOUNT_REQUIRED');
         authority.assertCurrent();
         const s = verifyCreditPackResponse(raw, token, p.obfuscatedAccountId, this.deps.allowTestPurchases);
+        const pack = (0, creditPacks_1.storeProduct)(s.productId);
         if (s.state === 'canceled') {
             this.deps.ledger.revokePurchase(s.purchaseRef);
-            return { ...s, consumptionPending: false };
+            this.deps.entitlements?.revokePurchase(s.purchaseRef);
+            return { purchaseRef: s.purchaseRef, productId: s.productId, state: s.state, consumptionPending: false };
         }
         if (s.state === 'pending')
-            return { ...s, consumptionPending: false };
-        if (this.deps.ledger.purchaseBlocked(s.purchaseRef))
+            return { purchaseRef: s.purchaseRef, productId: s.productId, state: s.state, consumptionPending: false };
+        if (this.deps.ledger.purchaseBlocked(s.purchaseRef) || this.deps.entitlements?.purchaseBlocked(s.purchaseRef))
             throw Error('PURCHASE_REVOKED');
+        const entitlements = this.deps.entitlements;
+        if (!pack.isLegacyCreditPack && !entitlements)
+            throw Error('PURCHASE_PRODUCT_MISMATCH');
+        const alreadyRecorded = pack.isLegacyCreditPack ? this.deps.ledger.hasPurchase(s.purchaseRef) : entitlements.hasPurchase(s.purchaseRef);
         // Never reconstruct a consumed purchase from a client replay or empty DB.
-        if (!this.deps.ledger.hasPurchase(s.purchaseRef)) {
-            if (!this.deps.salesEnabled || !s.consumptionPending)
+        if (!alreadyRecorded) {
+            if (!this.deps.salesEnabled || (s.consumable && !s.consumptionPending))
                 throw Error('PURCHASE_RESTORE_REVIEW_REQUIRED');
         }
-        // Re-check owner/product atomically even when RTDN committed during Publisher I/O.
+        const contract = purchaseContract(s, (this.deps.now ?? Date.now)());
         this.deps.ledger.enroll(p);
-        this.deps.ledger.grant(p, token, s.productId, purchaseContract(s, (this.deps.now ?? Date.now)()));
-        if (this.deps.ledger.isConsumed(s.purchaseRef))
-            s.consumptionPending = false;
-        if (!s.consumptionPending)
-            this.deps.ledger.consumed(s.purchaseRef);
-        else {
-            try {
-                await this.deps.publisher.consumeProduct(s.productId, token);
-                this.deps.ledger.consumed(s.purchaseRef);
-                s.consumptionPending = false;
-            }
-            catch { /* Durable retry survives restart; no second grant. */ }
-            if (!await authority.revalidate())
-                throw Error('ACCOUNT_REQUIRED');
-            authority.assertCurrent();
+        if (!pack.isLegacyCreditPack && entitlements) {
+            entitlements.grantForAccount(accountId, token, s.productId, contract);
         }
-        if (this.deps.ledger.purchaseBlocked(s.purchaseRef))
+        if (pack.grants.aiCredits > 0) {
+            this.deps.ledger.grant(p, token, s.productId, contract);
+        }
+        let pendingAfter = false;
+        if (s.consumable) {
+            const doneInLedger = pack.grants.aiCredits > 0 && this.deps.ledger.isConsumed(s.purchaseRef);
+            const doneInEnt = entitlements ? entitlements.isFinalized(s.purchaseRef) : true;
+            const alreadyConsumed = !s.consumptionPending || (doneInLedger && (pack.isLegacyCreditPack || doneInEnt));
+            if (alreadyConsumed) {
+                if (pack.grants.aiCredits > 0)
+                    this.deps.ledger.consumed(s.purchaseRef);
+                if (!pack.isLegacyCreditPack && entitlements)
+                    entitlements.markFinalized(s.purchaseRef);
+            }
+            else {
+                try {
+                    await this.deps.publisher.consumeProduct(s.productId, token);
+                    if (pack.grants.aiCredits > 0)
+                        this.deps.ledger.consumed(s.purchaseRef);
+                    if (!pack.isLegacyCreditPack && entitlements)
+                        entitlements.markFinalized(s.purchaseRef);
+                }
+                catch {
+                    pendingAfter = true;
+                }
+                if (!await authority.revalidate())
+                    throw Error('ACCOUNT_REQUIRED');
+                authority.assertCurrent();
+            }
+        }
+        else if (entitlements) {
+            if (!s.acknowledgementPending || entitlements.isFinalized(s.purchaseRef)) {
+                entitlements.markFinalized(s.purchaseRef);
+            }
+            else if (this.deps.publisher.acknowledgeProduct) {
+                try {
+                    await this.deps.publisher.acknowledgeProduct(s.productId, token);
+                    entitlements.markFinalized(s.purchaseRef);
+                }
+                catch { /* Retry via lifecycle or next verify */ }
+                if (!await authority.revalidate())
+                    throw Error('ACCOUNT_REQUIRED');
+                authority.assertCurrent();
+            }
+        }
+        if (this.deps.ledger.purchaseBlocked(s.purchaseRef) || entitlements?.purchaseBlocked(s.purchaseRef))
             throw Error('PURCHASE_REVOKED');
-        return { purchaseRef: s.purchaseRef, productId: s.productId, state: s.state, consumptionPending: s.consumptionPending };
+        return { purchaseRef: s.purchaseRef, productId: s.productId, state: s.state, consumptionPending: pendingAfter };
     }
 }
 exports.CreditPackService = CreditPackService;
@@ -114,23 +192,22 @@ class CreditPackLifecycleProcessor {
     }
     async recover(token, signal) {
         this.active(signal);
-        const ledger = this.deps.ledger, ref = (0, playPublisher_1.purchaseReference)(token);
-        // Deleted/revoked purchases retain only a one-way replay tombstone. Late
-        // notifications must not recreate the encrypted token inbox or call Play.
-        if (ledger.purchaseBlocked(ref))
+        const ledger = this.deps.ledger, entitlements = this.deps.entitlements, ref = (0, playPublisher_1.purchaseReference)(token);
+        if (ledger.purchaseBlocked(ref) || entitlements?.purchaseBlocked(ref))
             return;
-        // Commit discovery before any external I/O; restart can resume without the app or redelivery.
         ledger.discoverPurchase(token);
         try {
             const raw = await this.deps.publisher.getProductPurchase(token);
             this.active(signal);
             const s = verifyCreditPackResponse(raw, token, raw?.obfuscatedExternalAccountId, this.deps.allowTestPurchases);
+            const pack = (0, creditPacks_1.storeProduct)(s.productId);
             if (s.state === 'canceled') {
                 ledger.revokePurchase(ref);
+                entitlements?.revokePurchase(ref);
                 ledger.recordRecovery(ref, 'canceled', 'PURCHASE_REVOKED');
                 return;
             }
-            if (ledger.purchaseBlocked(ref)) {
+            if (ledger.purchaseBlocked(ref) || entitlements?.purchaseBlocked(ref)) {
                 ledger.recordRecovery(ref, 'canceled', 'PURCHASE_REVOKED');
                 return;
             }
@@ -143,24 +220,43 @@ class CreditPackLifecycleProcessor {
                 throw Error('PURCHASE_OWNER_UNRESOLVED');
             if (!ledger.isEnrolled(account))
                 throw Error('PURCHASE_ACCOUNT_NOT_ENROLLED');
-            const owner = ledger.boundOwner(token);
+            const owner = ledger.boundOwner(token) ?? entitlements?.boundOwner(token) ?? null;
             if (owner && owner !== account)
                 throw Error('PURCHASE_ACCOUNT_MISMATCH');
-            if (!ledger.hasPurchase(ref) && (!this.deps.salesEnabled || !s.consumptionPending))
+            if (!pack.isLegacyCreditPack && !entitlements)
+                throw Error('PURCHASE_PRODUCT_MISMATCH');
+            const alreadyRecorded = pack.isLegacyCreditPack ? ledger.hasPurchase(ref) : entitlements.hasPurchase(ref);
+            if (!alreadyRecorded && (!this.deps.salesEnabled || (s.consumable && !s.consumptionPending)))
                 throw Error('PURCHASE_RESTORE_REVIEW_REQUIRED');
-            ledger.grantForAccount(account, token, s.productId, purchaseContract(s, (this.deps.now ?? Date.now)()));
-            // Durable receipt, grant, and encrypted consume retry exist before consumption.
-            if (!ledger.isConsumed(ref) && s.consumptionPending) {
-                await this.deps.publisher.consumeProduct(s.productId, token);
-                this.active(signal);
+            const contract = purchaseContract(s, (this.deps.now ?? Date.now)());
+            if (!pack.isLegacyCreditPack && entitlements)
+                entitlements.grantForAccount(account, token, s.productId, contract);
+            if (pack.grants.aiCredits > 0)
+                ledger.grantForAccount(account, token, s.productId, contract);
+            if (s.consumable) {
+                const done = pack.isLegacyCreditPack ? ledger.isConsumed(ref) : entitlements.isFinalized(ref);
+                if (!done && s.consumptionPending) {
+                    await this.deps.publisher.consumeProduct(s.productId, token);
+                    this.active(signal);
+                }
+                if (pack.grants.aiCredits > 0)
+                    ledger.consumed(ref);
+                if (!pack.isLegacyCreditPack && entitlements)
+                    entitlements.markFinalized(ref);
             }
-            ledger.consumed(ref);
-            ledger.recordRecovery(ref, ledger.purchaseBlocked(ref) ? 'canceled' : 'purchased', ledger.purchaseBlocked(ref) ? 'PURCHASE_REVOKED' : 'PURCHASE_DELIVERED');
+            else if (entitlements) {
+                if (!entitlements.isFinalized(ref) && s.acknowledgementPending && this.deps.publisher.acknowledgeProduct) {
+                    await this.deps.publisher.acknowledgeProduct(s.productId, token);
+                    this.active(signal);
+                }
+                entitlements.markFinalized(ref);
+            }
+            const blocked = ledger.purchaseBlocked(ref) || !!entitlements?.purchaseBlocked(ref);
+            ledger.recordRecovery(ref, blocked ? 'canceled' : 'purchased', blocked ? 'PURCHASE_REVOKED' : 'PURCHASE_DELIVERED');
         }
         catch (error) {
             const reason = error instanceof Error ? error.message : '';
             const blocked = ['PURCHASE_OWNER_UNRESOLVED', 'PURCHASE_ACCOUNT_NOT_ENROLLED', 'PURCHASE_ACCOUNT_MISMATCH', 'PURCHASE_PRODUCT_MISMATCH', 'PURCHASE_RESTORE_REVIEW_REQUIRED', 'PLAY_RESPONSE_INVALID', 'TEST_PURCHASE_NOT_ALLOWED'];
-            // Store only allowlisted reason codes, never external error bodies or tokens.
             ledger.recordRecovery(ref, blocked.includes(reason) ? 'blocked' : 'retry', blocked.includes(reason) ? reason : 'RECOVERY_RETRY');
             throw Error('RTDN_RETRY');
         }
@@ -179,7 +275,9 @@ class CreditPackLifecycleProcessor {
             for (const p of raw.voidedPurchases ?? []) {
                 if (!(0, contracts_1.isPurchaseToken)(p.purchaseToken) || !/^\d{1,16}$/.test(p.voidedTimeMillis) || !Number.isSafeInteger(Number(p.voidedTimeMillis)))
                     throw Error('RTDN_RETRY');
-                this.deps.ledger.revokePurchase((0, playPublisher_1.purchaseReference)(p.purchaseToken));
+                const ref = (0, playPublisher_1.purchaseReference)(p.purchaseToken);
+                this.deps.ledger.revokePurchase(ref);
+                this.deps.entitlements?.revokePurchase(ref);
             }
             page = raw.tokenPagination?.nextPageToken;
             if (!page) {
@@ -201,8 +299,9 @@ class CreditPackLifecycleProcessor {
             failed = true;
         }
         this.active(signal);
-        // Seed pre-v2 client grants into the same fully validated, rotating recovery queue.
         for (const row of this.deps.ledger.pendingConsumptions(true))
+            this.deps.ledger.discoverPurchase(row.token);
+        for (const row of this.deps.entitlements?.pendingFinalizations() ?? [])
             this.deps.ledger.discoverPurchase(row.token);
         for (const row of this.deps.ledger.pendingRecoveries()) {
             this.active(signal);

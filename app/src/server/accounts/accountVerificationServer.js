@@ -19,7 +19,7 @@ const maintenanceWork_1 = require("./maintenanceWork");
 const hash = (value) => (0, crypto_1.createHash)('sha256').update(value).digest('hex');
 const publicRoutes = { [appUpdate_1.APP_UPDATE_POLICY_PATH]: 'GET', '/privacy-policy': 'GET', '/account-deletion': 'GET', '/health': 'GET', '/readiness': 'GET', '/api/v1/play-bootstrap/challenge': 'POST', '/api/v1/play-bootstrap/verify': 'POST' };
 const accountRoutes = { '/api/v1/account/ai-report': 'POST', '/api/v1/account/challenge': 'POST', '/api/v1/account/session': 'POST', '/api/v1/account/status': 'POST', '/api/v1/account/logout': 'POST',
-    '/api/v1/account/deletion/request': 'POST', '/api/v1/account/deletion/status': 'GET', '/api/v1/account/service/status': 'GET', '/api/v1/account/service/consent': 'POST', '/api/v1/account/service/age': 'POST', '/api/v1/billing/receipts': 'GET', '/api/v1/billing/status': 'GET', '/api/v1/billing/allowance': 'GET', '/api/v1/billing/verify': 'POST', '/api/v1/billing/rtdn': 'POST' };
+    '/api/v1/account/deletion/request': 'POST', '/api/v1/account/deletion/status': 'GET', '/api/v1/account/service/status': 'GET', '/api/v1/account/service/consent': 'POST', '/api/v1/account/service/age': 'POST', '/api/v1/billing/receipts': 'GET', '/api/v1/billing/status': 'GET', '/api/v1/billing/allowance': 'GET', '/api/v1/billing/verify': 'POST', '/api/v1/billing/rtdn': 'POST', '/api/v1/mock-exam/ticket/start': 'POST', '/api/v1/mock-exam/ticket/cancel': 'POST' };
 /** Explicit synthetic dependencies are supported by offline tests. The real
  * entrypoint never serves mocked AI for a user's arbitrary recording. */
 function createAccountVerificationServer(deps) {
@@ -198,7 +198,7 @@ function createAccountVerificationServer(deps) {
     }
     if (deps.phase === 'ai-approved' && deps.ai) {
         let stop;
-        const a = deps.authority, settlements = new accountAiSettlement_1.AccountAiSettlement({ results: deps.ai.results, allowances: a.creditPacks?.ledger ?? a.allowances,
+        const a = deps.authority, settlements = new accountAiSettlement_1.AccountAiSettlement({ results: deps.ai.results, allowances: a.creditPacks?.ledger ?? a.allowances, entitlements: a.creditPacks?.entitlements,
             isAccountActive: accountId => a.accounts.isAccountActive(accountId) });
         server.once('listening', () => {
             const tick = () => runTimer('ai-settlement', () => { try {

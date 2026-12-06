@@ -21,6 +21,7 @@ const sqliteAccountStore_1 = require("./sqliteAccountStore");
 const accountServiceParticipation_1 = require("./accountServiceParticipation");
 const allowanceLedger_1 = require("../billing/allowanceLedger");
 const creditPackLedger_1 = require("../billing/creditPackLedger");
+const storeEntitlementsLedger_1 = require("../billing/storeEntitlementsLedger");
 const subscriptionStore_1 = require("../billing/subscriptionStore");
 const accountDeletionRequests_1 = require("./accountDeletionRequests");
 const accountAiResults_1 = require("./accountAiResults");
@@ -154,7 +155,9 @@ function openAccountVerificationRuntime(env) {
             if (env.VERORY_BILLING_MODEL === 'credit-packs') {
                 const ledger = new creditPackLedger_1.SqliteCreditPackLedger((0, path_1.join)(config.root, 'credit-packs.sqlite'), config.root, subscriptionKey, Date.now, allowances, env.VERORY_CREDIT_PACK_EXPIRED_LEGACY_MIGRATION === '1', managedConfig ? { kind: 'kst-calendar-v1', cutoverAtMs: managedConfig.cutoverAtMs } : undefined);
                 opened.push(ledger);
-                creditPacks = { ledger, publisher, salesEnabled: env.VERORY_CREDIT_PACK_SALES_ENABLED === '1', allowTestPurchases: true,
+                const entitlements = new storeEntitlementsLedger_1.SqliteStoreEntitlements((0, path_1.join)(config.root, 'store-entitlements.sqlite'), config.root, subscriptionKey, Date.now);
+                opened.push(entitlements);
+                creditPacks = { ledger, entitlements, publisher, salesEnabled: env.VERORY_CREDIT_PACK_SALES_ENABLED === '1', allowTestPurchases: true,
                     accountForBillingBinding: binding => accounts.accountForBillingBinding(binding), bindingForAccount: id => accounts.billingBinding(id) };
             }
             const sales = env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1' ? new subscriptionSales_1.SubscriptionSales((0, path_1.join)(config.root, 'subscription-sales.sqlite'), config.root, subscriptionKey) : undefined;

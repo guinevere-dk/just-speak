@@ -10,7 +10,7 @@ const betaRequest_1 = require("../betaRequest");
 const subscriptionService_1 = require("./subscriptionService");
 const billingRoutes_1 = require("./billingRoutes");
 const gatewayError_1 = require("../../ai/contracts/gatewayError");
-exports.ACCOUNT_COMMERCE_PATHS = ['/api/v1/billing/status', '/api/v1/billing/verify', '/api/v1/billing/allowance', '/api/v1/billing/receipts'];
+exports.ACCOUNT_COMMERCE_PATHS = ['/api/v1/billing/status', '/api/v1/billing/verify', '/api/v1/billing/allowance', '/api/v1/billing/receipts', '/api/v1/mock-exam/ticket/start', '/api/v1/mock-exam/ticket/cancel'];
 const isAccountCommerceRoute = (path) => exports.ACCOUNT_COMMERCE_PATHS.includes(path);
 exports.isAccountCommerceRoute = isAccountCommerceRoute;
 function billing(deps) {
@@ -102,6 +102,37 @@ function createAccountBillingRoutes(deps) {
                     if (deps.participation.status(captured.principal).ageDeclaration?.band !== '19_plus')
                         throw Error('GUARDIAN_PURCHASE_APPROVAL_REQUIRED');
                     output = await Promise.race([(0, maintenanceWork_1.trackMaintenanceWork)(() => service.verify(captured, body.purchaseToken)), timeout]);
+                }
+                else if (path === '/api/v1/mock-exam/ticket/start' && req.method === 'POST') {
+                    if (!deps.creditPacks.entitlements)
+                        throw Error('BILLING_UNAVAILABLE');
+                    if (req.headers['content-encoding'] || !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type'] ?? ''))
+                        throw Error('INVALID_REQUEST');
+                    const body = JSON.parse((await (0, betaRequest_1.readBoundedBody)(req, 4096, 10000)).toString('utf8'));
+                    if (!body || typeof body.sessionId !== 'string' || !['half', 'full'].includes(body.mode))
+                        throw Error('INVALID_REQUEST');
+                    try {
+                        const started = deps.creditPacks.entitlements.startExamTicket(account, body.sessionId, body.mode);
+                        output = { ok: true, ...started };
+                    }
+                    catch (err) {
+                        const code = err instanceof Error ? err.message : '';
+                        if (code === 'MOCK_EXAM_TICKET_REQUIRED' || code === 'MOCK_EXAM_TICKET_CLOSED') {
+                            output = { ok: false, reason: code, entitlements: deps.creditPacks.entitlements.entitlements(account) };
+                        }
+                        else
+                            throw err;
+                    }
+                }
+                else if (path === '/api/v1/mock-exam/ticket/cancel' && req.method === 'POST') {
+                    if (!deps.creditPacks.entitlements)
+                        throw Error('BILLING_UNAVAILABLE');
+                    if (req.headers['content-encoding'] || !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type'] ?? ''))
+                        throw Error('INVALID_REQUEST');
+                    const body = JSON.parse((await (0, betaRequest_1.readBoundedBody)(req, 4096, 10000)).toString('utf8'));
+                    if (!body || typeof body.sessionId !== 'string')
+                        throw Error('INVALID_REQUEST');
+                    output = { ok: true, ...deps.creditPacks.entitlements.cancelExamTicket(account, body.sessionId) };
                 }
                 else if (req.method === 'GET' && path === '/api/v1/billing/status')
                     output = service.status(captured);

@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CREDIT_PACK_TERMS = exports.CREDIT_PACK_TERMS_VERSION = exports.creditPack = exports.CREDIT_PACKS = void 0;
-exports.approvedCreditOffer = approvedCreditOffer;
+exports.storeProduct = exports.ALL_STORE_PRODUCTS = exports.PLANNED_STORE_PRODUCTS = exports.STORE_CATEGORIES = exports.CREDIT_PACK_TERMS = exports.CREDIT_PACK_TERMS_VERSION = exports.creditPack = exports.CREDIT_PACKS = void 0;
 exports.sameCreditOffer = sameCreditOffer;
+exports.approvedCreditOffer = approvedCreditOffer;
 /** Local catalog metadata. Importing it never registers or activates a Play product. */
 exports.CREDIT_PACKS = Object.freeze([
     Object.freeze({ productId: 'verory_coaching_5', name: '스타터 5회권', credits: 5, priceKrw: 2900, priceAmountMicros: '2900000000', currencyCode: 'KRW', unitPrice: '580원' }),
@@ -11,7 +11,6 @@ exports.CREDIT_PACKS = Object.freeze([
 ]);
 const creditPack = (id) => exports.CREDIT_PACKS.find(p => p.productId === id);
 exports.creditPack = creditPack;
-function approvedCreditOffer(o) { const p = (0, exports.creditPack)(o.productId); return !!p && o.currencyCode === p.currencyCode && o.priceAmountMicros === p.priceAmountMicros && typeof o.offerToken === 'string' && o.offerToken.length > 0 && o.offerToken.length <= 4096 && !/[\x00-\x1f]/.test(o.offerToken) && typeof o.purchaseOptionId === 'string' && /^[a-z0-9][a-z0-9-]{0,62}$/.test(o.purchaseOptionId) && typeof o.formattedPrice === 'string' && o.formattedPrice.length > 0 && o.formattedPrice.length <= 128 && !/[\x00-\x1f]/.test(o.formattedPrice); }
 function sameCreditOffer(a, b) { return ['productId', 'offerToken', 'formattedPrice', 'priceAmountMicros', 'currencyCode', 'purchaseOptionId'].every(k => a[k] === b[k]); }
 exports.CREDIT_PACK_TERMS_VERSION = 1;
 exports.CREDIT_PACK_TERMS = [
@@ -21,3 +20,155 @@ exports.CREDIT_PACK_TERMS = [
     'AI 코칭 결과가 정상 생성·저장됐을 때만 1회 차감해요. 처리 중인 요청은 횟수를 임시 확보해요.',
     '답변노트·복습·기존 피드백 열람은 무료예요.',
 ];
+exports.STORE_CATEGORIES = Object.freeze([
+    Object.freeze({ id: 'single', label: '단품 구매' }),
+    Object.freeze({ id: 'beginner', label: '초보팩' }),
+    Object.freeze({ id: 'exam', label: '시험팩' }),
+]);
+exports.PLANNED_STORE_PRODUCTS = Object.freeze([
+    Object.freeze({
+        productId: 'verory_cram_boost_pack',
+        category: 'single',
+        title: '벼락치기 초보 가이드',
+        subtitle: '9개 전 유형 4단계 뼈대 + 단계별 쉬운 표현 · 평생 소장',
+        priceKrw: 3900,
+        priceAmountMicros: '3900000000',
+        currencyCode: 'KRW',
+        consumable: false,
+        grants: Object.freeze({ aiCredits: 0, cramBoost: true, halfExams: 0, fullExams: 0 }),
+        badge: '가이드',
+    }),
+    Object.freeze({
+        productId: 'verory_mock_half_1',
+        category: 'single',
+        title: '하프 모의시험 1회',
+        subtitle: '6문항(15분) · 전 문항 AI 코칭 + 흐름 리포트',
+        priceKrw: 2900,
+        priceAmountMicros: '2900000000',
+        currencyCode: 'KRW',
+        consumable: true,
+        grants: Object.freeze({ aiCredits: 0, cramBoost: false, halfExams: 1, fullExams: 0 }),
+        badge: '하프 1회',
+    }),
+    Object.freeze({
+        productId: 'verory_mock_half_3',
+        category: 'single',
+        title: '하프 모의시험 3회',
+        subtitle: '6문항 × 3회 · 회당 2,500원',
+        priceKrw: 7500,
+        priceAmountMicros: '7500000000',
+        currencyCode: 'KRW',
+        consumable: true,
+        grants: Object.freeze({ aiCredits: 0, cramBoost: false, halfExams: 3, fullExams: 0 }),
+        badge: '하프 3회',
+    }),
+    Object.freeze({
+        productId: 'verory_mock_full_1',
+        category: 'single',
+        title: '실전 모의시험 1회',
+        subtitle: '12·15문항(40분) · 전 문항 AI 코칭 + 종합 리포트',
+        priceKrw: 4900,
+        priceAmountMicros: '4900000000',
+        currencyCode: 'KRW',
+        consumable: true,
+        grants: Object.freeze({ aiCredits: 0, cramBoost: false, halfExams: 0, fullExams: 1 }),
+        badge: '실전 1회',
+    }),
+    Object.freeze({
+        productId: 'verory_mock_full_3',
+        category: 'single',
+        title: '실전 모의시험 3회',
+        subtitle: '12·15문항 × 3회 · 회당 4,300원',
+        priceKrw: 12900,
+        priceAmountMicros: '12900000000',
+        currencyCode: 'KRW',
+        consumable: true,
+        grants: Object.freeze({ aiCredits: 0, cramBoost: false, halfExams: 0, fullExams: 3 }),
+        badge: '실전 3회',
+    }),
+    Object.freeze({
+        productId: 'verory_beginner_starter',
+        category: 'beginner',
+        title: '초보 스타터팩',
+        subtitle: '벼락치기 초보 가이드 + AI 코칭 5회',
+        priceKrw: 5900,
+        priceAmountMicros: '5900000000',
+        currencyCode: 'KRW',
+        consumable: true,
+        grants: Object.freeze({ aiCredits: 5, cramBoost: true, halfExams: 0, fullExams: 0 }),
+        badge: '입문 추천',
+    }),
+    Object.freeze({
+        productId: 'verory_beginner_focus',
+        category: 'beginner',
+        title: '초보 집중팩',
+        subtitle: '벼락치기 가이드 + AI 코칭 15회 + 하프 모의시험 1회',
+        priceKrw: 10900,
+        priceAmountMicros: '10900000000',
+        currencyCode: 'KRW',
+        consumable: true,
+        grants: Object.freeze({ aiCredits: 15, cramBoost: true, halfExams: 1, fullExams: 0 }),
+        badge: '초보 베스트',
+    }),
+    Object.freeze({
+        productId: 'verory_exam_half_pack',
+        category: 'exam',
+        title: '하프 시험팩',
+        subtitle: '하프 모의시험 3회 + AI 코칭 5회',
+        priceKrw: 7900,
+        priceAmountMicros: '7900000000',
+        currencyCode: 'KRW',
+        consumable: true,
+        grants: Object.freeze({ aiCredits: 5, cramBoost: false, halfExams: 3, fullExams: 0 }),
+        badge: '단기 정리',
+    }),
+    Object.freeze({
+        productId: 'verory_exam_master_pack',
+        category: 'exam',
+        title: '실전 마스터팩',
+        subtitle: '실전 모의시험 1회 + 하프 모의시험 2회 + AI 코칭 5회',
+        priceKrw: 9900,
+        priceAmountMicros: '9900000000',
+        currencyCode: 'KRW',
+        consumable: true,
+        grants: Object.freeze({ aiCredits: 5, cramBoost: false, halfExams: 2, fullExams: 1 }),
+        badge: '실전 대비',
+    }),
+    Object.freeze({
+        productId: 'verory_exam_all_in_one',
+        category: 'exam',
+        title: '실전 올인원팩',
+        subtitle: '벼락치기 가이드 + 실전 모의시험 3회 + AI 코칭 15회',
+        priceKrw: 17900,
+        priceAmountMicros: '17900000000',
+        currencyCode: 'KRW',
+        consumable: true,
+        grants: Object.freeze({ aiCredits: 15, cramBoost: true, halfExams: 0, fullExams: 3 }),
+        badge: '올인원 할인',
+    }),
+]);
+exports.ALL_STORE_PRODUCTS = Object.freeze([
+    ...exports.CREDIT_PACKS.map(p => Object.freeze({
+        productId: p.productId,
+        title: p.name,
+        priceKrw: p.priceKrw,
+        priceAmountMicros: p.priceAmountMicros,
+        currencyCode: p.currencyCode,
+        consumable: true,
+        grants: Object.freeze({ aiCredits: p.credits, cramBoost: false, halfExams: 0, fullExams: 0 }),
+        isLegacyCreditPack: true,
+    })),
+    ...exports.PLANNED_STORE_PRODUCTS.map(p => Object.freeze({
+        productId: p.productId,
+        title: p.title,
+        priceKrw: p.priceKrw,
+        priceAmountMicros: p.priceAmountMicros,
+        currencyCode: p.currencyCode,
+        consumable: p.consumable,
+        grants: p.grants,
+        isLegacyCreditPack: false,
+    })),
+]);
+const storeProduct = (id) => exports.ALL_STORE_PRODUCTS.find(p => p.productId === id);
+exports.storeProduct = storeProduct;
+function approvedCreditOffer(o) { const p = (0, exports.storeProduct)(o.productId); return !!p && o.currencyCode === p.currencyCode && o.priceAmountMicros === p.priceAmountMicros && typeof o.offerToken === 'string' && o.offerToken.length > 0 && o.offerToken.length <= 4096 && !/[\x00-\x1f]/.test(o.offerToken) && typeof o.purchaseOptionId === 'string' && /^[a-z0-9][a-z0-9-]{0,62}$/.test(o.purchaseOptionId) && typeof o.formattedPrice === 'string' && o.formattedPrice.length > 0 && o.formattedPrice.length <= 128 && !/[\x00-\x1f]/.test(o.formattedPrice); }
