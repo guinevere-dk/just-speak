@@ -26,6 +26,8 @@ jest.mock('../../src/features/settings/useBetaActivation',()=>({useBetaActivatio
 jest.mock('../../src/services/audioService',()=>({AudioService:{stopPlayback:jest.fn()}}));
 jest.mock('../../src/services/questionSpeechService',()=>({QuestionSpeechService:{stopQuestionSpeech:jest.fn(async()=>{})}}));
 jest.mock('../../src/features/story/InitialStoryScreen',()=>({InitialStoryScreen:'InitialStoryScreen'}));
+jest.mock('../../src/features/exam/MockExamScreen',()=>({MockExamScreen:'MockExamScreen'}));
+jest.mock('../../src/features/profile/CreditPackMembershipSection',()=>({CreditPackMembershipSection:'CreditPackMembershipSection'}));
 jest.mock('../../src/features/story/SpeakingFeedbackRevealModal',()=>({SpeakingFeedbackRevealModal:'SpeakingFeedbackRevealModal'}));
 jest.mock('../../src/features/notes/NotesListScreen',()=>({NotesListScreen:'NotesListScreen'}));
 jest.mock('../../src/features/notes/NoteDetailScreen',()=>({NoteDetailScreen:'NoteDetailScreen'}));

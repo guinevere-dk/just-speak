@@ -70,6 +70,7 @@ class QuestionSpeechModule(private val context: ReactApplicationContext) : React
           val ready = status == TextToSpeech.SUCCESS && created != null && selectInstalledEnglishVoice(created!!)
           if (ready) {
             tts = created
+            created!!.setSpeechRate(0.86f)
             Log.i("QuestionSpeech", "ready voice=${created!!.voice?.name} locale=${created!!.voice?.locale?.toLanguageTag()} networkRequired=${created!!.voice?.isNetworkConnectionRequired}")
             created!!.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
               override fun onStart(utteranceId: String?) = emitForUtterance(utteranceId, "speaking")
@@ -120,6 +121,7 @@ class QuestionSpeechModule(private val context: ReactApplicationContext) : React
           it.locale.toLanguageTag().equals(requested.toLanguageTag(), ignoreCase = true) && !it.isNetworkConnectionRequired
         }
         if (preferred != null) engine.voice = preferred
+        engine.setSpeechRate(0.86f)
         engine.stop()
         utteranceSequence += 1
         Log.i("QuestionSpeech", "speak utterance=question-$utteranceSequence locale=${engine.voice?.locale?.toLanguageTag()} text=$text")

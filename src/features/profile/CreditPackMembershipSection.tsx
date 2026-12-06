@@ -7,8 +7,8 @@ import {PLAY_ORDERS_URL,PLAY_REFUND_URL,SUBSCRIPTION_TERMS,subscriptionSupportMa
 import {ActionButton,Icon,ui} from '../../ui/primitives';
 import {colors,radius,space} from '../../ui/theme';
 
-export interface MembershipProps {planLabel?:string|null;experience?:AccountExperienceHandle;active?:boolean;authenticated?:boolean;onRequestLogin?:()=>void;subscriptionRequest?:number;initialStoreCategory?:StoreCategoryId;}
-export function CreditPackMembershipSection({experience,active=false,authenticated=false,onRequestLogin,subscriptionRequest=0,initialStoreCategory='single'}:MembershipProps){
+export interface MembershipProps {planLabel?:string|null;experience?:AccountExperienceHandle;active?:boolean;authenticated?:boolean;onRequestLogin?:()=>void;subscriptionRequest?:number;initialStoreCategory?:StoreCategoryId;modalOnly?:boolean;onDismiss?:()=>void;}
+export function CreditPackMembershipSection({experience,active=false,authenticated=false,onRequestLogin,subscriptionRequest=0,initialStoreCategory='single',modalOnly=false,onDismiss}:MembershipProps){
   const {height}=useWindowDimensions();
   const [open,setOpen]=useState(false),[details,setDetails]=useState(false),[error,setError]=useState(false),[storeCategory,setStoreCategory]=useState<StoreCategoryId>('single');
   const panelOpen=useRef(false),checkoutRunning=useRef(false),handled=useRef(0),alive=useRef(true);
@@ -16,7 +16,7 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
   const entitlements=state?.creditBilling?.status?.entitlements??null;
   const canBuy=!!(open&&active&&authenticated&&experience&&state?.phase==='ready'&&!state.busy&&state.purchaseReady&&state.service?.ageDeclaration?.band==='19_plus'&&!state.creditBilling?.pending);
   const live=useRef({canBuy,offers,experience});live.current={canBuy,offers,experience};
-  const close=()=>{panelOpen.current=false;live.current.canBuy=false;experience?.controller.cancelPurchaseReview();setOpen(false);};
+  const close=()=>{panelOpen.current=false;live.current.canBuy=false;experience?.controller.cancelPurchaseReview();setOpen(false);onDismiss?.();};
   const run=async(action:()=>Promise<unknown>)=>{setError(false);try{await action();}catch{if(alive.current&&live.current.experience===experience)setError(true);}};
   const show=(cat:StoreCategoryId='single')=>{
     if(!active)return;if(!authenticated){onRequestLogin?.();return;}
@@ -67,28 +67,7 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
     </TouchableOpacity>;
   });
 
-  return <View testID="profile-service-status" style={{gap:space.md}}>
-    <View style={styles.balanceCard}>
-      <View style={styles.balanceRow}>
-        <View style={styles.balanceInfo}><Text style={ui.heading}>AI 코칭</Text>
-          {balance?<View testID="credit-pack-balances" style={styles.chips}>
-            <Text style={styles.freeChip}>무료 {balance.freeRemaining}회</Text>
-            <Text style={styles.paidChip}>구매 {balance.purchasedRemaining}회</Text>
-            {entitlements?<Text style={styles.paidChip}>하프 시험 {entitlements.halfExamCredits}회</Text>:null}
-            {entitlements?<Text style={styles.paidChip}>실전 시험 {entitlements.fullExamCredits}회</Text>:null}
-            {entitlements?.cramBoostUnlocked?<Text style={styles.freeChip}>벼락치기 소장</Text>:null}
-          </View>:null}
-        </View>
-        <Text testID="profile-ai-balance" accessibilityLabel={balanceLabel} style={styles.balance}>{balance?balance.remaining:'—'}<Text style={styles.balanceUnit}>회</Text></Text>
-        {authenticated&&experience?<TouchableOpacity testID="credit-balance-refresh" accessibilityRole="button" accessibilityLabel="AI 코칭 횟수 새로고침" accessibilityState={{disabled:!!state?.busy,busy:checking}} disabled={state?.busy} style={styles.refresh} onPress={()=>void run(()=>experience.controller.refresh())}>
-          {checking?<ActivityIndicator size="small" color={colors.muted}/>:<Icon name="refresh-cw" size={18} color={colors.muted}/>}
-        </TouchableOpacity>:null}
-      </View>
-      {balance?.reserved?<Text accessibilityLiveRegion="polite" style={ui.muted}>{balance.reserved}회 처리 중 · 결과가 나오면 차감돼요.</Text>:null}
-      {issue&&!open?<Text accessibilityRole="alert" style={styles.error}>{issue}</Text>:null}
-    </View>
-    <ActionButton testID="profile-credit-packs" label="AI 코칭 구매하기" disabled={!active||!authenticated&&!onRequestLogin} onPress={()=>show('single')}/>
-    <Modal testID="credit-pack-sheet" visible={open&&active&&authenticated} transparent animationType="slide" onRequestClose={close}>
+  const modalNode=<Modal testID={modalOnly?'overlay-credit-pack-sheet':'credit-pack-sheet'} visible={open&&active&&authenticated} transparent animationType="slide" onRequestClose={close}>
       <View style={styles.scrim}><SafeAreaView edges={['bottom','left','right']} style={[styles.sheet,{maxHeight:height*0.92}]}>
         <ScrollView style={{flexShrink:1,minHeight:0}} contentContainerStyle={styles.content}>
           <View style={styles.titleBlock}><Text style={styles.brand}>매일 오픽</Text><Text accessibilityRole="header" style={styles.title}>이용권 · 패스 구매하기</Text></View>
@@ -144,7 +123,30 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
         </ScrollView>
         <View style={styles.footer}><ActionButton label="닫기" variant="secondary" onPress={close}/></View>
       </SafeAreaView></View>
-    </Modal>
+    </Modal>;
+  if(modalOnly)return modalNode;
+  return <View testID="profile-service-status" style={{gap:space.md}}>
+    <View style={styles.balanceCard}>
+      <View style={styles.balanceRow}>
+        <View style={styles.balanceInfo}><Text style={ui.heading}>AI 코칭</Text>
+          {balance?<View testID="credit-pack-balances" style={styles.chips}>
+            <Text style={styles.freeChip}>무료 {balance.freeRemaining}회</Text>
+            <Text style={styles.paidChip}>구매 {balance.purchasedRemaining}회</Text>
+            {entitlements?<Text style={styles.paidChip}>하프 시험 {entitlements.halfExamCredits}회</Text>:null}
+            {entitlements?<Text style={styles.paidChip}>실전 시험 {entitlements.fullExamCredits}회</Text>:null}
+            {entitlements?.cramBoostUnlocked?<Text style={styles.freeChip}>벼락치기 소장</Text>:null}
+          </View>:null}
+        </View>
+        <Text testID="profile-ai-balance" accessibilityLabel={balanceLabel} style={styles.balance}>{balance?balance.remaining:'—'}<Text style={styles.balanceUnit}>회</Text></Text>
+        {authenticated&&experience?<TouchableOpacity testID="credit-balance-refresh" accessibilityRole="button" accessibilityLabel="AI 코칭 횟수 새로고침" accessibilityState={{disabled:!!state?.busy,busy:checking}} disabled={state?.busy} style={styles.refresh} onPress={()=>void run(()=>experience.controller.refresh())}>
+          {checking?<ActivityIndicator size="small" color={colors.muted}/>:<Icon name="refresh-cw" size={18} color={colors.muted}/>}
+        </TouchableOpacity>:null}
+      </View>
+      {balance?.reserved?<Text accessibilityLiveRegion="polite" style={ui.muted}>{balance.reserved}회 처리 중 · 결과가 나오면 차감돼요.</Text>:null}
+      {issue&&!open?<Text accessibilityRole="alert" style={styles.error}>{issue}</Text>:null}
+    </View>
+    <ActionButton testID="profile-credit-packs" label="AI 코칭 구매하기" disabled={!active||!authenticated&&!onRequestLogin} onPress={()=>show('single')}/>
+    {modalNode}
   </View>;
 }
 const styles={

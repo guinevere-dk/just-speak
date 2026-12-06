@@ -38,7 +38,8 @@ import { PracticeClassPicker } from '../goals/PracticeClassPicker';
 import { usePracticeGoal } from '../goals/PracticeGoalContext';
 
 type ScreenView = 'home' | 'briefing' | 'runner' | 'difficulty_adjust' | 'report';
-type RunnerStage = 'listening' | 'recording' | 'ready_fallback';
+type RunnerStage = 'listening' | 'replay_wait' | 'recording' | 'ready_fallback';
+type CheckStatus = 'idle' | 'active' | 'ok' | 'error';
 
 function formatTimer(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
@@ -96,7 +97,12 @@ export function MockExamScreen({
   const [reportExam, setReportExam] = useState<{ session: MockExamSession; items: MockExamItem[] } | null>(null);
   const [remainingSec, setRemainingSec] = useState(0);
 
-  // Real-OPIc runner state (audio-only, auto-play, 5s single replay, auto-record)
+  // Pre-exam briefing speaker & microphone hardware check
+  const [speakerCheck, setSpeakerCheck] = useState<CheckStatus>('idle');
+  const [micCheck, setMicCheck] = useState<CheckStatus>('idle');
+  const [micCheckLevel, setMicCheckLevel] = useState(0);
+
+  // Real-OPIc runner state (audio-only, auto-play, 5s replay wait, auto-record)
   const [runnerStage, setRunnerStage] = useState<RunnerStage>('listening');
   const [replayWindowSec, setReplayWindowSec] = useState(0);
   const [recSeconds, setRecSeconds] = useState(0);
@@ -113,6 +119,8 @@ export function MockExamScreen({
   remainingRef.current = remainingSec;
   const activeExamRef = useRef<{ session: MockExamSession; items: MockExamItem[] } | null>(null);
   activeExamRef.current = activeExam;
+  const runnerStageRef = useRef<RunnerStage>('listening');
+  runnerStageRef.current = runnerStage;
   const autoPlayedKey = useRef<string | null>(null);
   const speechSawStart = useRef(false);
   const intentionalStop = useRef(false);
@@ -120,13 +128,18 @@ export function MockExamScreen({
   const autoRecordTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ttsFallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const runnerGeneration = useRef(0);
+  const speakerSubRef = useRef<{ remove(): void } | null>(null);
+  const speakerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const micPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const micStopRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const precheckGenRef = useRef(0);
 
   const { width } = useWindowDimensions();
   const gutter = layoutForWindow(width).gutter;
 
   const { draft, state } = useRecordingDraft(
     'initial_story',
-    active && view === 'runner',
+    active && (view === 'runner' || view === 'briefing'),
     registerLeaveGuard,
     () => savingAnswer.current,
     false,
@@ -149,6 +162,127 @@ export function MockExamScreen({
     if (replayTimerRef.current) { clearInterval(replayTimerRef.current); replayTimerRef.current = null; }
     if (autoRecordTimerRef.current) { clearTimeout(autoRecordTimerRef.current); autoRecordTimerRef.current = null; }
     if (ttsFallbackTimerRef.current) { clearTimeout(ttsFallbackTimerRef.current); ttsFallbackTimerRef.current = null; }
+  };
+
+  const cleanupPrecheck = (resetStatuses = false) => {
+    precheckGenRef.current++;
+    speakerSubRef.current?.remove(); speakerSubRef.current = null;
+    if (speakerTimerRef.current) { clearTimeout(speakerTimerRef.current); speakerTimerRef.current = null; }
+    if (micPollRef.current) { clearInterval(micPollRef.current); micPollRef.current = null; }
+    if (micStopRef.current) { clearTimeout(micStopRef.current); micStopRef.current = null; }
+    void QuestionSpeechService.stopQuestionSpeech();
+    if (draft.snapshot().phase !== 'ready') void draft.discard().catch(() => {});
+    if (resetStatuses && mounted.current) {
+      setSpeakerCheck('idle');
+      setMicCheck('idle');
+      setMicCheckLevel(0);
+    }
+  };
+
+  const runSpeakerCheck = async () => {
+    if (micCheck === 'active') return;
+    const gen = ++precheckGenRef.current;
+    speakerSubRef.current?.remove(); speakerSubRef.current = null;
+    if (speakerTimerRef.current) { clearTimeout(speakerTimerRef.current); speakerTimerRef.current = null; }
+    setSpeakerCheck('active');
+    setError(null);
+    let sawSpeaking = false;
+    speakerSubRef.current = QuestionSpeechService.addStateListener(event => {
+      if (!mounted.current || precheckGenRef.current !== gen) return;
+      if (event.state === 'speaking') { sawSpeaking = true; return; }
+      if (event.state === 'error') {
+        speakerSubRef.current?.remove(); speakerSubRef.current = null;
+        if (speakerTimerRef.current) { clearTimeout(speakerTimerRef.current); speakerTimerRef.current = null; }
+        setSpeakerCheck('error');
+        setError('스피커 테스트 음성을 재생하지 못했어요. 기기 음량을 확인해 주세요.');
+        return;
+      }
+      if (event.state === 'idle' && sawSpeaking) {
+        speakerSubRef.current?.remove(); speakerSubRef.current = null;
+        if (speakerTimerRef.current) { clearTimeout(speakerTimerRef.current); speakerTimerRef.current = null; }
+        setSpeakerCheck('ok');
+      }
+    });
+    try {
+      await QuestionSpeechService.speakQuestion("Hello. Let's check your speaker volume before starting the mock test.");
+      speakerTimerRef.current = setTimeout(() => {
+        if (!mounted.current || precheckGenRef.current !== gen) return;
+        speakerSubRef.current?.remove(); speakerSubRef.current = null;
+        setSpeakerCheck('ok');
+      }, 5000);
+    } catch {
+      if (!mounted.current || precheckGenRef.current !== gen) return;
+      speakerSubRef.current?.remove(); speakerSubRef.current = null;
+      setSpeakerCheck('error');
+      setError('스피커 테스트 음성을 재생하지 못했어요.');
+    }
+  };
+
+  const runMicCheck = async () => {
+    if (micCheck === 'active') return;
+    const gen = ++precheckGenRef.current;
+    speakerSubRef.current?.remove(); speakerSubRef.current = null;
+    if (speakerTimerRef.current) { clearTimeout(speakerTimerRef.current); speakerTimerRef.current = null; }
+    if (speakerCheck === 'active') setSpeakerCheck('idle');
+    if (micPollRef.current) { clearInterval(micPollRef.current); micPollRef.current = null; }
+    if (micStopRef.current) { clearTimeout(micStopRef.current); micStopRef.current = null; }
+    setError(null);
+    setMicCheck('active');
+    setMicCheckLevel(0);
+    try {
+      await QuestionSpeechService.stopQuestionSpeech();
+      if (draft.snapshot().phase !== 'ready') await draft.discard().catch(() => {});
+      await draft.start(false);
+      if (!mounted.current || precheckGenRef.current !== gen) {
+        await draft.discard().catch(() => {});
+        return;
+      }
+      micPollRef.current = setInterval(() => {
+        if (!mounted.current || precheckGenRef.current !== gen) return;
+        const st = draft.recordingStatus() ?? AudioService.getRecordingState();
+        const meter = st.metering;
+        setMicCheckLevel(meter === undefined ? 0.25 : Math.max(0.08, Math.min(1, (meter + 60) / 60)));
+      }, 120);
+      micStopRef.current = setTimeout(() => {
+        if (micPollRef.current) { clearInterval(micPollRef.current); micPollRef.current = null; }
+        void (async () => {
+          try {
+            if (!mounted.current || precheckGenRef.current !== gen) {
+              await draft.discard().catch(() => {});
+              return;
+            }
+            await draft.stop();
+            const snap = draft.snapshot();
+            const ok = snap.phase === 'recorded' && !!snap.asset && (snap.asset.duration_ms ?? 0) > 0 && (snap.asset.file_size_bytes ?? 0) > 0;
+            await draft.discard().catch(() => {});
+            if (!mounted.current || precheckGenRef.current !== gen) return;
+            setMicCheckLevel(0);
+            if (ok) {
+              setMicCheck('ok');
+            } else {
+              setMicCheck('error');
+              setError('마이크 입력이 감지되지 않았어요. 다시 테스트해 주세요.');
+            }
+          } catch {
+            await draft.discard().catch(() => {});
+            if (mounted.current && precheckGenRef.current === gen) {
+              setMicCheckLevel(0);
+              setMicCheck('error');
+              setError('마이크 테스트에 실패했어요. 마이크 권한과 연결을 확인해 주세요.');
+            }
+          }
+        })();
+      }, 1800);
+    } catch (e: any) {
+      await draft.discard().catch(() => {});
+      if (mounted.current && precheckGenRef.current === gen) {
+        setMicCheckLevel(0);
+        setMicCheck('error');
+        setError(e?.message === 'PERMISSION_DENIED'
+          ? '설정에서 마이크 권한을 허용한 뒤 다시 테스트해 주세요.'
+          : '마이크를 시작하지 못했어요. 다시 시도해 주세요.');
+      }
+    }
   };
 
   // Ensure entitlements are loaded when user enters Mock Exam tab
@@ -186,6 +320,10 @@ export function MockExamScreen({
     return () => {
       mounted.current = false;
       clearRunnerTimers();
+      speakerSubRef.current?.remove(); speakerSubRef.current = null;
+      if (speakerTimerRef.current) { clearTimeout(speakerTimerRef.current); speakerTimerRef.current = null; }
+      if (micPollRef.current) { clearInterval(micPollRef.current); micPollRef.current = null; }
+      if (micStopRef.current) { clearTimeout(micStopRef.current); micStopRef.current = null; }
       void QuestionSpeechService.stopQuestionSpeech();
     };
   }, []);
@@ -194,11 +332,21 @@ export function MockExamScreen({
     if (active && view === 'home') void loadOverview();
   }, [db, userId, active, view]);
 
-  // Countdown timer & periodic progress checkpoint while in runner view
+  // Backgrounding during precheck cleanly resets in-flight test
   useEffect(() => {
-    if (!active || view !== 'runner' || !activeExam) return;
+    if (!active || view !== 'briefing') return;
+    const bgSub = AppState.addEventListener('change', nextState => {
+      if (nextState !== 'active') cleanupPrecheck(false);
+    });
+    return () => bgSub.remove();
+  }, [active, view]);
+
+  // Countdown timer & background auto-pause while in runner or difficulty_adjust
+  useEffect(() => {
+    if (!active || (view !== 'runner' && view !== 'difficulty_adjust') || !activeExam) return;
     let ticks = 0;
     const interval = setInterval(() => {
+      if (view !== 'runner') return;
       setRemainingSec(prev => {
         const next = Math.max(0, prev - 1);
         ticks++;
@@ -212,10 +360,18 @@ export function MockExamScreen({
       if (nextState !== 'active') {
         intentionalStop.current = true;
         clearRunnerTimers();
+        autoPlayedKey.current = null;
         void QuestionSpeechService.stopQuestionSpeech();
-        if (activeExamRef.current?.session) {
-          void updateMockExamProgress(db, userId, activeExamRef.current.session.id, { remainingSec: remainingRef.current }).catch(() => {});
+        if (draft.snapshot().phase !== 'ready') void draft.discard().catch(() => {});
+        const rem = remainingRef.current;
+        const sess = activeExamRef.current?.session;
+        if (sess) {
+          void updateMockExamProgress(db, userId, sess.id, { remainingSec: rem }).catch(() => {});
+          if (mounted.current) {
+            setActiveExam(prev => prev ? { ...prev, session: { ...prev.session, remainingSec: rem } } : null);
+          }
         }
+        if (mounted.current) setView('home');
       }
     });
     return () => {
@@ -246,22 +402,10 @@ export function MockExamScreen({
     return () => clearInterval(t);
   }, [active, view, state.phase, draft]);
 
-  const startRecordingAfterSpeech = (openReplayWindow: boolean) => {
-    if (!mounted.current || view !== 'runner') return;
-    const gen = runnerGeneration.current;
-    if (openReplayWindow) {
-      setReplayWindowSec(5);
-      if (replayTimerRef.current) clearInterval(replayTimerRef.current);
-      replayTimerRef.current = setInterval(() => {
-        setReplayWindowSec(sec => {
-          if (sec <= 1) {
-            if (replayTimerRef.current) { clearInterval(replayTimerRef.current); replayTimerRef.current = null; }
-            return 0;
-          }
-          return sec - 1;
-        });
-      }, 1000);
-    }
+  const beginQuestionRecording = (gen: number) => {
+    if (!mounted.current || runnerGeneration.current !== gen) return;
+    if (replayTimerRef.current) { clearInterval(replayTimerRef.current); replayTimerRef.current = null; }
+    setReplayWindowSec(0);
     if (autoRecordTimerRef.current) clearTimeout(autoRecordTimerRef.current);
     autoRecordTimerRef.current = setTimeout(() => {
       if (!mounted.current || runnerGeneration.current !== gen) return;
@@ -274,10 +418,33 @@ export function MockExamScreen({
           setError('마이크 권한을 허용한 뒤 아래 녹음 시작 버튼을 눌러 주세요.');
         }
       });
-    }, 260);
+    }, 240);
   };
 
-  // Auto-play question audio & wire completion -> 5s replay window + auto-record
+  const handlePlaybackCompleted = (openReplayWindow: boolean) => {
+    if (!mounted.current || view !== 'runner') return;
+    const gen = runnerGeneration.current;
+    if (openReplayWindow) {
+      // Wait 5 seconds BEFORE starting recording so user can choose Replay or prepare
+      setRunnerStage('replay_wait');
+      setReplayWindowSec(5);
+      if (replayTimerRef.current) clearInterval(replayTimerRef.current);
+      replayTimerRef.current = setInterval(() => {
+        setReplayWindowSec(sec => {
+          if (sec <= 1) {
+            if (replayTimerRef.current) { clearInterval(replayTimerRef.current); replayTimerRef.current = null; }
+            beginQuestionRecording(gen);
+            return 0;
+          }
+          return sec - 1;
+        });
+      }, 1000);
+      return;
+    }
+    beginQuestionRecording(gen);
+  };
+
+  // Auto-play question audio & wire completion -> 5s replay wait -> auto-record
   const currentRunnerIdx = activeExam?.session.currentIndex ?? 0;
   const currentRunnerItem = activeExam?.items[currentRunnerIdx] ?? activeExam?.items[0];
   useEffect(() => {
@@ -300,7 +467,7 @@ export function MockExamScreen({
         }
         const latestItem = activeExamRef.current?.items[currentRunnerItem.orderIndex];
         const canOpenWindow = (latestItem?.replayCount ?? 1) < 2;
-        startRecordingAfterSpeech(canOpenWindow);
+        handlePlaybackCompleted(canOpenWindow);
       }
     });
 
@@ -331,12 +498,12 @@ export function MockExamScreen({
           } catch {}
         }
         try {
-          const fallbackMs = Math.min(22_000, Math.max(5_000, currentRunnerItem.promptEn.length * 85));
+          const fallbackMs = Math.min(24_000, Math.max(6_500, currentRunnerItem.promptEn.length * 105));
           ttsFallbackTimerRef.current = setTimeout(() => {
-            if (mounted.current && runnerGeneration.current === gen && speechSawStart.current) {
+            if (mounted.current && runnerGeneration.current === gen && runnerStageRef.current === 'listening') {
               speechSawStart.current = false;
               const latestItem = activeExamRef.current?.items[currentRunnerItem.orderIndex];
-              startRecordingAfterSpeech((latestItem?.replayCount ?? 1) < 2);
+              handlePlaybackCompleted((latestItem?.replayCount ?? 1) < 2);
             }
           }, fallbackMs);
           await QuestionSpeechService.speakQuestion(currentRunnerItem.promptEn);
@@ -344,7 +511,7 @@ export function MockExamScreen({
           if (!mounted.current || runnerGeneration.current !== gen) return;
           speechSawStart.current = false;
           if (ttsFallbackTimerRef.current) { clearTimeout(ttsFallbackTimerRef.current); ttsFallbackTimerRef.current = null; }
-          startRecordingAfterSpeech(false);
+          handlePlaybackCompleted(false);
         }
       })();
     }
@@ -400,16 +567,23 @@ export function MockExamScreen({
       return;
     }
     setError(null);
+    cleanupPrecheck(true);
     setView('briefing');
   };
 
   const confirmStartExam = async () => {
     if (busy || activeExam) return;
+    if (speakerCheck !== 'ok' || micCheck !== 'ok') {
+      setError('스피커와 마이크 테스트를 모두 완료해 주세요.');
+      return;
+    }
     if (!surveyState.applied) {
+      cleanupPrecheck(true);
       setView('home');
       onOpenSurvey?.();
       return;
     }
+    cleanupPrecheck(false);
     setBusy(true);
     setError(null);
     const sessionId = `exam_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
@@ -624,6 +798,10 @@ export function MockExamScreen({
     const interests = surveyState.applied ? surveyInterestCount(surveyState.applied) : 0;
     const totalQ = mockExamQuestionCount(mode, difficulty);
     const totalMin = Math.round(mockExamDurationSeconds(mode) / 60);
+    const precheckReady = speakerCheck === 'ok' && micCheck === 'ok';
+    const checkStatusText = (s: CheckStatus) =>
+      s === 'ok' ? 'OK' : s === 'active' ? '확인 중' : s === 'error' ? '오류' : '확인 전';
+
     return (
       <Screen>
         <ScrollView testID="mock-exam-briefing" contentContainerStyle={[styles.scrollBody, { paddingHorizontal: gutter }]}>
@@ -633,7 +811,7 @@ export function MockExamScreen({
               label="뒤로"
               icon="arrow-left"
               variant="quiet"
-              onPress={() => setView('home')}
+              onPress={() => { cleanupPrecheck(true); setView('home'); }}
             />
           </View>
 
@@ -654,7 +832,7 @@ export function MockExamScreen({
               <View style={styles.rowGap}>
                 <Text style={styles.briefValue}>{interests}개 항목 선택됨</Text>
                 {onOpenSurvey ? (
-                  <TouchableOpacity testID="mock-exam-briefing-edit-survey" onPress={() => { setView('home'); onOpenSurvey(); }}>
+                  <TouchableOpacity testID="mock-exam-briefing-edit-survey" onPress={() => { cleanupPrecheck(true); setView('home'); onOpenSurvey(); }}>
                     <Text style={styles.linkText}>서베이 변경</Text>
                   </TouchableOpacity>
                 ) : null}
@@ -670,22 +848,89 @@ export function MockExamScreen({
             ) : null}
           </View>
 
+          <View testID="mock-exam-precheck-card" style={styles.card}>
+            <Text style={styles.sectionTitle}>장비 테스트 (모두 OK 후 시작)</Text>
+            <View style={styles.checkRow}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={styles.itemHeader}>1. 스피커 테스트</Text>
+                <Text style={ui.muted}>안내 음성이 잘 들리는지 확인해 주세요.</Text>
+              </View>
+              <Text testID="mock-exam-speaker-status" style={[styles.checkPill, speakerCheck === 'ok' && styles.checkPillOk, speakerCheck === 'error' && styles.checkPillError]}>
+                {checkStatusText(speakerCheck)}
+              </Text>
+            </View>
+            <View style={styles.rowGap}>
+              <ActionButton
+                testID="mock-exam-speaker-test"
+                label={speakerCheck === 'active' ? '안내 음성 재생 중...' : speakerCheck === 'ok' ? '스피커 다시 듣기' : '스피커 테스트'}
+                icon="volume-2"
+                variant="secondary"
+                disabled={busy || micCheck === 'active'}
+                onPress={() => void runSpeakerCheck()}
+                style={{ flex: 1, minHeight: 44 }}
+              />
+              {speakerCheck === 'active' ? (
+                <ActionButton
+                  testID="mock-exam-speaker-confirm"
+                  label="들림 확인 OK"
+                  variant="quiet"
+                  onPress={() => {
+                    precheckGenRef.current++;
+                    speakerSubRef.current?.remove(); speakerSubRef.current = null;
+                    if (speakerTimerRef.current) { clearTimeout(speakerTimerRef.current); speakerTimerRef.current = null; }
+                    void QuestionSpeechService.stopQuestionSpeech();
+                    setSpeakerCheck('ok');
+                  }}
+                  style={{ minHeight: 44 }}
+                />
+              ) : null}
+            </View>
+
+            <View style={[styles.checkRow, { marginTop: space.xs }]}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={styles.itemHeader}>2. 마이크 테스트</Text>
+                <Text style={ui.muted}>짧게 말하여 녹음이 정상 동작하는지 확인해요.</Text>
+              </View>
+              <Text testID="mock-exam-mic-status" style={[styles.checkPill, micCheck === 'ok' && styles.checkPillOk, micCheck === 'error' && styles.checkPillError]}>
+                {checkStatusText(micCheck)}
+              </Text>
+            </View>
+            {micCheck === 'active' ? (
+              <View style={styles.meterTrack}>
+                <View style={[styles.meterFill, { width: `${Math.max(10, Math.round(micCheckLevel * 100))}%` }]} />
+              </View>
+            ) : null}
+            <ActionButton
+              testID="mock-exam-mic-test"
+              label={micCheck === 'active' ? '약 2초 녹음 확인 중...' : micCheck === 'ok' ? '마이크 다시 테스트' : '마이크 테스트'}
+              icon="mic"
+              variant="secondary"
+              busy={micCheck === 'active'}
+              disabled={busy || micCheck === 'active'}
+              onPress={() => void runMicCheck()}
+              style={{ minHeight: 44 }}
+            />
+          </View>
+
           <View style={styles.card}>
-            <Text style={styles.sectionTitle}>실전 시험 진행 규칙</Text>
+            <Text style={styles.sectionTitle}>모의시험 진행 규칙</Text>
             <Text style={styles.bodyLine}>• 실제 시험과 동일하게 질문 텍스트는 보이지 않고 음성으로만 출제됩니다.</Text>
             <Text style={styles.bodyLine}>• 문항이 시작되면 질문 음성이 즉시 자동 재생됩니다.</Text>
-            <Text style={styles.bodyLine}>• 질문이 끝난 뒤 5초 이내에 1회만 Replay(다시 듣기)할 수 있습니다.</Text>
-            <Text style={styles.bodyLine}>• 청취가 끝나면 자동으로 녹음이 시작되며 재녹음·일시정지는 불가합니다.</Text>
+            <Text style={styles.bodyLine}>• 첫 청취가 끝나면 5초간 Replay(1회) 선택 및 준비 시간이 주어집니다.</Text>
+            <Text style={styles.bodyLine}>• 5초 대기 후 자동으로 녹음이 시작되며 재녹음·일시정지는 불가합니다.</Text>
             <Text style={styles.bodyLine}>• {mode === 'full' ? '7번 문항 완료 후 실제 시험처럼 난이도 재조정 화면이 나옵니다.' : '6문항 완료 후 전체 흐름 코칭 리포트가 생성됩니다.'}</Text>
           </View>
 
           {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
+          {!precheckReady ? (
+            <Text style={ui.muted}>스피커·마이크 테스트가 모두 OK로 확인되면 시험을 시작할 수 있어요.</Text>
+          ) : null}
 
           <ActionButton
             testID="mock-exam-confirm-start"
-            label="실전 시험 시작하기"
+            label="모의 시험 시작하기"
             busy={busy}
-            disabled={busy}
+            disabled={busy || !precheckReady}
             onPress={() => void confirmStartExam()}
           />
         </ScrollView>
@@ -755,9 +1000,32 @@ export function MockExamScreen({
     const currentItem = activeExam.items[activeExam.session.currentIndex] ?? activeExam.items[0];
     const currentIdx = currentItem.orderIndex;
     const isLast = currentIdx >= activeExam.items.length - 1;
-    const canReplay = runnerStage !== 'listening' && replayWindowSec > 0 && currentItem.replayCount < 2;
+    const canReplay = runnerStage === 'replay_wait' && replayWindowSec > 0 && currentItem.replayCount < 2;
     const recTimeText = `${String(Math.floor(recSeconds / 60)).padStart(2, '0')}:${String(Math.floor(recSeconds % 60)).padStart(2, '0')}`;
     const meterLevel = recMeter === undefined ? 0 : Math.max(0, Math.min(1, (recMeter + 60) / 60));
+
+    const replayStalledQuestion = async () => {
+      if (busy) return;
+      const gen = runnerGeneration.current;
+      clearRunnerTimers();
+      intentionalStop.current = false;
+      speechSawStart.current = false;
+      try {
+        const fallbackMs = Math.min(24_000, Math.max(6_500, currentItem.promptEn.length * 105));
+        ttsFallbackTimerRef.current = setTimeout(() => {
+          if (mounted.current && runnerGeneration.current === gen && runnerStageRef.current === 'listening') {
+            speechSawStart.current = false;
+            const latestItem = activeExamRef.current?.items[currentIdx];
+            handlePlaybackCompleted((latestItem?.replayCount ?? 1) < 2);
+          }
+        }, fallbackMs);
+        await QuestionSpeechService.speakQuestion(currentItem.promptEn);
+      } catch {
+        if (mounted.current && runnerGeneration.current === gen) {
+          handlePlaybackCompleted(false);
+        }
+      }
+    };
 
     const handleReplay = async () => {
       if (!canReplay || busy) return;
@@ -778,10 +1046,17 @@ export function MockExamScreen({
             items: prev.items.map(it => it.orderIndex === currentIdx ? updated : it),
           } : null);
         }
+        const fallbackMs = Math.min(24_000, Math.max(6_500, currentItem.promptEn.length * 105));
+        ttsFallbackTimerRef.current = setTimeout(() => {
+          if (mounted.current && runnerGeneration.current === gen && runnerStageRef.current === 'listening') {
+            speechSawStart.current = false;
+            handlePlaybackCompleted(false);
+          }
+        }, fallbackMs);
         await QuestionSpeechService.speakQuestion(currentItem.promptEn);
       } catch {
         if (mounted.current && runnerGeneration.current === gen) {
-          startRecordingAfterSpeech(false);
+          handlePlaybackCompleted(false);
         }
       }
     };
@@ -812,7 +1087,7 @@ export function MockExamScreen({
     };
 
     const handleNext = async () => {
-      if (busy || savingAnswer.current || runnerStage === 'listening') return;
+      if (busy || savingAnswer.current || runnerStage === 'listening' || runnerStage === 'replay_wait') return;
       savingAnswer.current = true;
       setBusy(true);
       setError(null);
@@ -910,27 +1185,47 @@ export function MockExamScreen({
           </View>
 
           <View style={styles.examStageCard}>
-            <View style={[styles.audioOrb, runnerStage === 'listening' && styles.audioOrbListening, state.phase === 'recording' && styles.audioOrbRecording]}>
+            <View style={[styles.audioOrb, (runnerStage === 'listening' || runnerStage === 'replay_wait') && styles.audioOrbListening, state.phase === 'recording' && styles.audioOrbRecording]}>
               <Icon
-                name={runnerStage === 'listening' ? 'volume-2' : state.phase === 'recording' ? 'mic' : 'circle'}
+                name={runnerStage === 'listening' ? 'volume-2' : runnerStage === 'replay_wait' ? 'clock' : state.phase === 'recording' ? 'mic' : 'circle'}
                 size={34}
-                color={runnerStage === 'listening' ? colors.primary : state.phase === 'recording' ? colors.danger : colors.muted}
+                color={runnerStage === 'listening' || runnerStage === 'replay_wait' ? colors.primary : state.phase === 'recording' ? colors.danger : colors.muted}
               />
             </View>
             <Text testID="mock-exam-audio-status" style={styles.stageTitle}>
               {runnerStage === 'listening'
                 ? '질문을 들려드리고 있어요'
-                : state.phase === 'recording'
-                  ? `답변 녹음 중 · ${recTimeText}`
-                  : '녹음 준비 중'}
+                : runnerStage === 'replay_wait'
+                  ? `다시 듣기 / 답변 준비 · ${replayWindowSec}초`
+                  : state.phase === 'recording'
+                    ? `답변 녹음 중 · ${recTimeText}`
+                    : '녹음 준비 중'}
             </Text>
             <Text style={ui.muted}>
               {runnerStage === 'listening'
                 ? '실전과 동일하게 질문 텍스트는 표시되지 않습니다.'
-                : state.phase === 'recording'
-                  ? '답변을 마친 뒤 오른쪽 아래 Next 버튼을 눌러 다음 문항으로 이동하세요.'
-                  : '자동 녹음을 시작하지 못했습니다. 아래 버튼으로 녹음을 시작해 주세요.'}
+                : runnerStage === 'replay_wait'
+                  ? `다시 들으려면 왼쪽 아래 Replay를 누르세요. ${replayWindowSec}초 후 녹음이 자동으로 시작됩니다.`
+                  : state.phase === 'recording'
+                    ? '답변을 마친 뒤 오른쪽 아래 Next 버튼을 눌러 다음 문항으로 이동하세요.'
+                    : '자동 녹음을 시작하지 못했습니다. 아래 버튼으로 녹음을 시작해 주세요.'}
             </Text>
+            {runnerStage === 'listening' ? (
+              <ActionButton
+                testID="mock-exam-stalled-retry"
+                label="음성이 안 들리면 다시 듣기"
+                variant="quiet"
+                onPress={() => void replayStalledQuestion()}
+              />
+            ) : null}
+            {runnerStage === 'replay_wait' ? (
+              <ActionButton
+                testID="mock-exam-start-record-now"
+                label="바로 답변 시작"
+                variant="secondary"
+                onPress={() => beginQuestionRecording(runnerGeneration.current)}
+              />
+            ) : null}
             {state.phase === 'recording' ? (
               <View style={styles.meterTrack}>
                 <View style={[styles.meterFill, { width: `${Math.max(8, Math.round(meterLevel * 100))}%` }]} />
@@ -972,10 +1267,10 @@ export function MockExamScreen({
             <TouchableOpacity
               testID="mock-exam-next"
               accessibilityRole="button"
-              accessibilityState={{ disabled: busy || runnerStage === 'listening' }}
-              disabled={busy || runnerStage === 'listening'}
+              accessibilityState={{ disabled: busy || runnerStage === 'listening' || runnerStage === 'replay_wait' }}
+              disabled={busy || runnerStage === 'listening' || runnerStage === 'replay_wait'}
               onPress={() => void handleNext()}
-              style={[styles.nextBtn, (busy || runnerStage === 'listening') && styles.btnDisabled]}
+              style={[styles.nextBtn, (busy || runnerStage === 'listening' || runnerStage === 'replay_wait') && styles.btnDisabled]}
             >
               {busy ? (
                 <ActivityIndicator size="small" color={colors.surface} />
@@ -1138,7 +1433,7 @@ export function MockExamScreen({
                     label="관리자 체험으로 준비 화면 보기"
                     variant="quiet"
                     disabled={busy || !goalContext.ready}
-                    onPress={() => { setError(null); setView('briefing'); }}
+                    onPress={() => { setError(null); cleanupPrecheck(true); setView('briefing'); }}
                   />
                 ) : null}
               </View>
@@ -1272,6 +1567,19 @@ const styles = StyleSheet.create({
   briefRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm },
   briefValue: { fontSize: 14, lineHeight: 20, fontWeight: '600', color: colors.ink },
   linkText: { fontSize: 13, lineHeight: 18, fontWeight: '700', color: colors.primary },
+  checkRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
+  checkPill: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '700',
+    color: colors.muted,
+    backgroundColor: colors.surfaceSubtle,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.full,
+  },
+  checkPillOk: { color: colors.primary, backgroundColor: colors.soft },
+  checkPillError: { color: colors.danger, backgroundColor: '#FDF2F2' },
   runnerShell: { flex: 1, justifyContent: 'space-between', paddingTop: space.sm, paddingBottom: space.lg, gap: space.md },
   runnerHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   timerText: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.ink, fontVariant: ['tabular-nums'] },
