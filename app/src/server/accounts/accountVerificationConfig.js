@@ -112,9 +112,9 @@ function readAccountVerificationConfig(env) {
         fail();
     // Read all limits in strict/live mode even while AI is absent; no mock defaults.
     const safety = (0, betaConfig_1.safetyConfigFromEnv)({ ...env }, 'live'), port = Number(env.PORT ?? 10000);
-    if (ai && safety && (safety.perTokenDailyAsr > (adaptiveAiLimits ? 66 : closedBeta && (env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1' || env.VERORY_CREDIT_PACK_SALES_ENABLED === '1') ? 33 : closedBeta || internalFree ? 3 : 1) || safety.perTokenDailyLlm > (adaptiveAiLimits ? 66 : closedBeta && (env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1' || env.VERORY_CREDIT_PACK_SALES_ENABLED === '1') ? 33 : closedBeta || internalFree ? 3 : 1) || safety.globalDailyAttempts > (closedBeta ? 48 : internalFree ? 6 : 2)))
+    if (ai && safety && (safety.perTokenDailyAsr > (adaptiveAiLimits ? 66 : closedBeta && (env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1' || env.VERORY_CREDIT_PACK_SALES_ENABLED === '1') ? 33 : closedBeta || internalFree ? 3 : 1) || safety.perTokenDailyLlm > (adaptiveAiLimits ? 66 : closedBeta && (env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1' || env.VERORY_CREDIT_PACK_SALES_ENABLED === '1') ? 33 : closedBeta || internalFree ? 3 : 1) || safety.globalDailyAttempts > (closedBeta ? 200 : internalFree ? 6 : 2)))
         fail();
-    if (closedBeta && safety && (safety.requestsPerMinute > 12 || safety.perTokenConcurrency !== 1 || safety.globalConcurrency > 3))
+    if (closedBeta && safety && (safety.requestsPerMinute > 12 || safety.perTokenConcurrency !== 1 || safety.globalConcurrency > 10))
         fail();
     if (!safety || safety.globalConcurrency < 2 || !Number.isSafeInteger(port) || port < 1 || port > 65535)
         fail();

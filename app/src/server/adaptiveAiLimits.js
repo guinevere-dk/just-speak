@@ -3,7 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ADAPTIVE_AI_LIMITS = void 0;
 exports.accountAttemptBudget = accountAttemptBudget;
 const gatewayError_1 = require("../ai/contracts/gatewayError");
-exports.ADAPTIVE_AI_LIMITS = { freeDailyAttempts: 48, paidAttemptsPerAccount: 132, freeStageAttempts: 6, paidStageAttempts: 66, accountRequestsPerMinute: 12 };
+exports.ADAPTIVE_AI_LIMITS = { freeDailyAttempts: 200, paidAttemptsPerAccount: 132, freeStageAttempts: 6, paidStageAttempts: 66, accountRequestsPerMinute: 12 };
 /** 33 feedbacks x ASR/final x two attempt headroom per paid account.
  * Monthly credits and every paid dispatch still require fresh Play evidence. */
 function accountAttemptBudget(identity, activePaidAccounts) {

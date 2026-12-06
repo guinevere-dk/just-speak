@@ -37,7 +37,7 @@ function createAccountVerificationServer(deps) {
     const closedBeta = admission === 'play-licensed', dailyLimit = deps.adaptiveAiLimits ? 66 : deps.authority?.sales || deps.authority?.creditPacks?.salesEnabled ? 33 : 3;
     if (deps.adaptiveAiLimits && (!closedBeta || deps.phase !== 'ai-approved' || !deps.authority?.sales && !deps.authority?.creditPacks?.salesEnabled))
         throw Error('CLOSED_BETA_POLICY_INVALID');
-    if (closedBeta && (deps.phase !== 'ai-approved' || deps.aiExecutionUntilMs !== undefined || deps.safety.perTokenDailyAsr > dailyLimit || deps.safety.perTokenDailyLlm > dailyLimit || deps.safety.globalDailyAttempts > 48 || deps.safety.requestsPerMinute > 12 || deps.safety.perTokenConcurrency !== 1 || deps.safety.globalConcurrency > 3))
+    if (closedBeta && (deps.phase !== 'ai-approved' || deps.aiExecutionUntilMs !== undefined || deps.safety.perTokenDailyAsr > dailyLimit || deps.safety.perTokenDailyLlm > dailyLimit || deps.safety.globalDailyAttempts > 200 || deps.safety.requestsPerMinute > 12 || deps.safety.perTokenConcurrency !== 1 || deps.safety.globalConcurrency > 10))
         throw Error('CLOSED_BETA_POLICY_INVALID');
     let lastPaidCount = -1;
     let composition = {}, processor;
