@@ -4,7 +4,7 @@ import { QuestionFamily, QuestionVariant } from '../domain/types';
 import { getQuestionPresentation } from '../data/questionPresentation';
 import { colors, radius, space, type } from './theme';
 
-export function QuestionMetadata({ family, variant, title }: { family: QuestionFamily; variant?: QuestionVariant; title?: string }) {
+export function QuestionMetadata({ family, variant, title, compact = false }: { family: QuestionFamily; variant?: QuestionVariant; title?: string; compact?: boolean }) {
   const labels = getQuestionPresentation(family, variant);
   const { fontScale } = useWindowDimensions();
   const [linkError, setLinkError] = useState(false);
@@ -17,12 +17,13 @@ export function QuestionMetadata({ family, variant, title }: { family: QuestionF
       </View> : null}
       {title ? <View style={[styles.titleSlot, fontScale >= 1.3 && styles.expandedTitle]}>
         <View style={[styles.badge, styles.titleBadge]}>
-          <Text style={styles.badgeText} numberOfLines={fontScale >= 1.3 ? undefined : 1} ellipsizeMode="tail" accessibilityLabel={`질문: ${title}`}>{title}</Text>
+          <Text style={[styles.badgeText, styles.titleBadgeText]} numberOfLines={fontScale >= 1.3 ? undefined : 1} ellipsizeMode="tail" accessibilityLabel={`질문: ${title}`}>{title}</Text>
         </View>
       </View> : null}
     </View>
     {labels.source ? <TouchableOpacity accessibilityRole="link" accessibilityLabel={`응시 후기 출처: ${labels.source.title}`}
-      style={styles.sourceLink} onPress={() => {
+      hitSlop={compact ? { top: 10, bottom: 10, left: 8, right: 8 } : undefined}
+      style={[styles.sourceLink, compact && styles.compactSourceLink]} onPress={() => {
         setLinkError(false);
         void Linking.openURL(labels.source!.url).catch(() => setLinkError(true));
       }}><Text style={styles.sourceText}>응시 후기 기반 연습문제 · 출처 보기</Text></TouchableOpacity> : null}
@@ -37,9 +38,11 @@ const styles = StyleSheet.create({
   titleBadge: { alignSelf: 'flex-start' },
   expandedTitle: { flexBasis: '100%' },
   badge: { backgroundColor: colors.soft, borderRadius: radius.md, paddingHorizontal: space.sm, paddingVertical: space.xs, maxWidth: '100%' },
-  badgeText: { ...type.caption, color: colors.primary, fontWeight: '700', flexShrink: 1 },
+  badgeText: { ...type.caption, color: colors.primary, fontWeight: '700' },
+  titleBadgeText: { flexShrink: 1 },
   unexpected: { backgroundColor: colors.surfaceSubtle },
-  unexpectedText: { ...type.caption, color: colors.inkSubtle, fontWeight: '700', flexShrink: 1 },
+  unexpectedText: { ...type.caption, color: colors.inkSubtle, fontWeight: '700' },
   sourceLink: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
+  compactSourceLink: { minHeight: 28 },
   sourceText: { ...type.caption, color: colors.muted },
 });

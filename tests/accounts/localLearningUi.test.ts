@@ -95,7 +95,7 @@ test('a failed new-answer submission preserves the recording and routes its erro
  const providers={synthetic:'explicit-verified-gateway'};mockProviders.mockReturnValue(providers);mockPipeline.mockRejectedValueOnce(Error('synthetic-local-write-failure'));
  const draw=()=>InitialStoryScreen({db:{} as any,userId:'synthetic-owner',family:{title_ko:'Synthetic'} as any,variant:{prompt_en:'Synthetic?'} as any,active:true,localOnly:true,accountExperience:experience,registerLeaveGuard:jest.fn(),onNextQuestion:jest.fn(),onStorySaved:saved,onSubmissionSettled:settled});
  render(draw);await nodes(tree).find(n=>n.type==='RecorderPanel').props.onSubmit();
- expect(runAnswer).toHaveBeenLastCalledWith(false,expect.any(Function));expect(mockDraft.markCommitted).not.toHaveBeenCalled();expect(saved).not.toHaveBeenCalled();expect(settled).toHaveBeenCalledWith(expect.any(Error));
+ expect(runAnswer).toHaveBeenLastCalledWith(false,expect.any(Function));expect(mockDraft.markCommitted).not.toHaveBeenCalled();expect(saved).not.toHaveBeenCalled();expect(settled).toHaveBeenCalledWith(expect.any(Error),null);
  expect(mockProviders).toHaveBeenCalledWith(undefined,{session:vault});expect(mockPipeline.mock.calls[0][0]).toMatchObject({audioAsset:{id:'synthetic-stable-audio'},providers});
  experience.state.allowance.remaining=0;render(draw);const failed=nodes(tree).find(n=>n.type==='RecorderPanel');expect(failed.props.onSubmit).toEqual(expect.any(Function));expect(failed.props.submitDisabled).toBe(true);await failed.props.onSubmit();expect(mockState.asset.id).toBe('synthetic-stable-audio');expect(mockPipeline).toHaveBeenCalledTimes(1);
 });

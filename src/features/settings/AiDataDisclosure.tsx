@@ -50,7 +50,7 @@ export function useAiDisclosure(reviewOnly = false, inlineAction = false) {
     run: (action: () => Promise<void>) => gate.run(action, reviewOnly, inlineAction&&!reviewOnly),
     notice: inlineAction&&!reviewOnly?<View testID="ai-processing-footer" style={styles.footer}>
       {state.error?<Text accessibilityRole="alert" style={styles.error}>{state.error}</Text>:null}
-      <TouchableOpacity testID="ai-processing-details" accessibilityRole="link" accessibilityLabel="AI 처리 안내: 코칭용 녹음과 질문을 매일 오픽 서버를 거쳐 OpenAI로 전송합니다. 자세히 보기" style={styles.footerLink} onPress={()=>setDetailsOpen(true)}><Text style={styles.footerLinkText}>AI 처리 안내 · 녹음·질문 → OpenAI</Text></TouchableOpacity>
+      <TouchableOpacity testID="ai-processing-details" hitSlop={{top:6,bottom:6,left:12,right:12}} accessibilityRole="link" accessibilityLabel="AI 처리 안내: 코칭용 녹음과 질문을 매일 오픽 서버를 거쳐 OpenAI로 전송합니다. 자세히 보기" style={styles.footerLink} onPress={()=>setDetailsOpen(true)}><Text style={styles.footerLinkText}>AI 처리 안내 · 녹음·질문 → OpenAI</Text></TouchableOpacity>
       <AiDataDisclosureNotice visible={detailsOpen} reviewOnly onCancel={()=>setDetailsOpen(false)}/>
     </View>:<AiDataDisclosureNotice reviewOnly={reviewOnly} visible={state.phase === 'prompt' || state.phase === 'saving'}
       saving={state.phase === 'saving'} error={state.error} onCancel={() => gate.cancel()} onConfirm={reviewOnly?undefined:() => { void gate.confirm(); }} />,
@@ -58,8 +58,8 @@ export function useAiDisclosure(reviewOnly = false, inlineAction = false) {
 }
 const styles = StyleSheet.create({
   error:{color:colors.danger,fontSize:14,lineHeight:22},
-  footer:{paddingHorizontal:16,paddingVertical:4,alignItems:'center'},
-  footerLink:{minHeight:44,justifyContent:'center',alignItems:'center'},
+  footer:{paddingHorizontal:16,paddingVertical:0,alignItems:'center'},
+  footerLink:{minHeight:36,justifyContent:'center',alignItems:'center'},
   footerLinkText:{fontSize:13,lineHeight:20,color:colors.muted,textDecorationLine:'underline',textAlign:'center'},
   title: { fontSize: 24, fontWeight: '800', color: colors.ink, marginBottom: 22 },
   body: { fontSize: 16, lineHeight: 26, color: colors.ink, marginBottom: 18 },

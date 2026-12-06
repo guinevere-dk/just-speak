@@ -62,7 +62,10 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
   const [meaning, setMeaning] = useState(false), [listening, setListening] = useState(false);
   const [speechError, setSpeechError] = useState<string | null>(null);
   const [savingLocal,setSavingLocal]=useState(false),[localSaveError,setLocalSaveError]=useState('');
-  const layout = layoutForWindow(useWindowDimensions().width);
+  const window = useWindowDimensions();
+  const layout = layoutForWindow(window.width);
+  const compactHeight = window.height < 800;
+  const compactWide = compactHeight && window.width >= 500;
   const [remaining,setRemaining]=useState<number|null>(null);
   const [accountAllowance,setAccountAllowance]=useState<AllowanceView|null>(null);
   useEffect(()=>{if(localOnly||accountExperience)return;let mounted=true;const refresh=()=>{void getSpeakingAllowance().then(s=>{if(mounted){setRemaining(s.remaining);setAccountAllowance(s.account);}}).catch(()=>{if(mounted){setRemaining(null);setAccountAllowance(null);}});};if(active)refresh();const remove=onBetaChange(refresh);return()=>{mounted=false;remove();};},[active,localOnly,accountExperience]);
@@ -148,12 +151,15 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
 
   return (
     <Screen focus>
-      <PageScroll>
+      <PageScroll contentContainerStyle={compactHeight ? styles.compactScroll : undefined}>
         {showAccountHeader?<AccountStatusHeader inset={false} identity={accountIdentity} allowance={displayedAllowance} remaining={displayedRemaining} onRequestLogin={onRequestLogin}/>:null}
 
-        <View style={styles.questionCard}>
-          <QuestionMetadata family={family} variant={variant} title={family.title_ko || '오늘의 질문'}/>
-          <Text style={[styles.questionText, { fontSize: layout.questionSize, lineHeight: layout.questionLine }]}>
+        <View style={[styles.questionCard, compactHeight && styles.compactQuestionCard]}>
+          <QuestionMetadata family={family} variant={variant} title={family.title_ko || '오늘의 질문'} compact={compactHeight}/>
+          <Text style={[styles.questionText, {
+            fontSize: compactHeight ? Math.min(layout.questionSize, 22) : layout.questionSize,
+            lineHeight: compactHeight ? Math.min(layout.questionLine, 30) : layout.questionLine,
+          }]}>
             {variant.prompt_en}
           </Text>
           {meaning ? (
@@ -209,7 +215,8 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
             draft={draft}
             state={state}
             active={active}
-            readyPrompt={'한국어를 섞어도 괜찮아요.\n내 이야기로 편하게 말해보세요.'}
+            compact={compactHeight}
+            readyPrompt={compactWide ? '한국어를 섞어도 괜찮아요. 내 이야기로 편하게 말해보세요.' : '한국어를 섞어도 괜찮아요.\n내 이야기로 편하게 말해보세요.'}
             goalSeconds={recordingGoal.current?.seconds}
             disabled={discoveryBusy || switchingQuestion || savingLocal || !goalContext.ready}
             beforeStart={async () => {
@@ -240,7 +247,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
             icon="refresh-cw"
             variant="quiet"
             onPress={() => void nextQuestion()}
-            style={styles.nextQuestionButton}
+            style={[styles.nextQuestionButton, compactHeight && styles.compactNextQuestionButton]}
           />
         ) : null}
 
@@ -283,6 +290,15 @@ const styles = StyleSheet.create({
     padding: space.lg,
     marginVertical: space.sm,
     gap: space.md,
+  },
+  compactScroll: {
+    paddingTop: space.xs,
+    paddingBottom: space.sm,
+  },
+  compactQuestionCard: {
+    padding: space.md,
+    marginVertical: space.xs,
+    gap: space.sm,
   },
   questionText: {
     color: colors.ink,
@@ -327,6 +343,11 @@ const styles = StyleSheet.create({
   },
   nextQuestionButton: {
     marginVertical: space.md,
+  },
+  compactNextQuestionButton: {
+    marginVertical: 0,
+    minHeight: 44,
+    paddingVertical: space.sm,
   },
   alertCard: {
     backgroundColor: colors.dangerSoft,

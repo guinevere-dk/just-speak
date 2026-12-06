@@ -7,9 +7,9 @@ import { AudioPlayback } from './AudioPlayback';
 import { colors, radius, space, type } from './theme';
 import { RECORDING_AUTO_STOP_SECONDS } from '../config/recordingLimits';
 
-export function RecorderPanel({ draft, state, active, disabled = false, submitDisabled = false, scriptVisible = false, confirmStop = true, statusText, readyPrompt, goalSeconds, startLabel = '녹음 시작', showReadyMeter = false, inline = false, beforeStart, onRequestStart, onCompleted, onRepeatPractice, onSubmit }: {
+export function RecorderPanel({ draft, state, active, disabled = false, submitDisabled = false, scriptVisible = false, confirmStop = true, statusText, readyPrompt, goalSeconds, startLabel = '녹음 시작', showReadyMeter = false, inline = false, compact = false, beforeStart, onRequestStart, onCompleted, onRepeatPractice, onSubmit }: {
   draft: RecordingDraft; state: DraftState; active: boolean; disabled?: boolean; submitDisabled?: boolean; scriptVisible?: boolean;
-  confirmStop?: boolean; statusText?: string; readyPrompt?: string; goalSeconds?:number; startLabel?: string; showReadyMeter?: boolean; inline?: boolean;
+  confirmStop?: boolean; statusText?: string; readyPrompt?: string; goalSeconds?:number; startLabel?: string; showReadyMeter?: boolean; inline?: boolean; compact?: boolean;
   onRequestStart?: () => boolean | Promise<boolean>;
   beforeStart?: () => Promise<void>; onCompleted?: () => Promise<void>; onRepeatPractice?: () => Promise<void>; onSubmit?: () => Promise<void>;
 }) {
@@ -228,7 +228,7 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
           /> : null : null}
         </View>
       ) : (
-        <View style={[styles.readyBox, inline && styles.inlineReadyBox]}>
+        <View style={[styles.readyBox, compact && styles.compactReadyBox, inline && styles.inlineReadyBox]}>
           {showReadyMeter ? <View style={styles.infoRow} testID="recorder-info-row">
             <Text style={styles.timer} accessibilityLabel="녹음 시간 00:00">00:00</Text>
             <View style={styles.meterRow} accessibilityLabel="마이크 입력 대기 중">
@@ -337,6 +337,7 @@ const styles = StyleSheet.create({
     gap: space.md,
     paddingVertical: space.lg,
   },
+  compactReadyBox: { paddingVertical: space.sm, gap: space.sm },
   inlineReadyBox: { paddingVertical: 0, gap: space.sm },
   readyPrompt: {
     ...type.small,

@@ -2,6 +2,8 @@ import React from 'react';
 import fs from 'fs';
 import path from 'path';
 import { layoutForWindow } from '../src/ui/theme';
+import { REPORTED_QUESTIONS } from '../src/data/questions/reported';
+import { QuestionMetadata } from '../src/ui/QuestionMetadata';
 import { ActionButton, PageScroll, SafeWindow, Screen } from '../src/ui/primitives';
 
 let mockWidth = 320;
@@ -72,4 +74,24 @@ test('production screens have no decorative pictographic emoji or core safe-area
     expect(source).not.toMatch(/\p{Extended_Pictographic}/u);
     expect(source).not.toMatch(/import\s*\{[^}]*SafeAreaView[^}]*\}\s*from\s*'react-native'/);
   }
+});
+
+test('QuestionMetadata keeps topic and task badges untruncated and tightens source link in compact mode', () => {
+  const entry = REPORTED_QUESTIONS.find(e => e.type === 'change_over_time')!;
+  const family = { id: `fam_${entry.key}`, topic: entry.topic, title_ko: '과거와 현재 교통수단의 차이', task_type: entry.type, version: 1 } as any;
+  const variant = { id: `var_${entry.key}_1`, family_id: family.id, variant_version: 1, prompt_en: entry.prompt, meaning_ko: '...' } as any;
+  const el = QuestionMetadata({ family, variant, title: family.title_ko, compact: true });
+  const flatten = (v: any): any[] => (!v || typeof v !== 'object' ? [] : Array.isArray(v) ? v.flatMap(flatten) : [v, ...flatten(v.props?.children)]);
+  const all = flatten(el);
+  const taskBadge = all.find(n => n.type === 'Text' && n.props?.children === '시간에 따른 변화');
+  expect(taskBadge).toBeDefined();
+  expect(taskBadge.props.style?.flexShrink).toBeUndefined();
+  expect(taskBadge.props.numberOfLines).toBeUndefined();
+  const titleBadge = all.find(n => n.type === 'Text' && n.props?.children === '과거와 현재 교통수단의 차이');
+  expect(titleBadge.props.numberOfLines).toBe(1);
+  expect(titleBadge.props.style).toContainEqual({ flexShrink: 1 });
+  const sourceBtn = all.find(n => n.props?.accessibilityRole === 'link');
+  expect(sourceBtn).toBeDefined();
+  expect(sourceBtn.props.style).toContainEqual({ minHeight: 28 });
+  expect(sourceBtn.props.hitSlop).toEqual({ top: 10, bottom: 10, left: 8, right: 8 });
 });
