@@ -40,7 +40,7 @@ const renderLimitMeter=({testID,label,valueText,ratio,warnAt=0.8,secondaryRatio=
 export function AdminMonitorSection({experience,accountAccess}:{experience?:AccountExperienceHandle;accountAccess?:{controller:VaultAccountController;state:AccountViewState}}){
  const controller=experience?.controller,ready=experience?.state.phase==='ready';
  const [allowed,setAllowed]=useState(false),[budgetAdmin,setBudgetAdmin]=useState(false),[open,setOpen]=useState(false),[view,setView]=useState<AdminMonitorView|AdminMonitorViewV2|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState<string|null>(null);
- const [info,setInfo]=useState(false);
+ const [info,setInfo]=useState(false),[showDetails,setShowDetails]=useState(false),[showTrial,setShowTrial]=useState(false);
  const [reauthNeeded,setReauthNeeded]=useState(false),[secret,setSecret]=useState('');
  const [editing,setEditing]=useState(false),[capInput,setCapInput]=useState(''),[maximumInput,setMaximumInput]=useState(''),[bufferInput,setBufferInput]=useState(''),[editingRevision,setEditingRevision]=useState(0);
  const [trialBudgetInput,setTrialBudgetInput]=useState(''),[trialMinutesInput,setTrialMinutesInput]=useState('15');
@@ -48,8 +48,8 @@ export function AdminMonitorSection({experience,accountAccess}:{experience?:Acco
  const loadRef=useRef<()=>Promise<void>>(async()=>{});
  const scrollRef=useRef<ScrollView|null>(null);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;ticket.current++;session.current++;};},[]);
- useEffect(()=>{let active=true;ticket.current++;session.current++;setAllowed(false);setBudgetAdmin(false);setOpen(false);setView(null);setError(null);setInfo(false);setEditing(false);setReauthNeeded(false);setSecret('');setCapInput('');setMaximumInput('');setBufferInput('');setTrialBudgetInput('');setTrialMinutesInput('15');if(controller&&ready)void (typeof controller.operationsCapabilities==='function'?controller.operationsCapabilities():controller.operationsAccess().then(admin=>({admin,budgetAdmin:false}))).then(v=>{if(active){setAllowed(v.admin);setBudgetAdmin(v.budgetAdmin);}}).catch(()=>{});return()=>{active=false;ticket.current++;session.current++;};},[controller,ready]);
- const close=()=>{ticket.current++;session.current++;setOpen(false);setView(null);setError(null);setInfo(false);setEditing(false);setReauthNeeded(false);setSecret('');setCapInput('');setMaximumInput('');setBufferInput('');setTrialBudgetInput('');setTrialMinutesInput('15');};
+ useEffect(()=>{let active=true;ticket.current++;session.current++;setAllowed(false);setBudgetAdmin(false);setOpen(false);setView(null);setError(null);setInfo(false);setShowDetails(false);setShowTrial(false);setEditing(false);setReauthNeeded(false);setSecret('');setCapInput('');setMaximumInput('');setBufferInput('');setTrialBudgetInput('');setTrialMinutesInput('15');if(controller&&ready)void (typeof controller.operationsCapabilities==='function'?controller.operationsCapabilities():controller.operationsAccess().then(admin=>({admin,budgetAdmin:false}))).then(v=>{if(active){setAllowed(v.admin);setBudgetAdmin(v.budgetAdmin);}}).catch(()=>{});return()=>{active=false;ticket.current++;session.current++;};},[controller,ready]);
+ const close=()=>{ticket.current++;session.current++;setOpen(false);setView(null);setError(null);setInfo(false);setShowDetails(false);setShowTrial(false);setEditing(false);setReauthNeeded(false);setSecret('');setCapInput('');setMaximumInput('');setBufferInput('');setTrialBudgetInput('');setTrialMinutesInput('15');};
  const load=async(clearError=false)=>{
    if(!controller||working.current||!ready)return;const epoch=++ticket.current,operation={kind:'read' as const,id:epoch};working.current=operation;setBusy(true);if(clearError)setError(null);
    try{const data=await (budgetAdmin?controller.operationsStatusV2():controller.operationsStatus());if(mounted.current&&epoch===ticket.current)setView(data);}
@@ -120,6 +120,19 @@ export function AdminMonitorSection({experience,accountAccess}:{experience?:Acco
   const syncText=automation?.syncState==='syncing'?'한도 변경을 확인 중이에요.':automation?.syncState==='uncertain'?'변경 결과를 확인할 수 없어 추가 변경을 멈췄어요.':'한도 동기화 대기 작업 없음';
   const projectText=budget?`공급자 한도 ${money(budget.limits.appliedProjectLimitMicros,budget.costs.fxKrwPerUsdMicros)} · ${budget.limits.projectStatus==='applied'?'적용 확인':budget.limits.projectStatus==='pending'?'적용 대기':budget.limits.projectStatus==='failed'?'적용 실패':'확인 불가'} · ${stamp(budget.limits.projectAppliedAtMs)}`:'';
   const providerStale=Boolean(budget?.provider?.observedAtMs!==null&&budget?.provider?.observedAtMs!==undefined&&view&&view.generatedAtMs-budget.provider.observedAtMs>900000);
+  const issues:string[]=[];
+  if(budget){
+   if(budget.control.state!=='running')issues.push(`${budget.control.state==='stopped'?'AI 중단됨':'확인 필요'}: ${budgetReasons[budget.control.reason]}`);
+   if(automation?.monthlyMaximumMicros&&automation.monthlyMaximumMicros>0){
+    if(budget.costs.estimatedMicros!==null&&budget.costs.estimatedMicros*100>=automation.monthlyMaximumMicros*80)issues.push('월 AI 사용액이 월 최대액의 80% 이상입니다.');
+    if(automation.requiredMicros!==null&&automation.requiredMicros*100>=automation.monthlyMaximumMicros*80)issues.push('필요 예산이 월 최대액의 80% 이상입니다. 한도 증액을 검토해 주세요.');
+   }
+   if(budget.capacity&&budget.capacity.freeDailyLimit>0&&budget.capacity.freeDailyUsed*100>=budget.capacity.freeDailyLimit*80)issues.push('오늘 무료 일일 횟수가 80% 이상 사용되었습니다.');
+   if(budget.infrastructure.status==='fresh'&&budget.infrastructure.diskAlert==='disk_90_percent')issues.push('주의: 연결 디스크 사용량 90% 이상');
+   if(view&&(view.costs.status==='unavailable'||view.costs.status==='unconfigured'))issues.push('OpenAI 공식 비용 조회 확인 필요');
+   if(providerStale)issues.push('공급자 응답 갱신이 필요합니다.');
+  }
+  const trialExpanded=showTrial||automation?.trial.state==='active';
   return <>
    <SettingsMenu><SettingsMenuRow label="운영 현황" icon="bar-chart-2" testID="settings-operations" last onPress={()=>{setOpen(true);void load(true);}}/></SettingsMenu>
    <Modal visible={open} animationType="slide" onRequestClose={close} testID="operations-dialog"><SafeAreaProvider><SafeWindow><Screen focus>
@@ -151,6 +164,8 @@ export function AdminMonitorSection({experience,accountAccess}:{experience?:Acco
          <View style={styles.row}><Text style={styles.title}>AI 운영 제어</Text><Text testID="operations-control-state" style={styles.statusBadge}>{budget.control.state==='running'?'운영 중':budget.control.state==='stopped'?'중단':budget.control.state==='held'?'보호를 위해 대기':'연결 필요'}</Text></View>
          <Text style={ui.body}>{budgetReasons[budget.control.reason]}</Text>
          <Text testID="operations-next-step" style={styles.caption}>{nextBudgetStep}</Text>
+         {issues.length?<View testID="operations-issues" style={styles.issueBox}>{issues.map((msg,i)=><Text key={i} style={styles.issueText}>• {msg}</Text>)}</View>:<Text testID="operations-ok" style={styles.okText}>현재 이상 없음</Text>}
+         {!policyReady?<Text testID="operations-upgrade-required" style={styles.caption}>월 총상한 연결이 필요합니다. 확인 전에는 정책 변경·시험·AI 재개를 할 수 없어요.</Text>:null}
          <View style={styles.actionGrid}>
           {automation?.syncState==='uncertain'?<ActionButton testID="operations-reconcile-sync" label="동기화 다시 확인 후 재개" variant="primary" disabled={reauthNeeded||!policyReady} busy={busy} onPress={()=>{if(!controller||!budget||!policyReady)return;const revision=budget.policy.revision;confirmAction('동기화 상태를 다시 확인하고 재개할까요?','서버가 OpenAI 한도와 서버 비용을 새로 확인한 뒤 AI 요청을 재개합니다.','확인 후 재개',()=>controller.operationsControl({expectedRevision:revision,action:'resume'}));}}/>:null}
           <ActionButton label="AI 재개" variant="secondary" disabled={resumeDisabled} busy={busy} onPress={()=>changeControl('resume')}/>
@@ -168,6 +183,7 @@ export function AdminMonitorSection({experience,accountAccess}:{experience?:Acco
           <View style={styles.row}><ActionButton label="예산 변경 저장" disabled={editDisabled} busy={busy} onPress={savePolicy}/><ActionButton label="편집 취소" variant="quiet" onPress={()=>setEditing(false)}/></View>
          </View>:null}
          <View style={styles.divider}/>
+         <Text testID="operations-monthly-maximum" style={ui.body}>관리자 월 최대액 {budget.policy.totalMonthlyBudgetKrw===undefined?'확인 불가':budget.policy.totalMonthlyBudgetKrw.toLocaleString('ko-KR')+'원'}</Text>
          {automation?.monthlyMaximumMicros&&automation.monthlyMaximumMicros>0?<>
           <Text style={styles.caption}>한도 도달 현황 (주황선 80% 경고 · 빨간선 100% 리밋)</Text>
           {renderLimitMeter({
@@ -193,66 +209,83 @@ export function AdminMonitorSection({experience,accountAccess}:{experience?:Acco
           })}
           <Text testID="operations-capacity-limits" style={styles.caption}>동시 처리 한도 {budget.capacity.globalConcurrencyLimit}건 · 전체 일일 {budget.capacity.globalDailyUsed}/{budget.capacity.globalDailyLimit}회 · 분당 {budget.capacity.accountRequestsPerMinute}회/계정</Text>
          </>:null}
-         <View style={styles.divider}/>
-         <Text style={styles.caption}>서버 적용 AI 한도 · LIMIT · 이번 달 UTC</Text>
-         <Text testID="operations-applied-limit" style={styles.metricValue}>{money(budget.limits.appliedServerLimitMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
-         <Text testID="operations-monthly-maximum" style={ui.body}>관리자 월 최대액 {budget.policy.totalMonthlyBudgetKrw===undefined?'확인 불가':budget.policy.totalMonthlyBudgetKrw.toLocaleString('ko-KR')+'원'}</Text>
-         {!policyReady?<Text testID="operations-upgrade-required" style={styles.caption}>월 총상한 연결이 필요합니다. 확인 전에는 정책 변경·시험·AI 재개를 할 수 없어요.</Text>:null}
-         <Text testID="operations-effective-limit" style={ui.body}>자동 계산 필요 예산 {money(automation?automation.requiredMicros:budget.limits.effectiveLimitMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
-         {automation?<>
-          <Text testID="operations-target-limit" style={ui.body}>월 상한 내 적용 목표 {money(budget.limits.effectiveLimitMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
-          <Text testID="operations-budget-shortfall" style={styles.caption}>필요 예산 부족액 {money(automation.shortfallMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
-          <Text testID="operations-sync-state" style={styles.caption}>{syncText}</Text>
-          {automation.shortfallMicros!==null&&automation.shortfallMicros>0?<Text style={styles.caption}>월 최대액 때문에 필요한 예산을 모두 적용하지 못했어요. 남은 이용권은 보존됩니다.</Text>:null}
-         </>:null}
-         <Text style={styles.caption}>월 무료 예산 {budget.policy.freeMonthlyBudgetKrw.toLocaleString('ko-KR')}원 · 안전 여유 {budget.policy.safetyBufferBps/100}%</Text>
-         <Text testID="operations-project-limit" style={styles.caption}>{projectText}</Text>
-         <Text testID="operations-provider-observation" style={styles.caption}>공급자 조회 금액 {money(budget.provider?.thresholdMicros??null,budget.costs.fxKrwPerUsdMicros)} · 응답 상태 {budget.provider?.enforcement??'unknown'} · {stamp(budget.provider?.observedAtMs??null)}{providerStale?' · 공급자 응답 갱신이 필요합니다.':''}</Text>
-         <Text style={styles.caption}>서버 적용 확인 {stamp(budget.limits.serverAppliedAtMs)} · 최근 확인 {stamp(budget.observedAtMs)}</Text>
+         {budget.infrastructure.status==='fresh'&&budget.infrastructure.diskUsedGb!=null&&budget.infrastructure.diskCapacityGb?renderLimitMeter({testID:'operations-meter-disk',label:'연결 디스크 사용률',valueText:`${diskSize(budget.infrastructure.diskUsedGb)} / ${diskSize(budget.infrastructure.diskCapacityGb)}`,ratio:budget.infrastructure.diskUsedGb/budget.infrastructure.diskCapacityGb,warnAt:0.9}):null}
         </View>
-        <View style={styles.card}><Text style={styles.title}>사용량과 잔여 횟수</Text>
-         <Text style={ui.body}>음성 인식 {count(budget.usage.asrAttempts)} · 답변 생성 {count(budget.usage.generationAttempts)}</Text>
-         <Text testID="operations-free-balance" style={ui.body}>무료 사용 {count(budget.usage.free.used)} · 남음 {count(budget.usage.free.remaining)} · 예약 {count(budget.usage.free.reserved)}</Text>
-         <Text style={ui.body}>유료 사용 {count(budget.usage.paid.used)} · 남음 {count(budget.usage.paid.remaining)} · 예약 {count(budget.usage.paid.reserved)}</Text>
-         <Text testID="operations-real-paid-balance" style={styles.caption}>실구매 남음 {count(budget.usage.paidReal?.remaining??null)} · 예약 {count(budget.usage.paidReal?.reserved??null)}</Text>
-         <Text testID="operations-test-paid-balance" style={styles.caption}>테스트 구매 남음 {count(budget.usage.paidTest?.remaining??null)} · 예약 {count(budget.usage.paidTest?.reserved??null)}</Text>
+        <View testID="operations-overview" style={styles.card}><Text style={styles.title}>이번 달 한눈에 보기</Text>
+         <View style={styles.grid}>
+          <View style={styles.metric}><Text style={styles.caption}>OpenAI 청구</Text><Text testID="operations-actual-cost" style={styles.metricValue}>{usd(view.costs.total)}</Text></View>
+          <View style={styles.metric}><Text style={styles.caption}>서버 월 예상</Text><Text style={styles.metricValue}>{money(budget.infrastructure.monthlyEstimateMicros,budget.costs.fxKrwPerUsdMicros)}</Text></View>
+          <View style={styles.metric}><Text style={styles.caption}>무료 잔여</Text><Text style={styles.metricValue}>{count(budget.usage.free.remaining)}</Text></View>
+          <View style={styles.metric}><Text style={styles.caption}>실구매 잔여</Text><Text style={styles.metricValue}>{count(budget.usage.paidReal?.remaining??budget.usage.paid.remaining)}</Text></View>
+          {total?<View style={styles.metric}><Text style={styles.caption}>AI 호출 · 실패</Text><Text style={styles.metricValue}>{`${total.calls}회 · ${total.failure}회`}</Text></View>:null}
+          {total?<View style={styles.metric}><Text style={styles.caption}>평균 응답 시간</Text><Text style={styles.metricValue}>{total.calls?(total.latencyMs/total.calls/1000).toFixed(1)+'초':'—'}</Text></View>:null}
+         </View>
+         {view.operationsDegraded?<Text accessibilityRole="alert" style={styles.caption}>집계 누락 가능</Text>:null}
         </View>
-        <View style={styles.card}><Text style={styles.title}>비용과 예약 현황</Text>
-         <Text style={styles.caption}>이번 달 OpenAI 비용 · USD</Text>
-         <Text testID="operations-actual-cost" style={styles.amount}>{usd(view.costs.total)}</Text>
-         <Text style={styles.caption}>{view.costs.status==='available'?`갱신 ${stamp(view.costs.syncedAtMs)}`:view.costs.status==='stale'?`갱신 지연 · ${stamp(view.costs.syncedAtMs)}`:view.costs.status==='unconfigured'?'연결 필요':'조회 실패'}</Text>
-         <View style={styles.divider}/>
-         <Text style={ui.body}>추정 사용액 · 이번 달 UTC {money(budget.costs.estimatedMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
-         <Text style={ui.body}>진행 중 예약액 · 전체 기간 {money(budget.costs.reservedMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
-         <Text style={ui.body}>실제 구매 잔여 제공 비용 {money(budget.costs.paidLiabilityMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
-        </View>
-        <View style={styles.card}><Text style={styles.title}>소액 시험 · 테스트 구매</Text>
+        <TouchableOpacity testID="operations-details-toggle" accessibilityRole="button" accessibilityState={{expanded:showDetails}} style={styles.subToggle} onPress={()=>setShowDetails(v=>!v)}>
+         <Text style={styles.title}>상세 운영 · 동기화 · 알림 보기</Text>
+         <Icon name={showDetails?'chevron-up':'chevron-down'} size={18} color={colors.muted}/>
+        </TouchableOpacity>
+        {showDetails?<View testID="operations-details" style={{gap:space.lg}}>
+         <View style={styles.card}><Text style={styles.title}>한도 · 공급자 동기화</Text>
+          <Text style={styles.caption}>서버 적용 AI 한도 · LIMIT · 이번 달 UTC</Text>
+          <Text testID="operations-applied-limit" style={styles.metricValue}>{money(budget.limits.appliedServerLimitMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
+          <Text testID="operations-effective-limit" style={ui.body}>자동 계산 필요 예산 {money(automation?automation.requiredMicros:budget.limits.effectiveLimitMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
+          {automation?<>
+           <Text testID="operations-target-limit" style={ui.body}>월 상한 내 적용 목표 {money(budget.limits.effectiveLimitMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
+           <Text testID="operations-budget-shortfall" style={styles.caption}>필요 예산 부족액 {money(automation.shortfallMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
+           <Text testID="operations-sync-state" style={styles.caption}>{syncText}</Text>
+           {automation.shortfallMicros!==null&&automation.shortfallMicros>0?<Text style={styles.caption}>월 최대액 때문에 필요한 예산을 모두 적용하지 못했어요. 남은 이용권은 보존됩니다.</Text>:null}
+          </>:null}
+          <Text style={styles.caption}>월 무료 예산 {budget.policy.freeMonthlyBudgetKrw.toLocaleString('ko-KR')}원 · 안전 여유 {budget.policy.safetyBufferBps/100}%</Text>
+          <Text testID="operations-project-limit" style={styles.caption}>{projectText}</Text>
+          <Text testID="operations-provider-observation" style={styles.caption}>공급자 조회 금액 {money(budget.provider?.thresholdMicros??null,budget.costs.fxKrwPerUsdMicros)} · 응답 상태 {budget.provider?.enforcement??'unknown'} · {stamp(budget.provider?.observedAtMs??null)}{providerStale?' · 공급자 응답 갱신이 필요합니다.':''}</Text>
+          <Text style={styles.caption}>서버 적용 확인 {stamp(budget.limits.serverAppliedAtMs)} · 최근 확인 {stamp(budget.observedAtMs)}</Text>
+         </View>
+         <View style={styles.card}><Text style={styles.title}>사용량 · 비용 상세</Text>
+          <Text style={ui.body}>음성 인식 {count(budget.usage.asrAttempts)} · 답변 생성 {count(budget.usage.generationAttempts)}</Text>
+          <Text testID="operations-free-balance" style={ui.body}>무료 사용 {count(budget.usage.free.used)} · 남음 {count(budget.usage.free.remaining)} · 예약 {count(budget.usage.free.reserved)}</Text>
+          <Text style={ui.body}>유료 사용 {count(budget.usage.paid.used)} · 남음 {count(budget.usage.paid.remaining)} · 예약 {count(budget.usage.paid.reserved)}</Text>
+          <Text testID="operations-real-paid-balance" style={styles.caption}>실구매 남음 {count(budget.usage.paidReal?.remaining??null)} · 예약 {count(budget.usage.paidReal?.reserved??null)}</Text>
+          <Text testID="operations-test-paid-balance" style={styles.caption}>테스트 구매 남음 {count(budget.usage.paidTest?.remaining??null)} · 예약 {count(budget.usage.paidTest?.reserved??null)}</Text>
+          <View style={styles.divider}/>
+          <Text style={styles.caption}>OpenAI 비용 상태: {view.costs.status==='available'?`갱신 ${stamp(view.costs.syncedAtMs)}`:view.costs.status==='stale'?`갱신 지연 · ${stamp(view.costs.syncedAtMs)}`:view.costs.status==='unconfigured'?'연결 필요':'조회 실패'}</Text>
+          <Text style={ui.body}>추정 사용액 · 이번 달 UTC {money(budget.costs.estimatedMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
+          <Text style={ui.body}>진행 중 예약액 · 전체 기간 {money(budget.costs.reservedMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
+          <Text style={ui.body}>실제 구매 잔여 제공 비용 {money(budget.costs.paidLiabilityMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
+         </View>
+         <View style={styles.card}><Text style={styles.title}>서버 · 연결 디스크 상세</Text>
+          <Text style={styles.caption}>서버 월 예상 비용 {money(budget.infrastructure.monthlyEstimateMicros,budget.costs.fxKrwPerUsdMicros)} · {budget.infrastructure.status==='fresh'?'최신':budget.infrastructure.status==='stale'?'갱신 지연':'확인 불가'}</Text>
+          <Text style={styles.caption}>서버 비용 확인 {stamp(budget.infrastructure.observedAtMs)} · 유효 시각 {stamp(budget.infrastructure.expiresAtMs)}</Text>
+          <Text testID="operations-disk-usage" style={ui.body}>사용량 {diskSize(budget.infrastructure.status==='fresh'?budget.infrastructure.diskUsedGb:null)} / 용량 {diskSize(budget.infrastructure.status==='fresh'?budget.infrastructure.diskCapacityGb:null)}</Text>
+          <Text testID="operations-disk-alert" style={styles.caption}>{budget.infrastructure.status==='fresh'&&budget.infrastructure.diskAlert==='disk_90_percent'?'주의: 연결 디스크 사용량 90% 이상':budget.infrastructure.status==='fresh'&&budget.infrastructure.diskAlert==='none'?'연결 디스크 사용량 90% 미만':'디스크 사용 상태 확인 불가'}</Text>
+         </View>
+         {budget.alerts.length?<View style={styles.card}><Text style={styles.title}>최근 알림</Text>{budget.alerts.slice(0,5).map((a,i)=><Text key={i} style={styles.caption}>{alertNames[a.code]} · {a.delivery==='sent'?'발송 완료':a.delivery==='pending'?'발송 대기':'발송 실패'} · {stamp(a.occurredAtMs)}</Text>)}</View>:null}
+         {view.costs.days.length?<View style={styles.card}><View style={styles.row}><Text style={styles.title}>일별 비용</Text><Text style={styles.caption}>UTC</Text></View>{view.costs.days.slice(-7).reverse().map(d=><View style={styles.row} key={d.dateUtc}><Text accessibilityLabel={d.dateUtc+' UTC'} style={ui.body}>{d.dateUtc.slice(5).replace('-','.')}</Text><Text style={styles.value}>{usd(d.amount)}</Text></View>)}</View>:null}
+        </View>:null}
+        <TouchableOpacity testID="operations-trial-toggle" accessibilityRole="button" accessibilityState={{expanded:trialExpanded}} style={styles.subToggle} onPress={()=>setShowTrial(v=>!v)}>
+         <Text style={styles.title}>소액 시험 · 테스트 구매</Text>
+         <Icon name={trialExpanded?'chevron-up':'chevron-down'} size={18} color={colors.muted}/>
+        </TouchableOpacity>
+        {trialExpanded?<View testID="operations-trial" style={styles.card}>
          <Text testID="operations-test-purchase-projection" style={ui.body}>테스트 구매 예상 필요 예산 {money(budget.costs.testPurchaseProjectedMicros??null,budget.costs.fxKrwPerUsdMicros)}</Text>
          {automation?<><Text testID="operations-trial-state" style={ui.body}>{automation.trial.state==='active'?'시험 진행 중':automation.trial.state==='expired'?'시험 시간 만료':automation.trial.state==='stopped'?'시험 종료':'진행 중인 시험 없음'} · 종료 시각 {stamp(automation.trial.expiresAtMs)}</Text>
           <Text style={styles.caption}>시험 승인액 {money(automation.trial.budgetMicros,budget.costs.fxKrwPerUsdMicros)} · 잔여액 {money(automation.trial.remainingMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
           <Text testID="operations-trial-contribution" style={ui.body}>시험 반영 요청액 (월 최대액 적용 전) {money(automation.trial.projectedMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
           {automation.trial.state==='active'?<ActionButton testID="operations-trial-stop" label="시험 종료" variant="quiet" disabled={busy||reauthNeeded||automation.syncState!=='idle'} onPress={()=>changeTrial('stop')}/>:<><Text style={styles.caption}>시험 예산 (원)</Text><TextInput testID="operations-trial-budget-input" accessibilityLabel="시험 예산 원" value={trialBudgetInput} onChangeText={setTrialBudgetInput} keyboardType="number-pad" editable={!busy&&!reauthNeeded&&automation.syncState==='idle'} style={budgetInputStyle}/><Text style={styles.caption}>시험 시간 (분 · 최대 60분)</Text><TextInput testID="operations-trial-minutes-input" accessibilityLabel="시험 시간 분" value={trialMinutesInput} onChangeText={setTrialMinutesInput} keyboardType="number-pad" editable={!busy&&!reauthNeeded&&automation.syncState==='idle'} style={budgetInputStyle}/><ActionButton testID="operations-trial-start" label="소액 시험 시작" disabled={busy||reauthNeeded||automation.syncState!=='idle'||!policyReady} onPress={()=>changeTrial('start')}/></>}
          </>:<Text style={styles.caption}>소액 시험 연결을 확인해야 시작할 수 있어요.</Text>}
-        </View>
-        <View style={styles.card}><Text style={styles.title}>서버 · 연결 디스크</Text>
-         <Text style={styles.caption}>서버 월 예상 비용 {money(budget.infrastructure.monthlyEstimateMicros,budget.costs.fxKrwPerUsdMicros)} · {budget.infrastructure.status==='fresh'?'최신':budget.infrastructure.status==='stale'?'갱신 지연':'확인 불가'}</Text>
-         <Text style={styles.caption}>서버 비용 확인 {stamp(budget.infrastructure.observedAtMs)} · 유효 시각 {stamp(budget.infrastructure.expiresAtMs)}</Text>
-         <Text testID="operations-disk-usage" style={ui.body}>사용량 {diskSize(budget.infrastructure.status==='fresh'?budget.infrastructure.diskUsedGb:null)} / 용량 {diskSize(budget.infrastructure.status==='fresh'?budget.infrastructure.diskCapacityGb:null)}</Text>
-         {budget.infrastructure.status==='fresh'&&budget.infrastructure.diskUsedGb!=null&&budget.infrastructure.diskCapacityGb?renderLimitMeter({testID:'operations-meter-disk',label:'디스크 사용률',valueText:`${diskSize(budget.infrastructure.diskUsedGb)} / ${diskSize(budget.infrastructure.diskCapacityGb)}`,ratio:budget.infrastructure.diskUsedGb/budget.infrastructure.diskCapacityGb,warnAt:0.9}):null}
-         <Text testID="operations-disk-alert" style={styles.caption}>{budget.infrastructure.status==='fresh'&&budget.infrastructure.diskAlert==='disk_90_percent'?'주의: 연결 디스크 사용량 90% 이상':budget.infrastructure.status==='fresh'&&budget.infrastructure.diskAlert==='none'?'연결 디스크 사용량 90% 미만':'디스크 사용 상태 확인 불가'}</Text>
-        </View>
-        {budget.alerts.length?<View style={styles.card}><Text style={styles.title}>최근 알림</Text>{budget.alerts.map((a,i)=><Text key={i} style={styles.caption}>{alertNames[a.code]} · {a.delivery==='sent'?'발송 완료':a.delivery==='pending'?'발송 대기':'발송 실패'} · {stamp(a.occurredAtMs)}</Text>)}</View>:null}
+        </View>:null}
        </>:null}
       {!budget?<View style={styles.card}><Text style={styles.caption}>이번 달 OpenAI 비용 · USD</Text><Text testID="operations-actual-cost" style={styles.amount}>{usd(view.costs.total)}</Text>
        <Text style={styles.caption}>{view.costs.status==='available'?`갱신 ${stamp(view.costs.syncedAtMs)}`:view.costs.status==='stale'?`갱신 지연 · ${stamp(view.costs.syncedAtMs)}`:view.costs.status==='unconfigured'?'연결 필요':'조회 실패'}</Text>
       </View>:null}
-      {total?<View style={styles.card}><View style={styles.row}><Text style={styles.title}>AI 처리</Text><Text style={styles.caption}>최근 32일</Text></View>
+      {!budget&&total?<View style={styles.card}><View style={styles.row}><Text style={styles.title}>AI 처리</Text><Text style={styles.caption}>최근 32일</Text></View>
        <View style={styles.grid}>{[['호출',total.calls+'회'],['실패',total.failure+'회'],['재시도',total.retries+'회'],['평균 시간',total.calls?(total.latencyMs/total.calls/1000).toFixed(1)+'초':'—']].map(([label,value])=><View key={label} style={styles.metric}><Text style={styles.caption}>{label}</Text><Text style={styles.metricValue}>{value}</Text></View>)}</View>
        {view.operationsDegraded?<Text accessibilityRole="alert" style={styles.caption}>집계 누락 가능</Text>:null}
       </View>:null}
-      {view.costs.days.length?<View style={styles.card}><View style={styles.row}><Text style={styles.title}>일별 비용</Text><Text style={styles.caption}>UTC</Text></View>{view.costs.days.slice(-7).reverse().map(d=><View style={styles.row} key={d.dateUtc}><Text accessibilityLabel={d.dateUtc+' UTC'} style={ui.body}>{d.dateUtc.slice(5).replace('-','.')}</Text><Text style={styles.value}>{usd(d.amount)}</Text></View>)}</View>:null}
+      {!budget&&view.costs.days.length?<View style={styles.card}><View style={styles.row}><Text style={styles.title}>일별 비용</Text><Text style={styles.caption}>UTC</Text></View>{view.costs.days.slice(-7).reverse().map(d=><View style={styles.row} key={d.dateUtc}><Text accessibilityLabel={d.dateUtc+' UTC'} style={ui.body}>{d.dateUtc.slice(5).replace('-','.')}</Text><Text style={styles.value}>{usd(d.amount)}</Text></View>)}</View>:null}
      </>:null}
     </PageScroll></Screen></SafeWindow></SafeAreaProvider></Modal>
   </>;
 }
-const styles=StyleSheet.create({card:{padding:space.lg,gap:space.sm,borderWidth:1,borderColor:colors.line,borderRadius:radius.lg,backgroundColor:colors.surface},infoCard:{backgroundColor:colors.canvas},title:{...type.heading,fontSize:17,color:colors.ink},statusBadge:{...type.heading,fontSize:18,color:colors.primary},amount:{...type.heading,fontSize:34,color:colors.ink},caption:{...type.caption,color:colors.muted,lineHeight:20},grid:{flexDirection:'row',flexWrap:'wrap',gap:space.md},metric:{width:'45%',paddingVertical:space.sm,gap:space.xs},metricValue:{...type.heading,fontSize:24,color:colors.ink},value:{...type.heading,fontSize:18,color:colors.ink},row:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:space.sm,paddingVertical:space.xs},actionGrid:{flexDirection:'row',flexWrap:'wrap',gap:space.sm,paddingVertical:space.xs},editorBox:{gap:space.sm,paddingTop:space.sm},divider:{height:1,backgroundColor:colors.line,marginVertical:space.xs},meterWrap:{gap:space.xs,paddingVertical:2},meterMeta:{...type.caption,color:colors.ink,fontWeight:'700'},meterTrack:{height:10,borderRadius:5,backgroundColor:colors.soft,position:'relative',overflow:'hidden'},meterFill:{height:'100%',borderRadius:5},meterWarnLine:{position:'absolute',top:0,bottom:0,width:2,backgroundColor:'#D97706'},meterSecondaryLine:{position:'absolute',top:0,bottom:0,width:2,backgroundColor:colors.inkSubtle},meterLimitLine:{position:'absolute',top:0,bottom:0,right:0,width:2,backgroundColor:colors.danger}});
+const styles=StyleSheet.create({card:{padding:space.lg,gap:space.sm,borderWidth:1,borderColor:colors.line,borderRadius:radius.lg,backgroundColor:colors.surface},infoCard:{backgroundColor:colors.canvas},title:{...type.heading,fontSize:17,color:colors.ink},statusBadge:{...type.heading,fontSize:18,color:colors.primary},amount:{...type.heading,fontSize:34,color:colors.ink},caption:{...type.caption,color:colors.muted,lineHeight:20},issueBox:{padding:space.md,borderRadius:radius.md,backgroundColor:colors.dangerSoft,borderWidth:1,borderColor:colors.danger,gap:space.xs},issueText:{...type.caption,color:colors.danger,fontWeight:'700'},okText:{...type.caption,color:colors.success,fontWeight:'700'},subToggle:{padding:space.md,borderWidth:1,borderColor:colors.line,borderRadius:radius.lg,backgroundColor:colors.surface,flexDirection:'row',justifyContent:'space-between',alignItems:'center'},grid:{flexDirection:'row',flexWrap:'wrap',gap:space.md},metric:{width:'45%',paddingVertical:space.sm,gap:space.xs},metricValue:{...type.heading,fontSize:22,color:colors.ink},value:{...type.heading,fontSize:18,color:colors.ink},row:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:space.sm,paddingVertical:space.xs},actionGrid:{flexDirection:'row',flexWrap:'wrap',gap:space.sm,paddingVertical:space.xs},editorBox:{gap:space.sm,paddingTop:space.sm},divider:{height:1,backgroundColor:colors.line,marginVertical:space.xs},meterWrap:{gap:space.xs,paddingVertical:2},meterMeta:{...type.caption,color:colors.ink,fontWeight:'700'},meterTrack:{height:10,borderRadius:5,backgroundColor:colors.soft,position:'relative',overflow:'hidden'},meterFill:{height:'100%',borderRadius:5},meterWarnLine:{position:'absolute',top:0,bottom:0,width:2,backgroundColor:'#D97706'},meterSecondaryLine:{position:'absolute',top:0,bottom:0,width:2,backgroundColor:colors.inkSubtle},meterLimitLine:{position:'absolute',top:0,bottom:0,right:0,width:2,backgroundColor:colors.danger}});

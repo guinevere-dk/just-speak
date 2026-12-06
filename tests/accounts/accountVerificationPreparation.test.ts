@@ -36,6 +36,7 @@ test('runtime/admin exports reuse the exact same pure parser; writer policy beha
 test('complete synthetic configuration passes only the pure contract, never runtime or deployment readiness',()=>{
  const env=fixture(),before=JSON.stringify(env),parsed=readAccountVerificationPreparation(env),result=inspect(env);
  expect(parsed.config.phase).toBe('ai-approved');expect(parsed.managedConfig?.policy.maxConcurrent).toBe(2);
+ expect(parsed.updatePolicy.importantVersionCode).toBeGreaterThanOrEqual(101);
  expect(status(result,'PURE_RUNTIME_CONFIGURATION')).toBe('VERIFIED');expect(status(result,'FULL_RUNTIME_CONFIG_VALIDATION')).toBe('UNKNOWN');
  expect(result.deployment).toBe('NOT_APPROVED');expect(JSON.stringify(env)).toBe(before);
 });

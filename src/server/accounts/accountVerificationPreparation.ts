@@ -1,5 +1,6 @@
 import {readAccountVerificationConfig} from './accountVerificationConfig';
 import {appUpdatePolicy} from '../appUpdatePolicy';
+import {SERVER_MIN_IMPORTANT_VERSION_CODE} from '../../config/appUpdate';
 import {assertPublicLiveBlocked} from '../publicLiveBoundary';
 import {captureKstFreeAllowancePolicy} from '../../commerce/billing/kstFreeAllowancePolicy';
 import type {ManagedPolicy,ManagedTariff} from './managedAiBudget';
@@ -42,9 +43,10 @@ export function operationsConfiguration(env:Readonly<Record<string,string|undefi
 /** The same initial validation used by the executable Account adapter. No
  * assumption about actual identity, key permissions, file/native availability,
  * persistent mounts, existing DB migrations or deployment approval is made. */
-export function readAccountVerificationPreparation(env:Readonly<Record<string,string|undefined>>){
+ export function readAccountVerificationPreparation(env:Readonly<Record<string,string|undefined>>){
  assertPublicLiveBlocked(env);
- const config=readAccountVerificationConfig(env),operationsConfig=operationsConfiguration(env),updatePolicy=appUpdatePolicy(env),managedConfig=managedBudgetConfiguration(env);
+ const config=readAccountVerificationConfig(env),operationsConfig=operationsConfiguration(env),rawUpdatePolicy=appUpdatePolicy(env),managedConfig=managedBudgetConfiguration(env);
+ const updatePolicy={...rawUpdatePolicy,importantVersionCode:Math.max(rawUpdatePolicy.importantVersionCode,SERVER_MIN_IMPORTANT_VERSION_CODE)};
  if(managedConfig&&(config.phase!=='ai-approved'||env.VERORY_BILLING_MODEL!=='credit-packs'||!operationsConfig?.ownerIdentitySha256||!operationsConfig.costs||!env.OPENAI_API_KEY||!env.VERORY_BUDGET_GMAIL_OAUTH_JSON||!env.VERORY_MANAGED_INFRASTRUCTURE_JSON||!env.RENDER_READONLY_API_TOKEN))throw Error('MANAGED_BUDGET_BINDING_REQUIRED');
  if(env.VERORY_BILLING_MODEL!==undefined&&!['subscription','credit-packs'].includes(env.VERORY_BILLING_MODEL))throw Error('BILLING_CONFIGURATION_INVALID');
  if(env.VERORY_CREDIT_PACK_SALES_ENABLED!==undefined&&!['0','1'].includes(env.VERORY_CREDIT_PACK_SALES_ENABLED))throw Error('BILLING_CONFIGURATION_INVALID');

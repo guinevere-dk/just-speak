@@ -1,4 +1,5 @@
 export const APP_UPDATE_POLICY_PATH='/api/v1/app/update-policy';
+export const SERVER_MIN_IMPORTANT_VERSION_CODE=101;
 export type AppUpdatePolicy={version:1;importantVersionCode:number;notifyAll:boolean};
 export const DEFAULT_UPDATE_POLICY:Readonly<AppUpdatePolicy>=Object.freeze({version:1,importantVersionCode:0,notifyAll:false});
 export function parseUpdatePolicy(value:unknown):AppUpdatePolicy{
