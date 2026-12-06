@@ -95,75 +95,120 @@ export function AdminMonitorSection({experience,accountAccess}:{experience?:Acco
   if(!controller||!budget||action==='resume'&&(!policyReady||automation&&automation.syncState!=='idle'))return;const revision=budget.policy.revision;
   confirmAction(action==='stop'?'AI 요청을 중단할까요?':'AI 요청을 재개할까요?',action==='stop'?'새 AI 요청을 중단합니다. 이미 진행 중인 요청은 별도로 정산됩니다.':'서버가 예산과 연결 상태를 다시 확인한 뒤 재개합니다.',action==='stop'?'중단':'재개',()=>controller.operationsControl({expectedRevision:revision,action}),action==='stop');
  };
- if(!allowed||!ready)return null;
- const total=view?.days.reduce((a,d)=>({calls:a.calls+d.calls,success:a.success+d.success,failure:a.failure+d.failure,unknown:a.unknown+d.unknown,retries:a.retries+d.retries,latencyMs:a.latencyMs+d.latencyMs}),{calls:0,success:0,failure:0,unknown:0,retries:0,latencyMs:0});
- return <>
-  <SettingsMenu><SettingsMenuRow label="운영 현황" icon="bar-chart-2" testID="settings-operations" last onPress={()=>{setOpen(true);void load(true);}}/></SettingsMenu>
-  <Modal visible={open} animationType="slide" onRequestClose={close} testID="operations-dialog"><SafeAreaProvider><SafeWindow><Screen focus>
-   <ScreenHeader title="운영 현황" onBack={close}/><PageScroll scrollRef={scrollRef} contentContainerStyle={{gap:space.lg}}>
-    {busy&&!view?<ActivityIndicator accessibilityLabel="운영 현황 확인 중"/>:null}
-     {error?<Text accessibilityRole="alert" style={ui.body}>{error}</Text>:null}
-     {reauthNeeded?<View testID="operations-reauth" style={styles.card}><Text style={styles.title}>관리자 로그인을 다시 확인해 주세요</Text><Text style={ui.body}>확인 후 운영 현황을 다시 열고 원하는 변경을 눌러 주세요. 이전 변경은 자동 실행하지 않아요.</Text>
-      {accountAccess?.state.account?.providers?.includes('google.com')?<ActionButton testID="operations-reauth-google" label="Google 로그인 다시 확인" busy={busy} onPress={()=>void reauthenticate('google')}/>:null}
-      {accountAccess?.state.account?.providers?.includes('password')?<><TextInput testID="operations-reauth-password" accessibilityLabel="현재 계정 비밀번호" value={secret} onChangeText={setSecret} secureTextEntry autoCapitalize="none" autoCorrect={false} textContentType="password" maxLength={128} editable={!busy} style={budgetInputStyle}/><ActionButton testID="operations-reauth-email" label="현재 비밀번호 확인" disabled={!secret} busy={busy} onPress={()=>void reauthenticate('password')}/></>:null}
-      {!accountAccess?.state.account?.providers?.some(p=>p==='google.com'||p==='password')?<Text style={styles.caption}>이 화면을 닫고 계정 메뉴에서 같은 계정으로 다시 로그인해 주세요.</Text>:null}
-     </View>:null}
-    {view?<>
-      {budget?<>
-       <View testID="operations-budget" style={styles.card}><Text style={styles.title}>AI 예산 상태</Text><Text testID="operations-control-state" style={styles.metricValue}>{budget.control.state==='running'?'운영 중':budget.control.state==='stopped'?'중단':budget.control.state==='held'?'보호를 위해 대기':'연결 필요'}</Text><Text style={ui.body}>{budgetReasons[budget.control.reason]}</Text><Text testID="operations-next-step" style={styles.caption}>{nextBudgetStep}</Text><Text style={styles.caption}>서버 적용 AI 한도 · LIMIT · 이번 달 UTC</Text><Text testID="operations-applied-limit" style={styles.metricValue}>{money(budget.limits.appliedServerLimitMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
-        <Text testID="operations-monthly-maximum" style={ui.body}>관리자 월 최대액 {budget.policy.totalMonthlyBudgetKrw===undefined?'확인 불가':budget.policy.totalMonthlyBudgetKrw.toLocaleString('ko-KR')+'원'}</Text>
-        {!policyReady?<Text testID="operations-upgrade-required" style={styles.caption}>월 총상한 연결이 필요합니다. 확인 전에는 정책 변경·시험·AI 재개를 할 수 없어요.</Text>:null}
-        <Text style={styles.caption}>서버 적용 확인 {stamp(budget.limits.serverAppliedAtMs)}</Text>
-        <Text testID="operations-effective-limit" style={ui.body}>자동 계산 필요 예산 {money(automation?automation.requiredMicros:budget.limits.effectiveLimitMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
-        {automation?<><Text testID="operations-target-limit" style={ui.body}>월 상한 내 적용 목표 {money(budget.limits.effectiveLimitMicros,budget.costs.fxKrwPerUsdMicros)}</Text><Text testID="operations-budget-shortfall" style={styles.caption}>필요 예산 부족액 {money(automation.shortfallMicros,budget.costs.fxKrwPerUsdMicros)}</Text><Text testID="operations-sync-state" style={styles.caption}>{automation.syncState==='syncing'?'한도 변경을 확인 중이에요.':automation.syncState==='uncertain'?'변경 결과를 확인할 수 없어 추가 변경을 멈췄어요.':'한도 동기화 대기 작업 없음'}</Text>{automation.syncState==='uncertain'?<ActionButton testID="operations-reconcile-sync" label="동기화 다시 확인 후 재개" variant="secondary" disabled={reauthNeeded||!policyReady} busy={busy} onPress={()=>{if(!controller||!budget||!policyReady)return;const revision=budget.policy.revision;confirmAction('동기화 상태를 다시 확인하고 재개할까요?','서버가 OpenAI 한도와 서버 비용을 새로 확인한 뒤 AI 요청을 재개합니다.','확인 후 재개',()=>controller.operationsControl({expectedRevision:revision,action:'resume'}));}}/>:null}<Text style={styles.caption}>{automation.shortfallMicros!==null&&automation.shortfallMicros>0?'월 최대액 때문에 필요한 예산을 모두 적용하지 못했어요. 남은 이용권은 보존됩니다.':'사용한 비용과 진행 중 예약을 보호하면서 남은 필요 예산에 맞춰 조정합니다.'}</Text></>:null}
-        <Text testID="operations-project-limit" style={styles.caption}>공급자 한도 {money(budget.limits.appliedProjectLimitMicros,budget.costs.fxKrwPerUsdMicros)} · {budget.limits.projectStatus==='applied'?'적용 확인':budget.limits.projectStatus==='pending'?'적용 대기':budget.limits.projectStatus==='failed'?'적용 실패':'확인 불가'} · {stamp(budget.limits.projectAppliedAtMs)}</Text>
-        <Text testID="operations-provider-observation" style={styles.caption}>공급자 조회 금액 {money(budget.provider?.thresholdMicros??null,budget.costs.fxKrwPerUsdMicros)} · 응답 상태 {budget.provider?.enforcement??'unknown'} · {stamp(budget.provider?.observedAtMs??null)}</Text>
-        <Text style={styles.caption}>응답 상태와 실제 요청 차단 여부는 별도로 검증합니다.{budget.provider?.observedAtMs!==null&&budget.provider?.observedAtMs!==undefined&&view.generatedAtMs-budget.provider.observedAtMs>900000?' 공급자 응답 갱신이 필요합니다.':''}</Text>
-        <Text style={styles.caption}>필요 예산이 바뀌어도 실제 적용 확인 전에는 한도가 변경됐다고 보지 않아요.</Text>
-        <Text style={styles.caption}>최근 확인 {stamp(budget.observedAtMs)}</Text>
-       </View>
-       <View style={styles.card}><Text style={styles.title}>사용량과 잔여 횟수</Text><Text style={styles.caption}>사용 횟수는 이번 달 KST, 남음·예약은 현재 잔여 제공 횟수입니다.</Text><Text style={ui.body}>음성 인식 {count(budget.usage.asrAttempts)} · 답변 생성 {count(budget.usage.generationAttempts)}</Text>
-        <Text testID="operations-free-balance" style={ui.body}>무료 사용 {count(budget.usage.free.used)} · 남음 {count(budget.usage.free.remaining)} · 예약 {count(budget.usage.free.reserved)}</Text>
-        <Text style={ui.body}>유료 사용 {count(budget.usage.paid.used)} · 남음 {count(budget.usage.paid.remaining)} · 예약 {count(budget.usage.paid.reserved)}</Text>
-        <Text testID="operations-real-paid-balance" style={styles.caption}>실구매 남음 {count(budget.usage.paidReal?.remaining??null)} · 예약 {count(budget.usage.paidReal?.reserved??null)}</Text>
-        <Text testID="operations-test-paid-balance" style={styles.caption}>테스트 구매 남음 {count(budget.usage.paidTest?.remaining??null)} · 예약 {count(budget.usage.paidTest?.reserved??null)}</Text>
-        <Text style={styles.caption}>유료 합계에는 시험·출처 미확인 구매가 포함될 수 있습니다. 테스트 구매는 승인된 시험 예산 안에서만 반영하며 출처 미확인 구매는 예산 증액에 사용하지 않아요.</Text>
-       </View>
-       <View style={styles.card}><Text style={styles.title}>예상 비용과 예약액</Text><Text style={ui.body}>추정 사용액 · 이번 달 UTC {money(budget.costs.estimatedMicros,budget.costs.fxKrwPerUsdMicros)}</Text><Text style={ui.body}>진행 중 예약액 · 전체 기간 {money(budget.costs.reservedMicros,budget.costs.fxKrwPerUsdMicros)}</Text><Text style={ui.body}>실제 구매 잔여 제공 비용 {money(budget.costs.paidLiabilityMicros,budget.costs.fxKrwPerUsdMicros)}</Text><Text style={styles.caption}>예약액은 해당 요청의 추정 사용액에 이미 포함되므로 합산하지 않습니다. 이전 달에 시작한 요청도 예약액에 포함될 수 있습니다. 아래 OpenAI 보고 금액과는 별도입니다.</Text></View>
-       <View style={styles.card}><Text style={styles.title}>테스트 구매 예산 확인</Text><Text testID="operations-test-purchase-projection" style={ui.body}>테스트 구매 예상 필요 예산 {money(budget.costs.testPurchaseProjectedMicros??null,budget.costs.fxKrwPerUsdMicros)}</Text><Text style={styles.caption}>테스트 구매는 실제 매출이 아닙니다. 출처 미확인 구매는 제외합니다.{automation?' 승인된 현재 관리자 계정과 시험 예산 안의 금액만 실제 한도에 반영합니다.':' 이 금액으로 운영 한도를 자동 증액하지 않습니다.'}</Text>
-        {automation?<><Text testID="operations-trial-state" style={ui.body}>{automation.trial.state==='active'?'시험 진행 중':automation.trial.state==='expired'?'시험 시간 만료':automation.trial.state==='stopped'?'시험 종료':'진행 중인 시험 없음'} · 종료 시각 {stamp(automation.trial.expiresAtMs)}</Text><Text style={styles.caption}>시험 승인액 {money(automation.trial.budgetMicros,budget.costs.fxKrwPerUsdMicros)} · 잔여액 {money(automation.trial.remainingMicros,budget.costs.fxKrwPerUsdMicros)}</Text><Text testID="operations-trial-contribution" style={ui.body}>시험 반영 요청액 (월 최대액 적용 전) {money(automation.trial.projectedMicros,budget.costs.fxKrwPerUsdMicros)}</Text><Text style={styles.caption}>월 상한·시험 예산·센트 단위 반올림 때문에 테스트 구매마다 한도가 바뀌지는 않을 수 있어요. 종료 후에도 사용 비용과 실제 구매 이용권은 보존합니다.</Text>
-         {automation.trial.state==='active'?<ActionButton testID="operations-trial-stop" label="시험 종료" variant="quiet" disabled={busy||reauthNeeded||automation.syncState!=='idle'} onPress={()=>changeTrial('stop')}/>:<><Text style={styles.caption}>시험 예산 (원)</Text><TextInput testID="operations-trial-budget-input" accessibilityLabel="시험 예산 원" value={trialBudgetInput} onChangeText={setTrialBudgetInput} keyboardType="number-pad" editable={!busy&&!reauthNeeded&&automation.syncState==='idle'} style={budgetInputStyle}/><Text style={styles.caption}>시험 시간 (분 · 최대 60분)</Text><TextInput testID="operations-trial-minutes-input" accessibilityLabel="시험 시간 분" value={trialMinutesInput} onChangeText={setTrialMinutesInput} keyboardType="number-pad" editable={!busy&&!reauthNeeded&&automation.syncState==='idle'} style={budgetInputStyle}/><ActionButton testID="operations-trial-start" label="소액 시험 시작" disabled={busy||reauthNeeded||automation.syncState!=='idle'||!policyReady} onPress={()=>changeTrial('start')}/></>}
-        </>:<Text style={styles.caption}>소액 시험 연결을 확인해야 시작할 수 있어요.</Text>}
-       </View>
-       <View style={styles.card}><Text style={styles.title}>서버 비용과 예산 관리</Text>
-        <Text style={styles.caption}>서버 월 예상 비용 {money(budget.infrastructure.monthlyEstimateMicros,budget.costs.fxKrwPerUsdMicros)} · {budget.infrastructure.status==='fresh'?'최신':budget.infrastructure.status==='stale'?'갱신 지연':'확인 불가'}</Text><Text style={styles.caption}>서버 비용 확인 {stamp(budget.infrastructure.observedAtMs)} · 유효 시각 {stamp(budget.infrastructure.expiresAtMs)}</Text>
-        <Text style={styles.title}>서버·DB 연결 디스크</Text>
-        <Text testID="operations-disk-usage" style={ui.body}>사용량 {diskSize(budget.infrastructure.status==='fresh'?budget.infrastructure.diskUsedGb:null)} / 용량 {diskSize(budget.infrastructure.status==='fresh'?budget.infrastructure.diskCapacityGb:null)}</Text>
-        <Text testID="operations-disk-alert" style={styles.caption}>{budget.infrastructure.status==='fresh'&&budget.infrastructure.diskAlert==='disk_90_percent'?'주의: 연결 디스크 사용량 90% 이상':budget.infrastructure.status==='fresh'&&budget.infrastructure.diskAlert==='none'?'연결 디스크 사용량 90% 미만':'디스크 사용 상태 확인 불가'}</Text>
-        <Text style={styles.caption}>연결된 저장소의 합계이며 DB 파일만의 크기는 아닙니다. 화면 알림이며 메일 발송 여부를 뜻하지 않습니다.</Text>
-        <Text style={ui.body}>월 무료 예산 {budget.policy.freeMonthlyBudgetKrw.toLocaleString('ko-KR')}원 · 안전 여유 {budget.policy.safetyBufferBps/100}%</Text>
-        {editing?<><Text style={styles.caption}>월 AI 최대액 (무료·실구매·시험 합계, 원)</Text><TextInput testID="operations-budget-maximum-input" accessibilityLabel="월 AI 최대액 원" value={maximumInput} onChangeText={setMaximumInput} keyboardType="number-pad" editable={!busy&&!reauthNeeded} style={budgetInputStyle}/><Text style={styles.caption}>월 무료 예산 (최대액 내 배정, 원)</Text><TextInput testID="operations-budget-cap-input" accessibilityLabel="월 무료 예산 원" value={capInput} onChangeText={setCapInput} keyboardType="number-pad" editable={!busy&&!reauthNeeded} style={budgetInputStyle}/><Text style={styles.caption}>안전 여유 (%)</Text><TextInput testID="operations-budget-buffer-input" accessibilityLabel="안전 여유 퍼센트" value={bufferInput} onChangeText={setBufferInput} keyboardType="decimal-pad" editable={!busy&&!reauthNeeded} style={budgetInputStyle}/><ActionButton label="예산 변경 저장" disabled={reauthNeeded||!policyReady||automation?.syncState==='uncertain'||automation?.syncState==='syncing'} busy={busy} onPress={savePolicy}/><ActionButton label="편집 취소" variant="quiet" onPress={()=>setEditing(false)}/></>:<ActionButton label="예산 정책 편집" variant="quiet" disabled={busy||reauthNeeded||!policyReady||automation?.syncState==='uncertain'||automation?.syncState==='syncing'} onPress={()=>{if(!policyReady)return;setEditingRevision(budget.policy.revision);setCapInput(String(budget.policy.freeMonthlyBudgetKrw));setMaximumInput(String(budget.policy.totalMonthlyBudgetKrw));setBufferInput(String(budget.policy.safetyBufferBps/100));setEditing(true);}}/>}
-        <View style={styles.row}><ActionButton label="AI 중단" variant="quiet" disabled={reauthNeeded} busy={busy} onPress={()=>changeControl('stop')}/><ActionButton label="AI 재개" variant="quiet" disabled={reauthNeeded||!policyReady||automation?.syncState==='uncertain'||automation?.syncState==='syncing'} busy={busy} onPress={()=>changeControl('resume')}/></View>
-       </View>
-       {budget.alerts.length?<View style={styles.card}><Text style={styles.title}>최근 알림</Text>{budget.alerts.map((a,i)=><Text key={i} style={styles.caption}>{alertNames[a.code]} · {a.delivery==='sent'?'발송 완료':a.delivery==='pending'?'발송 대기':'발송 실패'} · {stamp(a.occurredAtMs)}</Text>)}</View>:null}
-      </>:null}
-     <View style={styles.card}><Text style={styles.caption}>이번 달 OpenAI 비용 · USD</Text><Text testID="operations-actual-cost" style={styles.amount}>{usd(view.costs.total)}</Text>
-      <Text style={styles.caption}>{view.costs.status==='available'?`갱신 ${stamp(view.costs.syncedAtMs)}`:view.costs.status==='stale'?`갱신 지연 · ${stamp(view.costs.syncedAtMs)}`:view.costs.status==='unconfigured'?'연결 필요':'조회 실패'}</Text>
-     </View>
-     {total?<View style={styles.card}><View style={styles.row}><Text style={styles.title}>AI 처리</Text><Text style={styles.caption}>최근 32일</Text></View>
-      <View style={styles.grid}>{[['호출',total.calls+'회'],['실패',total.failure+'회'],['재시도',total.retries+'회'],['평균 시간',total.calls?(total.latencyMs/total.calls/1000).toFixed(1)+'초':'—']].map(([label,value])=><View key={label} style={styles.metric}><Text style={styles.caption}>{label}</Text><Text style={styles.metricValue}>{value}</Text></View>)}</View>
-      {view.operationsDegraded?<Text accessibilityRole="alert" style={styles.caption}>집계 누락 가능</Text>:null}
-     </View>:null}
-     {view.costs.days.length?<View style={styles.card}><View style={styles.row}><Text style={styles.title}>일별 비용</Text><Text style={styles.caption}>UTC</Text></View>{view.costs.days.slice(-7).reverse().map(d=><View style={styles.row} key={d.dateUtc}><Text accessibilityLabel={d.dateUtc+' UTC'} style={ui.body}>{d.dateUtc.slice(5).replace('-','.')}</Text><Text style={styles.value}>{usd(d.amount)}</Text></View>)}</View>:null}
-    </>:null}
-    <View style={styles.row}><ActionButton label="새로고침" variant="quiet" busy={busy} onPress={()=>void load(true)}/>{view?<TouchableOpacity testID="operations-info-toggle" accessibilityRole="button" accessibilityLabel="집계 안내" accessibilityState={{expanded:info}} style={styles.infoButton} onPress={()=>setInfo(v=>!v)}><Icon name="info" size={16} color={colors.muted}/><Text style={styles.caption}>안내</Text><Icon name={info?'chevron-up':'chevron-down'} size={16} color={colors.muted}/></TouchableOpacity>:null}</View>
-    {view&&info?<View testID="operations-info" style={styles.info}>
-     <Text style={styles.caption}>OpenAI 보고 금액이며 UTC 기준으로 집계해요. 반영이 늦을 수 있어요. 서버 비용·세금은 제외되며 최종 결제액은 청구서에서 확인해 주세요.</Text>
-     <Text style={styles.caption}>음성 인식·답변 생성 API 호출 기준이에요. AI 코칭 차감 횟수와는 달라요.</Text>
-     {total?<Text style={styles.caption}>성공 {total.success}회 · 미확인 {total.unknown}회</Text>:null}
-     <Text style={styles.caption}>수집 시작 {stamp(view.collectionStartedAtMs)}{`\n`}최근 기록 {stamp(view.operationsUpdatedAtMs)}</Text>
-    </View>:null}
-   </PageScroll></Screen></SafeWindow></SafeAreaProvider></Modal>
- </>;
+  if(!allowed||!ready)return null;
+  const total=view?.days.reduce((a,d)=>({calls:a.calls+d.calls,success:a.success+d.success,failure:a.failure+d.failure,unknown:a.unknown+d.unknown,retries:a.retries+d.retries,latencyMs:a.latencyMs+d.latencyMs}),{calls:0,success:0,failure:0,unknown:0,retries:0,latencyMs:0});
+  const editDisabled=busy||reauthNeeded||!policyReady||automation?.syncState==='uncertain'||automation?.syncState==='syncing';
+  const resumeDisabled=reauthNeeded||!policyReady||automation?.syncState==='uncertain'||automation?.syncState==='syncing';
+  const startEdit=()=>{if(!budget||!policyReady)return;setEditingRevision(budget.policy.revision);setCapInput(String(budget.policy.freeMonthlyBudgetKrw));setMaximumInput(String(budget.policy.totalMonthlyBudgetKrw));setBufferInput(String(budget.policy.safetyBufferBps/100));setEditing(true);};
+  const syncText=automation?.syncState==='syncing'?'한도 변경을 확인 중이에요.':automation?.syncState==='uncertain'?'변경 결과를 확인할 수 없어 추가 변경을 멈췄어요.':'한도 동기화 대기 작업 없음';
+  const projectText=budget?`공급자 한도 ${money(budget.limits.appliedProjectLimitMicros,budget.costs.fxKrwPerUsdMicros)} · ${budget.limits.projectStatus==='applied'?'적용 확인':budget.limits.projectStatus==='pending'?'적용 대기':budget.limits.projectStatus==='failed'?'적용 실패':'확인 불가'} · ${stamp(budget.limits.projectAppliedAtMs)}`:'';
+  const providerStale=Boolean(budget?.provider?.observedAtMs!==null&&budget?.provider?.observedAtMs!==undefined&&view&&view.generatedAtMs-budget.provider.observedAtMs>900000);
+  return <>
+   <SettingsMenu><SettingsMenuRow label="운영 현황" icon="bar-chart-2" testID="settings-operations" last onPress={()=>{setOpen(true);void load(true);}}/></SettingsMenu>
+   <Modal visible={open} animationType="slide" onRequestClose={close} testID="operations-dialog"><SafeAreaProvider><SafeWindow><Screen focus>
+    <ScreenHeader title="운영 현황" onBack={close} actions={view?<TouchableOpacity testID="operations-info-toggle" accessibilityRole="button" accessibilityLabel="운영 현황 도움말" accessibilityState={{expanded:info}} style={ui.iconButton} onPress={()=>setInfo(v=>!v)}><Icon name="help-circle" size={22} color={info?colors.primary:colors.muted}/></TouchableOpacity>:null}/>
+    <PageScroll scrollRef={scrollRef} contentContainerStyle={{gap:space.lg}}>
+     {busy&&!view?<ActivityIndicator accessibilityLabel="운영 현황 확인 중"/>:null}
+      {error?<Text accessibilityRole="alert" style={ui.body}>{error}</Text>:null}
+      {reauthNeeded?<View testID="operations-reauth" style={styles.card}><Text style={styles.title}>관리자 로그인을 다시 확인해 주세요</Text><Text style={ui.body}>확인 후 운영 현황을 다시 열고 원하는 변경을 눌러 주세요. 이전 변경은 자동 실행하지 않아요.</Text>
+       {accountAccess?.state.account?.providers?.includes('google.com')?<ActionButton testID="operations-reauth-google" label="Google 로그인 다시 확인" busy={busy} onPress={()=>void reauthenticate('google')}/>:null}
+       {accountAccess?.state.account?.providers?.includes('password')?<><TextInput testID="operations-reauth-password" accessibilityLabel="현재 계정 비밀번호" value={secret} onChangeText={setSecret} secureTextEntry autoCapitalize="none" autoCorrect={false} textContentType="password" maxLength={128} editable={!busy} style={budgetInputStyle}/><ActionButton testID="operations-reauth-email" label="현재 비밀번호 확인" disabled={!secret} busy={busy} onPress={()=>void reauthenticate('password')}/></>:null}
+       {!accountAccess?.state.account?.providers?.some(p=>p==='google.com'||p==='password')?<Text style={styles.caption}>이 화면을 닫고 계정 메뉴에서 같은 계정으로 다시 로그인해 주세요.</Text>:null}
+      </View>:null}
+      {view&&info?<View testID="operations-info" style={[styles.card,styles.infoCard]}>
+       <Text style={styles.title}>운영 현황 안내</Text>
+       <Text style={styles.caption}>• 예산·한도: 사용한 비용과 진행 중 예약을 보호하면서 남은 필요 예산에 맞춰 조정합니다. 필요 예산이 바뀌어도 실제 적용 확인 전에는 한도가 변경됐다고 보지 않아요.</Text>
+       <Text style={styles.caption}>• 공급자 응답: 응답 상태와 실제 요청 차단 여부는 별도로 검증합니다.</Text>
+       <Text style={styles.caption}>• 사용량·유료 잔여: 사용 횟수는 이번 달 KST, 남음·예약은 현재 잔여 제공 횟수입니다. 유료 합계에는 시험·출처 미확인 구매가 포함될 수 있으며, 테스트 구매는 승인된 시험 예산 안에서만 반영하고 출처 미확인 구매는 예산 증액에 사용하지 않아요.</Text>
+       <Text style={styles.caption}>• 예상 비용·예약액: 예약액은 해당 요청의 추정 사용액에 이미 포함되므로 합산하지 않습니다. 이전 달에 시작한 요청도 예약액에 포함될 수 있으며 아래 OpenAI 보고 금액과는 별도입니다.</Text>
+       <Text style={styles.caption}>• 테스트 구매·시험: 테스트 구매는 실제 매출이 아닙니다. 출처 미확인 구매는 제외하며, 시험 미연결 시 이 금액으로 운영 한도를 자동 증액하지 않습니다. 월 상한·시험 예산·센트 단위 반올림 때문에 테스트 구매마다 한도가 바뀌지는 않을 수 있으며, 종료 후에도 사용 비용과 실제 구매 이용권은 보존합니다.</Text>
+       <Text style={styles.caption}>• 디스크: 연결된 저장소의 합계이며 DB 파일만의 크기는 아닙니다. 화면 알림이며 메일 발송 여부를 뜻하지 않습니다.</Text>
+       <Text style={styles.caption}>• OpenAI 보고·집계: OpenAI 보고 금액이며 UTC 기준으로 집계해요. 반영이 늦을 수 있고 서버 비용·세금은 제외되며 최종 결제액은 청구서에서 확인해 주세요. AI 처리는 음성 인식·답변 생성 API 호출 기준이며 AI 코칭 차감 횟수와 달라요.</Text>
+       {total?<Text style={styles.caption}>• AI 처리 세부: 성공 {total.success}회 · 미확인 {total.unknown}회</Text>:null}
+       <Text style={styles.caption}>• 수집 시작 {stamp(view.collectionStartedAtMs)} · 최근 기록 {stamp(view.operationsUpdatedAtMs)}</Text>
+      </View>:null}
+      {!budget?<View style={styles.row}><ActionButton label="새로고침" variant="quiet" busy={busy} onPress={()=>void load(true)}/></View>:null}
+     {view?<>
+       {budget?<>
+        <View testID="operations-budget" style={styles.card}>
+         <View style={styles.row}><Text style={styles.title}>AI 운영 제어</Text><Text testID="operations-control-state" style={styles.statusBadge}>{budget.control.state==='running'?'운영 중':budget.control.state==='stopped'?'중단':budget.control.state==='held'?'보호를 위해 대기':'연결 필요'}</Text></View>
+         <Text style={ui.body}>{budgetReasons[budget.control.reason]}</Text>
+         <Text testID="operations-next-step" style={styles.caption}>{nextBudgetStep}</Text>
+         <View style={styles.actionGrid}>
+          {automation?.syncState==='uncertain'?<ActionButton testID="operations-reconcile-sync" label="동기화 다시 확인 후 재개" variant="primary" disabled={reauthNeeded||!policyReady} busy={busy} onPress={()=>{if(!controller||!budget||!policyReady)return;const revision=budget.policy.revision;confirmAction('동기화 상태를 다시 확인하고 재개할까요?','서버가 OpenAI 한도와 서버 비용을 새로 확인한 뒤 AI 요청을 재개합니다.','확인 후 재개',()=>controller.operationsControl({expectedRevision:revision,action:'resume'}));}}/>:null}
+          <ActionButton label="AI 재개" variant="secondary" disabled={resumeDisabled} busy={busy} onPress={()=>changeControl('resume')}/>
+          <ActionButton label="AI 중단" variant="quiet" disabled={reauthNeeded} busy={busy} onPress={()=>changeControl('stop')}/>
+          {!editing?<ActionButton label="예산 정책 편집" variant="quiet" disabled={editDisabled} onPress={startEdit}/>:null}
+          <ActionButton label="새로고침" variant="quiet" busy={busy} onPress={()=>void load(true)}/>
+         </View>
+         {editing?<View style={styles.editorBox}>
+          <Text style={styles.caption}>월 AI 최대액 (무료·실구매·시험 합계, 원)</Text>
+          <TextInput testID="operations-budget-maximum-input" accessibilityLabel="월 AI 최대액 원" value={maximumInput} onChangeText={setMaximumInput} keyboardType="number-pad" editable={!busy&&!reauthNeeded} style={budgetInputStyle}/>
+          <Text style={styles.caption}>월 무료 예산 (최대액 내 배정, 원)</Text>
+          <TextInput testID="operations-budget-cap-input" accessibilityLabel="월 무료 예산 원" value={capInput} onChangeText={setCapInput} keyboardType="number-pad" editable={!busy&&!reauthNeeded} style={budgetInputStyle}/>
+          <Text style={styles.caption}>안전 여유 (%)</Text>
+          <TextInput testID="operations-budget-buffer-input" accessibilityLabel="안전 여유 퍼센트" value={bufferInput} onChangeText={setBufferInput} keyboardType="decimal-pad" editable={!busy&&!reauthNeeded} style={budgetInputStyle}/>
+          <View style={styles.row}><ActionButton label="예산 변경 저장" disabled={editDisabled} busy={busy} onPress={savePolicy}/><ActionButton label="편집 취소" variant="quiet" onPress={()=>setEditing(false)}/></View>
+         </View>:null}
+         <View style={styles.divider}/>
+         <Text style={styles.caption}>서버 적용 AI 한도 · LIMIT · 이번 달 UTC</Text>
+         <Text testID="operations-applied-limit" style={styles.metricValue}>{money(budget.limits.appliedServerLimitMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
+         <Text testID="operations-monthly-maximum" style={ui.body}>관리자 월 최대액 {budget.policy.totalMonthlyBudgetKrw===undefined?'확인 불가':budget.policy.totalMonthlyBudgetKrw.toLocaleString('ko-KR')+'원'}</Text>
+         {!policyReady?<Text testID="operations-upgrade-required" style={styles.caption}>월 총상한 연결이 필요합니다. 확인 전에는 정책 변경·시험·AI 재개를 할 수 없어요.</Text>:null}
+         <Text testID="operations-effective-limit" style={ui.body}>자동 계산 필요 예산 {money(automation?automation.requiredMicros:budget.limits.effectiveLimitMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
+         {automation?<>
+          <Text testID="operations-target-limit" style={ui.body}>월 상한 내 적용 목표 {money(budget.limits.effectiveLimitMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
+          <Text testID="operations-budget-shortfall" style={styles.caption}>필요 예산 부족액 {money(automation.shortfallMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
+          <Text testID="operations-sync-state" style={styles.caption}>{syncText}</Text>
+          {automation.shortfallMicros!==null&&automation.shortfallMicros>0?<Text style={styles.caption}>월 최대액 때문에 필요한 예산을 모두 적용하지 못했어요. 남은 이용권은 보존됩니다.</Text>:null}
+         </>:null}
+         <Text style={styles.caption}>월 무료 예산 {budget.policy.freeMonthlyBudgetKrw.toLocaleString('ko-KR')}원 · 안전 여유 {budget.policy.safetyBufferBps/100}%</Text>
+         <Text testID="operations-project-limit" style={styles.caption}>{projectText}</Text>
+         <Text testID="operations-provider-observation" style={styles.caption}>공급자 조회 금액 {money(budget.provider?.thresholdMicros??null,budget.costs.fxKrwPerUsdMicros)} · 응답 상태 {budget.provider?.enforcement??'unknown'} · {stamp(budget.provider?.observedAtMs??null)}{providerStale?' · 공급자 응답 갱신이 필요합니다.':''}</Text>
+         <Text style={styles.caption}>서버 적용 확인 {stamp(budget.limits.serverAppliedAtMs)} · 최근 확인 {stamp(budget.observedAtMs)}</Text>
+        </View>
+        <View style={styles.card}><Text style={styles.title}>사용량과 잔여 횟수</Text>
+         <Text style={ui.body}>음성 인식 {count(budget.usage.asrAttempts)} · 답변 생성 {count(budget.usage.generationAttempts)}</Text>
+         <Text testID="operations-free-balance" style={ui.body}>무료 사용 {count(budget.usage.free.used)} · 남음 {count(budget.usage.free.remaining)} · 예약 {count(budget.usage.free.reserved)}</Text>
+         <Text style={ui.body}>유료 사용 {count(budget.usage.paid.used)} · 남음 {count(budget.usage.paid.remaining)} · 예약 {count(budget.usage.paid.reserved)}</Text>
+         <Text testID="operations-real-paid-balance" style={styles.caption}>실구매 남음 {count(budget.usage.paidReal?.remaining??null)} · 예약 {count(budget.usage.paidReal?.reserved??null)}</Text>
+         <Text testID="operations-test-paid-balance" style={styles.caption}>테스트 구매 남음 {count(budget.usage.paidTest?.remaining??null)} · 예약 {count(budget.usage.paidTest?.reserved??null)}</Text>
+        </View>
+        <View style={styles.card}><Text style={styles.title}>비용과 예약 현황</Text>
+         <Text style={styles.caption}>이번 달 OpenAI 비용 · USD</Text>
+         <Text testID="operations-actual-cost" style={styles.amount}>{usd(view.costs.total)}</Text>
+         <Text style={styles.caption}>{view.costs.status==='available'?`갱신 ${stamp(view.costs.syncedAtMs)}`:view.costs.status==='stale'?`갱신 지연 · ${stamp(view.costs.syncedAtMs)}`:view.costs.status==='unconfigured'?'연결 필요':'조회 실패'}</Text>
+         <View style={styles.divider}/>
+         <Text style={ui.body}>추정 사용액 · 이번 달 UTC {money(budget.costs.estimatedMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
+         <Text style={ui.body}>진행 중 예약액 · 전체 기간 {money(budget.costs.reservedMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
+         <Text style={ui.body}>실제 구매 잔여 제공 비용 {money(budget.costs.paidLiabilityMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
+        </View>
+        <View style={styles.card}><Text style={styles.title}>소액 시험 · 테스트 구매</Text>
+         <Text testID="operations-test-purchase-projection" style={ui.body}>테스트 구매 예상 필요 예산 {money(budget.costs.testPurchaseProjectedMicros??null,budget.costs.fxKrwPerUsdMicros)}</Text>
+         {automation?<><Text testID="operations-trial-state" style={ui.body}>{automation.trial.state==='active'?'시험 진행 중':automation.trial.state==='expired'?'시험 시간 만료':automation.trial.state==='stopped'?'시험 종료':'진행 중인 시험 없음'} · 종료 시각 {stamp(automation.trial.expiresAtMs)}</Text>
+          <Text style={styles.caption}>시험 승인액 {money(automation.trial.budgetMicros,budget.costs.fxKrwPerUsdMicros)} · 잔여액 {money(automation.trial.remainingMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
+          <Text testID="operations-trial-contribution" style={ui.body}>시험 반영 요청액 (월 최대액 적용 전) {money(automation.trial.projectedMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
+          {automation.trial.state==='active'?<ActionButton testID="operations-trial-stop" label="시험 종료" variant="quiet" disabled={busy||reauthNeeded||automation.syncState!=='idle'} onPress={()=>changeTrial('stop')}/>:<><Text style={styles.caption}>시험 예산 (원)</Text><TextInput testID="operations-trial-budget-input" accessibilityLabel="시험 예산 원" value={trialBudgetInput} onChangeText={setTrialBudgetInput} keyboardType="number-pad" editable={!busy&&!reauthNeeded&&automation.syncState==='idle'} style={budgetInputStyle}/><Text style={styles.caption}>시험 시간 (분 · 최대 60분)</Text><TextInput testID="operations-trial-minutes-input" accessibilityLabel="시험 시간 분" value={trialMinutesInput} onChangeText={setTrialMinutesInput} keyboardType="number-pad" editable={!busy&&!reauthNeeded&&automation.syncState==='idle'} style={budgetInputStyle}/><ActionButton testID="operations-trial-start" label="소액 시험 시작" disabled={busy||reauthNeeded||automation.syncState!=='idle'||!policyReady} onPress={()=>changeTrial('start')}/></>}
+         </>:<Text style={styles.caption}>소액 시험 연결을 확인해야 시작할 수 있어요.</Text>}
+        </View>
+        <View style={styles.card}><Text style={styles.title}>서버 · 연결 디스크</Text>
+         <Text style={styles.caption}>서버 월 예상 비용 {money(budget.infrastructure.monthlyEstimateMicros,budget.costs.fxKrwPerUsdMicros)} · {budget.infrastructure.status==='fresh'?'최신':budget.infrastructure.status==='stale'?'갱신 지연':'확인 불가'}</Text>
+         <Text style={styles.caption}>서버 비용 확인 {stamp(budget.infrastructure.observedAtMs)} · 유효 시각 {stamp(budget.infrastructure.expiresAtMs)}</Text>
+         <Text testID="operations-disk-usage" style={ui.body}>사용량 {diskSize(budget.infrastructure.status==='fresh'?budget.infrastructure.diskUsedGb:null)} / 용량 {diskSize(budget.infrastructure.status==='fresh'?budget.infrastructure.diskCapacityGb:null)}</Text>
+         <Text testID="operations-disk-alert" style={styles.caption}>{budget.infrastructure.status==='fresh'&&budget.infrastructure.diskAlert==='disk_90_percent'?'주의: 연결 디스크 사용량 90% 이상':budget.infrastructure.status==='fresh'&&budget.infrastructure.diskAlert==='none'?'연결 디스크 사용량 90% 미만':'디스크 사용 상태 확인 불가'}</Text>
+        </View>
+        {budget.alerts.length?<View style={styles.card}><Text style={styles.title}>최근 알림</Text>{budget.alerts.map((a,i)=><Text key={i} style={styles.caption}>{alertNames[a.code]} · {a.delivery==='sent'?'발송 완료':a.delivery==='pending'?'발송 대기':'발송 실패'} · {stamp(a.occurredAtMs)}</Text>)}</View>:null}
+       </>:null}
+      {!budget?<View style={styles.card}><Text style={styles.caption}>이번 달 OpenAI 비용 · USD</Text><Text testID="operations-actual-cost" style={styles.amount}>{usd(view.costs.total)}</Text>
+       <Text style={styles.caption}>{view.costs.status==='available'?`갱신 ${stamp(view.costs.syncedAtMs)}`:view.costs.status==='stale'?`갱신 지연 · ${stamp(view.costs.syncedAtMs)}`:view.costs.status==='unconfigured'?'연결 필요':'조회 실패'}</Text>
+      </View>:null}
+      {total?<View style={styles.card}><View style={styles.row}><Text style={styles.title}>AI 처리</Text><Text style={styles.caption}>최근 32일</Text></View>
+       <View style={styles.grid}>{[['호출',total.calls+'회'],['실패',total.failure+'회'],['재시도',total.retries+'회'],['평균 시간',total.calls?(total.latencyMs/total.calls/1000).toFixed(1)+'초':'—']].map(([label,value])=><View key={label} style={styles.metric}><Text style={styles.caption}>{label}</Text><Text style={styles.metricValue}>{value}</Text></View>)}</View>
+       {view.operationsDegraded?<Text accessibilityRole="alert" style={styles.caption}>집계 누락 가능</Text>:null}
+      </View>:null}
+      {view.costs.days.length?<View style={styles.card}><View style={styles.row}><Text style={styles.title}>일별 비용</Text><Text style={styles.caption}>UTC</Text></View>{view.costs.days.slice(-7).reverse().map(d=><View style={styles.row} key={d.dateUtc}><Text accessibilityLabel={d.dateUtc+' UTC'} style={ui.body}>{d.dateUtc.slice(5).replace('-','.')}</Text><Text style={styles.value}>{usd(d.amount)}</Text></View>)}</View>:null}
+     </>:null}
+    </PageScroll></Screen></SafeWindow></SafeAreaProvider></Modal>
+  </>;
 }
-const styles=StyleSheet.create({card:{padding:space.lg,gap:space.sm,borderWidth:1,borderColor:colors.line,borderRadius:radius.lg,backgroundColor:colors.surface},title:{...type.heading,fontSize:17,color:colors.ink},amount:{...type.heading,fontSize:36,color:colors.ink},caption:{...type.caption,color:colors.muted,lineHeight:20},grid:{flexDirection:'row',flexWrap:'wrap',gap:space.md},metric:{width:'45%',paddingVertical:space.sm,gap:space.xs},metricValue:{...type.heading,fontSize:26,color:colors.ink},value:{...type.heading,fontSize:18,color:colors.ink},row:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:space.sm,paddingVertical:space.xs},infoButton:{minHeight:48,paddingHorizontal:space.sm,flexDirection:'row',alignItems:'center',gap:space.xs},info:{gap:space.sm,paddingHorizontal:space.xs,paddingBottom:space.lg}});
+const styles=StyleSheet.create({card:{padding:space.lg,gap:space.sm,borderWidth:1,borderColor:colors.line,borderRadius:radius.lg,backgroundColor:colors.surface},infoCard:{backgroundColor:colors.canvas},title:{...type.heading,fontSize:17,color:colors.ink},statusBadge:{...type.heading,fontSize:18,color:colors.primary},amount:{...type.heading,fontSize:34,color:colors.ink},caption:{...type.caption,color:colors.muted,lineHeight:20},grid:{flexDirection:'row',flexWrap:'wrap',gap:space.md},metric:{width:'45%',paddingVertical:space.sm,gap:space.xs},metricValue:{...type.heading,fontSize:24,color:colors.ink},value:{...type.heading,fontSize:18,color:colors.ink},row:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:space.sm,paddingVertical:space.xs},actionGrid:{flexDirection:'row',flexWrap:'wrap',gap:space.sm,paddingVertical:space.xs},editorBox:{gap:space.sm,paddingTop:space.sm},divider:{height:1,backgroundColor:colors.line,marginVertical:space.xs}});

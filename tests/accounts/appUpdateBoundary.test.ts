@@ -34,15 +34,28 @@ test('important update is presented before account/vault/allowance children can 
  expect(nodes(tree).find(node=>node.type===AppUpdateNotice)).toBeDefined();
 });
 
-test('normal or no update releases account startup and shares the same launch service',async()=>{
+test('normal update prompts on startup screen and releases account startup when dismissed, sharing the launch service',async()=>{
  mockPolicy.importantVersionCode=0;const account=jest.fn((_updates:any)=>'account'),render=()=>AppUpdateBoundary({children:account});
  draw(render);expect(account).not.toHaveBeenCalled();await settle(render);
+ expect(account).not.toHaveBeenCalled();
+ const notice=nodes(tree).find(node=>node.type===AppUpdateNotice);
+ expect(notice).toBeDefined();expect(notice.props.startup).toBe(true);expect(notice.props.updates.state.presentation).toBe('notice');
+ jest.advanceTimersByTime(UPDATE_STARTUP_WAIT_MS+1);draw(render);expect(account).not.toHaveBeenCalled();
+ notice.props.onLater();draw(render);
  expect(account).toHaveBeenCalled();const updates=account.mock.calls.at(-1)![0] as any;
  expect(updates.service).toBe(mockInstances[0]);expect(updates.state.presentation).toBe('notice');expect(mockNative.check).toHaveBeenCalledTimes(1);
  // Mounting Settings/AppContent as a consumer cannot create a second owner or close this one.
  const ownerSlots=mockSlots;mockSlots=[];const close=jest.spyOn(updates.service,'close');draw(()=>useAppUpdates(updates));
  expect(tree).toBe(updates);expect(mockInstances).toHaveLength(1);expect(mockNative.check).toHaveBeenCalledTimes(1);
  mockSlots.forEach(slot=>slot?.cleanup?.());expect(close).not.toHaveBeenCalled();mockSlots=ownerSlots;
+});
+
+test('no update releases account startup immediately and shares the same launch service',async()=>{
+ mockPolicy.importantVersionCode=0;mockNative.check.mockResolvedValue({...info,available:false,versionCode:0});
+ const account=jest.fn((_updates:any)=>'account'),render=()=>AppUpdateBoundary({children:account});
+ draw(render);expect(account).not.toHaveBeenCalled();await settle(render);
+ expect(account).toHaveBeenCalled();const updates=account.mock.calls.at(-1)![0] as any;
+ expect(updates.service).toBe(mockInstances[0]);expect(updates.state.presentation).toBeNull();expect(mockNative.check).toHaveBeenCalledTimes(1);
 });
 
 test('an unavailable Play bridge or failed check does not trap account startup',async()=>{

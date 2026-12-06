@@ -105,7 +105,13 @@ test('archived/failed submission can be manually retried via retrySubmission wit
 
 test('discard prompts confirmation and deletes stored submission on confirm',async()=>{
  const {Alert}=require('react-native');
- const f=fixture(false,true);draw(f.props);
+ const f=fixture(false,true);
+ f.props.items=[f.props.items[0],{...f.props.items[0],jobId:'second_audio'}];
+ let allowLeave:()=>Promise<boolean>=async()=>true;
+ f.props.registerLeaveGuard.mockImplementation((fn:(()=>Promise<boolean>)|null)=>{allowLeave=fn??(async()=>true);});
+ const safeBack=jest.fn(async()=>{expect(await allowLeave()).toBe(true);});
+ f.props.onBack=safeBack;
+ draw(f.props);
  const discardBtn=id('submission-discard-learning_audio');
  expect(discardBtn).toBeDefined();
  discardBtn.props.onPress();
@@ -113,10 +119,10 @@ test('discard prompts confirmation and deletes stored submission on confirm',asy
  const buttons=Alert.alert.mock.calls[0][2];
  const confirm=buttons.find((b:any)=>b.style==='destructive');
  expect(f.learning.discardSubmission).not.toHaveBeenCalled();
- confirm.onPress();await settle();
+ await confirm.onPress();await settle();
  expect(f.learning.discardSubmission).toHaveBeenCalledWith('learning_audio');
  expect(f.props.onChanged).toHaveBeenCalledTimes(1);
- expect(f.props.onBack).toHaveBeenCalledTimes(1);
+ expect(safeBack).toHaveBeenCalledTimes(1);
 });
 
 test('inNotes hides redundant archive button on pending items and reopen button on non-ready archived items',()=>{

@@ -146,6 +146,13 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     void vault.learning.listSubmissions(true).then(items=>{if(alive){setSubmissions(items);setSubmissionLoadError(false);}}).catch(()=>{if(alive)setSubmissionLoadError(true);});
     return()=>{alive=false;};
   },[vault,submissionRefresh]);
+  useEffect(()=>{
+    if(!showSubmissionArchive||submissionLoadError)return;
+    if(selectedSubmission?!submissions.some(i=>i.jobId===selectedSubmission):submissions.length===0){
+      setSelectedSubmission(null);
+      setShowSubmissionArchive(false);
+    }
+  },[showSubmissionArchive,submissionLoadError,selectedSubmission,submissions]);
   const updateDiscovery = async (next: TopicPreferences = preferences, skip = false, persistPreferences = false) => {
     if (discoveryTransition.current || pendingFeedbackReveal || submissionBlocked || additionalAnswer&&!persistPreferences || !discoverySession.current) return;
     discoveryTransition.current = true; setDiscoveryBusy(true);

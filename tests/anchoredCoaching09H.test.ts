@@ -107,6 +107,8 @@ test.each([
 test('card uses neutral user-facing categories, recommendation hierarchy and compact tap progress', () => {
   expect(feedbackCategoryLabel(item({ category: 'CORE_ISSUE' }))).toBe('핵심 코칭');
   expect(feedbackCategoryLabel(item({ category: 'MEANING_CLARITY' }))).toBe('의미를 분명하게');
+  expect(feedbackCategoryLabel(item({ category: 'SPOKEN_EXPRESSION', sourceQuote: 'went trip', improvedExpression: 'went on a trip' }))).toBe('더 자연스럽게');
+  expect(feedbackCategoryLabel(item({ category: 'SPOKEN_EXPRESSION', sourceQuote: '강아지랑 같이 갔어요', improvedExpression: 'I went there with my dog' }))).toBe('영어 문장 구성');
   expect(feedbackCategoryLabel(item({ category: 'NEXT_PRACTICE' }))).toBe('다음 연습');
   expect(card).toContain('styles.recommendation');
   expect(card).toContain('styles.explanation');

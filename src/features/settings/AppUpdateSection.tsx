@@ -29,7 +29,7 @@ export function AppUpdateSection({updates,onUpdate,blocked=false}:{updates:AppUp
 }
 /** An important Play-offered update gates use until installed. An in-flight
  * recording (including its unsaved result), feedback or purchase finishes first. */
-export function AppUpdateNotice({updates,onUpdate,blocked}:{updates:AppUpdates;onUpdate:()=>void;blocked:boolean}){
+export function AppUpdateNotice({updates,onUpdate,blocked,startup=false,onLater}:{updates:AppUpdates;onUpdate:()=>void;blocked:boolean;startup?:boolean;onLater?:()=>void}){
  const {service,state}=updates;
  const recording=useSyncExternalStore(subscribeUpdateRecording,updateRecordingBlocked);
  const busy=state.phase==='checking'||state.phase==='updating';
@@ -45,6 +45,24 @@ export function AppUpdateNotice({updates,onUpdate,blocked}:{updates:AppUpdates;o
       {state.message?<Text testID="app-update-required-message" accessibilityLiveRegion="polite" style={ui.muted}>{state.message}</Text>:null}
       <ActionButton testID="app-update-required-install" label={state.info?.downloaded?'업데이트 후 다시 시작':'지금 업데이트'} busy={busy} disabled={busy} onPress={onUpdate}/>
       {state.phase==='error'||state.message?<ActionButton testID="app-update-required-store" label="Play 스토어에서 업데이트" variant="secondary" disabled={busy} onPress={()=>void service.openStore()}/>:null}
+     </ScrollView>
+    </View>
+   </SafeAreaView>
+  </Modal>;
+ }
+ if(startup&&state.presentation==='notice'){
+  if(blocked||recording)return null;
+  const bodyText=state.info?.inProgress?'진행 중인 업데이트를 이어서 설치할 수 있어요.':state.info?.downloaded?'다운로드한 업데이트를 설치하고 다시 시작할 수 있어요.':'새 버전이 출시되었어요. 지금 업데이트할까요?';
+  return <Modal testID="app-update-startup-notice" visible transparent animationType="fade" onRequestClose={onLater??(()=>{})}>
+   <SafeAreaView style={{flex:1,justifyContent:'center',padding:space.xl,backgroundColor:'rgba(0,0,0,0.4)'}}>
+    <View accessibilityViewIsModal style={{maxHeight:'90%',width:'100%',maxWidth:480,alignSelf:'center',backgroundColor:colors.surface,borderRadius:radius.lg}}>
+     <ScrollView contentContainerStyle={{padding:space.xl,gap:space.lg}}>
+      <Text accessibilityRole="header" style={ui.heading}>새 업데이트가 있어요</Text>
+      <Text style={ui.body}>{bodyText}</Text>
+      {state.message?<Text testID="app-update-startup-notice-message" accessibilityLiveRegion="polite" style={ui.muted}>{state.message}</Text>:null}
+      <ActionButton testID="app-update-startup-notice-install" label={state.info?.downloaded?'업데이트 후 다시 시작':'지금 업데이트'} busy={busy} disabled={busy} onPress={onUpdate}/>
+      {onLater?<ActionButton testID="app-update-startup-notice-later" label="나중에 하기" variant="secondary" disabled={busy} onPress={onLater}/>:null}
+      {state.phase==='error'||state.message?<ActionButton testID="app-update-startup-notice-store" label="Play 스토어에서 업데이트" variant="quiet" disabled={busy} onPress={()=>void service.openStore()}/>:null}
      </ScrollView>
     </View>
    </SafeAreaView>

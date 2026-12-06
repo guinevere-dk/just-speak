@@ -4,9 +4,9 @@ import { ANSWER_GENERATION_SYSTEM_PROMPT } from '../src/server/serverOpenAiAdapt
 import { PARK_SELECTED_PRIORITY_ISSUE_TYPES } from './fixtures/feedbackPriority09H';
 import { BALANCED_CASE_EXPECTS_OVERALL, MOVIE_DOMINANT_ISSUE } from './fixtures/dominantCoaching09I';
 
-test('09D-I prompt has explicit immutable attribution and preserves canonical models', () => {
-  expect(ANSWER_PROMPT_REVISION).toBe('p5-09d-i-ae62f22');
-  expect(createHash('sha256').update(ANSWER_GENERATION_SYSTEM_PROMPT).digest('hex')).toBe('ae62f22f37b012915f6c32f3f6625a89d5462c9c678087ddeff130a02594c79c');
+test('09D-J prompt has explicit immutable attribution and preserves canonical models', () => {
+  expect(ANSWER_PROMPT_REVISION).toBe('p5-09d-j-bedac86');
+  expect(createHash('sha256').update(ANSWER_GENERATION_SYSTEM_PROMPT).digest('hex')).toBe('bedac8661e21cfeea3d17a69043dea2bb028adf616945c4cb7f2081116c9362d');
   expect(PRODUCT_AI_MODELS).toEqual({ provider: 'openai', transcription: 'gpt-transcribe', answerGeneration: 'gpt-5.6-terra' });
 });
 
@@ -90,4 +90,6 @@ test('prompt asks for a real missing detail instead of inventing one and keeps c
   expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/say what kind of detail the learner would need to add/);
   expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/a shorter truthful script is better than a fluent invented one/);
   expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/Do not correct every error, do not pad to a minimum/);
+  expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/speaks mostly or entirely in Korean/);
+  expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/corresponding natural English chunk\/sentence used in answer/);
 });

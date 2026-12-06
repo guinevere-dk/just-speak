@@ -74,6 +74,12 @@ export function feedbackCategoryLabel(item: AtomicFeedbackItem): string {
     case 'NEXT_PRACTICE':
       return '다음 연습';
     default:
-      return '더 자연스럽게';
+      return item.category === 'SPOKEN_EXPRESSION' &&
+        item.sourceQuote &&
+        /[가-힣]/.test(item.sourceQuote) &&
+        item.improvedExpression &&
+        /[A-Za-z]/.test(item.improvedExpression)
+        ? '영어 문장 구성'
+        : '더 자연스럽게';
   }
 }

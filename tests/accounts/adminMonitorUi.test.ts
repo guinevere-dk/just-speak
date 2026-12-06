@@ -8,7 +8,7 @@ jest.mock('react',()=>({...jest.requireActual('react'),useState:(v:any)=>{const 
 jest.mock('react-native',()=>({Text:'Text',TextInput:'TextInput',View:'View',Modal:'Modal',ActivityIndicator:'Spinner',TouchableOpacity:'TouchableOpacity',StyleSheet:{create:(v:any)=>v},AppState:{currentState:'active',addEventListener:jest.fn(()=>({remove:jest.fn()}))},Alert:{alert:jest.fn()}}));
 jest.mock('react-native-safe-area-context',()=>({SafeAreaProvider:'SafeAreaProvider'}));
 jest.mock('../../src/ui/primitives',()=>({ActionButton:'ActionButton',Icon:'Icon',PageScroll:'PageScroll',Screen:'Screen',ScreenHeader:'ScreenHeader',SafeWindow:'SafeWindow',ui:{}}));
-const nodes=(v:any):any[]=>!v||typeof v!=='object'?[]:Array.isArray(v)?v.flatMap(nodes):[v,...(v.type==='Modal'&&!v.props.visible?[]:nodes(v.props?.children))];
+const nodes=(v:any):any[]=>!v||typeof v!=='object'?[]:Array.isArray(v)?v.flatMap(nodes):[v,...(v.type==='Modal'&&!v.props.visible?[]:[...nodes(v.props?.actions),...nodes(v.props?.children)])];
 const find=(id:string)=>nodes(tree).find(n=>n.props?.testID===id),row=()=>nodes(tree).find(n=>n.type===SettingsMenuRow);
 const button=(label:string)=>nodes(tree).find(n=>n.props?.label===label);
 const confirm=()=>require('react-native').Alert.alert.mock.calls.at(-1)[2][1].onPress();
@@ -44,9 +44,18 @@ test('closing while read is pending cannot resurrect the old financial view',asy
 test('a tiny nonzero supplier amount is never rounded into a zero-dollar label',async()=>{
  client.operationsStatus.mockResolvedValue({...sample,costs:{...sample.costs,total:0.0000001}});draw();await settle();row().props.onPress();await settle();expect(find('operations-actual-cost').props.children).toBe('<$0.000001');
 });
-test('owner v2 renders separated budgets and polls only while open in foreground',async()=>{
+test('owner v2 renders separated budgets with top action bar, header help toggle and polls only while open in foreground',async()=>{
  jest.useFakeTimers();const native=require('react-native');native.AppState.currentState='active';client.operationsCapabilities=jest.fn(async()=>({admin:true,budgetAdmin:true}));client.operationsStatusV2=jest.fn(async()=>adminMonitorV2Fixture());
- draw();await settle();expect(client.operationsStatusV2).not.toHaveBeenCalled();row().props.onPress();await settle();expect(find('operations-budget')).toBeDefined();expect(JSON.stringify(tree)).toContain('추정 사용액 · 이번 달 UTC');expect(JSON.stringify(tree)).toContain('이번 달 KST');expect(JSON.stringify(tree)).toContain('합산하지 않습니다');expect(JSON.stringify(tree)).toContain('전체 기간');expect(JSON.stringify(tree)).toContain('실제 구매 잔여 제공 비용');expect(JSON.stringify(tree)).toContain('시험·출처 미확인 구매');expect(find('operations-actual-cost').props.children).toBe('$1.25');
+ draw();await settle();expect(client.operationsStatusV2).not.toHaveBeenCalled();row().props.onPress();await settle();expect(find('operations-budget')).toBeDefined();
+ const header=nodes(tree).find(n=>n.type==='ScreenHeader');
+ expect(nodes(header.props.actions).some(n=>n.props?.testID==='operations-info-toggle')).toBe(true);
+ const budgetStr=JSON.stringify(find('operations-budget'));
+ expect(budgetStr).toContain('AI 재개');expect(budgetStr).toContain('AI 중단');expect(budgetStr).toContain('예산 정책 편집');expect(budgetStr).toContain('새로고침');
+ expect(JSON.stringify(tree)).toContain('추정 사용액 · 이번 달 UTC');expect(JSON.stringify(tree)).toContain('전체 기간');expect(JSON.stringify(tree)).toContain('실제 구매 잔여 제공 비용');expect(find('operations-actual-cost').props.children).toBe('$1.25');
+ expect(JSON.stringify(tree)).not.toContain('합산하지 않습니다');expect(JSON.stringify(tree)).not.toContain('시험·출처 미확인 구매');
+ find('operations-info-toggle').props.onPress();draw();
+ expect(JSON.stringify(find('operations-info'))).toContain('이번 달 KST');expect(JSON.stringify(find('operations-info'))).toContain('합산하지 않습니다');expect(JSON.stringify(find('operations-info'))).toContain('시험·출처 미확인 구매');
+ find('operations-info-toggle').props.onPress();draw();expect(find('operations-info')).toBeUndefined();
  const scrollTo=observeMountedScroll();jest.advanceTimersByTime(30000);await settle();expect(client.operationsStatusV2).toHaveBeenCalledTimes(2);expect(scrollTo).not.toHaveBeenCalled();
  const change=native.AppState.addEventListener.mock.calls.at(-1)[1];change('background');jest.advanceTimersByTime(60000);await settle();expect(client.operationsStatusV2).toHaveBeenCalledTimes(2);
  change('active');await settle();expect(client.operationsStatusV2).toHaveBeenCalledTimes(3);expect(scrollTo).not.toHaveBeenCalled();
@@ -70,8 +79,11 @@ test('observed inactive response and test projection cannot masquerade as an app
  expect(find('operations-test-purchase-projection').props.children.join('')).toContain('1,600원 · $1.00');
  expect(find('operations-project-limit').props.children).not.toContain('적용 확인');
  expect(find('operations-applied-limit').props.children).toBe('304,000원 · $190.00');
- expect(JSON.stringify(tree)).toContain('운영 한도를 자동 증액하지 않습니다');
- expect(JSON.stringify(tree)).toContain('실제 요청 차단 여부는 별도로');
+ expect(JSON.stringify(tree)).not.toContain('운영 한도를 자동 증액하지 않습니다');
+ find('operations-info-toggle').props.onPress();draw();
+ expect(JSON.stringify(find('operations-info'))).toContain('운영 한도를 자동 증액하지 않습니다');
+ expect(JSON.stringify(find('operations-info'))).toContain('실제 요청 차단 여부는 별도로');
+ find('operations-info-toggle').props.onPress();draw();
  status.budget.provider.observedAtMs=status.generatedAtMs-900001;status.budget.costs.testPurchaseProjectedMicros=0;button('새로고침').props.onPress();await settle();
  expect(JSON.stringify(tree)).toContain('공급자 응답 갱신이 필요');
  expect(find('operations-test-purchase-projection').props.children.join('')).toContain('$0.00');
@@ -84,7 +96,10 @@ test('disk display shows aggregate capacity and a local warning, clearing unknow
  const status=adminMonitorV2Fixture();Object.assign(status.budget.infrastructure,{diskCapacityGb:10,diskUsedGb:9.25,diskAlert:'disk_90_percent'});
  client.operationsStatusV2=jest.fn(async()=>status);client.operationsControl=jest.fn();client.operationsUpdatePolicy=jest.fn();await openOwner();
  expect(find('operations-disk-usage').props.children.join('')).toBe('사용량 9.25 GB / 용량 10 GB');expect(find('operations-disk-alert').props.children).toContain('90% 이상');
- expect(JSON.stringify(tree)).toContain('DB 파일만의 크기는 아닙니다');expect(JSON.stringify(tree)).toContain('메일 발송 여부를 뜻하지 않습니다');
+ expect(JSON.stringify(tree)).not.toContain('DB 파일만의 크기는 아닙니다');
+ find('operations-info-toggle').props.onPress();draw();
+ expect(JSON.stringify(find('operations-info'))).toContain('DB 파일만의 크기는 아닙니다');expect(JSON.stringify(find('operations-info'))).toContain('메일 발송 여부를 뜻하지 않습니다');
+ find('operations-info-toggle').props.onPress();draw();
  status.budget.infrastructure.diskUsedGb=0;status.budget.infrastructure.diskAlert='none';button('새로고침').props.onPress();await settle();expect(find('operations-disk-usage').props.children.join('')).toContain('사용량 0 GB');expect(find('operations-disk-alert').props.children).toContain('90% 미만');
  status.budget.infrastructure.diskUsedGb=null;status.budget.infrastructure.diskAlert='unknown';button('새로고침').props.onPress();await settle();expect(find('operations-disk-usage').props.children.join('')).toBe('사용량 확인 불가 / 용량 10 GB');expect(find('operations-disk-alert').props.children).toBe('디스크 사용 상태 확인 불가');
  status.budget.infrastructure.status='stale';button('새로고침').props.onPress();await settle();expect(find('operations-disk-usage').props.children.join('')).toBe('사용량 확인 불가 / 용량 확인 불가');
@@ -141,7 +156,10 @@ test('real and trial balances, clipped target and shortage remain separate witho
  expect(find('operations-effective-limit').props.children.join('')).toContain('$300.00');expect(find('operations-target-limit').props.children.join('')).toContain('$250.00');
  expect(find('operations-budget-shortfall').props.children.join('')).toContain('80,000원 · $50.00');
  expect(find('operations-real-paid-balance').props.children.join('')).toBe('실구매 남음 20회 · 예약 1회');expect(find('operations-test-paid-balance').props.children.join('')).toBe('테스트 구매 남음 10회 · 예약 0회');
- expect(JSON.stringify(tree)).toContain('테스트 구매는 실제 매출이 아닙니다');expect(JSON.stringify(tree)).toContain('남은 이용권은 보존');
+ expect(JSON.stringify(tree)).toContain('남은 이용권은 보존');
+ find('operations-info-toggle').props.onPress();draw();
+ expect(JSON.stringify(find('operations-info'))).toContain('테스트 구매는 실제 매출이 아닙니다');
+ find('operations-info-toggle').props.onPress();draw();
  expect(find('operations-trial-contribution').props.children.join('')).toContain('시험 반영 요청액 (월 최대액 적용 전)');
 });
 

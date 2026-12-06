@@ -48,15 +48,21 @@ export function SubmissionRecoveryPanel({vault,items,experience,active=true,inNo
   },true);
   try{if(item.readyToSave)await work();else await disclosure.run(work);}finally{requested.current=false;}
  };
- const archive=(item:SubmissionSummary)=>{
+ const archive=async(item:SubmissionSummary)=>{
   if(locked.current||requested.current||!view.current.active||!current())return;
-  void run(async()=>{await vault.learning.archiveSubmission(item.jobId);if(current()&&view.current.active){onChanged();onBack();}});
+  let done=false;
+  await run(async()=>{await vault.learning.archiveSubmission(item.jobId);done=true;});
+  if(done&&current()&&view.current.active){onChanged();onBack();}
  };
  const discard=(item:SubmissionSummary)=>{
   if(locked.current||requested.current||!view.current.active||!current())return;
   Alert.alert('보관한 녹음 삭제','AI 코칭을 완료하지 않은 녹음을 목록에서 삭제할까요?\n삭제한 녹음은 복구할 수 없어요.',[
    {text:'취소',style:'cancel'},
-   {text:'삭제',style:'destructive',onPress:()=>void run(async()=>{await vault.learning.discardSubmission(item.jobId);if(current()&&view.current.active){onChanged();if(items.length<=1)onBack();}})},
+   {text:'삭제',style:'destructive',onPress:async()=>{
+    let done=false;
+    await run(async()=>{await vault.learning.discardSubmission(item.jobId);done=true;});
+    if(done&&current()&&view.current.active){onChanged();onBack();}
+   }},
   ]);
  };
  return <Screen focus testID="submission-recovery"><PageScroll>

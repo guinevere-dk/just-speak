@@ -58,4 +58,14 @@ test('checking or installing disables repeat taps; a failed check keeps an exist
  id('app-update-required-store').props.onPress();expect(store).toHaveBeenCalledTimes(1);
 });
 
+test('startup normal update uses modal with 지금 업데이트 and 나중에 하기',()=>{
+ const later=jest.fn();
+ view.important=false;view.presentation='notice';
+ tree=AppUpdateNotice({updates:{state:view,service:{openStore:store}} as any,onUpdate:update,blocked:false,startup:true,onLater:later});
+ expect(id('app-update-startup-notice')).toBeDefined();
+ expect(id('app-update-notice')).toBeUndefined();
+ id('app-update-startup-notice-install').props.onPress();expect(update).toHaveBeenCalledTimes(1);
+ id('app-update-startup-notice-later').props.onPress();expect(later).toHaveBeenCalledTimes(1);
+});
+
 test('no eligible update has no banner or modal',()=>{view={...view,important:false,notify:false,info:null};draw();expect(tree).toBeNull();});
