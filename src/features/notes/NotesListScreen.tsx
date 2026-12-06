@@ -7,6 +7,7 @@ import type {RegisterLeaveGuard} from '../../services/recordingDraft';
 import { IDatabase } from '../../data/databaseInterface';
 import { AnswerItem, AnswerSort, getAnswerItems, topicLabel } from '../../data/answerLearning';
 import { AnswerFamilyGroup, LegacyFamilyNote, answerFamilySelection, browseAnswerFamilies, groupAnswerFamilies, topicSummaries } from '../../data/answerFamilyGroups';
+import type { AccountExperienceHandle } from '../../accounts/accountExperience';
 import { ActionButton, Icon, Screen } from '../../ui/primitives';
 import { CramBoostGuideScreen } from '../guide/CramBoostGuideScreen';
 import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
@@ -17,11 +18,12 @@ const SORT_OPTIONS: { id: AnswerSort; label: string; short: string }[] = [
   { id: 'most', label: '연습 많은 순', short: '연습 많은순' },
 ];
 
-export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onGoHome, registerBackHandler, storedSubmissions=[], onOpenSubmission, onSavedVocabularyChange, isAdmin = false }: {
+export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onGoHome, registerBackHandler, storedSubmissions=[], onOpenSubmission, onSavedVocabularyChange, isAdmin = false, accountExperience, onOpenStore }: {
   db: IDatabase; userId: string; active: boolean; refresh: number;
   storedSubmissions?:SubmissionSummary[];onOpenSubmission?:(job:string)=>void;
   onSelectNote: (noteId: string, recordId: string | null, contextIds?: string[]) => void; onGoHome: () => void; registerBackHandler?: RegisterLeaveGuard;
   onSavedVocabularyChange?: () => void; isAdmin?: boolean;
+  accountExperience?: AccountExperienceHandle; onOpenStore?: () => void;
 }) {
   const [items, setItems] = useState<AnswerItem[]>([]), [loading, setLoading] = useState(true), [error, setError] = useState(false);
   const [search, setSearch] = useState('');
@@ -123,7 +125,7 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
         <View style={{ paddingHorizontal: gutter, paddingTop: space.sm }}>
           {headerTopRow}
         </View>
-        <CramBoostGuideScreen db={db} userId={userId} active={active} isAdmin={isAdmin} onSavedChange={onSavedVocabularyChange} />
+        <CramBoostGuideScreen db={db} userId={userId} active={active} isAdmin={isAdmin} accountExperience={accountExperience} onOpenStore={onOpenStore} onSavedChange={onSavedVocabularyChange} />
       </Screen>
     );
   }

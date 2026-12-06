@@ -150,6 +150,11 @@ export async function createMockExamSession(
   const now = new Date().toISOString();
   return db.withExclusiveTransactionAsync(async txn => {
     await txn.execAsync(MOCK_EXAM_SQL);
+    const activeExisting = await txn.getFirstAsync<{ id: string }>(
+      "SELECT id FROM mock_exam_sessions WHERE user_id=? AND status='in_progress' LIMIT 1",
+      [userId],
+    );
+    if (activeExisting) throw Error('MOCK_EXAM_ALREADY_IN_PROGRESS');
     await txn.runAsync(
       `INSERT INTO mock_exam_sessions (id, user_id, mode, difficulty, total_questions, current_index, remaining_sec, status, created_at, updated_at, completed_at)
        VALUES (?, ?, ?, ?, ?, 0, ?, 'in_progress', ?, ?, NULL)`,
@@ -237,7 +242,7 @@ export async function updateMockExamProgress(
   db: IDatabase,
   userId: string,
   sessionId: string,
-  patch: { currentIndex?: number; remainingSec?: number; status?: MockExamStatus },
+  patch: { currentIndex?: number; remainingSec?: number; status?: MockExamStatus; difficulty?: MockExamDifficulty },
 ): Promise<MockExamSession> {
   const scoped = getVaultLearning(db, userId);
   if (scoped) return scoped.updateMockExamProgress(sessionId, patch);
@@ -248,13 +253,14 @@ export async function updateMockExamProgress(
       [sessionId, userId],
     );
     if (!existing) throw Error('MOCK_EXAM_NOT_FOUND');
+    const nextDifficulty = patch.difficulty ?? existing.difficulty;
     const nextIndex = patch.currentIndex ?? existing.current_index;
     const nextRem = patch.remainingSec !== undefined ? Math.max(0, Math.floor(patch.remainingSec)) : existing.remaining_sec;
     const nextStatus = patch.status ?? existing.status;
     const completedAt = nextStatus === 'completed' ? (existing.completed_at ?? now) : existing.completed_at;
     await txn.runAsync(
-      'UPDATE mock_exam_sessions SET current_index=?, remaining_sec=?, status=?, updated_at=?, completed_at=? WHERE id=? AND user_id=?',
-      [nextIndex, nextRem, nextStatus, now, completedAt, sessionId, userId],
+      'UPDATE mock_exam_sessions SET difficulty=?, current_index=?, remaining_sec=?, status=?, updated_at=?, completed_at=? WHERE id=? AND user_id=?',
+      [nextDifficulty, nextIndex, nextRem, nextStatus, now, completedAt, sessionId, userId],
     );
     const updated = await txn.getFirstAsync<RawSessionRow>('SELECT * FROM mock_exam_sessions WHERE id=?', [sessionId]);
     return mapSession(updated!);

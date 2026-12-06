@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AppState, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import type { AccountExperienceHandle } from '../../accounts/accountExperience';
 import { getScopedRecording, getVaultSession } from '../../accounts/learningAccess';
 import type { IDatabase } from '../../data/databaseInterface';
@@ -25,18 +25,20 @@ import {
   MockExamSessionSummary,
   summarizeMockExamFlow,
 } from '../../domain/mockExam';
-import type { SurveyState } from '../../domain/opicSurvey';
+import { surveyInterestCount, SurveyState } from '../../domain/opicSurvey';
+import { RECORDING_AUTO_STOP_SECONDS } from '../../config/recordingLimits';
+import { AudioService } from '../../services/audioService';
 import { QuestionSpeechService } from '../../services/questionSpeechService';
 import type { RegisterLeaveGuard } from '../../services/recordingDraft';
 import { resumeQueuedSubmission } from '../../services/submissionRecoveryService';
 import { ActionButton, Icon, Screen, ui } from '../../ui/primitives';
-import { RecorderPanel } from '../../ui/RecorderPanel';
 import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 import { useRecordingDraft } from '../../ui/useRecordingDraft';
 import { PracticeClassPicker } from '../goals/PracticeClassPicker';
 import { usePracticeGoal } from '../goals/PracticeGoalContext';
 
-type ScreenView = 'home' | 'runner' | 'report';
+type ScreenView = 'home' | 'briefing' | 'runner' | 'difficulty_adjust' | 'report';
+type RunnerStage = 'listening' | 'recording' | 'ready_fallback';
 
 function formatTimer(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
@@ -65,9 +67,11 @@ export function MockExamScreen({
   userId,
   active,
   surveyState,
+  isAdmin = false,
   accountExperience,
   registerLeaveGuard,
   onOpenNote,
+  onOpenSurvey,
   onOpenStore,
   onDataChanged,
 }: {
@@ -75,9 +79,11 @@ export function MockExamScreen({
   userId: string;
   active: boolean;
   surveyState: SurveyState;
+  isAdmin?: boolean;
   accountExperience?: AccountExperienceHandle;
   registerLeaveGuard: RegisterLeaveGuard;
   onOpenNote: (noteId: string, recordId: string | null) => void;
+  onOpenSurvey?: () => void;
   onOpenStore?: () => void;
   onDataChanged: () => void;
 }) {
@@ -89,8 +95,12 @@ export function MockExamScreen({
   const [history, setHistory] = useState<MockExamSessionSummary[]>([]);
   const [reportExam, setReportExam] = useState<{ session: MockExamSession; items: MockExamItem[] } | null>(null);
   const [remainingSec, setRemainingSec] = useState(0);
-  const [showPromptText, setShowPromptText] = useState(true);
-  const [listening, setListening] = useState(false);
+
+  // Real-OPIc runner state (audio-only, auto-play, 5s single replay, auto-record)
+  const [runnerStage, setRunnerStage] = useState<RunnerStage>('listening');
+  const [replayWindowSec, setReplayWindowSec] = useState(0);
+  const [recSeconds, setRecSeconds] = useState(0);
+  const [recMeter, setRecMeter] = useState<number | undefined>();
   const [busy, setBusy] = useState(false);
   const [retryingAi, setRetryingAi] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -101,8 +111,15 @@ export function MockExamScreen({
   const analyzeQueue = useRef<Promise<void>>(Promise.resolve());
   const remainingRef = useRef(0);
   remainingRef.current = remainingSec;
-  const activeSessionRef = useRef<MockExamSession | null>(null);
-  activeSessionRef.current = activeExam?.session ?? null;
+  const activeExamRef = useRef<{ session: MockExamSession; items: MockExamItem[] } | null>(null);
+  activeExamRef.current = activeExam;
+  const autoPlayedKey = useRef<string | null>(null);
+  const speechSawStart = useRef(false);
+  const intentionalStop = useRef(false);
+  const replayTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const autoRecordTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const ttsFallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const runnerGeneration = useRef(0);
 
   const { width } = useWindowDimensions();
   const gutter = layoutForWindow(width).gutter;
@@ -115,6 +132,39 @@ export function MockExamScreen({
     false,
     db,
   );
+
+  const billingState = accountExperience?.state;
+  const entitlements = billingState?.creditBilling?.status?.entitlements;
+  const billingLoading = !!(
+    accountExperience &&
+    (billingState?.phase === 'connecting' ||
+      (billingState?.phase === 'ready' && !billingState?.creditBilling && !billingState?.billingError))
+  );
+  const hasServerBilling = !!accountExperience;
+  const halfCredits = entitlements?.halfExamCredits ?? 0;
+  const fullCredits = entitlements?.fullExamCredits ?? 0;
+  const selectedModeCredits = mode === 'half' ? halfCredits : fullCredits;
+
+  const clearRunnerTimers = () => {
+    if (replayTimerRef.current) { clearInterval(replayTimerRef.current); replayTimerRef.current = null; }
+    if (autoRecordTimerRef.current) { clearTimeout(autoRecordTimerRef.current); autoRecordTimerRef.current = null; }
+    if (ttsFallbackTimerRef.current) { clearTimeout(ttsFallbackTimerRef.current); ttsFallbackTimerRef.current = null; }
+  };
+
+  // Ensure entitlements are loaded when user enters Mock Exam tab
+  useEffect(() => {
+    if (!active || !accountExperience) return;
+    if (billingState?.phase === 'idle' && !billingState.busy) {
+      void accountExperience.controller.connect().catch(() => {});
+    } else if (
+      billingState?.phase === 'ready' &&
+      !billingState.creditBilling &&
+      !billingState.busy &&
+      !billingState.billingError
+    ) {
+      void accountExperience.controller.loadBilling().catch(() => {});
+    }
+  }, [active, accountExperience, billingState?.phase, billingState?.busy, billingState?.creditBilling, billingState?.billingError]);
 
   const loadOverview = async () => {
     try {
@@ -135,6 +185,7 @@ export function MockExamScreen({
     mounted.current = true;
     return () => {
       mounted.current = false;
+      clearRunnerTimers();
       void QuestionSpeechService.stopQuestionSpeech();
     };
   }, []);
@@ -151,49 +202,170 @@ export function MockExamScreen({
       setRemainingSec(prev => {
         const next = Math.max(0, prev - 1);
         ticks++;
-        if (ticks % 10 === 0 && activeSessionRef.current) {
-          void updateMockExamProgress(db, userId, activeSessionRef.current.id, { remainingSec: next }).catch(() => {});
+        if (ticks % 10 === 0 && activeExamRef.current?.session) {
+          void updateMockExamProgress(db, userId, activeExamRef.current.session.id, { remainingSec: next }).catch(() => {});
         }
         return next;
       });
     }, 1000);
     const bgSub = AppState.addEventListener('change', nextState => {
       if (nextState !== 'active') {
+        intentionalStop.current = true;
+        clearRunnerTimers();
         void QuestionSpeechService.stopQuestionSpeech();
-        if (activeSessionRef.current) {
-          void updateMockExamProgress(db, userId, activeSessionRef.current.id, { remainingSec: remainingRef.current }).catch(() => {});
+        if (activeExamRef.current?.session) {
+          void updateMockExamProgress(db, userId, activeExamRef.current.session.id, { remainingSec: remainingRef.current }).catch(() => {});
         }
       }
-    });
-    const speechSub = QuestionSpeechService.addStateListener(event => {
-      if (mounted.current) setListening(event.state === 'speaking');
     });
     return () => {
       clearInterval(interval);
       bgSub.remove();
-      speechSub.remove();
+      intentionalStop.current = true;
+      clearRunnerTimers();
       void QuestionSpeechService.stopQuestionSpeech();
     };
   }, [db, userId, active, view, activeExam?.session.id]);
 
+  // Live recording meter & auto-stop guard while recording in runner
+  useEffect(() => {
+    if (!active || view !== 'runner' || state.phase !== 'recording') {
+      setRecMeter(undefined);
+      return;
+    }
+    const poll = () => {
+      const status = draft.recordingStatus() ?? AudioService.getRecordingState();
+      setRecSeconds(status.durationMillis / 1000);
+      setRecMeter(status.metering);
+      if (status.durationMillis >= RECORDING_AUTO_STOP_SECONDS * 1000) {
+        void draft.autoStop(status.durationMillis).catch(() => {});
+      }
+    };
+    poll();
+    const t = setInterval(poll, 150);
+    return () => clearInterval(t);
+  }, [active, view, state.phase, draft]);
+
+  const startRecordingAfterSpeech = (openReplayWindow: boolean) => {
+    if (!mounted.current || view !== 'runner') return;
+    const gen = runnerGeneration.current;
+    if (openReplayWindow) {
+      setReplayWindowSec(5);
+      if (replayTimerRef.current) clearInterval(replayTimerRef.current);
+      replayTimerRef.current = setInterval(() => {
+        setReplayWindowSec(sec => {
+          if (sec <= 1) {
+            if (replayTimerRef.current) { clearInterval(replayTimerRef.current); replayTimerRef.current = null; }
+            return 0;
+          }
+          return sec - 1;
+        });
+      }, 1000);
+    }
+    if (autoRecordTimerRef.current) clearTimeout(autoRecordTimerRef.current);
+    autoRecordTimerRef.current = setTimeout(() => {
+      if (!mounted.current || runnerGeneration.current !== gen) return;
+      setRunnerStage('recording');
+      setRecSeconds(0);
+      void draft.start(false).catch((e: any) => {
+        if (!mounted.current || runnerGeneration.current !== gen) return;
+        setRunnerStage('ready_fallback');
+        if (e?.message === 'PERMISSION_DENIED') {
+          setError('마이크 권한을 허용한 뒤 아래 녹음 시작 버튼을 눌러 주세요.');
+        }
+      });
+    }, 260);
+  };
+
+  // Auto-play question audio & wire completion -> 5s replay window + auto-record
+  const currentRunnerIdx = activeExam?.session.currentIndex ?? 0;
+  const currentRunnerItem = activeExam?.items[currentRunnerIdx] ?? activeExam?.items[0];
+  useEffect(() => {
+    if (!active || view !== 'runner' || !activeExam || !currentRunnerItem) return;
+    const key = `${activeExam.session.id}:${currentRunnerItem.orderIndex}`;
+    const gen = ++runnerGeneration.current;
+
+    const speechSub = QuestionSpeechService.addStateListener(event => {
+      if (!mounted.current || runnerGeneration.current !== gen) return;
+      if (event.state === 'speaking') {
+        speechSawStart.current = true;
+        if (ttsFallbackTimerRef.current) { clearTimeout(ttsFallbackTimerRef.current); ttsFallbackTimerRef.current = null; }
+        return;
+      }
+      if ((event.state === 'idle' || event.state === 'error') && speechSawStart.current) {
+        speechSawStart.current = false;
+        if (intentionalStop.current) {
+          intentionalStop.current = false;
+          return;
+        }
+        const latestItem = activeExamRef.current?.items[currentRunnerItem.orderIndex];
+        const canOpenWindow = (latestItem?.replayCount ?? 1) < 2;
+        startRecordingAfterSpeech(canOpenWindow);
+      }
+    });
+
+    if (autoPlayedKey.current !== key) {
+      autoPlayedKey.current = key;
+      clearRunnerTimers();
+      intentionalStop.current = false;
+      speechSawStart.current = false;
+      setReplayWindowSec(0);
+      setRecSeconds(0);
+      setRunnerStage('listening');
+      setError(null);
+      void (async () => {
+        try {
+          if (draft.snapshot().phase !== 'ready') await draft.discard();
+        } catch {}
+        if (currentRunnerItem.replayCount === 0) {
+          try {
+            const updated = await updateMockExamItem(db, userId, activeExam.session.id, currentRunnerItem.orderIndex, {
+              replayCount: 1,
+            });
+            if (mounted.current && runnerGeneration.current === gen) {
+              setActiveExam(prev => prev ? {
+                ...prev,
+                items: prev.items.map(it => it.orderIndex === currentRunnerItem.orderIndex ? updated : it),
+              } : null);
+            }
+          } catch {}
+        }
+        try {
+          const fallbackMs = Math.min(22_000, Math.max(5_000, currentRunnerItem.promptEn.length * 85));
+          ttsFallbackTimerRef.current = setTimeout(() => {
+            if (mounted.current && runnerGeneration.current === gen && speechSawStart.current) {
+              speechSawStart.current = false;
+              const latestItem = activeExamRef.current?.items[currentRunnerItem.orderIndex];
+              startRecordingAfterSpeech((latestItem?.replayCount ?? 1) < 2);
+            }
+          }, fallbackMs);
+          await QuestionSpeechService.speakQuestion(currentRunnerItem.promptEn);
+        } catch {
+          if (!mounted.current || runnerGeneration.current !== gen) return;
+          speechSawStart.current = false;
+          if (ttsFallbackTimerRef.current) { clearTimeout(ttsFallbackTimerRef.current); ttsFallbackTimerRef.current = null; }
+          startRecordingAfterSpeech(false);
+        }
+      })();
+    }
+
+    return () => {
+      speechSub.remove();
+    };
+  }, [active, view, activeExam?.session.id, currentRunnerIdx]);
+
   const enqueueItemAnalysis = (sessionId: string, orderIndex: number, recordId: string) => {
     analyzeQueue.current = analyzeQueue.current.then(async () => {
       const vault = getVaultSession(db);
-      const canAi = !!(
-        vault &&
-        accountExperience &&
-        accountExperience.state.phase === 'ready' &&
-        accountExperience.state.aiReady &&
-        (accountExperience.state.allowance?.remaining ?? 0) > 0
-      );
-      if (!canAi || !vault || !accountExperience) {
+      if (!vault || !accountExperience || accountExperience.state.phase !== 'ready' || !accountExperience.state.aiReady) {
         await updateMockExamItem(db, userId, sessionId, orderIndex, { status: 'retry_pending' }).catch(() => {});
         return;
       }
       try {
         await updateMockExamItem(db, userId, sessionId, orderIndex, { status: 'analyzing' });
         const job = await vault.learning.prepareSavedAnswer(recordId);
-        const result = await resumeQueuedSubmission(vault, job, accountExperience, false);
+        // Pass sessionId so paid mock exam tickets cover all exam items without draining regular AI credits
+        const result = await resumeQueuedSubmission(vault, job, accountExperience, false, sessionId);
         const summary = extractCoachingSummary(result.learningRecord.answer_generation_json);
         await updateMockExamItem(db, userId, sessionId, orderIndex, {
           status: 'analyzed',
@@ -213,18 +385,49 @@ export function MockExamScreen({
     });
   };
 
-  const startNewExam = async () => {
-    if (busy) return;
+  const prepareBriefing = () => {
+    if (busy || activeExam) return;
+    if (!surveyState.applied) {
+      onOpenSurvey?.();
+      return;
+    }
     if (goalContext.available && !goalContext.goal) {
       setClassPromptRequest(n => n + 1);
       return;
     }
+    if (hasServerBilling && selectedModeCredits <= 0 && !isAdmin) {
+      onOpenStore?.();
+      return;
+    }
+    setError(null);
+    setView('briefing');
+  };
+
+  const confirmStartExam = async () => {
+    if (busy || activeExam) return;
+    if (!surveyState.applied) {
+      setView('home');
+      onOpenSurvey?.();
+      return;
+    }
     setBusy(true);
     setError(null);
+    const sessionId = `exam_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    let ticketClaimedOnServer = false;
     try {
+      if (accountExperience && accountExperience.state.phase === 'ready') {
+        if (selectedModeCredits > 0 || !isAdmin) {
+          const res = await accountExperience.controller.startMockExamTicket(sessionId, mode);
+          if (!res.ok) {
+            setError(mode === 'half' ? '하프 모의시험 응시권이 부족해요.' : '실전 모의시험 응시권이 부족해요.');
+            setView('home');
+            return;
+          }
+          ticketClaimedOnServer = true;
+        }
+      }
       const questions = buildMockExamQuestions(mode, difficulty, surveyState.applied, PRACTICE_CATALOG);
       const seconds = mockExamDurationSeconds(mode);
-      const sessionId = `exam_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
       const created = await createMockExamSession(db, userId, {
         id: sessionId,
         mode,
@@ -233,12 +436,21 @@ export function MockExamScreen({
         questions,
       });
       if (!mounted.current) return;
+      autoPlayedKey.current = null;
       setActiveExam(created);
       setRemainingSec(seconds);
-      setShowPromptText(true);
       setView('runner');
-    } catch {
-      if (mounted.current) setError('모의시험을 시작하지 못했어요. 다시 시도해 주세요.');
+    } catch (e: any) {
+      if (ticketClaimedOnServer && accountExperience) {
+        await accountExperience.controller.cancelMockExamTicket(sessionId).catch(() => {});
+      }
+      if (mounted.current) {
+        setError(e?.message === 'MOCK_EXAM_ALREADY_IN_PROGRESS'
+          ? '이미 중단된 모의시험이 있어요. 먼저 이어서 풀거나 종료해 주세요.'
+          : '모의시험을 시작하지 못했어요. 다시 시도해 주세요.');
+        setView('home');
+        void loadOverview();
+      }
     } finally {
       if (mounted.current) setBusy(false);
     }
@@ -254,7 +466,11 @@ export function MockExamScreen({
   const finishExam = async (sessionToFinish: MockExamSession) => {
     setBusy(true);
     try {
+      intentionalStop.current = true;
+      clearRunnerTimers();
+      autoPlayedKey.current = null;
       await QuestionSpeechService.stopQuestionSpeech();
+      if (draft.snapshot().phase !== 'ready') await draft.discard().catch(() => {});
       await updateMockExamProgress(db, userId, sessionToFinish.id, {
         remainingSec: remainingRef.current,
         status: 'completed',
@@ -277,6 +493,9 @@ export function MockExamScreen({
   const cancelUnansweredExam = async (session: MockExamSession) => {
     setBusy(true);
     try {
+      if (accountExperience && accountExperience.state.phase === 'ready') {
+        await accountExperience.controller.cancelMockExamTicket(session.id).catch(() => {});
+      }
       await updateMockExamProgress(db, userId, session.id, { status: 'canceled' });
       await loadOverview();
     } finally {
@@ -357,7 +576,7 @@ export function MockExamScreen({
                   onPress={() => void retryPendingItems()}
                 />
                 {(accountExperience?.state.allowance?.remaining ?? 0) === 0 && onOpenStore ? (
-                  <ActionButton label="AI 코칭 횟수 충전하기" variant="quiet" onPress={onOpenStore} />
+                  <ActionButton label="이용권 · AI 코칭 충전하기" variant="quiet" onPress={onOpenStore} />
                 ) : null}
               </View>
             ) : null}
@@ -401,38 +620,185 @@ export function MockExamScreen({
     );
   }
 
+  if (view === 'briefing') {
+    const interests = surveyState.applied ? surveyInterestCount(surveyState.applied) : 0;
+    const totalQ = mockExamQuestionCount(mode, difficulty);
+    const totalMin = Math.round(mockExamDurationSeconds(mode) / 60);
+    return (
+      <Screen>
+        <ScrollView testID="mock-exam-briefing" contentContainerStyle={[styles.scrollBody, { paddingHorizontal: gutter }]}>
+          <View style={styles.topActions}>
+            <ActionButton
+              testID="mock-exam-briefing-back"
+              label="뒤로"
+              icon="arrow-left"
+              variant="quiet"
+              onPress={() => setView('home')}
+            />
+          </View>
+
+          <View style={styles.card}>
+            <Text style={styles.title}>시험 시작 전 최종 안내</Text>
+            <View style={styles.briefRow}>
+              <Text style={ui.muted}>시험 유형</Text>
+              <Text style={styles.briefValue}>{mode === 'half' ? '하프 모의시험' : '실전 모의시험'} · {totalQ}문항 ({totalMin}분)</Text>
+            </View>
+            {mode === 'full' ? (
+              <View style={styles.briefRow}>
+                <Text style={ui.muted}>시작 난이도</Text>
+                <Text style={styles.briefValue}>{difficulty}단계</Text>
+              </View>
+            ) : null}
+            <View style={styles.briefRow}>
+              <Text style={ui.muted}>선택된 서베이</Text>
+              <View style={styles.rowGap}>
+                <Text style={styles.briefValue}>{interests}개 항목 선택됨</Text>
+                {onOpenSurvey ? (
+                  <TouchableOpacity testID="mock-exam-briefing-edit-survey" onPress={() => { setView('home'); onOpenSurvey(); }}>
+                    <Text style={styles.linkText}>서베이 변경</Text>
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+            </View>
+            {hasServerBilling ? (
+              <View style={styles.briefRow}>
+                <Text style={ui.muted}>차감 응시권</Text>
+                <Text style={styles.briefValue}>
+                  {selectedModeCredits > 0 ? `${mode === 'half' ? '하프' : '실전'} 1회 차감 (전 문항 AI 코칭 포함)` : '관리자 체험 모드'}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+
+          <View style={styles.card}>
+            <Text style={styles.sectionTitle}>실전 시험 진행 규칙</Text>
+            <Text style={styles.bodyLine}>• 실제 시험과 동일하게 질문 텍스트는 보이지 않고 음성으로만 출제됩니다.</Text>
+            <Text style={styles.bodyLine}>• 문항이 시작되면 질문 음성이 즉시 자동 재생됩니다.</Text>
+            <Text style={styles.bodyLine}>• 질문이 끝난 뒤 5초 이내에 1회만 Replay(다시 듣기)할 수 있습니다.</Text>
+            <Text style={styles.bodyLine}>• 청취가 끝나면 자동으로 녹음이 시작되며 재녹음·일시정지는 불가합니다.</Text>
+            <Text style={styles.bodyLine}>• {mode === 'full' ? '7번 문항 완료 후 실제 시험처럼 난이도 재조정 화면이 나옵니다.' : '6문항 완료 후 전체 흐름 코칭 리포트가 생성됩니다.'}</Text>
+          </View>
+
+          {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
+
+          <ActionButton
+            testID="mock-exam-confirm-start"
+            label="실전 시험 시작하기"
+            busy={busy}
+            disabled={busy}
+            onPress={() => void confirmStartExam()}
+          />
+        </ScrollView>
+      </Screen>
+    );
+  }
+
+  if (view === 'difficulty_adjust' && activeExam) {
+    const applyMidAdjustment = async (delta: -1 | 0 | 1) => {
+      if (busy) return;
+      setBusy(true);
+      try {
+        const nextDiff = Math.max(1, Math.min(6, activeExam.session.difficulty + delta)) as MockExamDifficulty;
+        const nextIdx = activeExam.session.currentIndex + 1;
+        const updatedSession = await updateMockExamProgress(db, userId, activeExam.session.id, {
+          difficulty: nextDiff,
+          currentIndex: nextIdx,
+          remainingSec: remainingRef.current,
+        });
+        if (!mounted.current) return;
+        autoPlayedKey.current = null;
+        setActiveExam({ ...activeExam, session: updatedSession });
+        setView('runner');
+      } finally {
+        if (mounted.current) setBusy(false);
+      }
+    };
+
+    return (
+      <Screen focus>
+        <ScrollView testID="mock-exam-difficulty-adjust" contentContainerStyle={[styles.scrollBody, { paddingHorizontal: gutter }]}>
+          <View style={styles.card}>
+            <Text style={styles.badge}>Self-Assessment · Q7 완료</Text>
+            <Text style={styles.title}>난이도 재조정</Text>
+            <Text style={ui.body}>
+              지금까지 7문항의 난이도는 어떠셨나요? 실제 시험과 동일하게 남은 문항 난이도를 조정한 뒤 8번 문항으로 넘어갑니다.
+            </Text>
+            <View style={{ gap: space.sm, marginTop: space.xs }}>
+              <ActionButton
+                testID="mock-exam-adjust-same"
+                label="현재 난이도와 비슷함 (유지)"
+                disabled={busy}
+                onPress={() => void applyMidAdjustment(0)}
+              />
+              <ActionButton
+                testID="mock-exam-adjust-harder"
+                label="조금 쉬웠음 (한 단계 올림)"
+                variant="secondary"
+                disabled={busy}
+                onPress={() => void applyMidAdjustment(1)}
+              />
+              <ActionButton
+                testID="mock-exam-adjust-easier"
+                label="조금 어려웠음 (한 단계 낮춤)"
+                variant="secondary"
+                disabled={busy}
+                onPress={() => void applyMidAdjustment(-1)}
+              />
+            </View>
+          </View>
+        </ScrollView>
+      </Screen>
+    );
+  }
+
   if (view === 'runner' && activeExam) {
     const currentItem = activeExam.items[activeExam.session.currentIndex] ?? activeExam.items[0];
     const currentIdx = currentItem.orderIndex;
     const isLast = currentIdx >= activeExam.items.length - 1;
-    const replaysLeft = Math.max(0, 2 - currentItem.replayCount);
+    const canReplay = runnerStage !== 'listening' && replayWindowSec > 0 && currentItem.replayCount < 2;
+    const recTimeText = `${String(Math.floor(recSeconds / 60)).padStart(2, '0')}:${String(Math.floor(recSeconds % 60)).padStart(2, '0')}`;
+    const meterLevel = recMeter === undefined ? 0 : Math.max(0, Math.min(1, (recMeter + 60) / 60));
 
-    const playQuestion = async () => {
-      if (listening) {
-        await QuestionSpeechService.stopQuestionSpeech();
-        return;
-      }
-      if (replaysLeft <= 0) return;
+    const handleReplay = async () => {
+      if (!canReplay || busy) return;
+      const gen = runnerGeneration.current;
+      clearRunnerTimers();
+      setReplayWindowSec(0);
+      setRunnerStage('listening');
+      intentionalStop.current = false;
+      speechSawStart.current = false;
       try {
-        const updatedItem = await updateMockExamItem(db, userId, activeExam.session.id, currentIdx, {
-          replayCount: currentItem.replayCount + 1,
+        if (draft.snapshot().phase !== 'ready') await draft.discard();
+        const updated = await updateMockExamItem(db, userId, activeExam.session.id, currentIdx, {
+          replayCount: 2,
         });
-        if (mounted.current) {
+        if (mounted.current && runnerGeneration.current === gen) {
           setActiveExam(prev => prev ? {
             ...prev,
-            items: prev.items.map(it => it.orderIndex === currentIdx ? updatedItem : it),
+            items: prev.items.map(it => it.orderIndex === currentIdx ? updated : it),
           } : null);
         }
         await QuestionSpeechService.speakQuestion(currentItem.promptEn);
       } catch {
-        if (mounted.current) setError('질문 음성을 재생하지 못했어요.');
+        if (mounted.current && runnerGeneration.current === gen) {
+          startRecordingAfterSpeech(false);
+        }
       }
     };
 
-    const advanceOrFinish = async (itemsSnapshot: MockExamItem[]) => {
+    const advanceAfterItem = async (itemsSnapshot: MockExamItem[]) => {
       if (!mounted.current) return;
       if (isLast) {
         await finishExam(activeExam.session);
+        return;
+      }
+      if (activeExam.session.mode === 'full' && currentIdx === 6) {
+        await updateMockExamProgress(db, userId, activeExam.session.id, {
+          remainingSec: remainingRef.current,
+        });
+        if (!mounted.current) return;
+        setActiveExam({ session: activeExam.session, items: itemsSnapshot });
+        setView('difficulty_adjust');
         return;
       }
       const nextIndex = currentIdx + 1;
@@ -441,145 +807,184 @@ export function MockExamScreen({
         remainingSec: remainingRef.current,
       });
       if (!mounted.current) return;
+      autoPlayedKey.current = null;
       setActiveExam({ session: updatedSession, items: itemsSnapshot });
     };
 
-    const submitRecording = async () => {
-      if (!state.asset || state.phase !== 'recorded' || savingAnswer.current) return;
+    const handleNext = async () => {
+      if (busy || savingAnswer.current || runnerStage === 'listening') return;
       savingAnswer.current = true;
+      setBusy(true);
       setError(null);
       try {
+        intentionalStop.current = true;
+        clearRunnerTimers();
         await QuestionSpeechService.stopQuestionSpeech();
-        const vault = getVaultSession(db);
-        const saved = vault
-          ? await vault.learning.saveLocalSpokenAnswer({
-            familyId: currentItem.familyId,
-            variantId: currentItem.variantId,
-            promptSnapshot: currentItem.promptEn,
-            variantVersion: 1,
-            practiceGoal: goalContext.goal,
-            recording: getScopedRecording(db, state.asset),
-          })
-          : await persistLocalSpokenAnswer(db, userId, {
-            familyId: currentItem.familyId,
-            variantId: currentItem.variantId,
-            promptSnapshot: currentItem.promptEn,
-            variantVersion: 1,
-            practiceGoal: goalContext.goal,
-          }, state.asset);
-        const updatedItem = await updateMockExamItem(db, userId, activeExam.session.id, currentIdx, {
-          status: 'recorded',
-          noteId: saved.note.id,
-          learningRecordId: saved.learningRecord.id,
-          audioAssetId: state.asset.id,
-          durationMs: state.asset.duration_ms ?? null,
-        });
-        draft.markCommitted();
-        await draft.discard();
-        const nextItems = activeExam.items.map(it => it.orderIndex === currentIdx ? updatedItem : it);
-        enqueueItemAnalysis(activeExam.session.id, currentIdx, saved.learningRecord.id);
-        onDataChanged();
-        await advanceOrFinish(nextItems);
+
+        if (draft.snapshot().phase === 'recording' || draft.snapshot().phase === 'paused') {
+          try {
+            await draft.stop();
+          } catch {
+            await draft.discard().catch(() => {});
+          }
+        }
+
+        const asset = draft.snapshot().asset;
+        if (asset && draft.snapshot().phase === 'recorded') {
+          const vault = getVaultSession(db);
+          const saved = vault
+            ? await vault.learning.saveLocalSpokenAnswer({
+              familyId: currentItem.familyId,
+              variantId: currentItem.variantId,
+              promptSnapshot: currentItem.promptEn,
+              variantVersion: 1,
+              practiceGoal: goalContext.goal,
+              recording: getScopedRecording(db, asset),
+            })
+            : await persistLocalSpokenAnswer(db, userId, {
+              familyId: currentItem.familyId,
+              variantId: currentItem.variantId,
+              promptSnapshot: currentItem.promptEn,
+              variantVersion: 1,
+              practiceGoal: goalContext.goal,
+            }, asset);
+          const updatedItem = await updateMockExamItem(db, userId, activeExam.session.id, currentIdx, {
+            status: 'recorded',
+            noteId: saved.note.id,
+            learningRecordId: saved.learningRecord.id,
+            audioAssetId: asset.id,
+            durationMs: asset.duration_ms ?? null,
+          });
+          draft.markCommitted();
+          await draft.discard();
+          const nextItems = activeExam.items.map(it => it.orderIndex === currentIdx ? updatedItem : it);
+          enqueueItemAnalysis(activeExam.session.id, currentIdx, saved.learningRecord.id);
+          onDataChanged();
+          await advanceAfterItem(nextItems);
+        } else {
+          if (draft.snapshot().phase !== 'ready') await draft.discard().catch(() => {});
+          const updatedItem = await updateMockExamItem(db, userId, activeExam.session.id, currentIdx, { status: 'skipped' });
+          const nextItems = activeExam.items.map(it => it.orderIndex === currentIdx ? updatedItem : it);
+          await advanceAfterItem(nextItems);
+        }
       } catch {
-        if (mounted.current) setError('녹음을 저장하지 못했어요. 다시 시도해 주세요.');
+        if (mounted.current) setError('답변을 저장하지 못했어요. 다시 Next를 눌러 주세요.');
       } finally {
         savingAnswer.current = false;
-      }
-    };
-
-    const skipQuestion = async () => {
-      if (savingAnswer.current || busy) return;
-      setBusy(true);
-      try {
-        await QuestionSpeechService.stopQuestionSpeech();
-        if (state.phase === 'recorded') await draft.discard();
-        const updatedItem = await updateMockExamItem(db, userId, activeExam.session.id, currentIdx, { status: 'skipped' });
-        const nextItems = activeExam.items.map(it => it.orderIndex === currentIdx ? updatedItem : it);
-        await advanceOrFinish(nextItems);
-      } finally {
         if (mounted.current) setBusy(false);
       }
     };
 
     const pauseAndLeave = async () => {
+      intentionalStop.current = true;
+      clearRunnerTimers();
+      autoPlayedKey.current = null;
       await QuestionSpeechService.stopQuestionSpeech();
+      if (draft.snapshot().phase !== 'ready') await draft.discard().catch(() => {});
       await updateMockExamProgress(db, userId, activeExam.session.id, { remainingSec: remainingRef.current });
       setView('home');
     };
 
     return (
       <Screen focus>
-        <ScrollView testID="mock-exam-runner" contentContainerStyle={[styles.scrollBody, { paddingHorizontal: gutter }]}>
+        <View testID="mock-exam-runner" style={[styles.runnerShell, { paddingHorizontal: gutter }]}>
           <View style={styles.runnerHeader}>
-            <Text style={styles.timerText} testID="mock-exam-timer">남은 시간 {formatTimer(remainingSec)}</Text>
-            <Text style={styles.progressBadge} testID="mock-exam-progress">{currentIdx + 1} / {activeExam.items.length}</Text>
+            <View>
+              <Text style={styles.progressBadge} testID="mock-exam-progress">
+                Question {currentIdx + 1} of {activeExam.items.length}
+              </Text>
+              <Text style={ui.muted}>{currentItem.sectionLabel}</Text>
+            </View>
+            <View style={styles.rowGap}>
+              <Text style={styles.timerText} testID="mock-exam-timer">{formatTimer(remainingSec)}</Text>
+              <TouchableOpacity
+                testID="mock-exam-pause"
+                accessibilityRole="button"
+                accessibilityLabel="모의시험 일시중단"
+                onPress={() => void pauseAndLeave()}
+                style={styles.pauseBtn}
+              >
+                <Text style={styles.pauseBtnText}>일시중단</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <View style={styles.examStageCard}>
+            <View style={[styles.audioOrb, runnerStage === 'listening' && styles.audioOrbListening, state.phase === 'recording' && styles.audioOrbRecording]}>
+              <Icon
+                name={runnerStage === 'listening' ? 'volume-2' : state.phase === 'recording' ? 'mic' : 'circle'}
+                size={34}
+                color={runnerStage === 'listening' ? colors.primary : state.phase === 'recording' ? colors.danger : colors.muted}
+              />
+            </View>
+            <Text testID="mock-exam-audio-status" style={styles.stageTitle}>
+              {runnerStage === 'listening'
+                ? '질문을 들려드리고 있어요'
+                : state.phase === 'recording'
+                  ? `답변 녹음 중 · ${recTimeText}`
+                  : '녹음 준비 중'}
+            </Text>
+            <Text style={ui.muted}>
+              {runnerStage === 'listening'
+                ? '실전과 동일하게 질문 텍스트는 표시되지 않습니다.'
+                : state.phase === 'recording'
+                  ? '답변을 마친 뒤 오른쪽 아래 Next 버튼을 눌러 다음 문항으로 이동하세요.'
+                  : '자동 녹음을 시작하지 못했습니다. 아래 버튼으로 녹음을 시작해 주세요.'}
+            </Text>
+            {state.phase === 'recording' ? (
+              <View style={styles.meterTrack}>
+                <View style={[styles.meterFill, { width: `${Math.max(8, Math.round(meterLevel * 100))}%` }]} />
+              </View>
+            ) : null}
+            {runnerStage === 'ready_fallback' && state.phase !== 'recording' ? (
+              <ActionButton
+                testID="mock-exam-manual-record"
+                label="녹음 시작"
+                onPress={() => {
+                  setError(null);
+                  setRunnerStage('recording');
+                  void draft.start(false).catch(() => setRunnerStage('ready_fallback'));
+                }}
+              />
+            ) : null}
+            {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
+          </View>
+
+          <View style={styles.examBottomBar}>
             <TouchableOpacity
-              testID="mock-exam-pause"
+              testID="mock-exam-replay"
               accessibilityRole="button"
-              accessibilityLabel="모의시험 일시중단"
-              onPress={() => void pauseAndLeave()}
-              style={styles.pauseBtn}
+              accessibilityState={{ disabled: !canReplay }}
+              disabled={!canReplay}
+              onPress={() => void handleReplay()}
+              style={[styles.replayBtn, !canReplay && styles.btnDisabled]}
             >
-              <Text style={styles.pauseBtnText}>일시중단</Text>
+              <Icon name="rotate-ccw" size={16} color={canReplay ? colors.ink : colors.muted} />
+              <Text style={[styles.replayBtnText, !canReplay && { color: colors.muted }]}>
+                {currentItem.replayCount >= 2
+                  ? 'Replay 완료'
+                  : canReplay
+                    ? `Replay (${replayWindowSec}s)`
+                    : 'Replay'}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              testID="mock-exam-next"
+              accessibilityRole="button"
+              accessibilityState={{ disabled: busy || runnerStage === 'listening' }}
+              disabled={busy || runnerStage === 'listening'}
+              onPress={() => void handleNext()}
+              style={[styles.nextBtn, (busy || runnerStage === 'listening') && styles.btnDisabled]}
+            >
+              {busy ? (
+                <ActivityIndicator size="small" color={colors.surface} />
+              ) : (
+                <Text style={styles.nextBtnText}>{isLast ? 'Finish' : 'Next >'}</Text>
+              )}
             </TouchableOpacity>
           </View>
-
-          <View style={styles.card}>
-            <View style={styles.rowBetween}>
-              <Text style={styles.badge}>{currentItem.sectionLabel}</Text>
-              <Text style={ui.muted}>{TASK_TYPE_LABELS[currentItem.taskType] ?? currentItem.taskType}</Text>
-            </View>
-            {showPromptText ? <Text style={styles.questionPrompt}>{currentItem.promptEn}</Text> : <Text style={ui.muted}>실전처럼 질문 음성만 듣고 답해 보세요.</Text>}
-            <View style={styles.rowGap}>
-              <ActionButton
-                testID="mock-exam-listen"
-                label={listening ? '중지' : `질문 듣기 (${replaysLeft}/2)`}
-                icon={listening ? 'volume-x' : 'volume-2'}
-                variant="secondary"
-                disabled={!listening && replaysLeft <= 0}
-                onPress={() => void playQuestion()}
-                style={{ minHeight: 44, paddingVertical: 6, paddingHorizontal: 12 }}
-              />
-              <ActionButton
-                label={showPromptText ? '질문 숨기기' : '질문 보기'}
-                icon={showPromptText ? 'eye-off' : 'eye'}
-                variant="quiet"
-                onPress={() => setShowPromptText(v => !v)}
-                style={{ minHeight: 44, paddingVertical: 6, paddingHorizontal: 10 }}
-              />
-            </View>
-          </View>
-
-          {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
-
-          <RecorderPanel
-            draft={draft}
-            state={state}
-            active={active && view === 'runner'}
-            readyPrompt="실전처럼 1분 30초 안팎으로 편하게 답해 보세요."
-            goalSeconds={goalContext.goal?.seconds ?? 90}
-            confirmStop={false}
-            submitLabel={isLast ? '답변 제출 · 채점' : '저장하고 다음 문제'}
-            onSubmit={submitRecording}
-          />
-
-          <View style={styles.runnerFooter}>
-            <ActionButton
-              testID="mock-exam-skip"
-              label={isLast ? '이 문항 건너뛰고 채점' : '건너뛰기'}
-              variant="quiet"
-              disabled={busy || state.phase === 'recording'}
-              onPress={() => void skipQuestion()}
-            />
-            <ActionButton
-              testID="mock-exam-finish-early"
-              label="여기까지 채점·종료"
-              variant="quiet"
-              disabled={busy || state.phase === 'recording'}
-              onPress={() => void finishExam(activeExam.session)}
-            />
-          </View>
-        </ScrollView>
+        </View>
       </Screen>
     );
   }
@@ -595,17 +1000,45 @@ export function MockExamScreen({
           promptText="목표 반을 먼저 선택하면 모의시험 결과도 목표 기준에 맞춰 진단해 드려요."
         />
 
+        {hasServerBilling ? (
+          <View testID="mock-exam-ticket-bar" style={styles.ticketBar}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={styles.ticketTitle}>내 모의시험 응시권</Text>
+              <Text testID="mock-exam-ticket-counts" style={styles.ticketMeta}>
+                {billingLoading
+                  ? '응시권 확인 중...'
+                  : `하프 모의시험 ${halfCredits}회 · 실전 모의시험 ${fullCredits}회`}
+              </Text>
+            </View>
+            {onOpenStore ? (
+              <TouchableOpacity
+                testID="mock-exam-ticket-buy"
+                accessibilityRole="button"
+                onPress={onOpenStore}
+                style={styles.ticketBuyChip}
+              >
+                <Text style={styles.ticketBuyText}>구매하기</Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+        ) : null}
+
         {activeExam ? (
           <View testID="mock-exam-resume-card" style={styles.resumeCard}>
-            <Text style={styles.sectionTitle}>중단된 모의시험이 있어요</Text>
+            <Text style={styles.sectionTitle}>진행 중인 모의시험이 있어요</Text>
             <Text style={ui.body}>
               {activeExam.session.mode === 'half' ? '하프 모의시험' : '실전 모의시험'} · {answeredInActive}/{activeExam.session.totalQuestions}문항 응답 · 남은 시간 {formatTimer(activeExam.session.remainingSec)}
             </Text>
+            <Text style={ui.muted}>진행 중인 시험을 이어서 보거나 마친 뒤에만 새 모의시험을 시작할 수 있어요.</Text>
             <View style={styles.rowGap}>
               <ActionButton
                 testID="mock-exam-resume"
-                label="이어서 풀기"
-                onPress={() => { setRemainingSec(activeExam.session.remainingSec); setView('runner'); }}
+                label="이어서 시험 보기"
+                onPress={() => {
+                  autoPlayedKey.current = null;
+                  setRemainingSec(activeExam.session.remainingSec);
+                  setView('runner');
+                }}
               />
               {answeredInActive > 0 ? (
                 <ActionButton
@@ -618,7 +1051,7 @@ export function MockExamScreen({
               ) : (
                 <ActionButton
                   testID="mock-exam-cancel"
-                  label="시험 취소"
+                  label={hasServerBilling ? '시험 취소 (응시권 환불)' : '시험 취소'}
                   variant="quiet"
                   disabled={busy}
                   onPress={() => void cancelUnansweredExam(activeExam.session)}
@@ -626,63 +1059,100 @@ export function MockExamScreen({
               )}
             </View>
           </View>
-        ) : null}
-
-        <View style={styles.card}>
-          <Text style={styles.title}>실전 OPIc 모의시험</Text>
-          <Text style={ui.muted}>내 서베이 기반으로 출제되고, 녹음한 모든 답변은 답변노트에 자동 저장됩니다.</Text>
-          <View style={styles.modeGrid}>
-            <TouchableOpacity
-              testID="mock-exam-mode-half"
-              accessibilityRole="radio"
-              accessibilityState={{ checked: mode === 'half' }}
-              onPress={() => setMode('half')}
-              style={[styles.modeOption, mode === 'half' && styles.modeOptionActive]}
-            >
-              <Text style={styles.modeTitle}>하프 모의시험</Text>
-              <Text style={styles.modeMeta}>6문항 · 15분</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              testID="mock-exam-mode-full"
-              accessibilityRole="radio"
-              accessibilityState={{ checked: mode === 'full' }}
-              onPress={() => setMode('full')}
-              style={[styles.modeOption, mode === 'full' && styles.modeOptionActive]}
-            >
-              <Text style={styles.modeTitle}>실전 모의시험</Text>
-              <Text style={styles.modeMeta}>{mockExamQuestionCount('full', difficulty)}문항 · 40분</Text>
-            </TouchableOpacity>
+        ) : !surveyState.applied ? (
+          <View testID="mock-exam-survey-required" style={styles.card}>
+            <Text style={styles.title}>내 오픽 서베이를 먼저 설정해 주세요</Text>
+            <Text style={ui.body}>
+              실제 OPIc 시험은 서베이에서 선택한 주제(직업·거주·여가·취미·운동·여행)에 맞춰 문제가 출제됩니다. 서베이 설정 후 모의시험을 시작할 수 있어요.
+            </Text>
+            <ActionButton
+              testID="mock-exam-open-survey"
+              label="내 오픽 서베이 설정하기"
+              onPress={() => onOpenSurvey?.()}
+            />
           </View>
-
-          {mode === 'full' ? (
-            <View testID="mock-exam-difficulty" style={styles.diffBox}>
-              <Text style={styles.diffLabel}>자가 난이도 선택 (1~2단계 12문항 · 3~6단계 15문항)</Text>
-              <View style={styles.diffRow}>
-                {([1, 2, 3, 4, 5, 6] as const).map(lv => (
-                  <TouchableOpacity
-                    key={lv}
-                    testID={`mock-exam-diff-${lv}`}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: difficulty === lv }}
-                    onPress={() => setDifficulty(lv)}
-                    style={[styles.diffPill, difficulty === lv && styles.diffPillActive]}
-                  >
-                    <Text style={[styles.diffPillText, difficulty === lv && styles.diffPillTextActive]}>{lv}단계</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+        ) : (
+          <View testID="mock-exam-setup-card" style={styles.card}>
+            <Text style={styles.title}>실전 OPIc 모의시험</Text>
+            <Text style={ui.muted}>내 서베이({surveyInterestCount(surveyState.applied)}개 항목) 기반으로 음성 출제되며 모든 답변이 답변노트에 저장됩니다.</Text>
+            <View style={styles.modeGrid}>
+              <TouchableOpacity
+                testID="mock-exam-mode-half"
+                accessibilityRole="radio"
+                accessibilityState={{ checked: mode === 'half' }}
+                onPress={() => setMode('half')}
+                style={[styles.modeOption, mode === 'half' && styles.modeOptionActive]}
+              >
+                <Text style={styles.modeTitle}>하프 모의시험</Text>
+                <Text style={styles.modeMeta}>6문항 · 15분</Text>
+                {hasServerBilling ? <Text style={styles.modeCredit}>보유 {halfCredits}회</Text> : null}
+              </TouchableOpacity>
+              <TouchableOpacity
+                testID="mock-exam-mode-full"
+                accessibilityRole="radio"
+                accessibilityState={{ checked: mode === 'full' }}
+                onPress={() => setMode('full')}
+                style={[styles.modeOption, mode === 'full' && styles.modeOptionActive]}
+              >
+                <Text style={styles.modeTitle}>실전 모의시험</Text>
+                <Text style={styles.modeMeta}>{mockExamQuestionCount('full', difficulty)}문항 · 40분</Text>
+                {hasServerBilling ? <Text style={styles.modeCredit}>보유 {fullCredits}회</Text> : null}
+              </TouchableOpacity>
             </View>
-          ) : null}
 
-          {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
-          <ActionButton
-            testID="mock-exam-start"
-            label={`${mockExamQuestionCount(mode, difficulty)}문항 모의시험 시작하기`}
-            busy={busy}
-            disabled={busy || !goalContext.ready}
-            onPress={() => void startNewExam()}
-          />
-        </View>
+            {mode === 'full' ? (
+              <View testID="mock-exam-difficulty" style={styles.diffBox}>
+                <Text style={styles.diffLabel}>자가 난이도 선택 (1~2단계 12문항 · 3~6단계 15문항)</Text>
+                <View style={styles.diffRow}>
+                  {([1, 2, 3, 4, 5, 6] as const).map(lv => (
+                    <TouchableOpacity
+                      key={lv}
+                      testID={`mock-exam-diff-${lv}`}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: difficulty === lv }}
+                      onPress={() => setDifficulty(lv)}
+                      style={[styles.diffPill, difficulty === lv && styles.diffPillActive]}
+                    >
+                      <Text style={[styles.diffPillText, difficulty === lv && styles.diffPillTextActive]}>{lv}단계</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            ) : null}
+
+            {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
+
+            {hasServerBilling && selectedModeCredits <= 0 ? (
+              <View style={{ gap: space.xs }}>
+                <Text style={ui.muted}>
+                  {mode === 'half' ? '하프 모의시험' : '실전 모의시험'} 응시권이 0회예요. 응시권을 구매하면 전 문항 AI 코칭까지 함께 받을 수 있어요.
+                </Text>
+                <ActionButton
+                  testID="mock-exam-buy-cta"
+                  label={`${mode === 'half' ? '하프' : '실전'} 모의시험권 구매하기`}
+                  onPress={() => onOpenStore?.()}
+                />
+                {isAdmin ? (
+                  <ActionButton
+                    testID="mock-exam-admin-start"
+                    label="관리자 체험으로 준비 화면 보기"
+                    variant="quiet"
+                    disabled={busy || !goalContext.ready}
+                    onPress={() => { setError(null); setView('briefing'); }}
+                  />
+                ) : null}
+              </View>
+            ) : (
+              <ActionButton
+                testID="mock-exam-start"
+                label={`${mockExamQuestionCount(mode, difficulty)}문항 모의시험 준비하기`}
+                busy={busy}
+                disabled={busy || billingLoading || !goalContext.ready}
+                onPress={prepareBriefing}
+              />
+            )}
+          </View>
+        )}
 
         <View testID="mock-exam-history" style={{ gap: space.sm }}>
           <Text style={styles.sectionTitle}>이전 모의시험 기록</Text>
@@ -720,6 +1190,27 @@ export function MockExamScreen({
 const styles = StyleSheet.create({
   scrollBody: { paddingTop: space.sm, paddingBottom: space.xxxl, gap: space.md },
   topActions: { flexDirection: 'row', alignItems: 'center' },
+  ticketBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.sm,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.line,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+  },
+  ticketTitle: { fontSize: 12, lineHeight: 16, fontWeight: '600', color: colors.muted },
+  ticketMeta: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.ink },
+  ticketBuyChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: radius.full,
+    backgroundColor: colors.ink,
+  },
+  ticketBuyText: { fontSize: 12, lineHeight: 16, fontWeight: '700', color: colors.surface },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,
@@ -763,6 +1254,7 @@ const styles = StyleSheet.create({
   modeOptionActive: { borderColor: colors.primary, backgroundColor: colors.soft },
   modeTitle: { fontSize: 15, lineHeight: 20, fontWeight: '700', color: colors.ink },
   modeMeta: { fontSize: 12, lineHeight: 18, color: colors.muted },
+  modeCredit: { fontSize: 12, lineHeight: 18, fontWeight: '700', color: colors.primary, marginTop: 2 },
   diffBox: { gap: space.xs },
   diffLabel: { fontSize: 12, lineHeight: 18, color: colors.muted },
   diffRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
@@ -777,13 +1269,67 @@ const styles = StyleSheet.create({
   diffPillActive: { backgroundColor: colors.ink, borderColor: colors.ink },
   diffPillText: { fontSize: 12, lineHeight: 16, fontWeight: '600', color: colors.ink },
   diffPillTextActive: { color: colors.surface },
+  briefRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm },
+  briefValue: { fontSize: 14, lineHeight: 20, fontWeight: '600', color: colors.ink },
+  linkText: { fontSize: 13, lineHeight: 18, fontWeight: '700', color: colors.primary },
+  runnerShell: { flex: 1, justifyContent: 'space-between', paddingTop: space.sm, paddingBottom: space.lg, gap: space.md },
   runnerHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   timerText: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.ink, fontVariant: ['tabular-nums'] },
-  progressBadge: { fontSize: 13, lineHeight: 18, fontWeight: '600', color: colors.muted },
+  progressBadge: { fontSize: 15, lineHeight: 20, fontWeight: '700', color: colors.ink },
   pauseBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full, backgroundColor: colors.soft },
   pauseBtnText: { fontSize: 12, lineHeight: 16, fontWeight: '600', color: colors.ink },
-  questionPrompt: { fontSize: 17, lineHeight: 24, fontWeight: '600', color: colors.ink },
-  runnerFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: space.xs },
+  examStageCard: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    padding: space.xl,
+    gap: space.md,
+  },
+  audioOrb: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    backgroundColor: colors.surfaceSubtle,
+    borderWidth: 2,
+    borderColor: colors.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  audioOrbListening: { borderColor: colors.primary, backgroundColor: colors.soft },
+  audioOrbRecording: { borderColor: colors.danger, backgroundColor: '#FDF2F2' },
+  stageTitle: { fontSize: 18, lineHeight: 26, fontWeight: '700', color: colors.ink, textAlign: 'center' },
+  meterTrack: { width: '100%', height: 6, borderRadius: 3, backgroundColor: colors.surfaceSubtle, overflow: 'hidden' },
+  meterFill: { height: '100%', backgroundColor: colors.danger, borderRadius: 3 },
+  examBottomBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
+  replayBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surface,
+    minHeight: 48,
+  },
+  replayBtnText: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.ink },
+  nextBtn: {
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: radius.md,
+    backgroundColor: colors.ink,
+    minHeight: 48,
+    minWidth: 112,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  nextBtnText: { fontSize: 15, lineHeight: 20, fontWeight: '700', color: colors.surface },
+  btnDisabled: { opacity: 0.45 },
   statsGrid: { flexDirection: 'row', gap: space.sm },
   statBox: { flex: 1, backgroundColor: colors.surfaceSubtle, borderRadius: radius.sm, padding: space.sm, gap: 2 },
   statLabel: { fontSize: 11, lineHeight: 16, color: colors.muted },
@@ -792,5 +1338,5 @@ const styles = StyleSheet.create({
   itemHeader: { flex: 1, fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.ink },
   promptSmall: { fontSize: 13, lineHeight: 19, color: colors.inkSubtle },
   coachingNote: { fontSize: 13, lineHeight: 19, color: colors.primary, fontWeight: '500' },
-  errorText: { fontSize: 13, lineHeight: 19, color: colors.danger },
+  errorText: { fontSize: 13, lineHeight: 19, color: colors.danger, textAlign: 'center' },
 });

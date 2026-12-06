@@ -83,7 +83,15 @@ class PlayBillingModule(private val context: ReactApplicationContext) : ReactCon
   @ReactMethod
   fun getCreditPackOffers(productIds: ReadableArray, promise: Promise) {
     val ids = (0 until productIds.size()).map { productIds.getString(it) ?: "" }
-    if (ids.isEmpty() || ids.size > 3 || ids.any { it !in setOf("verory_coaching_5", "verory_coaching_15", "verory_coaching_30") }) { reject(promise); return }
+    val allowed = setOf(
+      "verory_coaching_5", "verory_coaching_15", "verory_coaching_30",
+      "verory_cram_boost_pack",
+      "verory_mock_half_1", "verory_mock_half_3",
+      "verory_mock_full_1", "verory_mock_full_3",
+      "verory_beginner_starter", "verory_beginner_focus",
+      "verory_exam_half_pack", "verory_exam_master_pack", "verory_exam_all_in_one"
+    )
+    if (ids.isEmpty() || ids.size > 20 || ids.any { it !in allowed }) { reject(promise); return }
     connected(promise) {
       queryDetails(ids, promise, productType = BillingClient.ProductType.INAPP) { products ->
         val offers = Arguments.createArray()
@@ -117,7 +125,21 @@ class PlayBillingModule(private val context: ReactApplicationContext) : ReactCon
   @ReactMethod
   fun purchaseCreditPack(productId: String, purchaseOptionId: String, offerToken: String, obfuscatedAccountId: String,
     expectedPriceMicros: String, expectedCurrency: String, promise: Promise) {
-    val prices = mapOf("verory_coaching_5" to "2900000000", "verory_coaching_15" to "6900000000", "verory_coaching_30" to "11900000000")
+    val prices = mapOf(
+      "verory_coaching_5" to "2900000000",
+      "verory_coaching_15" to "6900000000",
+      "verory_coaching_30" to "11900000000",
+      "verory_cram_boost_pack" to "3900000000",
+      "verory_mock_half_1" to "2900000000",
+      "verory_mock_half_3" to "7500000000",
+      "verory_mock_full_1" to "4900000000",
+      "verory_mock_full_3" to "12900000000",
+      "verory_beginner_starter" to "5900000000",
+      "verory_beginner_focus" to "10900000000",
+      "verory_exam_half_pack" to "7900000000",
+      "verory_exam_master_pack" to "9900000000",
+      "verory_exam_all_in_one" to "17900000000"
+    )
     if (prices[productId] != expectedPriceMicros || purchaseOptionId != "buy" || expectedCurrency != "KRW" || offerToken.isEmpty() || offerToken.length > 4096 || !Regex("^[A-Za-z0-9_-]{16,64}$").matches(obfuscatedAccountId)) { reject(promise, "OFFER_UNAVAILABLE"); return }
     val generation = sessionGeneration.get()
     connected(promise) {

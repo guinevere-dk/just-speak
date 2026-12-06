@@ -7,19 +7,20 @@ import {PLAY_ORDERS_URL,PLAY_REFUND_URL,SUBSCRIPTION_TERMS,subscriptionSupportMa
 import {ActionButton,Icon,ui} from '../../ui/primitives';
 import {colors,radius,space} from '../../ui/theme';
 
-export interface MembershipProps {planLabel?:string|null;experience?:AccountExperienceHandle;active?:boolean;authenticated?:boolean;onRequestLogin?:()=>void;subscriptionRequest?:number;}
-export function CreditPackMembershipSection({experience,active=false,authenticated=false,onRequestLogin,subscriptionRequest=0}:MembershipProps){
+export interface MembershipProps {planLabel?:string|null;experience?:AccountExperienceHandle;active?:boolean;authenticated?:boolean;onRequestLogin?:()=>void;subscriptionRequest?:number;initialStoreCategory?:StoreCategoryId;}
+export function CreditPackMembershipSection({experience,active=false,authenticated=false,onRequestLogin,subscriptionRequest=0,initialStoreCategory='single'}:MembershipProps){
   const {height}=useWindowDimensions();
   const [open,setOpen]=useState(false),[details,setDetails]=useState(false),[error,setError]=useState(false),[storeCategory,setStoreCategory]=useState<StoreCategoryId>('single');
   const panelOpen=useRef(false),checkoutRunning=useRef(false),handled=useRef(0),alive=useRef(true);
   const state=experience?.state,balance=state?.allowance?.model==='credit-packs'?state.allowance:null,offers=state?.creditBilling?.offers??[];
+  const entitlements=state?.creditBilling?.status?.entitlements??null;
   const canBuy=!!(open&&active&&authenticated&&experience&&state?.phase==='ready'&&!state.busy&&state.purchaseReady&&state.service?.ageDeclaration?.band==='19_plus'&&!state.creditBilling?.pending);
   const live=useRef({canBuy,offers,experience});live.current={canBuy,offers,experience};
   const close=()=>{panelOpen.current=false;live.current.canBuy=false;experience?.controller.cancelPurchaseReview();setOpen(false);};
   const run=async(action:()=>Promise<unknown>)=>{setError(false);try{await action();}catch{if(alive.current&&live.current.experience===experience)setError(true);}};
-  const show=()=>{
+  const show=(cat:StoreCategoryId='single')=>{
     if(!active)return;if(!authenticated){onRequestLogin?.();return;}
-    experience?.controller.cancelPurchaseReview();panelOpen.current=true;setDetails(false);setError(false);setStoreCategory('single');setOpen(true);
+    experience?.controller.cancelPurchaseReview();panelOpen.current=true;setDetails(false);setError(false);setStoreCategory(cat);setOpen(true);
     const current=experience?.controller.snapshot();
     const hasLoadedOffers=!!(current?.phase==='ready'&&current.creditBilling?.status?.available&&current.creditBilling.offers.length>0&&!current.billingError);
     if(experience&&!current?.busy&&!hasLoadedOffers)void run(async()=>{
@@ -31,7 +32,7 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
   };
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;panelOpen.current=false;experience?.controller.cancelPurchaseReview();};},[experience?.controller]);
   useEffect(()=>{if(!active||!authenticated)close();},[active,authenticated]);
-  useEffect(()=>{if(active&&authenticated&&subscriptionRequest>handled.current){handled.current=subscriptionRequest;show();}},[subscriptionRequest,active,authenticated]);
+  useEffect(()=>{if(active&&authenticated&&subscriptionRequest>handled.current){handled.current=subscriptionRequest;show(initialStoreCategory);}},[subscriptionRequest,active,authenticated,initialStoreCategory]);
   useEffect(()=>{if(active&&authenticated&&experience&&state?.phase==='idle'&&!state.busy)void run(()=>experience.controller.connect());},[active,authenticated,experience?.controller,state?.phase]);
   // Opening during a balance read must load the catalog once that read ends.
   useEffect(()=>{if(open&&active&&authenticated&&experience&&state?.phase==='ready'&&!state.busy&&!state.creditBilling&&!state.billingError)void run(()=>experience.controller.loadBilling());},[open,active,authenticated,experience?.controller,state?.phase,state?.busy,state?.creditBilling,state?.billingError]);
@@ -46,11 +47,37 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
   const checking=!!(state?.busy&&['refresh','connect','resume'].includes(state.operation??''));
   const balanceLabel=balance?`AI 코칭 ${balance.remaining}회 남음`:checking?'AI 코칭 횟수 확인 중':'AI 코칭 횟수를 불러오지 못했어요';
   const issue=state?.message??(error||state?.phase==='error'?'횟수를 불러오지 못했어요. 새로고침 아이콘으로 다시 확인해 주세요.':null);
+  const renderStoreProducts=(category:StoreCategoryId)=>PLANNED_STORE_PRODUCTS.filter(p=>p.category===category).map(item=>{
+    const offer=offers.find(o=>o.productId===item.productId);
+    const owned=item.productId==='verory_cram_boost_pack'&&!!entitlements?.cramBoostUnlocked;
+    const disabled=!canBuy||!offer||owned;
+    return <TouchableOpacity key={item.productId} testID={'store-pack-'+item.productId} accessibilityRole="button" accessibilityLabel={`${item.title} ${offer?.formattedPrice??item.priceKrw.toLocaleString('ko-KR')+'원'} 구매하기`} accessibilityState={{disabled}} disabled={disabled} onPress={()=>{if(offer&&!owned)buy(offer);}} style={[styles.packCard,disabled&&styles.packDisabled]}>
+      <View style={{flex:1,gap:2}}>
+        <View style={{flexDirection:'row',alignItems:'center',gap:6}}>
+          <Text style={styles.plannedTitle}>{item.title}</Text>
+          {item.badge?<Text style={styles.freeChip}>{item.badge}</Text>:null}
+        </View>
+        <Text style={styles.unitPrice}>{item.subtitle}</Text>
+      </View>
+      <View style={styles.packPrice}>
+        <Text style={styles.price}>{owned?'보유 중':(offer?.formattedPrice??item.priceKrw.toLocaleString('ko-KR')+'원')}</Text>
+        <Text style={styles.unitPrice}>{owned?'평생 소장':offer?'바로 결제':'상품 확인 중'}</Text>
+      </View>
+      <Icon name={owned?'check':'chevron-right'} size={18} color={owned?colors.primary:colors.muted}/>
+    </TouchableOpacity>;
+  });
+
   return <View testID="profile-service-status" style={{gap:space.md}}>
     <View style={styles.balanceCard}>
       <View style={styles.balanceRow}>
         <View style={styles.balanceInfo}><Text style={ui.heading}>AI 코칭</Text>
-          {balance?<View testID="credit-pack-balances" style={styles.chips}><Text style={styles.freeChip}>무료 {balance.freeRemaining}회</Text><Text style={styles.paidChip}>구매 {balance.purchasedRemaining}회</Text></View>:null}
+          {balance?<View testID="credit-pack-balances" style={styles.chips}>
+            <Text style={styles.freeChip}>무료 {balance.freeRemaining}회</Text>
+            <Text style={styles.paidChip}>구매 {balance.purchasedRemaining}회</Text>
+            {entitlements?<Text style={styles.paidChip}>하프 시험 {entitlements.halfExamCredits}회</Text>:null}
+            {entitlements?<Text style={styles.paidChip}>실전 시험 {entitlements.fullExamCredits}회</Text>:null}
+            {entitlements?.cramBoostUnlocked?<Text style={styles.freeChip}>벼락치기 소장</Text>:null}
+          </View>:null}
         </View>
         <Text testID="profile-ai-balance" accessibilityLabel={balanceLabel} style={styles.balance}>{balance?balance.remaining:'—'}<Text style={styles.balanceUnit}>회</Text></Text>
         {authenticated&&experience?<TouchableOpacity testID="credit-balance-refresh" accessibilityRole="button" accessibilityLabel="AI 코칭 횟수 새로고침" accessibilityState={{disabled:!!state?.busy,busy:checking}} disabled={state?.busy} style={styles.refresh} onPress={()=>void run(()=>experience.controller.refresh())}>
@@ -60,12 +87,15 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
       {balance?.reserved?<Text accessibilityLiveRegion="polite" style={ui.muted}>{balance.reserved}회 처리 중 · 결과가 나오면 차감돼요.</Text>:null}
       {issue&&!open?<Text accessibilityRole="alert" style={styles.error}>{issue}</Text>:null}
     </View>
-    <ActionButton testID="profile-credit-packs" label="AI 코칭 구매하기" disabled={!active||!authenticated&&!onRequestLogin} onPress={show}/>
+    <ActionButton testID="profile-credit-packs" label="AI 코칭 구매하기" disabled={!active||!authenticated&&!onRequestLogin} onPress={()=>show('single')}/>
     <Modal testID="credit-pack-sheet" visible={open&&active&&authenticated} transparent animationType="slide" onRequestClose={close}>
       <View style={styles.scrim}><SafeAreaView edges={['bottom','left','right']} style={[styles.sheet,{maxHeight:height*0.92}]}>
         <ScrollView style={{flexShrink:1,minHeight:0}} contentContainerStyle={styles.content}>
-          <View style={styles.titleBlock}><Text style={styles.brand}>매일 오픽</Text><Text accessibilityRole="header" style={styles.title}>AI 코칭 구매하기</Text></View>
-          <View style={styles.sheetBalance}><Text style={ui.muted}>남은 AI 코칭</Text><Text style={styles.sheetBalanceNumber}>{balance?`${balance.remaining}회`:'—'}</Text></View>
+          <View style={styles.titleBlock}><Text style={styles.brand}>매일 오픽</Text><Text accessibilityRole="header" style={styles.title}>이용권 · 패스 구매하기</Text></View>
+          <View style={styles.sheetBalance}>
+            <Text style={ui.muted}>AI 코칭 {balance?`${balance.remaining}회`:'—'}{entitlements?` · 하프 ${entitlements.halfExamCredits}회 · 실전 ${entitlements.fullExamCredits}회`:''}</Text>
+            <Text style={styles.sheetBalanceNumber}>{balance?`${balance.remaining}회`:'—'}</Text>
+          </View>
           <View style={styles.categoryTabs}>
             {STORE_CATEGORIES.map(cat=>{
               const activeCat=storeCategory===cat.id;
@@ -74,8 +104,8 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
               </TouchableOpacity>;
             })}
           </View>
-          {storeCategory==='single'?(
-            !offers.length&&(state?.busy||state?.phase==='connecting')?<View testID="credit-pack-loading" style={styles.loadingBox}><ActivityIndicator size="small" color={colors.ink}/><Text accessibilityLiveRegion="polite" style={ui.muted}>구매 정보를 불러오고 있어요.</Text></View>:<View testID="credit-pack-options" style={{gap:space.sm}}>{CREDIT_PACKS.map(pack=>{
+          {!offers.length&&(state?.busy||state?.phase==='connecting')?<View testID="credit-pack-loading" style={styles.loadingBox}><ActivityIndicator size="small" color={colors.ink}/><Text accessibilityLiveRegion="polite" style={ui.muted}>구매 정보를 불러오고 있어요.</Text></View>:storeCategory==='single'?(
+            <View testID="credit-pack-options" style={{gap:space.sm}}>{CREDIT_PACKS.map(pack=>{
               const offer=offers.find(o=>o.productId===pack.productId),disabled=!canBuy||!offer;
               return <TouchableOpacity key={pack.productId} testID={'buy-pack-'+pack.credits} accessibilityRole="button" accessibilityLabel={`${pack.name} ${offer?.formattedPrice??pack.priceKrw.toLocaleString('ko-KR')+'원'} 구매하기`} accessibilityState={{disabled}} disabled={disabled} onPress={()=>{if(offer)buy(offer);}} style={[styles.packCard,disabled&&styles.packDisabled]}>
                 <View style={styles.packIdentity}><Text style={styles.packCount}>{pack.credits}<Text style={styles.packUnit}>회</Text></Text><Text style={styles.packName}>{pack.name.replace(/ \d+회권$/,'')}</Text></View>
@@ -83,38 +113,16 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
                 <Icon name="chevron-right" size={18} color={colors.muted}/>
               </TouchableOpacity>;
             })}
-            {PLANNED_STORE_PRODUCTS.filter(p=>p.category==='single').map(item=>(
-              <View key={item.productId} testID={'planned-pack-'+item.productId} style={[styles.packCard,styles.packDisabled]}>
-                <View style={{flex:1,gap:2}}>
-                  <Text style={styles.plannedTitle}>{item.title}</Text>
-                  <Text style={styles.unitPrice}>{item.subtitle}</Text>
-                </View>
-                <View style={styles.packPrice}>
-                  <Text style={styles.price}>{item.priceKrw.toLocaleString('ko-KR')}원</Text>
-                  <Text style={styles.unitPrice}>Play 상품 준비 중</Text>
-                </View>
-              </View>
-            ))}
+            {renderStoreProducts('single')}
             </View>
           ):(
             <View testID={'store-category-'+storeCategory} style={{gap:space.sm}}>
-              {PLANNED_STORE_PRODUCTS.filter(p=>p.category===storeCategory).map(item=>(
-                <View key={item.productId} testID={'planned-pack-'+item.productId} style={[styles.packCard,styles.packDisabled]}>
-                  <View style={{flex:1,gap:2}}>
-                    <Text style={styles.plannedTitle}>{item.title}</Text>
-                    <Text style={styles.unitPrice}>{item.subtitle}</Text>
-                  </View>
-                  <View style={styles.packPrice}>
-                    <Text style={styles.price}>{item.priceKrw.toLocaleString('ko-KR')}원</Text>
-                    <Text style={styles.unitPrice}>Play 상품 준비 중</Text>
-                  </View>
-                </View>
-              ))}
+              {renderStoreProducts(storeCategory)}
             </View>
           )}
-          <Text style={styles.purchaseNote}>자동 결제 없음 · 구매 횟수 만료 없음</Text>
+          <Text style={styles.purchaseNote}>자동 결제 없음 · 구매 횟수·모의시험권 만료 없음</Text>
           {state?.busy&&open&&offers.length>0?<Text accessibilityLiveRegion="polite" style={ui.muted}>{state.operation==='purchase'?'결제를 확인하고 있어요.':state.operation==='restore'?'구매 내역을 확인하고 있어요.':'구매 정보를 불러오고 있어요.'}</Text>:null}
-          {state?.creditBilling?.pending?<Text style={ui.muted}>결제 대기 중이에요. 결제 완료와 확인 후 횟수가 지급돼요.</Text>:null}
+          {state?.creditBilling?.pending?<Text style={ui.muted}>결제 대기 중이에요. 결제 완료와 확인 후 지급돼요.</Text>:null}
           {state?.service?.ageDeclaration&&state.service.ageDeclaration.band!=='19_plus'?<Text style={ui.muted}>새 결제는 보호자 결제 동의 절차를 준비 중이에요. 무료 코칭과 복습은 계속 이용할 수 있어요.</Text>:null}
           {!state?.busy&&(!state?.creditBilling?.status?.available||state.billingError)?<View style={{gap:space.xs}}><Text testID="credit-pack-sale-unavailable" style={ui.muted}>구매 정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.</Text><ActionButton label="구매 정보 다시 확인" variant="quiet" onPress={()=>{if(experience)void run(async()=>{if(experience.controller.snapshot().phase!=='ready')await experience.controller.connect();if(panelOpen.current)await experience.controller.loadBilling();});}}/></View>:null}
           {issue?<Text accessibilityRole="alert" style={styles.error}>{issue}</Text>:null}

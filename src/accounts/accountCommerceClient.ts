@@ -42,6 +42,8 @@ export class AccountCommerceClient implements BillingAccountClient {
   gatewayOrigin(){return this.origin;}
   async gatewayHeaders(){if(!this.sessionKey())throw Error('ACCOUNT_REQUIRED');return this.auth.headers();}
   async request<T>(path:'/api/v1/billing/status'|'/api/v1/billing/verify',body?:{purchaseToken:string}):Promise<T>{return this.json(path,body);}
+  async startMockExamTicket(sessionId:string,mode:'half'|'full'){return this.json<{ok:boolean;reason?:string;sessionId?:string;mode?:'half'|'full';entitlements?:import('../commerce/billing/creditPacks').StoreEntitlements}>('/api/v1/mock-exam/ticket/start',{sessionId,mode});}
+  async cancelMockExamTicket(sessionId:string){return this.json<{ok:boolean;refunded:boolean;entitlements?:import('../commerce/billing/creditPacks').StoreEntitlements}>('/api/v1/mock-exam/ticket/cancel',{sessionId});}
   private serviceView(raw:AccountServiceView):AccountServiceView{
     if(!raw||raw.version!==ACCOUNT_SERVICE_VERSION||typeof raw.accepted!=='boolean'||raw.researchRequired!==false
       ||(raw.accepted?(!Number.isSafeInteger(raw.acceptedAtMs)||raw.acceptedAtMs!<0||raw.acceptedAtMs!>(this.deps.now??Date.now)()):raw.acceptedAtMs!==null))throw Error('BILLING_UNAVAILABLE');

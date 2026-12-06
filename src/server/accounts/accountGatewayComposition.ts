@@ -32,7 +32,7 @@ export function createAccountGatewayComposition(deps:AccountAllowanceDependencie
     deps={...deps,admission:{...supplied,right:account=>ledger.hasRemainingPaid(account)?'verified':supplied.right(account)}};
   }
   const accountBilling=createAccountBillingRoutes(deps);
-  const ai=deps.results&&createAccountAiRoutes({accounts:deps.accounts,allowances:deps.creditPacks?.ledger??deps.allowances,participation:deps.participation,
+  const ai=deps.results&&createAccountAiRoutes({accounts:deps.accounts,allowances:deps.creditPacks?.ledger??deps.allowances,entitlements:deps.creditPacks?.entitlements,participation:deps.participation,
     cost:deps.cost,admission:deps.admission,results:deps.results,refreshAllowance:(authority,existingJob)=>refreshAccountAllowance(deps,authority,existingJob)});
   return {...(managed?{accountManagedCost:true as const}:deps.cost?{accountCostCandidate:true as const}:{}),...(deps.admission?{accountAdmission:createAccountAdmissionRoutes(deps.accounts,deps.admission,deps.now)}:{}),accountSessions:deps.accounts,accountParticipation:deps.participation,accountBilling,...(deps.deletions?{accountDeletions:deps.deletions}:{}),...(deps.reports?{accountReports:deps.reports}:{}),
     ...(ai?{accountAi:async(req,res,ctx)=>{

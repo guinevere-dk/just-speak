@@ -206,27 +206,47 @@ export class AccountExperience {
     const pending=this.#pending;if(pending&&['connect','refresh','resume','operations'].includes(pending.kind)){try{await pending.work;}catch(error){if(pending.kind!=='operations')throw error;}}
     this.#assert();
   }
-  async #answerPreflight(replay:boolean,reuseRecent=false){
+  async startMockExamTicket(sessionId:string,mode:'half'|'full'){
+    this.#assert();
+    if(!this.#purchase||this.connection.snapshot().phase!=='ready')throw Error('BILLING_UNAVAILABLE');
+    const res=await this.connection.client.startMockExamTicket(sessionId,mode);
+    if(res.entitlements&&this.#creditView?.status){
+      this.#creditView={...this.#creditView,status:{...this.#creditView.status,entitlements:res.entitlements}};
+      this.#update();
+    }
+    return res;
+  }
+  async cancelMockExamTicket(sessionId:string){
+    this.#assert();
+    if(!this.#purchase||this.connection.snapshot().phase!=='ready')throw Error('BILLING_UNAVAILABLE');
+    const res=await this.connection.client.cancelMockExamTicket(sessionId);
+    if(res.entitlements&&this.#creditView?.status){
+      this.#creditView={...this.#creditView,status:{...this.#creditView.status,entitlements:res.entitlements}};
+      this.#update();
+    }
+    return res;
+  }
+  async #answerPreflight(replay:boolean,reuseRecent=false,mockExam=false){
     if(!this.#ai)throw new GatewayError('SERVICE_NOT_READY');
     const cached=this.connection.snapshot(),now=(this.config.endpoint.now??Date.now)();
     // This is only a display/preflight shortcut. Every actual dispatch still
     // validates auth, consent and the durable allowance on the server.
     if(!reuseRecent||this.#lastStatusAt===null||now<this.#lastStatusAt||now-this.#lastStatusAt>=60000||!this.connection.client.sessionKey()
-      ||cached.phase!=='ready'||!cached.allowance||cached.allowance.exhausted||cached.allowance.renewsAtMs<=now)await this.connection.refresh();
+      ||cached.phase!=='ready'||!cached.allowance||(!mockExam&&cached.allowance.exhausted)||cached.allowance.renewsAtMs<=now)await this.connection.refresh();
     this.#assert();
     const view=this.connection.snapshot();if(view.phase!=='ready'||!view.allowance)throw new GatewayError('SERVICE_NOT_READY');
-    if(view.allowance.exhausted&&!replay)throw new GatewayError('ACCOUNT_ALLOWANCE_EXHAUSTED');
+    if(!mockExam&&view.allowance.exhausted&&!replay)throw new GatewayError('ACCOUNT_ALLOWANCE_EXHAUSTED');
   }
   async beforeAnswer(replay=false){await this.#waitForStatus();return this.#run(replay?'answer-replay':'answer-new',()=>this.#answerPreflight(replay));}
   /** Hold the same account operation through dispatch and final balance read.
    * A foreground refresh cannot consume the server's single request slot or
    * replace a session while its feedback is running. Durable job IDs still
    * own charging/replay on the server. Never retry the AI action here. */
-  async runAnswer<T>(replay:boolean,action:()=>Promise<T>):Promise<T>{
+  async runAnswer<T>(replay:boolean,action:()=>Promise<T>,mockExam=false):Promise<T>{
     await this.#waitForStatus();this.#assert();if(this.#pending)throw Error('ACCOUNT_OPERATION_BUSY');
     let result!:T,failure:unknown,failed=false;
     await this.#run('feedback',async()=>{
-      await this.#answerPreflight(replay,true);
+      await this.#answerPreflight(replay,true,mockExam);
       try{result=await action();}catch(error){failed=true;failure=error;}
       finally{try{this.#assert();await this.connection.refresh();}catch{/* A saved result survives an uncertain balance read. */}}
     });

@@ -119,6 +119,15 @@ test('mock exam sessions persist, support pause/resume/cancel, isolate owners, a
   const active1 = await getActiveMockExamSession(portA, a.snapshot.profileId);
   expect(active1?.session.id).toBe('exam_vault_1');
 
+  // Guard: cannot start a second exam while in_progress exists
+  await expect(createMockExamSession(portA, a.snapshot.profileId, {
+    id: 'exam_vault_duplicate',
+    mode: 'half',
+    difficulty: 3,
+    remainingSec: 900,
+    questions: qs,
+  })).rejects.toThrow('MOCK_EXAM_ALREADY_IN_PROGRESS');
+
   await updateMockExamItem(portA, a.snapshot.profileId, 'exam_vault_1', 0, {
     status: 'recorded',
     noteId: 'note_x',
@@ -129,11 +138,13 @@ test('mock exam sessions persist, support pause/resume/cancel, isolate owners, a
   await updateMockExamProgress(portA, a.snapshot.profileId, 'exam_vault_1', {
     currentIndex: 1,
     remainingSec: 810,
+    difficulty: 4,
   });
 
   const detail = await getMockExamSessionDetail(portA, a.snapshot.profileId, 'exam_vault_1');
   expect(detail?.session.currentIndex).toBe(1);
   expect(detail?.session.remainingSec).toBe(810);
+  expect(detail?.session.difficulty).toBe(4);
   expect(detail?.items[0].status).toBe('recorded');
   expect(detail?.items[0].replayCount).toBe(2);
 

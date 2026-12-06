@@ -1,6 +1,7 @@
 import type {SqliteAccountAiResults} from './accountAiResults';
 import type {SqliteAllowanceLedger} from '../billing/allowanceLedger';
 import type {SqliteCreditPackLedger} from '../billing/creditPackLedger';
+import type {SqliteStoreEntitlements} from '../billing/storeEntitlementsLedger';
 
 type Outcome='open'|'review'|'committed'|'released'|'missing';
 /** Results and balances are separate SQLite databases. The result-store fence
@@ -8,12 +9,24 @@ type Outcome='open'|'review'|'committed'|'released'|'missing';
  * only then marks it applied. No external calls, fabricated sessions or refunds. */
 export class AccountAiSettlement {
   private cursor:string|undefined;
-  constructor(private readonly deps:{results:SqliteAccountAiResults;allowances:SqliteAllowanceLedger|SqliteCreditPackLedger;isAccountActive?:(accountId:string)=>boolean}){}
+  constructor(private readonly deps:{results:SqliteAccountAiResults;allowances:SqliteAllowanceLedger|SqliteCreditPackLedger;entitlements?:SqliteStoreEntitlements;isAccountActive?:(accountId:string)=>boolean}){}
+  private ledgerFor(accountId:string,jobId:string){
+    const examJob=this.deps.entitlements?.jobInfo(accountId,jobId);
+    if(examJob){
+      return {
+        job:{...examJob,accountId,jobId},
+        settle:(decision:'commit'|'release',resultId?:string,sha256?:string)=>this.deps.entitlements!.settleJob(accountId,jobId,decision,resultId,sha256),
+      };
+    }
+    const job=this.deps.allowances.jobForSettlement(accountId,jobId);
+    return {
+      job,
+      settle:(decision:'commit'|'release',resultId?:string,sha256?:string)=>this.deps.allowances.settleJob(accountId,jobId,decision,resultId,sha256),
+    };
+  }
   reconcileJob(accountId:string,jobId:string,options:{forceRelease?:boolean;reason?:string}={}):Outcome {
-    const {results,allowances}=this.deps,job=allowances.jobForSettlement(accountId,jobId);
+    const {results}=this.deps,{job,settle}=this.ledgerFor(accountId,jobId);
     if(!job)return 'missing';
-    // Legacy completed receipts stay authoritative even after their result TTL
-    // or before this journal existed. Never create a release intent for them.
     if(job.state==='committed'){
       results.adoptCommittedReceipt(accountId,jobId,job.result_id!,job.result_sha256!);
       return 'committed';
@@ -22,32 +35,31 @@ export class AccountAiSettlement {
     const inactive=this.deps.isAccountActive?.(accountId)===false;
     const decision=results.settleDecision(accountId,jobId,job.state==='released'?{forceRelease:true,reason:'LEDGER_RELEASED'}:inactive?{forceRelease:true,reason:'ACCOUNT_INACTIVE'}:options);
     if(decision.decision==='open'||decision.decision==='review')return job.state==='released'?'released':decision.decision;
-    const outcome=allowances.settleJob(accountId,jobId,inactive?'release':decision.decision,decision.resultId,decision.sha256);
+    const outcome=settle(inactive?'release':decision.decision,decision.resultId,decision.sha256);
     results.markSettlementApplied(accountId,jobId,outcome);
     return outcome;
   }
-  /** Explicit operator capability; caller must authorize access outside HTTP.
-   * Rechecks retained final evidence before resolving an ambiguous journal. */
   resolveReview(accountId:string,jobId:string):Outcome {
     this.deps.results.resolveReview(accountId,jobId);
     return this.reconcileJob(accountId,jobId);
   }
   run(limit=100){
     if(!Number.isInteger(limit)||limit<1||limit>100)throw Error('INVALID_SETTLEMENT_LIMIT');
-    const {results,allowances}=this.deps;let failed=false;
+    const {results}=this.deps;let failed=false;
     for(const row of results.pendingSettlements(limit)){
       if(row.decision!=='commit'&&row.decision!=='release')continue;
       try{const inactive=this.deps.isAccountActive?.(row.accountId)===false;
-        const prior=allowances.jobForSettlement(row.accountId,row.jobId);
+        const {job:prior,settle}=this.ledgerFor(row.accountId,row.jobId);
         if(prior?.state==='committed'){
           results.adoptCommittedReceipt(row.accountId,row.jobId,prior.result_id!,prior.result_sha256!);continue;
         }
-        const outcome=allowances.settleJob(row.accountId,row.jobId,inactive?'release':row.decision,row.resultId,row.sha256);results.markSettlementApplied(row.accountId,row.jobId,outcome);
+        const outcome=settle(inactive?'release':row.decision,row.resultId,row.sha256);results.markSettlementApplied(row.accountId,row.jobId,outcome);
       }catch{failed=true;}
     }
-    const rows=allowances.reservedJobs(this.cursor,limit);
+    const rows=this.deps.allowances.reservedJobs(this.cursor,limit);
     this.cursor=rows.length?rows[rows.length-1].accountId+'|'+rows[rows.length-1].jobId:undefined;
     for(const row of rows){try{this.reconcileJob(row.accountId,row.jobId);}catch{failed=true;}}
+    for(const row of this.deps.entitlements?.reservedJobs(undefined,limit)??[]){try{this.reconcileJob(row.accountId,row.jobId);}catch{failed=true;}}
     if(failed)throw Error('ACCOUNT_SETTLEMENT_RETRY');
   }
 }

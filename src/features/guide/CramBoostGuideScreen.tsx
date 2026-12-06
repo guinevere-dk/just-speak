@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import type { AccountExperienceHandle } from '../../accounts/accountExperience';
 import {
   CRAM_BOOST_GUIDES,
   CRAM_BOOST_PRICE_KRW,
@@ -20,6 +21,8 @@ export function CramBoostGuideScreen({
   active,
   unlocked = false,
   isAdmin = false,
+  accountExperience,
+  onOpenStore,
   onSavedChange,
 }: {
   db: IDatabase;
@@ -27,6 +30,8 @@ export function CramBoostGuideScreen({
   active: boolean;
   unlocked?: boolean;
   isAdmin?: boolean;
+  accountExperience?: AccountExperienceHandle;
+  onOpenStore?: () => void;
   onSavedChange?: () => void;
 }) {
   const [selectedId, setSelectedId] = useState(CRAM_BOOST_GUIDES[0].id);
@@ -41,7 +46,8 @@ export function CramBoostGuideScreen({
   const gutter = layoutForWindow(width).gutter;
 
   const selected: CramBoostGuide = CRAM_BOOST_GUIDES.find(g => g.id === selectedId) ?? CRAM_BOOST_GUIDES[0];
-  const effectiveUnlocked = unlocked || (isAdmin && adminPreviewUnlocked);
+  const billingUnlocked = !!accountExperience?.state.creditBilling?.status?.entitlements?.cramBoostUnlocked;
+  const effectiveUnlocked = unlocked || billingUnlocked || (isAdmin && adminPreviewUnlocked);
   const canViewAll = selected.freePreview || effectiveUnlocked;
   const savedSet = new Set(savedIds);
 
@@ -265,9 +271,20 @@ export function CramBoostGuideScreen({
                 <Text style={styles.priceLabel}>일회성 구매 · 자동 결제 없음 · 평생 소장</Text>
                 <Text style={styles.priceValue}>{CRAM_BOOST_PRICE_KRW.toLocaleString('ko-KR')}원</Text>
               </View>
-              <Text testID="cram-boost-sku-notice" style={ui.muted}>
-                Google Play 스토어 상품({CRAM_BOOST_PRODUCT_ID}) 연동 준비 중입니다. 스토어 등록 후 바로 결제할 수 있어요.
-              </Text>
+              {onOpenStore ? (
+                <ActionButton
+                  testID="cram-boost-store-cta"
+                  label="Google Play에서 구매하기"
+                  onPress={() => {
+                    setBuyOpen(false);
+                    onOpenStore();
+                  }}
+                />
+              ) : (
+                <Text testID="cram-boost-sku-notice" style={ui.muted}>
+                  내 정보 → 이용권 구매하기({CRAM_BOOST_PRODUCT_ID})에서 바로 구매할 수 있어요.
+                </Text>
+              )}
               {isAdmin ? (
                 <ActionButton
                   testID="cram-boost-admin-preview"

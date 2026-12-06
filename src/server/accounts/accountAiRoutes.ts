@@ -19,6 +19,7 @@ import {validateTranscriptionOutput,validateAnswerGenerationOutput,validatePract
 import type {AccountSessionService,AccountRequestAuthority} from './accountSessionService';
 import type {SqliteAllowanceLedger} from '../billing/allowanceLedger';
 import type {SqliteCreditPackLedger} from '../billing/creditPackLedger';
+import type {SqliteStoreEntitlements} from '../billing/storeEntitlementsLedger';
 import type {SqliteAccountAiResults} from './accountAiResults';
 import type {SqliteAccountServiceParticipation} from './accountServiceParticipation';
 import {AccountAiSettlement} from './accountAiSettlement';
@@ -38,7 +39,7 @@ const digest=(v:any)=>createHash('sha256').update(JSON.stringify(canonical(v))).
 const costMeasurements=new WeakMap<AccountCostGate['authority'],Set<string>>();
 /** Mounted only with verified account/purchase authority and explicit encrypted result store.
  * ASR + one final generation/analysis share one reservation. No client success/grant authority. */
-export function createAccountAiRoutes(deps:{cost?:AccountCostGate;admission?:AccountAdmissionGate;accounts:AccountSessionService;allowances:SqliteAllowanceLedger|SqliteCreditPackLedger;results:SqliteAccountAiResults;participation:SqliteAccountServiceParticipation;
+export function createAccountAiRoutes(deps:{cost?:AccountCostGate;admission?:AccountAdmissionGate;accounts:AccountSessionService;allowances:SqliteAllowanceLedger|SqliteCreditPackLedger;entitlements?:SqliteStoreEntitlements;results:SqliteAccountAiResults;participation:SqliteAccountServiceParticipation;
   refreshAllowance(authority:AccountRequestAuthority,existingJob?:string):Promise<void>}){
   const settlements=new AccountAiSettlement({...deps,isAccountActive:accountId=>deps.accounts.isAccountActive(accountId)});
   let measuring=new Set<string>();
@@ -59,21 +60,33 @@ export function createAccountAiRoutes(deps:{cost?:AccountCostGate;admission?:Acc
       const p=authority.principal;account=p.account.identity.accountId;
       const assertParticipation=()=>{authority!.assertCurrent();deps.participation.assertActive(p);};
       assertParticipation();
+      const jobLedger=(accountId:string,jobId:string,examSessionId?:string)=>{
+        const useExam=!!(deps.entitlements&&(deps.entitlements.jobInfo(accountId,jobId)||examSessionId));
+        return {
+          isExam:useExam,
+          jobInfo:(principal:typeof p,idVal:string)=>useExam?deps.entitlements!.jobInfo(accountId,idVal):deps.allowances.jobInfo(principal,idVal),
+          assertReserved:(principal:typeof p,idVal:string)=>useExam?deps.entitlements!.assertReserved(accountId,idVal):deps.allowances.assertReserved(principal,idVal),
+          reserve:(principal:typeof p,idVal:string,fp:string)=>useExam?deps.entitlements!.reserveExamJob(accountId,examSessionId!,idVal,fp):deps.allowances.reserve(principal,idVal,fp),
+        };
+      };
+      const rawExamHeader=req.headers['x-verory-mock-exam-session'];
+      const examSessionId=typeof rawExamHeader==='string'&&/^[A-Za-z0-9_:-]{1,128}$/.test(rawExamHeader)?rawExamHeader:undefined;
       if(req.url==='/api/v1/account/ai-result'){
         if(final!=='answer_generation'||req.headers['content-encoding']||!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']??''))throw new GatewayError('INVALID_REQUEST');
         let body:any;try{body=JSON.parse((await readBoundedBody(req,1024,10000)).toString('utf8'));}catch{throw new GatewayError('INVALID_REQUEST');}
         if(!body||Object.keys(body).sort().join(',')!=='job_id,operation'||!id(body.job_id)||!['transcription','answer_generation'].includes(body.operation))throw new GatewayError('INVALID_REQUEST');
         job=body.job_id;settlements.reconcileJob(account!,job!);
-        const operation=body.operation as 'transcription'|'answer_generation',prior=deps.allowances.jobInfo(p,job!);
+        const jl=jobLedger(account!,job!);
+        const operation=body.operation as 'transcription'|'answer_generation',prior=jl.jobInfo(p,job!);
         const state=deps.results.recoveryStage(account!,job!,operation);
         if(!prior){send(200,{state:state.flow?'pending':'not_started'});return;}
-        if((prior.state!=='committed'||!('model' in deps.allowances))&&prior.purchaseRef&&deps.allowances.purchaseBlocked(prior.purchaseRef,prior.period_id))throw Error('PURCHASE_REVOKED');
+        if(!jl.isExam&&(prior.state!=='committed'||!('model' in deps.allowances))&&prior.purchaseRef&&deps.allowances.purchaseBlocked(prior.purchaseRef,prior.period_id))throw Error('PURCHASE_REVOKED');
         if(state.state==='expired')throw Error('ACCOUNT_RESULT_EXPIRED');
         if(prior.state==='released'||state.state==='failed'){send(200,{state:'failed'});return;}
         const validateReservation=async()=>{
           await Promise.race([trackMaintenanceWork(()=>deps.refreshAllowance(authority!,job)),timeout]);
           if(!await Promise.race([trackMaintenanceWork(()=>authority!.revalidate()),timeout]))throw new GatewayError('AUTH_INVALID');
-          assertParticipation();deps.allowances.assertReserved(p,job!);
+          assertParticipation();jl.assertReserved(p,job!);
         };
         if(state.state==='retained'){
           const result=deps.results.recover(account!,job!,operation);
@@ -101,14 +114,15 @@ export function createAccountAiRoutes(deps:{cost?:AccountCostGate;admission?:Acc
       if(!id(input.submissionId))throw new GatewayError('INVALID_REQUEST');job=String(input.submissionId);
       const fingerprint=digest(input),flowFingerprint=digest([job,final]);
       authority.assertCurrent();
-      const existing=deps.allowances.jobInfo(p,job);
+      const jl=jobLedger(account,job,examSessionId);
+      const existing=jl.jobInfo(p,job);
       if(!existing||!['reserved','committed'].includes(existing.state)){
         deps.admission?.store.assertAllowed(account,deps.admission.right(account));
         deps.allowances.enroll(p);
       }
       settlements.reconcileJob(account,job);
-      const prior=deps.allowances.jobInfo(p,job);deps.results.check(account,job,p.account.session.sessionId,final as BetaOperation,prior?.state==='committed');
-      if((prior?.state!=='committed'||!('model' in deps.allowances))&&prior?.purchaseRef&&deps.allowances.purchaseBlocked(prior.purchaseRef,prior.period_id))throw Error('PURCHASE_REVOKED');
+      const prior=jl.jobInfo(p,job);deps.results.check(account,job,p.account.session.sessionId,final as BetaOperation,prior?.state==='committed');
+      if(!jl.isExam&&(prior?.state!=='committed'||!('model' in deps.allowances))&&prior?.purchaseRef&&deps.allowances.purchaseBlocked(prior.purchaseRef,prior.period_id))throw Error('PURCHASE_REVOKED');
       const stage=deps.results.stage(account,job,ctx.operation,fingerprint);
       if(stage==='expired')throw Error('ACCOUNT_RESULT_EXPIRED');
       if(stage==='failed'||prior?.state==='released')throw Error('ACCOUNT_RESULT_FAILED');
@@ -158,10 +172,10 @@ export function createAccountAiRoutes(deps:{cost?:AccountCostGate;admission?:Acc
         assertMeasuredInput();
       }
       deps.results.observeJob(account,job);
-      const reservation=deps.allowances.reserve(p,job,flowFingerprint);
-      if(reservation.kind==='replay')deps.allowances.assertReserved(p,job);
+      const reservation=jl.reserve(p,job,flowFingerprint);
+      if(reservation.kind==='replay')jl.assertReserved(p,job);
       const output=await Promise.race([trackMaintenanceWork(()=>ctx.execute(asrInput??input,controller.signal,safetyAdmission=>{
-        authority!.assertCurrent();deps.allowances.assertReserved(p,job!);
+        authority!.assertCurrent();jl.assertReserved(p,job!);
         if(deps.cost){
           ctx.assertDispatchReady?.();assertParticipation();
           assertMeasuredInput();
@@ -215,7 +229,7 @@ export function createAccountAiRoutes(deps:{cost?:AccountCostGate;admission?:Acc
         deps.results.fail(account,job,ctx.operation);settlements.reconcileJob(account,job,{forceRelease:true,reason:'PROVEN_FAILURE'});
       }
       const code=error instanceof Error?error.message:'';
-      const mapped:Record<string,string>={ALLOWANCE_EXHAUSTED:'ACCOUNT_ALLOWANCE_EXHAUSTED',ACCOUNT_RESULT_PENDING:'ACCOUNT_RESULT_PENDING',ACCOUNT_RESULT_FAILED:'ACCOUNT_RESULT_FAILED',
+      const mapped:Record<string,string>={ALLOWANCE_EXHAUSTED:'ACCOUNT_ALLOWANCE_EXHAUSTED',MOCK_EXAM_TICKET_REQUIRED:'ACCOUNT_ALLOWANCE_EXHAUSTED',MOCK_EXAM_QUOTA_EXCEEDED:'ACCOUNT_ALLOWANCE_EXHAUSTED',ACCOUNT_RESULT_PENDING:'ACCOUNT_RESULT_PENDING',ACCOUNT_RESULT_FAILED:'ACCOUNT_RESULT_FAILED',
         ACCOUNT_RESULT_CONFLICT:'ACCOUNT_RESULT_CONFLICT',IDEMPOTENCY_CONFLICT:'ACCOUNT_RESULT_CONFLICT',ACCOUNT_RESULT_EXPIRED:'ACCOUNT_RESULT_EXPIRED',PURCHASE_REVOKED:'ACCOUNT_PURCHASE_REVOKED'};
       const safe=error instanceof GatewayError?error:new GatewayError((mapped[code]??(dispatch&&!retained?'UPSTREAM_ERROR':'SERVICE_NOT_READY')) as any);send(safe.status,safe.toJSON());
     }finally{if(measurementLock)measuring.delete(measurementLock);clearTimeout(timer);cancel();authority?.dispose();req.off('aborted',cancel);res.off('close',onClose);}

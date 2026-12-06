@@ -111,6 +111,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
   const [submissions,setSubmissions]=useState<SubmissionSummary[]>([]),[submissionRefresh,setSubmissionRefresh]=useState(0),[submissionLoadError,setSubmissionLoadError]=useState(false),[showSubmissionArchive,setShowSubmissionArchive]=useState(false);
   const [additionalAnswer,setAdditionalAnswer]=useState<Awaited<ReturnType<typeof getAnswerTaskContext>>|null>(null),[additionalError,setAdditionalError]=useState<string|null>(null);
   const [subscriptionRequest,setSubscriptionRequest]=useState(0);
+  const [storeCategoryRequest,setStoreCategoryRequest]=useState<'single'|'beginner'|'exam'>('single');
   const authenticated=!!vault&&vault.snapshot.ownerKey!=='guest'&&!!accountIdentity;
   const commonAccountHeader=localOnly||!!accountIdentity||!!accountExperience;
   const statusVisible=authenticated&&!!db&&!!profile&&(iconsLoaded||!!iconError)&&!initError&&tab!=='profile'&&!settingsOpen;
@@ -208,10 +209,11 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     if (surveyOpen||feedbackBlocking||updates.state.phase==='updating') return;
     if (next !== tab) void navigate(() => { setWordbookReturn(false); setSettingsOpen(false); if(next!=='notes'){setShowSubmissionArchive(false);setSelectedSubmission(null);} setTab(next);onTabChange?.(next); });
   };
-  const openSubscription = () => {
+  const openSubscription = (category?: 'single' | 'beginner' | 'exam') => {
     if(feedbackBlocking||updates.state.phase==='updating')return;
+    const nextCategory=typeof category==='string'&&['single','beginner','exam'].includes(category)?category:'single';
     void navigate(()=>{
-      setWordbookReturn(false);setSettingsOpen(false);setTab('profile');onTabChange?.('profile');
+      setWordbookReturn(false);setSettingsOpen(false);setStoreCategoryRequest(nextCategory);setTab('profile');onTabChange?.('profile');
       setSubscriptionRequest(n=>n+1);
     });
   };
@@ -329,7 +331,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     <View style={{flex:1,display:surveyOpen?'none':'flex'}}>
     <StatusBar barStyle="dark-content" />
     <View style={panel('speaking')}>
-      {speakingMode==='exam'&&!additionalAnswer?<MockExamScreen db={db} userId={profile.id} active={!surveyOpen&&tab==='speaking'&&speakingMode==='exam'&&!pendingFeedbackReveal} surveyState={surveyState} accountExperience={accountExperience} registerLeaveGuard={registerSpeaking} onOpenNote={(noteId,recordId)=>void openAnswer(noteId,recordId)} onOpenStore={openSubscription} onDataChanged={()=>setRefresh(v=>v+1)} />:<>
+      {speakingMode==='exam'&&!additionalAnswer?<MockExamScreen db={db} userId={profile.id} active={!surveyOpen&&tab==='speaking'&&speakingMode==='exam'&&!pendingFeedbackReveal} surveyState={surveyState} isAdmin={isAdmin} accountExperience={accountExperience} registerLeaveGuard={registerSpeaking} onOpenNote={(noteId,recordId)=>void openAnswer(noteId,recordId)} onOpenSurvey={openSurvey} onOpenStore={()=>openSubscription('exam')} onDataChanged={()=>setRefresh(v=>v+1)} />:<>
       {submissionLoadError?<View style={ui.section}><Text style={ui.body}>제출 중인 기록을 확인하지 못했어요.</Text><ActionButton testID="submission-load-retry" label="다시 확인" onPress={()=>setSubmissionRefresh(n=>n+1)}/></View>:null}
       {!selected && discoveryBusy ? <ActivityIndicator color={colors.primary} /> : null}
       {discoveryError ? <View style={ui.section} accessibilityRole="alert">
@@ -386,7 +388,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
       {additionalError?<Text testID="additional-answer-error" accessibilityRole="alert" style={ui.body}>{additionalError}</Text>:null}
       <View style={{ flex: 1, display: note || showNotesSubmissionRecovery ? 'none' : 'flex' }}>
         <NotesListScreen storedSubmissions={submissions} onOpenSubmission={job=>void navigate(()=>{setSubmissionFailure(null);setNote(null);setSelectedSubmission(job);setShowSubmissionArchive(true);})} registerBackHandler={registerNotesBack} db={db} userId={profile.id} active={!surveyOpen && tab === 'notes' && !note && !showNotesSubmissionRecovery} refresh={refresh}
-          isAdmin={isAdmin} onSavedVocabularyChange={() => setRefresh(value => value + 1)}
+          isAdmin={isAdmin} accountExperience={accountExperience} onOpenStore={()=>openSubscription('single')} onSavedVocabularyChange={() => setRefresh(value => value + 1)}
           onSelectNote={(noteId, recordId, contextIds) => void openAnswer(noteId, recordId, contextIds)} onGoHome={() => changeTab('speaking')} />
       </View>
       {showNotesSubmissionRecovery && !note ? <SubmissionRecoveryPanel vault={vault!} inNotes items={selectedSubmission?submissions.filter(item=>item.jobId===selectedSubmission):submissions} experience={accountExperience} initialFailure={submissionFailure} onOpenProfile={()=>changeTab('profile')} active={tab==='notes'} registerLeaveGuard={registerNotes}
@@ -399,7 +401,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     </View>
     <View style={panel('vocabulary')}><ExpressionsScreen db={db} userId={profile.id} active={!surveyOpen && tab === 'vocabulary'} refresh={refresh} onOpenSource={source => void openWordbookSource(source)} sourceError={sourceError} /></View>
     <View style={panel('profile')}>
-      <View style={{flex:1,display:settingsOpen?'none':'flex'}}><ProfileScreen surveySection={<SurveyEntry state={surveyState} onOpen={openSurvey}/>} active={!surveyOpen&&tab==='profile'&&!settingsOpen} experience={accountExperience} authenticated={!!vault&&vault.snapshot.ownerKey!=='guest'} onRequestLogin={onRequestLogin} subscriptionRequest={subscriptionRequest} accountSection={accountSection??<ProfileAccountSection/>} onSettings={()=>setSettingsOpen(true)}/></View>
+      <View style={{flex:1,display:settingsOpen?'none':'flex'}}><ProfileScreen surveySection={<SurveyEntry state={surveyState} onOpen={openSurvey}/>} active={!surveyOpen&&tab==='profile'&&!settingsOpen} experience={accountExperience} authenticated={!!vault&&vault.snapshot.ownerKey!=='guest'} onRequestLogin={onRequestLogin} subscriptionRequest={subscriptionRequest} initialStoreCategory={storeCategoryRequest} accountSection={accountSection??<ProfileAccountSection/>} onSettings={()=>setSettingsOpen(true)}/></View>
       {settingsOpen?<SettingsScreen onOpenSurvey={openSurvey} surveySection={<SurveyEntry state={surveyState} onOpen={openSurvey}/>} updates={updates} onUpdate={installUpdate} updateBlocked={updateBlocked} localOnly={localOnly} accountSection={openBilling=><SettingsMenu testID="settings-account-menu">{onOpenTransfer?<SettingsMenuRow testID="settings-open-transfer" label="백업·복원" icon="folder" onPress={onOpenTransfer}/>:null}{submissions.length>0?<SettingsMenuRow testID="settings-submission-archive" label="보관한 제출 녹음" icon="archive" onPress={()=>{setSelectedSubmission(null);setSubmissionFailure(null);setNote(null);setShowSubmissionArchive(true);setSettingsOpen(false);setTab('notes');onTabChange?.('notes');}}/>:null}{typeof settingsAccountSection==='function'?settingsAccountSection(openBilling):settingsAccountSection}</SettingsMenu>} active={tab==='profile'} db={db} userId={profile.id} onBack={()=>setSettingsOpen(false)} preferences={preferences} activeFamilies={ACTIVE_QUESTION_FAMILIES} onPreferenceChange={applyPreferences}/>:null}
     </View>
     <View testID="primary-navigation" style={styles.tabBar}>

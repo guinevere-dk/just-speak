@@ -4,7 +4,7 @@ import {lstatSync,realpathSync,openSync,closeSync,constants,Stats} from 'fs';
 import {basename,dirname,isAbsolute,resolve,parse} from 'path';
 import {freeAllowancePeriod,AllowanceView} from '../../commerce/billing/allowancePolicy';
 import {captureKstFreeAllowancePolicy,KstFreeAllowancePolicy,kstFreeAllowancePeriod,nextKstMonthStart} from '../../commerce/billing/kstFreeAllowancePolicy';
-import {creditPack,CreditPackPurchase,CREDIT_PACK_TERMS,CREDIT_PACK_TERMS_VERSION} from '../../commerce/billing/creditPacks';
+import {creditPack,CreditPackPurchase,CREDIT_PACK_TERMS,CREDIT_PACK_TERMS_VERSION,storeProduct} from '../../commerce/billing/creditPacks';
 import type {BillingPrincipal} from './subscriptionService';
 import type {SqliteAllowanceLedger} from './allowanceLedger';
 import {purchaseReference} from './playPublisher';
@@ -46,7 +46,7 @@ const contractShape=(contract:unknown):contract is Record<string,unknown>=>!!con
 function purchaseOrigin(p:Pick<Purchase,'product_id'|'credits'|'created_at'>&{contract:string}):CreditPurchaseOrigin{
   let c:unknown;try{c=JSON.parse(p.contract);}catch{return 'unknown';}
   if(!contractShape(c)||!['real','test'].includes(c.purchaseOrigin as string)||c.version!==CREDIT_PACK_TERMS_VERSION||JSON.stringify(c.terms)!==JSON.stringify(CREDIT_PACK_TERMS)
-    ||c.productId!==p.product_id||c.credits!==p.credits||c.catalogPriceKrw!==creditPack(p.product_id)?.priceKrw
+    ||c.productId!==p.product_id||c.credits!==p.credits||c.catalogPriceKrw!==storeProduct(p.product_id)?.priceKrw
     ||typeof c.orderId!=='string'||!c.orderId.length||c.orderId.length>256||/[\x00-\x20\x7f]/.test(c.orderId)
     ||typeof c.purchaseCompletionTime!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?(?:Z|[+-]\d\d:\d\d)$/.test(c.purchaseCompletionTime)
     ||!Number.isSafeInteger(Date.parse(c.purchaseCompletionTime))||Date.parse(c.purchaseCompletionTime)<0
@@ -199,10 +199,10 @@ export class SqliteCreditPackLedger {
   }
   grant(p:BillingPrincipal,token:string,productId:string,contract:string){return this.grantForAccount(this.account(p),token,productId,contract);}
   /** Server-resolved active identity only; never invent a session or enroll here. */
-  grantForAccount(account:string,token:string,productId:string,contract:string){if(!validId(account)||!isPurchaseToken(token))throw Error('ACCOUNT_REQUIRED');const ref=purchaseReference(token),pack=creditPack(productId);if(!pack||typeof contract!=='string'||contract.length>16384)throw Error('PURCHASE_PRODUCT_MISMATCH');
+  grantForAccount(account:string,token:string,productId:string,contract:string){if(!validId(account)||!isPurchaseToken(token))throw Error('ACCOUNT_REQUIRED');const ref=purchaseReference(token),prod=storeProduct(productId),grantCredits=creditPack(productId)?.credits??prod?.grants.aiCredits??0;if(!prod||!grantCredits||typeof contract!=='string'||contract.length>16384)throw Error('PURCHASE_PRODUCT_MISMATCH');
     return this.db.transaction(()=>{this.owner(account);if(this.purchaseBlocked(ref))throw Error('PURCHASE_REVOKED');const old=this.db.prepare('SELECT * FROM credit_purchases WHERE purchase_ref=?').get(ref) as Purchase|undefined;
       if(old){if(old.account_id!==account)throw Error('PURCHASE_ACCOUNT_MISMATCH');if(old.product_id!==productId)throw Error('PURCHASE_PRODUCT_MISMATCH');return false;}
-      this.db.prepare('INSERT INTO credit_purchases VALUES(?,?,?,?,?,?,0,?)').run(ref,account,productId,pack.credits,this.time(),this.crypt(token,ref,account),contract);return true;
+      this.db.prepare('INSERT INTO credit_purchases VALUES(?,?,?,?,?,?,0,?)').run(ref,account,productId,grantCredits,this.time(),this.crypt(token,ref,account),contract);return true;
     }).immediate();
   }
   boundOwner(token:string){return (this.db.prepare('SELECT account_id FROM credit_purchases WHERE purchase_ref=?').get(purchaseReference(token)) as {account_id:string}|undefined)?.account_id??null;}

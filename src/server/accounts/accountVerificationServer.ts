@@ -35,7 +35,7 @@ const hash=(value:string)=>createHash('sha256').update(value).digest('hex');
 import type {SqliteAccountDeletionRequests} from './accountDeletionRequests';
 const publicRoutes:Readonly<Record<string,string>>={[APP_UPDATE_POLICY_PATH]:'GET','/privacy-policy':'GET','/account-deletion':'GET','/health':'GET','/readiness':'GET','/api/v1/play-bootstrap/challenge':'POST','/api/v1/play-bootstrap/verify':'POST'};
 const accountRoutes:Readonly<Record<string,string>>={'/api/v1/account/ai-report':'POST','/api/v1/account/challenge':'POST','/api/v1/account/session':'POST','/api/v1/account/status':'POST','/api/v1/account/logout':'POST',
- '/api/v1/account/deletion/request':'POST','/api/v1/account/deletion/status':'GET','/api/v1/account/service/status':'GET','/api/v1/account/service/consent':'POST','/api/v1/account/service/age':'POST','/api/v1/billing/receipts':'GET','/api/v1/billing/status':'GET','/api/v1/billing/allowance':'GET','/api/v1/billing/verify':'POST','/api/v1/billing/rtdn':'POST'};
+ '/api/v1/account/deletion/request':'POST','/api/v1/account/deletion/status':'GET','/api/v1/account/service/status':'GET','/api/v1/account/service/consent':'POST','/api/v1/account/service/age':'POST','/api/v1/billing/receipts':'GET','/api/v1/billing/status':'GET','/api/v1/billing/allowance':'GET','/api/v1/billing/verify':'POST','/api/v1/billing/rtdn':'POST','/api/v1/mock-exam/ticket/start':'POST','/api/v1/mock-exam/ticket/cancel':'POST'};
 export type VerificationDependencies={serviceCost?:AccountCostGate;serviceAdmission?:AccountAdmissionGate;quiescence?:LocalMaintenanceQuiescence;appUpdatePolicy?:AppUpdatePolicy;phase:VerificationPhase;adaptiveAiLimits?:boolean;admissionPolicy?:'allowlist'|'play-licensed';aiExecutionUntilMs?:number;store:BetaStore;safety:BetaSafetyConfig;playIntegrityVerifier:PlayIntegrityVerifier;isReady:()=>boolean;onLog?:(entry:string)=>void;acknowledgementRetries?:boolean;now?:()=>number;
  /** Internal constructor hook only; no route, credentials, or authority DTO. */
  captureLocalBudgetAuthenticator?:(authenticate:AccountSessionService['authenticate'])=>void;
@@ -138,7 +138,7 @@ export function createAccountVerificationServer(deps:VerificationDependencies){
  }
  if(deps.phase==='ai-approved'&&deps.ai){
   let stop:(()=>void)|undefined;
-  const a=deps.authority!,settlements=new AccountAiSettlement({results:deps.ai.results,allowances:a.creditPacks?.ledger??a.allowances,
+  const a=deps.authority!,settlements=new AccountAiSettlement({results:deps.ai.results,allowances:a.creditPacks?.ledger??a.allowances,entitlements:a.creditPacks?.entitlements,
     isAccountActive:accountId=>a.accounts.isAccountActive(accountId)});
   server.once('listening',()=>{
     const tick=()=>runTimer('ai-settlement',()=>{try{settlements.run();}catch{try{deps.onLog?.(JSON.stringify({event:'account_settlement_pending'}));}catch{}}});

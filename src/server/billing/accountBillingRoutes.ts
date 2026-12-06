@@ -14,7 +14,7 @@ import { SubscriptionService } from './subscriptionService';
 import { createBillingRouteHandler } from './billingRoutes';
 import type {SqliteAccountServiceParticipation} from '../accounts/accountServiceParticipation';
 import {GatewayError} from '../../ai/contracts/gatewayError';
-export const ACCOUNT_COMMERCE_PATHS=['/api/v1/billing/status','/api/v1/billing/verify','/api/v1/billing/allowance','/api/v1/billing/receipts'] as const;
+export const ACCOUNT_COMMERCE_PATHS=['/api/v1/billing/status','/api/v1/billing/verify','/api/v1/billing/allowance','/api/v1/billing/receipts','/api/v1/mock-exam/ticket/start','/api/v1/mock-exam/ticket/cancel'] as const;
 export const isAccountCommerceRoute=(path:string)=>(ACCOUNT_COMMERCE_PATHS as readonly string[]).includes(path);
 export type AccountAllowanceDependencies={admission?:AccountAdmissionGate;creditPacks?:CreditPackDependencies;sales?:SubscriptionSales;accounts:AccountSessionService;policy?:SubscriptionPolicy;publisher?:PlayPublisher;subscriptions?:SqliteSubscriptionStore;allowances:SqliteAllowanceLedger;participation:SqliteAccountServiceParticipation;now?:()=>number};
 function billing(deps:AccountAllowanceDependencies){
@@ -77,6 +77,26 @@ export function createAccountBillingRoutes(deps:AccountAllowanceDependencies) {
           // Existing guardian purchase protection is separate from free AI access.
           if(deps.participation.status(captured.principal).ageDeclaration?.band!=='19_plus')throw Error('GUARDIAN_PURCHASE_APPROVAL_REQUIRED');
           output=await Promise.race([trackMaintenanceWork(()=>service.verify(captured,body.purchaseToken)),timeout]);
+        }else if(path==='/api/v1/mock-exam/ticket/start'&&req.method==='POST'){
+          if(!deps.creditPacks.entitlements)throw Error('BILLING_UNAVAILABLE');
+          if(req.headers['content-encoding']||!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']??''))throw Error('INVALID_REQUEST');
+          const body=JSON.parse((await readBoundedBody(req,4096,10000)).toString('utf8'));
+          if(!body||typeof body.sessionId!=='string'||!['half','full'].includes(body.mode))throw Error('INVALID_REQUEST');
+          try{
+            const started=deps.creditPacks.entitlements.startExamTicket(account,body.sessionId,body.mode);
+            output={ok:true,...started};
+          }catch(err){
+            const code=err instanceof Error?err.message:'';
+            if(code==='MOCK_EXAM_TICKET_REQUIRED'||code==='MOCK_EXAM_TICKET_CLOSED'){
+              output={ok:false,reason:code,entitlements:deps.creditPacks.entitlements.entitlements(account)};
+            }else throw err;
+          }
+        }else if(path==='/api/v1/mock-exam/ticket/cancel'&&req.method==='POST'){
+          if(!deps.creditPacks.entitlements)throw Error('BILLING_UNAVAILABLE');
+          if(req.headers['content-encoding']||!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']??''))throw Error('INVALID_REQUEST');
+          const body=JSON.parse((await readBoundedBody(req,4096,10000)).toString('utf8'));
+          if(!body||typeof body.sessionId!=='string')throw Error('INVALID_REQUEST');
+          output={ok:true,...deps.creditPacks.entitlements.cancelExamTicket(account,body.sessionId)};
         }else if(req.method==='GET'&&path==='/api/v1/billing/status')output=service.status(captured);
         else if(req.method==='GET'&&path==='/api/v1/billing/allowance')output=deps.creditPacks.ledger.status(captured.principal);
         else if(req.method==='GET'&&path==='/api/v1/billing/receipts')output={model:'credit-packs',receipts:deps.creditPacks.ledger.receipts(captured.principal)};

@@ -18,6 +18,7 @@ import {SqliteAccountStore} from './sqliteAccountStore';
 import {SqliteAccountServiceParticipation} from './accountServiceParticipation';
 import {SqliteAllowanceLedger} from '../billing/allowanceLedger';
 import {SqliteCreditPackLedger} from '../billing/creditPackLedger';
+import {SqliteStoreEntitlements} from '../billing/storeEntitlementsLedger';
 import {SqliteSubscriptionStore} from '../billing/subscriptionStore';
 import {SqliteAccountDeletionRequests} from './accountDeletionRequests';
 import {SqliteAccountAiResults} from './accountAiResults';
@@ -91,7 +92,8 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
    let creditPacks:import('../billing/creditPackService').CreditPackDependencies|undefined;
    if(env.VERORY_BILLING_MODEL==='credit-packs'){
     const ledger=new SqliteCreditPackLedger(join(config.root,'credit-packs.sqlite'),config.root,subscriptionKey!,Date.now,allowances,env.VERORY_CREDIT_PACK_EXPIRED_LEGACY_MIGRATION==='1',managedConfig?{kind:'kst-calendar-v1',cutoverAtMs:managedConfig.cutoverAtMs}:undefined);opened.push(ledger);
-    creditPacks={ledger,publisher,salesEnabled:env.VERORY_CREDIT_PACK_SALES_ENABLED==='1',allowTestPurchases:true,
+    const entitlements=new SqliteStoreEntitlements(join(config.root,'store-entitlements.sqlite'),config.root,subscriptionKey!,Date.now);opened.push(entitlements);
+    creditPacks={ledger,entitlements,publisher,salesEnabled:env.VERORY_CREDIT_PACK_SALES_ENABLED==='1',allowTestPurchases:true,
       accountForBillingBinding:binding=>accounts.accountForBillingBinding(binding),bindingForAccount:id=>accounts.billingBinding(id)};
    }
    const sales=env.VERORY_SUBSCRIPTION_SALES_ENABLED==='1'?new SubscriptionSales(join(config.root,'subscription-sales.sqlite'),config.root,subscriptionKey!):undefined;if(sales)opened.push(sales);

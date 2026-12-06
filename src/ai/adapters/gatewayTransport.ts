@@ -10,6 +10,7 @@ export interface GatewayClientConfig {
   readonly onAccessRejected?: (status: 'invalid'|'revoked') => Promise<void>;
   readonly timeoutMs?: number;
   readonly getAcknowledgedDisclosureVersion?: () => Promise<number | null>;
+  readonly mockExamSessionId?: string;
 }
 /** All three operations and access validation share credential/header/error handling. */
 export class GatewayTransport {
@@ -74,7 +75,13 @@ export class GatewayTransport {
     const remove=this.session?.onInvalidate(()=>controller.abort());
     try {
       this.assertScope();
-      const res=await fetch(url,{method:request===undefined?'GET':'POST',headers:{...headers,'Content-Type':'application/json',...(workflow?{'X-Verory-AI-Workflow':workflow}:{})},body:request===undefined?undefined:JSON.stringify(request),signal:controller.signal,redirect:'error'});
+      const requestHeaders: Record<string, string> = {
+        ...headers,
+        'Content-Type': 'application/json',
+        ...(workflow ? { 'X-Verory-AI-Workflow': workflow } : {}),
+        ...(workflow === 'answer_generation' && this.config.mockExamSessionId ? { 'X-Verory-Mock-Exam-Session': this.config.mockExamSessionId } : {}),
+      };
+      const res=await fetch(url,{method:request===undefined?'GET':'POST',headers:requestHeaders,body:request===undefined?undefined:JSON.stringify(request),signal:controller.signal,redirect:'error'});
       this.assertScope();return await this.decode(res.status,await res.text());
     } catch (error) { this.session?.assertActive();if (error instanceof GatewayError) throw error; throw new GatewayError(controller.signal.aborted?'REQUEST_TIMEOUT':'CONNECTION_ERROR'); }
     finally { remove?.();clearTimeout(timer); }
@@ -92,7 +99,12 @@ export class GatewayTransport {
       if (typeof fs.createUploadTask!=='function') throw new GatewayError('INTERNAL_ERROR');
       if(this.session)await this.session.learning.authorizeAudioUri(uri);
       this.assertScope();
-      task=fs.createUploadTask(url,uri,{httpMethod:'POST',uploadType:1,fieldName:'file',mimeType,headers:{...headers,...(workflow?{'X-Verory-AI-Workflow':workflow}:{})},parameters,sessionType:0});
+      const uploadHeaders: Record<string, string> = {
+        ...headers,
+        ...(workflow ? { 'X-Verory-AI-Workflow': workflow } : {}),
+        ...(workflow === 'answer_generation' && this.config.mockExamSessionId ? { 'X-Verory-Mock-Exam-Session': this.config.mockExamSessionId } : {}),
+      };
+      task=fs.createUploadTask(url,uri,{httpMethod:'POST',uploadType:1,fieldName:'file',mimeType,headers:uploadHeaders,parameters,sessionType:0});
       this.assertScope();
       remove=this.session?.onInvalidate(()=>task.cancelAsync());
       const result: any=await Promise.race([task.uploadAsync(),new Promise((_,reject) => {
