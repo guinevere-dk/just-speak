@@ -186,6 +186,7 @@ export class BetaStore {
   }
   usage(id: string) { return { asr: this.count(id,'asr'), llm: this.count(id,'llm') }; }
   globalUsage() { return this.count('global','all'); }
+  freeDailyUsage() { return this.count('adaptive:free','all'); }
   /** Commit synchronously immediately before dispatch. No await between admission and increment. */
   reserve(id: string, operation: BetaOperation, requestId: string, config: BetaSafetyConfig): void {
     this.reserveWithParticipation(id,operation,requestId,config,()=>this.participation.assertActive(id));

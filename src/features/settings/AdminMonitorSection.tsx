@@ -19,6 +19,23 @@ const diskSize=(n:number|null|undefined)=>n==null?'확인 불가':n>0&&n<0.001?'
 const money=(micros:number|null,fx:number|null)=>{if(micros===null)return '확인 불가';const dollars=micros/1e6,won=fx===null?null:Math.round(dollars*fx/1e6);return won!==null&&Number.isSafeInteger(won)?won.toLocaleString('ko-KR')+'원 · '+usd(dollars):usd(dollars);};
 const operationMessage=(e:unknown)=>e instanceof AdminOperationsError?e.code==='OPERATIONS_REAUTH_REQUIRED'?'다시 로그인한 뒤 변경해 주세요.':e.code==='OPERATIONS_CONFLICT'?'다른 변경이 반영됐어요. 새로고침 후 다시 확인해 주세요.':'예산 상태를 확인할 수 없어요. 잠시 후 다시 확인해 주세요.':'불러오지 못했어요. 다시 확인해 주세요.';
 const budgetInputStyle={borderWidth:1,borderColor:colors.line,borderRadius:radius.md,padding:space.md,color:colors.ink};
+const renderLimitMeter=({testID,label,valueText,ratio,warnAt=0.8,secondaryRatio=null}:{testID:string;label:string;valueText:string;ratio:number|null;warnAt?:number;secondaryRatio?:number|null})=>{
+ if(ratio===null||!Number.isFinite(ratio))return null;
+ const pct=Math.max(0,Math.round(ratio*100));
+ const fillPct=Math.min(100,pct);
+ const warnPct=Math.min(99,Math.max(1,Math.round(warnAt*100)));
+ const barColor=ratio>=1?colors.danger:ratio>=warnAt?'#D97706':colors.primary;
+ const secPct=secondaryRatio!==null&&Number.isFinite(secondaryRatio)?Math.min(100,Math.max(0,Math.round(secondaryRatio*100))):null;
+ return <View testID={testID} style={styles.meterWrap}>
+  <View style={styles.row}><Text style={styles.caption}>{label}</Text><Text style={styles.meterMeta}>{`${valueText} · ${pct}%`}</Text></View>
+  <View style={styles.meterTrack}>
+   <View style={[styles.meterFill,{width:`${fillPct}%`,backgroundColor:barColor}]}/>
+   {secPct!==null?<View style={[styles.meterSecondaryLine,{left:`${secPct}%`}]}/>:null}
+   <View style={[styles.meterWarnLine,{left:`${warnPct}%`}]}/>
+   <View style={styles.meterLimitLine}/>
+  </View>
+ </View>;
+};
 /** Server capability only; no email list, admin key, role grant or AI calls on the device. */
 export function AdminMonitorSection({experience,accountAccess}:{experience?:AccountExperienceHandle;accountAccess?:{controller:VaultAccountController;state:AccountViewState}}){
  const controller=experience?.controller,ready=experience?.state.phase==='ready';
@@ -151,6 +168,32 @@ export function AdminMonitorSection({experience,accountAccess}:{experience?:Acco
           <View style={styles.row}><ActionButton label="예산 변경 저장" disabled={editDisabled} busy={busy} onPress={savePolicy}/><ActionButton label="편집 취소" variant="quiet" onPress={()=>setEditing(false)}/></View>
          </View>:null}
          <View style={styles.divider}/>
+         {automation?.monthlyMaximumMicros&&automation.monthlyMaximumMicros>0?<>
+          <Text style={styles.caption}>한도 도달 현황 (주황선 80% 경고 · 빨간선 100% 리밋)</Text>
+          {renderLimitMeter({
+           testID:'operations-meter-monthly-spend',
+           label:'월 AI 사용액 vs 월 최대액',
+           valueText:`${money(budget.costs.estimatedMicros,budget.costs.fxKrwPerUsdMicros)} / ${budget.policy.totalMonthlyBudgetKrw?.toLocaleString('ko-KR')??'-'}원`,
+           ratio:budget.costs.estimatedMicros!==null?budget.costs.estimatedMicros/automation.monthlyMaximumMicros:null,
+           secondaryRatio:budget.limits.appliedServerLimitMicros!==null?budget.limits.appliedServerLimitMicros/automation.monthlyMaximumMicros:null,
+          })}
+          {renderLimitMeter({
+           testID:'operations-meter-required',
+           label:'자동 계산 필요 예산 vs 월 최대액',
+           valueText:`${money(automation.requiredMicros,budget.costs.fxKrwPerUsdMicros)}`,
+           ratio:automation.requiredMicros!==null?automation.requiredMicros/automation.monthlyMaximumMicros:null,
+          })}
+         </>:null}
+         {budget.capacity?<>
+          {renderLimitMeter({
+           testID:'operations-meter-free-daily',
+           label:'오늘 무료 일일 횟수 한도',
+           valueText:`${budget.capacity.freeDailyUsed.toLocaleString('ko-KR')} / ${budget.capacity.freeDailyLimit.toLocaleString('ko-KR')}회`,
+           ratio:budget.capacity.freeDailyUsed/budget.capacity.freeDailyLimit,
+          })}
+          <Text testID="operations-capacity-limits" style={styles.caption}>동시 처리 한도 {budget.capacity.globalConcurrencyLimit}건 · 전체 일일 {budget.capacity.globalDailyUsed}/{budget.capacity.globalDailyLimit}회 · 분당 {budget.capacity.accountRequestsPerMinute}회/계정</Text>
+         </>:null}
+         <View style={styles.divider}/>
          <Text style={styles.caption}>서버 적용 AI 한도 · LIMIT · 이번 달 UTC</Text>
          <Text testID="operations-applied-limit" style={styles.metricValue}>{money(budget.limits.appliedServerLimitMicros,budget.costs.fxKrwPerUsdMicros)}</Text>
          <Text testID="operations-monthly-maximum" style={ui.body}>관리자 월 최대액 {budget.policy.totalMonthlyBudgetKrw===undefined?'확인 불가':budget.policy.totalMonthlyBudgetKrw.toLocaleString('ko-KR')+'원'}</Text>
@@ -195,6 +238,7 @@ export function AdminMonitorSection({experience,accountAccess}:{experience?:Acco
          <Text style={styles.caption}>서버 월 예상 비용 {money(budget.infrastructure.monthlyEstimateMicros,budget.costs.fxKrwPerUsdMicros)} · {budget.infrastructure.status==='fresh'?'최신':budget.infrastructure.status==='stale'?'갱신 지연':'확인 불가'}</Text>
          <Text style={styles.caption}>서버 비용 확인 {stamp(budget.infrastructure.observedAtMs)} · 유효 시각 {stamp(budget.infrastructure.expiresAtMs)}</Text>
          <Text testID="operations-disk-usage" style={ui.body}>사용량 {diskSize(budget.infrastructure.status==='fresh'?budget.infrastructure.diskUsedGb:null)} / 용량 {diskSize(budget.infrastructure.status==='fresh'?budget.infrastructure.diskCapacityGb:null)}</Text>
+         {budget.infrastructure.status==='fresh'&&budget.infrastructure.diskUsedGb!=null&&budget.infrastructure.diskCapacityGb?renderLimitMeter({testID:'operations-meter-disk',label:'디스크 사용률',valueText:`${diskSize(budget.infrastructure.diskUsedGb)} / ${diskSize(budget.infrastructure.diskCapacityGb)}`,ratio:budget.infrastructure.diskUsedGb/budget.infrastructure.diskCapacityGb,warnAt:0.9}):null}
          <Text testID="operations-disk-alert" style={styles.caption}>{budget.infrastructure.status==='fresh'&&budget.infrastructure.diskAlert==='disk_90_percent'?'주의: 연결 디스크 사용량 90% 이상':budget.infrastructure.status==='fresh'&&budget.infrastructure.diskAlert==='none'?'연결 디스크 사용량 90% 미만':'디스크 사용 상태 확인 불가'}</Text>
         </View>
         {budget.alerts.length?<View style={styles.card}><Text style={styles.title}>최근 알림</Text>{budget.alerts.map((a,i)=><Text key={i} style={styles.caption}>{alertNames[a.code]} · {a.delivery==='sent'?'발송 완료':a.delivery==='pending'?'발송 대기':'발송 실패'} · {stamp(a.occurredAtMs)}</Text>)}</View>:null}
@@ -211,4 +255,4 @@ export function AdminMonitorSection({experience,accountAccess}:{experience?:Acco
     </PageScroll></Screen></SafeWindow></SafeAreaProvider></Modal>
   </>;
 }
-const styles=StyleSheet.create({card:{padding:space.lg,gap:space.sm,borderWidth:1,borderColor:colors.line,borderRadius:radius.lg,backgroundColor:colors.surface},infoCard:{backgroundColor:colors.canvas},title:{...type.heading,fontSize:17,color:colors.ink},statusBadge:{...type.heading,fontSize:18,color:colors.primary},amount:{...type.heading,fontSize:34,color:colors.ink},caption:{...type.caption,color:colors.muted,lineHeight:20},grid:{flexDirection:'row',flexWrap:'wrap',gap:space.md},metric:{width:'45%',paddingVertical:space.sm,gap:space.xs},metricValue:{...type.heading,fontSize:24,color:colors.ink},value:{...type.heading,fontSize:18,color:colors.ink},row:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:space.sm,paddingVertical:space.xs},actionGrid:{flexDirection:'row',flexWrap:'wrap',gap:space.sm,paddingVertical:space.xs},editorBox:{gap:space.sm,paddingTop:space.sm},divider:{height:1,backgroundColor:colors.line,marginVertical:space.xs}});
+const styles=StyleSheet.create({card:{padding:space.lg,gap:space.sm,borderWidth:1,borderColor:colors.line,borderRadius:radius.lg,backgroundColor:colors.surface},infoCard:{backgroundColor:colors.canvas},title:{...type.heading,fontSize:17,color:colors.ink},statusBadge:{...type.heading,fontSize:18,color:colors.primary},amount:{...type.heading,fontSize:34,color:colors.ink},caption:{...type.caption,color:colors.muted,lineHeight:20},grid:{flexDirection:'row',flexWrap:'wrap',gap:space.md},metric:{width:'45%',paddingVertical:space.sm,gap:space.xs},metricValue:{...type.heading,fontSize:24,color:colors.ink},value:{...type.heading,fontSize:18,color:colors.ink},row:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:space.sm,paddingVertical:space.xs},actionGrid:{flexDirection:'row',flexWrap:'wrap',gap:space.sm,paddingVertical:space.xs},editorBox:{gap:space.sm,paddingTop:space.sm},divider:{height:1,backgroundColor:colors.line,marginVertical:space.xs},meterWrap:{gap:space.xs,paddingVertical:2},meterMeta:{...type.caption,color:colors.ink,fontWeight:'700'},meterTrack:{height:10,borderRadius:5,backgroundColor:colors.soft,position:'relative',overflow:'hidden'},meterFill:{height:'100%',borderRadius:5},meterWarnLine:{position:'absolute',top:0,bottom:0,width:2,backgroundColor:'#D97706'},meterSecondaryLine:{position:'absolute',top:0,bottom:0,width:2,backgroundColor:colors.inkSubtle},meterLimitLine:{position:'absolute',top:0,bottom:0,right:0,width:2,backgroundColor:colors.danger}});

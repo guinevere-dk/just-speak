@@ -11,6 +11,7 @@ import {join} from 'path';
 import {timingSafeEqual} from 'crypto';
 import {GoogleAuth} from 'google-auth-library';
 import {BetaStore} from '../betaStore';
+import {ADAPTIVE_AI_LIMITS} from '../adaptiveAiLimits';
 import {playIntegrityVerifierFromEnv} from '../playIntegrity';
 import {firebaseTokenVerifierFromEnv} from './firebaseTokenVerifier';
 import {SqliteAccountStore} from './sqliteAccountStore';
@@ -108,6 +109,15 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
      managed=openManagedBudgetRuntime({root:config.root,config:managedConfig,ledger:creditPacks!.ledger,
       projectId:operationsConfig!.costs!.projectId,adminKey:operationsConfig!.costs!.key,inferenceKey:env.OPENAI_API_KEY!,ownerIdentitySha256:operationsConfig!.ownerIdentitySha256!,
       fetchImpl:fetch,infrastructure,gmailToken:gmailSendToken(env.VERORY_BUDGET_GMAIL_OAUTH_JSON!),
+      autoPilot:true,
+      capacity:()=>({
+       freeDailyUsed:store.freeDailyUsage(),
+       freeDailyLimit:ADAPTIVE_AI_LIMITS.freeDailyAttempts,
+       globalDailyUsed:store.globalUsage(),
+       globalDailyLimit:config.safety.globalDailyAttempts,
+       globalConcurrencyLimit:config.safety.globalConcurrency,
+       accountRequestsPerMinute:ADAPTIVE_AI_LIMITS.accountRequestsPerMinute,
+      }),
       onDiagnostic:entry=>console.log(JSON.stringify(entry)),
       providerCosts:async()=>{
        if(!providerCosts)throw Error('MANAGED_COSTS_READER_UNAVAILABLE');return providerCosts.read();

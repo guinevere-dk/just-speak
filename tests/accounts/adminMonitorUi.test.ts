@@ -274,3 +274,17 @@ test('uncertain syncState offers reconcile-sync resume button that invokes owner
  expect(find('operations-control-state').props.children).toBe('운영 중');
  expect(find('operations-reconcile-sync')).toBeUndefined();
 });
+
+test('renders visual limit meters with warning/limit markers and capacity limits when provided',async()=>{
+ const status=adminAutomationBudgetFixture();
+ status.budget.capacity={freeDailyUsed:160,freeDailyLimit:200,globalDailyUsed:165,globalDailyLimit:200,globalConcurrencyLimit:8,accountRequestsPerMinute:12};
+ client.operationsStatusV2=jest.fn(async()=>status);
+ await openOwner();
+ expect(find('operations-meter-monthly-spend')).toBeDefined();
+ expect(find('operations-meter-required')).toBeDefined();
+ const freeMeter=find('operations-meter-free-daily');
+ expect(freeMeter).toBeDefined();
+ expect(JSON.stringify(freeMeter)).toContain('160 / 200회 · 80%');
+ expect(JSON.stringify(freeMeter)).toContain('#D97706');
+ expect(find('operations-capacity-limits').props.children.join('')).toBe('동시 처리 한도 8건 · 전체 일일 165/200회 · 분당 12회/계정');
+});

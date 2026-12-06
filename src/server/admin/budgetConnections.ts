@@ -243,26 +243,27 @@ export class OpenAiProjectSpendCap{
 const labels:Record<AdminBudgetAlertCode,string>={budget_80_percent:'예산 80% 사용',budget_100_percent:'예산 한도 도달',ai_stopped:'AI 요청 중단',provider_sync_failed:'공급자 예산 연결 확인 필요',infrastructure_stale:'서버 비용 갱신 필요',policy_changed:'예산 정책 변경',reconciliation_required:'사용량 대조 필요'};
 export class GmailBudgetAlerts{
  private readonly transport=new DeadlineTransport();
- constructor(private readonly config:{token:()=>Promise<string>;fetch:typeof fetch}){if(typeof config.token!=='function'||typeof config.fetch!=='function')throw unavailable();}
+ constructor(private readonly config:{token:()=>Promise<string>;fetch:typeof fetch;summary?:()=>string}){if(typeof config.token!=='function'||typeof config.fetch!=='function')throw unavailable();}
  async send(alert:{id:string;code:AdminBudgetAlertCode;at_ms:number},signal?:AbortSignal):Promise<void>{
   if(!/^[a-f0-9]{64}$/.test(alert.id)||!codes.includes(alert.code)||!integer(alert.at_ms)||signal?.aborted)throw unavailable();
   return this.transport.run(async boundedSignal=>{
   let token:string;try{token=await this.config.token();}catch{throw unavailable();}
   assertLive(boundedSignal);if(typeof token!=='string'||token.length<8||token.length>16384||/[\s\x00-\x1f\x7f]/.test(token))throw unavailable();
+  const extra=this.config.summary?this.config.summary():'';
   const subject=Buffer.from('[매일 오픽] '+labels[alert.code]).toString('base64');
-  const body=Buffer.from(labels[alert.code]+'\n발생 시각: '+new Date(alert.at_ms).toISOString()+'\n앱의 운영 현황에서 예산과 AI 상태를 확인해 주세요.').toString('base64');
+  const body=Buffer.from(labels[alert.code]+'\n발생 시각: '+new Date(alert.at_ms).toISOString()+(extra?'\n\n'+extra:'')+'\n\n앱의 운영 현황에서 예산과 AI 상태를 확인해 주세요.').toString('base64');
   const mime=['To: support.dksoft@gmail.com','Subject: =?UTF-8?B?'+subject+'?=','Message-ID: <budget-'+alert.id+'@dksoft.invalid>','MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',body].join('\r\n');
   const result=await boundedJson(this.config.fetch,'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({raw:Buffer.from(mime).toString('base64url')})},boundedSignal);
   if(!result||typeof result.id!=='string'||!result.id||result.id.length>256)throw unavailable();
   },signal);
  }
 }
-type BudgetStore=Pick<ManagedAiBudget,'snapshot'|'changeApplied'|'setPolicy'|'setRunning'|'setTrial'|'plan'|'beginProviderSync'|'failProviderSync'|'applyProjectReceipt'|'failProvider'|'diagnose'|'pendingAlerts'|'finishAlert'>&Partial<Pick<ManagedAiBudget,'abortReadOnlySync'|'clearUncertainSyncForOwner'>>;
+type BudgetStore=Pick<ManagedAiBudget,'snapshot'|'changeApplied'|'setPolicy'|'setRunning'|'setTrial'|'plan'|'beginProviderSync'|'failProviderSync'|'applyProjectReceipt'|'failProvider'|'diagnose'|'pendingAlerts'|'finishAlert'>&Partial<Pick<ManagedAiBudget,'abortReadOnlySync'|'clearUncertainSyncForOwner'|'checkCapacityAlerts'>>;
 /** Runtime schedules sync explicitly. Construction and snapshots never invoke a provider. */
 export class ManagedBudgetController implements AdminBudgetController{
  private lane:Promise<unknown>=Promise.resolve();private closed=false;private armed=false;
  private activeSync:AbortController|undefined;private readonly abort=new AbortController();
- constructor(private readonly config:{budget:BudgetStore;project:Pick<OpenAiProjectSpendCap,'synchronize'>&Partial<Pick<OpenAiProjectSpendCap,'observation'>>;alerts?:Pick<GmailBudgetAlerts,'send'>;refreshInputs:()=>Promise<void>;ownerIdentitySha256?:string;onDiagnostic?:(entry:DiagnosticEntry)=>void}){if(config.ownerIdentitySha256!==undefined&&!/^[a-f0-9]{64}$/.test(config.ownerIdentitySha256))throw unavailable();}
+ constructor(private readonly config:{budget:BudgetStore;project:Pick<OpenAiProjectSpendCap,'synchronize'>&Partial<Pick<OpenAiProjectSpendCap,'observation'>>;alerts?:Pick<GmailBudgetAlerts,'send'>;refreshInputs:()=>Promise<void>;ownerIdentitySha256?:string;onDiagnostic?:(entry:DiagnosticEntry)=>void;autoPilot?:boolean}){if(config.ownerIdentitySha256!==undefined&&!/^[a-f0-9]{64}$/.test(config.ownerIdentitySha256))throw unavailable();if(config.autoPilot){try{this.armed=config.budget.snapshot().control.reason!=='manual_stop';}catch{this.armed=false;}}}
  snapshot():AdminBudgetSnapshot{if(this.closed)throw unavailable();const snapshot=this.config.budget.snapshot();return this.config.project.observation?{...snapshot,provider:this.config.project.observation()}:snapshot;}
  private assert(actor?:AdminBudgetActor){if(this.closed||this.abort.signal.aborted||actor?.signal.aborted||actor&&this.config.ownerIdentitySha256!==undefined&&actor.identitySha256!==this.config.ownerIdentitySha256)throw unavailable();actor?.assertCurrent();}
  private enqueue<T>(action:()=>Promise<T>):Promise<T>{const work=trackMaintenanceWork(()=>this.lane.then(action));this.lane=work.catch(()=>{});return work;}
@@ -288,7 +289,9 @@ export class ManagedBudgetController implements AdminBudgetController{
  /** A scheduled tick cannot arm automation, write a cap, or send mail after
   * construction/restart. Only successful, owner-authorized resume can arm it. */
  sync(actor?:AdminBudgetActor):Promise<void>{return this.enqueue(async()=>{
-  this.assert(actor);if(!actor&&!this.armed)return;
+  this.assert(actor);
+  if(this.config.autoPilot){try{this.config.budget.checkCapacityAlerts?.();}catch{}}
+  if(!actor&&!this.armed)return;
   if(!actor){const snap=this.config.budget.snapshot();if((snap.usage.free.reserved??0)>0||(snap.usage.paid.reserved??0)>0||(snap.costs.reservedMicros??0)>0)return;}
   await this.synchronize(actor);
  });}
@@ -317,9 +320,9 @@ export class ManagedBudgetController implements AdminBudgetController{
    if(!actor&&begun&&plan&&remoteConfirmed&&plan.appliedThresholdMicros!==null&&plan.thresholdMicros===plan.appliedThresholdMicros&&typeof this.config.budget.abortReadOnlySync==='function'){
     try{this.config.budget.abortReadOnlySync(plan);return;}catch{}
    }
-   this.armed=false;
+   if(!this.config.autoPilot)this.armed=false;
    try{if(begun&&plan)this.config.budget.failProviderSync(plan);else if(refreshing)this.config.budget.diagnose('infrastructure_stale');else this.config.budget.failProvider(plan?.revision);}
-   finally{if(actor)await this.deliver(actor);}
+   finally{if(actor||this.config.autoPilot)await this.deliver(actor);}
    throw unavailable();
   }finally{
    if(this.activeSync===linked)this.activeSync=undefined;

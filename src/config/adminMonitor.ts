@@ -16,6 +16,7 @@ type BudgetBalance={used:number|null;remaining:number|null;reserved:number|null}
 export type AdminDiskObservation={diskCapacityGb:number|null;diskUsedGb:number|null;diskAlert:'disk_90_percent'|'none'|'unknown'};
 export type AdminBudgetAutomation={monthlyMaximumMicros:number|null;requiredMicros:number|null;shortfallMicros:number|null;syncState:'idle'|'syncing'|'uncertain';
  trial:{state:'inactive'|'active'|'expired'|'stopped';budgetMicros:number|null;remainingMicros:number|null;expiresAtMs:number|null;projectedMicros:number|null}};
+export type AdminCapacitySnapshot={freeDailyUsed:number;freeDailyLimit:number;globalDailyUsed:number;globalDailyLimit:number;globalConcurrencyLimit:number;accountRequestsPerMinute:number};
 /** Aggregate amounts are integer USD micros (1e6/USD); no identities or provider payloads. */
 export type AdminBudgetSnapshot={
  policy:AdminBudgetPolicy;periodStartMs:number;periodEndMs:number;observedAtMs:number;
@@ -25,6 +26,7 @@ export type AdminBudgetSnapshot={
  /** Observed API state is not an applied receipt or proof that requests are blocked. */
  provider?:{observedAtMs:number|null;thresholdMicros:number|null;enforcement:'inactive'|'enforcing'|'unknown'};
  automation?:AdminBudgetAutomation;
+ capacity?:AdminCapacitySnapshot;
  infrastructure:{status:'fresh'|'stale'|'unavailable';monthlyEstimateMicros:number|null;observedAtMs:number|null;expiresAtMs:number|null}&Partial<AdminDiskObservation>;
  control:{state:'running'|'stopped'|'held'|'unavailable';reason:AdminBudgetReason;changedAtMs:number|null};
  alerts:{code:AdminBudgetAlertCode;delivery:'pending'|'sent'|'failed';occurredAtMs:number}[];
@@ -100,9 +102,17 @@ export function captureAdminBudgetSnapshot(value:unknown,generatedAtMs:number):A
  const infrastructure=pickNumbers(v.infrastructure,['monthlyEstimateMicros','observedAtMs','expiresAtMs'] as const);
  if(!['fresh','stale','unavailable'].includes(v.infrastructure.status)||infrastructure.observedAtMs!==null&&infrastructure.observedAtMs>generatedAtMs||v.infrastructure.status==='fresh'&&(infrastructure.monthlyEstimateMicros===null||infrastructure.observedAtMs===null||infrastructure.expiresAtMs===null||infrastructure.expiresAtMs<=generatedAtMs))return invalid();
  const disk=['diskCapacityGb','diskUsedGb','diskAlert'].some(key=>Object.hasOwn(v.infrastructure,key))?captureAdminDiskObservation(v.infrastructure,v.infrastructure.status==='fresh'):undefined;
+ let capacity:AdminCapacitySnapshot|undefined;
+ if(Object.hasOwn(v,'capacity')&&v.capacity!==undefined){
+  if(!record(v.capacity))return invalid();
+  const c=v.capacity;
+  if(![c.freeDailyUsed,c.freeDailyLimit,c.globalDailyUsed,c.globalDailyLimit,c.globalConcurrencyLimit,c.accountRequestsPerMinute].every(integer)
+   ||(c.freeDailyLimit as number)<1||(c.globalDailyLimit as number)<1||(c.globalConcurrencyLimit as number)<1||(c.accountRequestsPerMinute as number)<1)return invalid();
+  capacity={freeDailyUsed:c.freeDailyUsed as number,freeDailyLimit:c.freeDailyLimit as number,globalDailyUsed:c.globalDailyUsed as number,globalDailyLimit:c.globalDailyLimit as number,globalConcurrencyLimit:c.globalConcurrencyLimit as number,accountRequestsPerMinute:c.accountRequestsPerMinute as number};
+ }
  if(!v.control||!['running','stopped','held','unavailable'].includes(v.control.state)||!['none','manual_stop','budget_exhausted','provider_unavailable','infrastructure_stale','reconciliation_required','not_configured','policy_pending'].includes(v.control.reason)||!nullableInteger(v.control.changedAtMs)||v.control.changedAtMs!==null&&v.control.changedAtMs>generatedAtMs||!Array.isArray(v.alerts)||v.alerts.length>20)return invalid();
  const alerts=v.alerts.map(a=>{if(!a||!['budget_80_percent','budget_100_percent','ai_stopped','provider_sync_failed','infrastructure_stale','policy_changed','reconciliation_required'].includes(a.code)||!['pending','sent','failed'].includes(a.delivery)||!integer(a.occurredAtMs)||a.occurredAtMs>generatedAtMs)return invalid();return {code:a.code,delivery:a.delivery,occurredAtMs:a.occurredAtMs};});
- return {policy:{revision:v.policy.revision,freeMonthlyBudgetKrw:v.policy.freeMonthlyBudgetKrw,safetyBufferBps:v.policy.safetyBufferBps,...(v.policy.totalMonthlyBudgetKrw!==undefined?{totalMonthlyBudgetKrw:v.policy.totalMonthlyBudgetKrw}:{})},periodStartMs:v.periodStartMs,periodEndMs:v.periodEndMs,observedAtMs:v.observedAtMs,limits:{...limits,projectStatus:v.limits.projectStatus},usage:{...usage,free,paid,...sourceBalances},costs,...(provider?{provider}:{}),...(automation?{automation}:{}),infrastructure:{...infrastructure,...disk,status:v.infrastructure.status},control:{state:v.control.state,reason:v.control.reason,changedAtMs:v.control.changedAtMs},alerts};
+ return {policy:{revision:v.policy.revision,freeMonthlyBudgetKrw:v.policy.freeMonthlyBudgetKrw,safetyBufferBps:v.policy.safetyBufferBps,...(v.policy.totalMonthlyBudgetKrw!==undefined?{totalMonthlyBudgetKrw:v.policy.totalMonthlyBudgetKrw}:{})},periodStartMs:v.periodStartMs,periodEndMs:v.periodEndMs,observedAtMs:v.observedAtMs,limits:{...limits,projectStatus:v.limits.projectStatus},usage:{...usage,free,paid,...sourceBalances},costs,...(provider?{provider}:{}),...(automation?{automation}:{}),...(capacity?{capacity}:{}),infrastructure:{...infrastructure,...disk,status:v.infrastructure.status},control:{state:v.control.state,reason:v.control.reason,changedAtMs:v.control.changedAtMs},alerts};
 }
 export function captureAdminMonitorV2(value:unknown):AdminMonitorViewV2{
  const v=value as AdminMonitorViewV2;if(v?.version!==2)return invalid();

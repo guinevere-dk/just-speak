@@ -8,7 +8,7 @@ import {createVerifiedFfmpegDecoder} from './verifiedFfmpegDecoder';
 import {GmailBudgetAlerts,ManagedBudgetController,OpenAiProjectSpendCap} from '../admin/budgetConnections';
 import type {SqliteCreditPackLedger} from '../billing/creditPackLedger';
 import type {AccountCostGate} from './accountCostAuthority';
-import type {ProviderCosts} from '../../config/adminMonitor';
+import type {AdminCapacitySnapshot,ProviderCosts} from '../../config/adminMonitor';
 import type {LocalMaintenanceQuiescence} from './maintenanceQuiescence';
 import {runMaintenanceAsync} from './maintenanceWork';
 
@@ -43,7 +43,7 @@ export function openManagedBudgetRuntime(options:{root:string;config:ManagedBudg
  projectId:string;adminKey:string;inferenceKey:string;ownerIdentitySha256:string;fetchImpl:typeof fetch;
  infrastructure:{read():InfrastructureReceipt|null;refresh():Promise<unknown>};gmailToken:()=>Promise<string>;
  providerCosts?:()=>Promise<ProviderCosts>;now?:()=>number;quiescence?:LocalMaintenanceQuiescence;
- onDiagnostic?:(entry:Record<string,string|number|boolean|null>)=>void}){
+ onDiagnostic?:(entry:Record<string,string|number|boolean|null>)=>void;autoPilot?:boolean;capacity?:()=>AdminCapacitySnapshot}){
  if(!/^[a-f0-9]{64}$/.test(options.ownerIdentitySha256))throw Error('MANAGED_BUDGET_OWNER_REQUIRED');
  const now=options.now??Date.now,project=new OpenAiProjectSpendCap({key:options.adminKey,projectId:options.projectId,fetch:options.fetchImpl,now,capLinkedAlertId:options.config.capLinkedAlertId,timeoutMs:15000,onDiagnostic:options.onDiagnostic});
  const counter=new VerifiedInputTokenCounter({credential:options.inferenceKey,projectId:options.projectId,fetchImpl:options.fetchImpl});
@@ -66,9 +66,10 @@ export function openManagedBudgetRuntime(options:{root:string;config:ManagedBudg
  // stores. This covers this constructor only, not other stores/processes.
  const openBudget=()=>new ManagedAiBudget(join(options.root,'managed-ai-budget.sqlite'),options.root,options.config.tariff,options.config.policy,
   ()=>options.ledger.fundingSnapshot(),()=>options.infrastructure.read(),now,(account,job)=>options.ledger.reservationForCost(account,job),{trialMonthlyBudgetKrw:options.config.trialMonthlyBudgetKrw},
-  accountId=>options.ledger.fundingSnapshot(new Set([accountId])),()=>costs,{projectId:options.projectId,ownerIdentitySha256:options.ownerIdentitySha256});
+  accountId=>options.ledger.fundingSnapshot(new Set([accountId])),()=>costs,{projectId:options.projectId,ownerIdentitySha256:options.ownerIdentitySha256},
+  {autoPilot:options.autoPilot,capacity:options.capacity});
  const budget=options.quiescence?options.quiescence.runSync('managed-budget-startup',openBudget):openBudget();
- const controller=new ManagedBudgetController({budget,project,ownerIdentitySha256:options.ownerIdentitySha256,onDiagnostic:options.onDiagnostic,alerts:new GmailBudgetAlerts({token:options.gmailToken,fetch:options.fetchImpl}),refreshInputs:async()=>{
+ const controller=new ManagedBudgetController({budget,project,ownerIdentitySha256:options.ownerIdentitySha256,onDiagnostic:options.onDiagnostic,autoPilot:options.autoPilot,alerts:new GmailBudgetAlerts({token:options.gmailToken,fetch:options.fetchImpl,summary:()=>budget.alertSummary()}),refreshInputs:async()=>{
   // Absence/failure is never converted into a zero invoice. The core decides
   // whether existing authority can be retained or a fresh receipt is required.
   const epoch=invalidateCosts();
@@ -158,6 +159,6 @@ export function openManagedBudgetRuntime(options:{root:string;config:ManagedBudg
   };
   return options.quiescence?runMaintenanceAsync(options.quiescence,'managed-budget-sync',work):work();
  };
- return {gate,controller,budget,prepareProviderBaseline,reconcileProviderBaseline,start(){if(started||closed)return;started=true;tick();},
+ return {gate,controller,budget,prepareProviderBaseline,reconcileProviderBaseline,start(){if(started||closed)return;started=true;if(options.autoPilot){timer=setTimeout(tick,3000);timer.unref();}else tick();},
   close(){if(closed)return;closed=true;prepared=undefined;++costsEpoch;if(timer)clearTimeout(timer);controller.close();if(inFlight)void inFlight.finally(()=>budget.close());else budget.close();}};
 }
