@@ -38,6 +38,7 @@ import { QuestionSpeechService } from './src/services/questionSpeechService';
 import { AudioService } from './src/services/audioService';
 import { LeaveGuard } from './src/services/recordingDraft';
 import { InitialStoryScreen } from './src/features/story/InitialStoryScreen';
+import { MockExamScreen } from './src/features/exam/MockExamScreen';
 import { PracticeGoalProvider } from './src/features/goals/PracticeGoalContext';
 import { PracticeClassPicker } from './src/features/goals/PracticeClassPicker';
 import { NotesListScreen } from './src/features/notes/NotesListScreen';
@@ -75,6 +76,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
   const [pendingFeedbackReveal, setPendingFeedbackReveal] = useState<PendingFeedbackRevealAnswer | null>(null);
   const [speakingGeneration, setSpeakingGeneration] = useState(0);
   const [refresh, setRefresh] = useState(0);
+  const [speakingMode, setSpeakingMode] = useState<'practice' | 'exam'>('practice');
   const [isAdmin, setIsAdmin] = useState(false);
   useEffect(() => {
     let alive = true;
@@ -308,7 +310,15 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     <PracticeClassPicker autoOpenWhenUnset blocked={updateBlocked || surveyOpen || !!pendingFeedbackReveal || updates.state.presentation === 'required' || updates.state.presentation === 'notice' || updates.state.phase === 'updating'} triggerStyle="none" />
     {betaNotice}
     <AppUpdateNotice updates={updates} onUpdate={installUpdate} blocked={updateBlocked}/>
-    {commonAccountHeader&&tab!=='profile'&&!settingsOpen?<AccountStatusHeader identity={vault?.snapshot.ownerKey==='guest'?null:accountIdentity} allowance={accountExperience?.state.allowance} loading={accountExperience?.state.phase==='connecting'||accountExperience?.state.operation==='connect'||accountExperience?.state.operation==='refresh'} error={accountExperience?.state.phase==='error'} needsConsent={accountExperience?.state.phase==='consent'} onRetry={accountExperience?retryAccountStatus:undefined} onOpenProfile={()=>changeTab('profile')} onRequestLogin={onRequestLogin&&vault?.snapshot.ownerKey==='guest'?()=>void navigate(()=>{setSettingsOpen(false);setTab('profile');onTabChange?.('profile');onRequestLogin();}):undefined}/>:null}
+    {commonAccountHeader&&tab!=='profile'&&!settingsOpen?<AccountStatusHeader identity={vault?.snapshot.ownerKey==='guest'?null:accountIdentity} allowance={accountExperience?.state.allowance} loading={accountExperience?.state.phase==='connecting'||accountExperience?.state.operation==='connect'||accountExperience?.state.operation==='refresh'} error={accountExperience?.state.phase==='error'} needsConsent={accountExperience?.state.phase==='consent'} onRetry={accountExperience?retryAccountStatus:undefined} onOpenProfile={()=>changeTab('profile')} onRequestLogin={onRequestLogin&&vault?.snapshot.ownerKey==='guest'?()=>void navigate(()=>{setSettingsOpen(false);setTab('profile');onTabChange?.('profile');onRequestLogin();}):undefined}
+      centerSlot={tab==='speaking'&&!additionalAnswer?<View style={{flexDirection:'row',alignItems:'center',backgroundColor:colors.soft,borderRadius:999,padding:2,gap:2}}>
+        <TouchableOpacity testID="speaking-mode-practice" accessibilityRole="tab" accessibilityState={{selected:speakingMode==='practice'}} onPress={()=>void navigate(()=>{setSpeakingMode('practice');})} style={{paddingHorizontal:10,paddingVertical:4,borderRadius:999,backgroundColor:speakingMode==='practice'?colors.ink:'transparent'}}>
+          <Text style={{fontSize:12,lineHeight:16,fontWeight:'600',color:speakingMode==='practice'?colors.surface:colors.muted}}>연습</Text>
+        </TouchableOpacity>
+        <TouchableOpacity testID="speaking-mode-exam" accessibilityRole="tab" accessibilityState={{selected:speakingMode==='exam'}} onPress={()=>void navigate(()=>{setSpeakingMode('exam');})} style={{paddingHorizontal:10,paddingVertical:4,borderRadius:999,backgroundColor:speakingMode==='exam'?colors.ink:'transparent'}}>
+          <Text style={{fontSize:12,lineHeight:16,fontWeight:'600',color:speakingMode==='exam'?colors.surface:colors.muted}}>시험</Text>
+        </TouchableOpacity>
+      </View>:null}/>:null}
     {pendingFeedbackReveal&&feedbackDeferred?<View style={ui.section} testID="feedback-deferred">
       <Text style={ui.body}>새 답변을 시작하기 전에 저장된 코칭을 확인해 주세요.</Text>
       <ActionButton testID="feedback-resume" label="미완료 코칭 다시 확인" variant="secondary" onPress={()=>setFeedbackDeferred(false)}/>
@@ -319,6 +329,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     <View style={{flex:1,display:surveyOpen?'none':'flex'}}>
     <StatusBar barStyle="dark-content" />
     <View style={panel('speaking')}>
+      {speakingMode==='exam'&&!additionalAnswer?<MockExamScreen db={db} userId={profile.id} active={!surveyOpen&&tab==='speaking'&&speakingMode==='exam'&&!pendingFeedbackReveal} surveyState={surveyState} accountExperience={accountExperience} registerLeaveGuard={registerSpeaking} onOpenNote={(noteId,recordId)=>void openAnswer(noteId,recordId)} onOpenStore={openSubscription} onDataChanged={()=>setRefresh(v=>v+1)} />:<>
       {submissionLoadError?<View style={ui.section}><Text style={ui.body}>제출 중인 기록을 확인하지 못했어요.</Text><ActionButton testID="submission-load-retry" label="다시 확인" onPress={()=>setSubmissionRefresh(n=>n+1)}/></View>:null}
       {!selected && discoveryBusy ? <ActivityIndicator color={colors.primary} /> : null}
       {discoveryError ? <View style={ui.section} accessibilityRole="alert">
@@ -369,6 +380,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
           <TouchableOpacity testID="discovery-topics" onPress={() => void navigate(()=>{setTab('profile');onTabChange?.('profile');setSettingsOpen(true);})}><Text style={ui.body}>주제 설정</Text></TouchableOpacity>
           <TouchableOpacity testID="discovery-review" onPress={() => changeTab('notes')}><Text style={ui.body}>답변노트에서 복습</Text></TouchableOpacity>
         </View> : null}
+      </>}
     </View>
     <View style={panel('notes')}>
       {additionalError?<Text testID="additional-answer-error" accessibilityRole="alert" style={ui.body}>{additionalError}</Text>:null}

@@ -9,6 +9,7 @@ import { getSubmittedQuestions } from './questionDiscovery';
 import { loadTopicPreferences, saveTopicPreferences } from './topicPreferences';
 import { getVocabularyProgress, saveVocabularyRating } from './vocabularyStudy';
 import { getSavedGuideExpressionIds, toggleSavedGuideExpression, getSavedGuideVocabularyItems } from './guideVocabulary';
+import * as mockExams from './mockExams';
 import { loadSurvey, mutateSurvey, offerSurveyAfterFeedback } from './opicSurvey';
 import * as goals from './practiceGoals';
 import type { PracticeClassId } from '../domain/practiceGoal';
@@ -329,6 +330,12 @@ export class ScopedLearningRepository {
   getSavedGuideExpressionIds(): ReturnType<typeof getSavedGuideExpressionIds> { return this.#transaction(db=>getSavedGuideExpressionIds(db,this.#profileId)); }
   toggleSavedGuideExpression(expressionId:string): ReturnType<typeof toggleSavedGuideExpression> { return this.#transaction(db=>toggleSavedGuideExpression(db,this.#profileId,expressionId)); }
   getSavedGuideVocabularyItems(): ReturnType<typeof getSavedGuideVocabularyItems> { return this.#transaction(db=>getSavedGuideVocabularyItems(db,this.#profileId)); }
+  createMockExamSession(input:Parameters<typeof mockExams.createMockExamSession>[2]) { return this.#transaction(db=>mockExams.createMockExamSession(db,this.#profileId,input)); }
+  getActiveMockExamSession() { return this.#transaction(db=>mockExams.getActiveMockExamSession(db,this.#profileId)); }
+  listMockExamSessions(limit=20) { return this.#transaction(db=>mockExams.listMockExamSessions(db,this.#profileId,limit)); }
+  getMockExamSessionDetail(sessionId:string) { return this.#transaction(db=>mockExams.getMockExamSessionDetail(db,this.#profileId,sessionId)); }
+  updateMockExamProgress(sessionId:string,patch:Parameters<typeof mockExams.updateMockExamProgress>[3]) { return this.#transaction(db=>mockExams.updateMockExamProgress(db,this.#profileId,sessionId,patch)); }
+  updateMockExamItem(sessionId:string,orderIndex:number,patch:Parameters<typeof mockExams.updateMockExamItem>[4]) { return this.#transaction(db=>mockExams.updateMockExamItem(db,this.#profileId,sessionId,orderIndex,patch)); }
   getPracticeGoal():Promise<import('../domain/practiceGoal').PracticeGoal|null> {return this.#transaction(db=>goals.getPracticeGoal(db,this.#profileId));}
   setPracticeClass(id:PracticeClassId) {return this.#transaction(db=>goals.setPracticeClass(db,this.#profileId,id));}
   getAudioPracticeGoal(id:string):Promise<import('../domain/practiceGoal').PracticeGoal|null> {return this.#transaction(async db=>{await this.audio(db,id);return goals.readGoalSnapshot(db,'audio',id);});}

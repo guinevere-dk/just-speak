@@ -18,3 +18,102 @@ export const CREDIT_PACK_TERMS=[
   'AI 코칭 결과가 정상 생성·저장됐을 때만 1회 차감해요. 처리 중인 요청은 횟수를 임시 확보해요.',
   '답변노트·복습·기존 피드백 열람은 무료예요.',
 ] as const;
+
+export type StoreCategoryId = 'single' | 'beginner' | 'exam';
+export const STORE_CATEGORIES: readonly { readonly id: StoreCategoryId; readonly label: string }[] = Object.freeze([
+  Object.freeze({ id: 'single', label: '단품 구매' }),
+  Object.freeze({ id: 'beginner', label: '초보팩' }),
+  Object.freeze({ id: 'exam', label: '시험팩' }),
+]);
+
+export interface PlannedStoreProduct {
+  readonly productId: string;
+  readonly category: StoreCategoryId;
+  readonly title: string;
+  readonly subtitle: string;
+  readonly priceKrw: number;
+  readonly badge?: string;
+}
+
+export const PLANNED_STORE_PRODUCTS: readonly PlannedStoreProduct[] = Object.freeze([
+  Object.freeze({
+    productId: 'verory_cram_boost_pack',
+    category: 'single',
+    title: '벼락치기 초보 가이드',
+    subtitle: '9개 전 유형 4단계 뼈대 + 단계별 쉬운 표현 · 평생 소장',
+    priceKrw: 3900,
+    badge: '가이드',
+  }),
+  Object.freeze({
+    productId: 'verory_mock_half_1',
+    category: 'single',
+    title: '하프 모의시험 1회',
+    subtitle: '6문항(15분) · 전 문항 AI 코칭 + 흐름 리포트',
+    priceKrw: 2900,
+    badge: '하프 1회',
+  }),
+  Object.freeze({
+    productId: 'verory_mock_half_3',
+    category: 'single',
+    title: '하프 모의시험 3회',
+    subtitle: '6문항 × 3회 · 회당 2,500원',
+    priceKrw: 7500,
+    badge: '하프 3회',
+  }),
+  Object.freeze({
+    productId: 'verory_mock_full_1',
+    category: 'single',
+    title: '실전 모의시험 1회',
+    subtitle: '12·15문항(40분) · 전 문항 AI 코칭 + 종합 리포트',
+    priceKrw: 4900,
+    badge: '실전 1회',
+  }),
+  Object.freeze({
+    productId: 'verory_mock_full_3',
+    category: 'single',
+    title: '실전 모의시험 3회',
+    subtitle: '12·15문항 × 3회 · 회당 4,300원',
+    priceKrw: 12900,
+    badge: '실전 3회',
+  }),
+  Object.freeze({
+    productId: 'verory_beginner_starter',
+    category: 'beginner',
+    title: '초보 스타터팩',
+    subtitle: '벼락치기 초보 가이드 + AI 코칭 5회',
+    priceKrw: 5900,
+    badge: '입문 추천',
+  }),
+  Object.freeze({
+    productId: 'verory_beginner_focus',
+    category: 'beginner',
+    title: '초보 집중팩',
+    subtitle: '벼락치기 가이드 + AI 코칭 15회 + 하프 모의시험 1회',
+    priceKrw: 10900,
+    badge: '초보 베스트',
+  }),
+  Object.freeze({
+    productId: 'verory_exam_half_pack',
+    category: 'exam',
+    title: '하프 시험팩',
+    subtitle: '하프 모의시험 3회 + AI 코칭 5회',
+    priceKrw: 7900,
+    badge: '단기 정리',
+  }),
+  Object.freeze({
+    productId: 'verory_exam_master_pack',
+    category: 'exam',
+    title: '실전 마스터팩',
+    subtitle: '실전 모의시험 1회 + 하프 모의시험 2회 + AI 코칭 5회',
+    priceKrw: 9900,
+    badge: '실전 대비',
+  }),
+  Object.freeze({
+    productId: 'verory_exam_all_in_one',
+    category: 'exam',
+    title: '실전 올인원팩',
+    subtitle: '벼락치기 가이드 + 실전 모의시험 3회 + AI 코칭 15회',
+    priceKrw: 17900,
+    badge: '올인원 할인',
+  }),
+]);

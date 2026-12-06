@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Linking,Modal,ScrollView,Text,TouchableOpacity,useWindowDimensions,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import type {AccountExperienceHandle} from '../../accounts/accountExperience';
-import {CREDIT_PACKS,CREDIT_PACK_TERMS,CreditPackOffer,sameCreditOffer} from '../../commerce/billing/creditPacks';
+import {CREDIT_PACKS,CREDIT_PACK_TERMS,CreditPackOffer,PLANNED_STORE_PRODUCTS,sameCreditOffer,STORE_CATEGORIES,StoreCategoryId} from '../../commerce/billing/creditPacks';
 import {PLAY_ORDERS_URL,PLAY_REFUND_URL,SUBSCRIPTION_TERMS,subscriptionSupportMailto} from '../../config/subscriptionTerms';
 import {ActionButton,Icon,ui} from '../../ui/primitives';
 import {colors,radius,space} from '../../ui/theme';
@@ -10,7 +10,7 @@ import {colors,radius,space} from '../../ui/theme';
 export interface MembershipProps {planLabel?:string|null;experience?:AccountExperienceHandle;active?:boolean;authenticated?:boolean;onRequestLogin?:()=>void;subscriptionRequest?:number;}
 export function CreditPackMembershipSection({experience,active=false,authenticated=false,onRequestLogin,subscriptionRequest=0}:MembershipProps){
   const {height}=useWindowDimensions();
-  const [open,setOpen]=useState(false),[details,setDetails]=useState(false),[error,setError]=useState(false);
+  const [open,setOpen]=useState(false),[details,setDetails]=useState(false),[error,setError]=useState(false),[storeCategory,setStoreCategory]=useState<StoreCategoryId>('single');
   const panelOpen=useRef(false),checkoutRunning=useRef(false),handled=useRef(0),alive=useRef(true);
   const state=experience?.state,balance=state?.allowance?.model==='credit-packs'?state.allowance:null,offers=state?.creditBilling?.offers??[];
   const canBuy=!!(open&&active&&authenticated&&experience&&state?.phase==='ready'&&!state.busy&&state.purchaseReady&&state.service?.ageDeclaration?.band==='19_plus'&&!state.creditBilling?.pending);
@@ -19,7 +19,7 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
   const run=async(action:()=>Promise<unknown>)=>{setError(false);try{await action();}catch{if(alive.current&&live.current.experience===experience)setError(true);}};
   const show=()=>{
     if(!active)return;if(!authenticated){onRequestLogin?.();return;}
-    experience?.controller.cancelPurchaseReview();panelOpen.current=true;setDetails(false);setError(false);setOpen(true);
+    experience?.controller.cancelPurchaseReview();panelOpen.current=true;setDetails(false);setError(false);setStoreCategory('single');setOpen(true);
     const current=experience?.controller.snapshot();
     const hasLoadedOffers=!!(current?.phase==='ready'&&current.creditBilling?.status?.available&&current.creditBilling.offers.length>0&&!current.billingError);
     if(experience&&!current?.busy&&!hasLoadedOffers)void run(async()=>{
@@ -66,14 +66,52 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
         <ScrollView style={{flexShrink:1,minHeight:0}} contentContainerStyle={styles.content}>
           <View style={styles.titleBlock}><Text style={styles.brand}>매일 오픽</Text><Text accessibilityRole="header" style={styles.title}>AI 코칭 구매하기</Text></View>
           <View style={styles.sheetBalance}><Text style={ui.muted}>남은 AI 코칭</Text><Text style={styles.sheetBalanceNumber}>{balance?`${balance.remaining}회`:'—'}</Text></View>
-          {!offers.length&&(state?.busy||state?.phase==='connecting')?<View testID="credit-pack-loading" style={styles.loadingBox}><ActivityIndicator size="small" color={colors.ink}/><Text accessibilityLiveRegion="polite" style={ui.muted}>구매 정보를 불러오고 있어요.</Text></View>:<View testID="credit-pack-options" style={{gap:space.sm}}>{CREDIT_PACKS.map(pack=>{
-            const offer=offers.find(o=>o.productId===pack.productId),disabled=!canBuy||!offer;
-            return <TouchableOpacity key={pack.productId} testID={'buy-pack-'+pack.credits} accessibilityRole="button" accessibilityLabel={`${pack.name} ${offer?.formattedPrice??pack.priceKrw.toLocaleString('ko-KR')+'원'} 구매하기`} accessibilityState={{disabled}} disabled={disabled} onPress={()=>{if(offer)buy(offer);}} style={[styles.packCard,disabled&&styles.packDisabled]}>
-              <View style={styles.packIdentity}><Text style={styles.packCount}>{pack.credits}<Text style={styles.packUnit}>회</Text></Text><Text style={styles.packName}>{pack.name.replace(/ \d+회권$/,'')}</Text></View>
-              <View style={styles.packPrice}><Text style={styles.price}>{offer?.formattedPrice??pack.priceKrw.toLocaleString('ko-KR')+'원'}</Text><Text style={styles.unitPrice}>회당 {pack.unitPrice}</Text></View>
-              <Icon name="chevron-right" size={18} color={colors.muted}/>
-            </TouchableOpacity>;
-          })}</View>}
+          <View style={styles.categoryTabs}>
+            {STORE_CATEGORIES.map(cat=>{
+              const activeCat=storeCategory===cat.id;
+              return <TouchableOpacity key={cat.id} testID={'store-tab-'+cat.id} accessibilityRole="tab" accessibilityState={{selected:activeCat}} onPress={()=>setStoreCategory(cat.id)} style={[styles.categoryTab,activeCat&&styles.categoryTabActive]}>
+                <Text style={[styles.categoryTabText,activeCat&&styles.categoryTabTextActive]}>{cat.label}</Text>
+              </TouchableOpacity>;
+            })}
+          </View>
+          {storeCategory==='single'?(
+            !offers.length&&(state?.busy||state?.phase==='connecting')?<View testID="credit-pack-loading" style={styles.loadingBox}><ActivityIndicator size="small" color={colors.ink}/><Text accessibilityLiveRegion="polite" style={ui.muted}>구매 정보를 불러오고 있어요.</Text></View>:<View testID="credit-pack-options" style={{gap:space.sm}}>{CREDIT_PACKS.map(pack=>{
+              const offer=offers.find(o=>o.productId===pack.productId),disabled=!canBuy||!offer;
+              return <TouchableOpacity key={pack.productId} testID={'buy-pack-'+pack.credits} accessibilityRole="button" accessibilityLabel={`${pack.name} ${offer?.formattedPrice??pack.priceKrw.toLocaleString('ko-KR')+'원'} 구매하기`} accessibilityState={{disabled}} disabled={disabled} onPress={()=>{if(offer)buy(offer);}} style={[styles.packCard,disabled&&styles.packDisabled]}>
+                <View style={styles.packIdentity}><Text style={styles.packCount}>{pack.credits}<Text style={styles.packUnit}>회</Text></Text><Text style={styles.packName}>{pack.name.replace(/ \d+회권$/,'')}</Text></View>
+                <View style={styles.packPrice}><Text style={styles.price}>{offer?.formattedPrice??pack.priceKrw.toLocaleString('ko-KR')+'원'}</Text><Text style={styles.unitPrice}>회당 {pack.unitPrice}</Text></View>
+                <Icon name="chevron-right" size={18} color={colors.muted}/>
+              </TouchableOpacity>;
+            })}
+            {PLANNED_STORE_PRODUCTS.filter(p=>p.category==='single').map(item=>(
+              <View key={item.productId} testID={'planned-pack-'+item.productId} style={[styles.packCard,styles.packDisabled]}>
+                <View style={{flex:1,gap:2}}>
+                  <Text style={styles.plannedTitle}>{item.title}</Text>
+                  <Text style={styles.unitPrice}>{item.subtitle}</Text>
+                </View>
+                <View style={styles.packPrice}>
+                  <Text style={styles.price}>{item.priceKrw.toLocaleString('ko-KR')}원</Text>
+                  <Text style={styles.unitPrice}>Play 상품 준비 중</Text>
+                </View>
+              </View>
+            ))}
+            </View>
+          ):(
+            <View testID={'store-category-'+storeCategory} style={{gap:space.sm}}>
+              {PLANNED_STORE_PRODUCTS.filter(p=>p.category===storeCategory).map(item=>(
+                <View key={item.productId} testID={'planned-pack-'+item.productId} style={[styles.packCard,styles.packDisabled]}>
+                  <View style={{flex:1,gap:2}}>
+                    <Text style={styles.plannedTitle}>{item.title}</Text>
+                    <Text style={styles.unitPrice}>{item.subtitle}</Text>
+                  </View>
+                  <View style={styles.packPrice}>
+                    <Text style={styles.price}>{item.priceKrw.toLocaleString('ko-KR')}원</Text>
+                    <Text style={styles.unitPrice}>Play 상품 준비 중</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
           <Text style={styles.purchaseNote}>자동 결제 없음 · 구매 횟수 만료 없음</Text>
           {state?.busy&&open&&offers.length>0?<Text accessibilityLiveRegion="polite" style={ui.muted}>{state.operation==='purchase'?'결제를 확인하고 있어요.':state.operation==='restore'?'구매 내역을 확인하고 있어요.':'구매 정보를 불러오고 있어요.'}</Text>:null}
           {state?.creditBilling?.pending?<Text style={ui.muted}>결제 대기 중이에요. 결제 완료와 확인 후 횟수가 지급돼요.</Text>:null}
@@ -108,7 +146,14 @@ const styles={
   balance:{fontSize:30,lineHeight:40,color:colors.ink,fontWeight:'700' as const,fontVariant:['tabular-nums'] as 'tabular-nums'[]},balanceUnit:{fontSize:16,fontWeight:'500' as const},refresh:{width:44,minHeight:48,alignItems:'center' as const,justifyContent:'center' as const},
   scrim:{flex:1,backgroundColor:'#00000055',justifyContent:'flex-end' as const},sheet:{backgroundColor:colors.canvas,borderTopLeftRadius:radius.xl,borderTopRightRadius:radius.xl,width:'100%' as const,maxWidth:560,alignSelf:'center' as const},
   content:{padding:space.xl,paddingBottom:space.sm,gap:space.lg},titleBlock:{gap:space.xs},brand:{fontSize:13,lineHeight:18,color:colors.muted},title:{fontSize:22,lineHeight:30,fontWeight:'700' as const,color:colors.ink},
-  sheetBalance:{flexDirection:'row' as const,justifyContent:'space-between' as const,alignItems:'center' as const,paddingVertical:space.xs},sheetBalanceNumber:{fontSize:20,lineHeight:28,fontWeight:'700' as const,color:colors.ink},loadingBox:{minHeight:140,alignItems:'center' as const,justifyContent:'center' as const,gap:space.sm,paddingVertical:space.xl},
+  sheetBalance:{flexDirection:'row' as const,justifyContent:'space-between' as const,alignItems:'center' as const,paddingVertical:space.xs},sheetBalanceNumber:{fontSize:20,lineHeight:28,fontWeight:'700' as const,color:colors.ink},
+  categoryTabs:{flexDirection:'row' as const,gap:space.xs,backgroundColor:colors.surfaceSubtle,padding:3,borderRadius:radius.full},
+  categoryTab:{flex:1,alignItems:'center' as const,justifyContent:'center' as const,paddingVertical:8,borderRadius:radius.full},
+  categoryTabActive:{backgroundColor:colors.ink},
+  categoryTabText:{fontSize:13,lineHeight:18,fontWeight:'600' as const,color:colors.muted},
+  categoryTabTextActive:{color:colors.surface},
+  plannedTitle:{fontSize:15,lineHeight:20,fontWeight:'700' as const,color:colors.ink},
+  loadingBox:{minHeight:140,alignItems:'center' as const,justifyContent:'center' as const,gap:space.sm,paddingVertical:space.xl},
   packCard:{flexDirection:'row' as const,alignItems:'center' as const,gap:space.sm,paddingHorizontal:space.lg,paddingVertical:space.lg,borderWidth:1,borderColor:colors.line,borderRadius:radius.lg,backgroundColor:colors.surface,minHeight:82},packDisabled:{opacity:0.55},packIdentity:{flex:1,flexDirection:'row' as const,flexWrap:'wrap' as const,alignItems:'center' as const,gap:space.sm},packCount:{fontSize:26,lineHeight:34,fontWeight:'700' as const,color:colors.ink},packUnit:{fontSize:17},packName:{fontSize:13,lineHeight:20,color:colors.inkSubtle},packPrice:{alignItems:'flex-end' as const,gap:2},price:{fontSize:18,lineHeight:26,fontWeight:'700' as const,color:colors.ink},unitPrice:{fontSize:12,lineHeight:18,color:colors.muted},
   purchaseNote:{fontSize:12,lineHeight:20,color:colors.muted,textAlign:'center' as const},guide:{borderTopWidth:1,borderTopColor:colors.lineSubtle},guideToggle:{minHeight:48,flexDirection:'row' as const,alignItems:'center' as const,justifyContent:'space-between' as const,gap:space.sm},guideLabel:{fontSize:14,lineHeight:22,color:colors.inkSubtle},guideBody:{gap:space.md,paddingBottom:space.sm},supportLinks:{flexDirection:'row' as const,flexWrap:'wrap' as const},supportLink:{width:'50%' as const,paddingHorizontal:space.sm},footer:{paddingHorizontal:space.xl,paddingBottom:space.md,paddingTop:space.sm},error:{fontSize:14,lineHeight:22,color:colors.danger},
 };

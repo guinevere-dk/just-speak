@@ -1,4 +1,5 @@
 import {
+  allGuideExpressions,
   CRAM_BOOST_GUIDES,
   CRAM_BOOST_PRICE_KRW,
   CRAM_BOOST_PRODUCT_ID,
@@ -41,14 +42,19 @@ test('cram boost catalog covers all 9 task types, gives exactly 2 free previews,
   for (const guide of CRAM_BOOST_GUIDES) {
     expect(guide.steps.length).toBe(4);
     expect(guide.cautionTip.trim().length).toBeGreaterThan(0);
-    expect(guide.commonExpressions.length).toBeGreaterThanOrEqual(4);
-    expect(guide.topicExpressions.length).toBeGreaterThanOrEqual(3);
-    for (const expr of [...guide.commonExpressions, ...guide.topicExpressions]) {
+    for (const step of guide.steps) {
+      expect(step.expressions.length).toBeGreaterThanOrEqual(2);
+    }
+    const exprs = allGuideExpressions(guide);
+    expect(exprs.length).toBeGreaterThanOrEqual(8);
+    for (const expr of exprs) {
       expect(ids.has(expr.id)).toBe(false);
       ids.add(expr.id);
       expect(findGuideExpression(expr.id)?.expr.id).toBe(expr.id);
     }
   }
+  const expGuide = CRAM_BOOST_GUIDES.find(g => g.taskType === 'experience')!;
+  expect(expGuide.steps[2].expressions.length).toBeGreaterThanOrEqual(4);
 });
 
 test('guide expressions can be toggled into saved vocabulary, rated for mastery, scoped per account, and leave user_version=8', async () => {
@@ -56,15 +62,15 @@ test('guide expressions can be toggled into saved vocabulary, rated for mastery,
   const portA = createVaultDatabase(a);
 
   expect(await getSavedGuideExpressionIds(portA, a.snapshot.profileId)).toEqual([]);
-  const firstId = CRAM_BOOST_GUIDES[0].commonExpressions[0].id;
-  await toggleSavedGuideExpression(portA, a.snapshot.profileId, firstId);
-  expect(await getSavedGuideExpressionIds(portA, a.snapshot.profileId)).toEqual([firstId]);
+  const firstExpr = CRAM_BOOST_GUIDES[0].steps[0].expressions[0];
+  await toggleSavedGuideExpression(portA, a.snapshot.profileId, firstExpr.id);
+  expect(await getSavedGuideExpressionIds(portA, a.snapshot.profileId)).toEqual([firstExpr.id]);
 
   const savedItems = await getSavedGuideVocabularyItems(portA, a.snapshot.profileId);
   expect(savedItems).toHaveLength(1);
-  const expected = guideExpressionToVocabularyItem(CRAM_BOOST_GUIDES[0], CRAM_BOOST_GUIDES[0].commonExpressions[0]);
+  const expected = guideExpressionToVocabularyItem(CRAM_BOOST_GUIDES[0], firstExpr);
   expect(savedItems[0].key).toBe(expected.key);
-  expect(savedItems[0].sources[0].recordId).toBe(`guide:${firstId}`);
+  expect(savedItems[0].sources[0].recordId).toBe(`guide:${firstExpr.id}`);
 
   const progress = await saveVocabularyRating(portA, a.snapshot.profileId, savedItems[0].key, newVocabularyExposureId(), 'easy');
   expect(progress[savedItems[0].key].easy).toBe(1);

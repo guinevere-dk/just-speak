@@ -185,7 +185,6 @@ export function CramBoostGuideScreen({
               {isLocked ? <Icon name="lock" size={12} color={isSelected ? colors.surface : colors.muted} /> : null}
               <Text style={[styles.typeChipText, isSelected && styles.typeChipTextActive]}>
                 {guide.titleKo}
-                {guide.freePreview ? ' · 무료' : ''}
               </Text>
             </TouchableOpacity>
           );
@@ -207,39 +206,33 @@ export function CramBoostGuideScreen({
 
         {canViewAll ? (
           <>
-            <View testID="cram-steps-card" style={styles.card}>
-              <Text style={styles.sectionTitle}>핵심 답변 뼈대</Text>
-              {selected.steps.map(step => (
-                <View key={step.label} style={styles.stepItem}>
+            {selected.steps.map(step => (
+              <View key={step.label} testID="cram-steps-card" style={styles.card}>
+                <View style={styles.stepItem}>
                   <Text style={styles.stepLabel}>{step.label}</Text>
                   <Text style={styles.stepTip}>{step.tip}</Text>
                 </View>
-              ))}
-              <View style={styles.cautionBox}>
-                <Icon name="alert-circle" size={15} color={colors.primary} />
-                <Text style={styles.cautionText}>{selected.cautionTip}</Text>
+                <View style={{ gap: space.sm }}>
+                  {step.expressions.map(renderExpression)}
+                </View>
               </View>
+            ))}
+            <View style={styles.cautionBox}>
+              <Icon name="alert-circle" size={15} color={colors.primary} />
+              <Text style={styles.cautionText}>{selected.cautionTip}</Text>
             </View>
-
-            <Text style={styles.groupHeading}>유형 공통 현지인 표현</Text>
-            {selected.commonExpressions.map(renderExpression)}
-
-            <Text style={styles.groupHeading}>주제별 바로 쓰는 표현</Text>
-            {selected.topicExpressions.map(renderExpression)}
           </>
         ) : (
           <>
             <View style={styles.card}>
-              <Text style={styles.sectionTitle}>핵심 답변 뼈대 미리보기</Text>
+              <Text style={styles.sectionTitle}>뼈대 & 표현 맛보기</Text>
               <View style={styles.stepItem}>
                 <Text style={styles.stepLabel}>{selected.steps[0].label}</Text>
                 <Text style={styles.stepTip}>{selected.steps[0].tip}</Text>
               </View>
-            </View>
-
-            <View testID="cram-sample-locked" style={{ gap: space.sm }}>
-              <Text style={styles.groupHeading}>표현 맛보기</Text>
-              {renderExpression(selected.commonExpressions[0])}
+              <View testID="cram-sample-locked" style={{ gap: space.sm }}>
+                {renderExpression(selected.steps[0].expressions[0])}
+              </View>
             </View>
 
             <View testID="cram-boost-lock-card" style={styles.lockCard}>
@@ -248,7 +241,7 @@ export function CramBoostGuideScreen({
                 <Text style={styles.lockTitle}>벼락치기 초보 가이드 전체 열기</Text>
               </View>
               <Text style={styles.lockBody}>
-                나머지 7개 유형의 답변 뼈대와 현지인 구어체·주제별 핵심 표현 전체를 한 번 구매로 평생 보고 단어장에 담아 복습할 수 있어요.
+                나머지 7개 유형의 4단계 답변 뼈대와 단계별 쉬운 말하기 표현 전체를 한 번 구매로 평생 보고 단어장에 담아 복습할 수 있어요.
               </Text>
               <ActionButton
                 testID="cram-boost-buy-cta"

@@ -7,9 +7,9 @@ import { AudioPlayback } from './AudioPlayback';
 import { colors, radius, space, type } from './theme';
 import { RECORDING_AUTO_STOP_SECONDS } from '../config/recordingLimits';
 
-export function RecorderPanel({ draft, state, active, disabled = false, submitDisabled = false, scriptVisible = false, confirmStop = true, statusText, readyPrompt, goalSeconds, startLabel = '녹음 시작', showReadyMeter = false, inline = false, compact = false, beforeStart, onRequestStart, onCompleted, onRepeatPractice, onSubmit }: {
+export function RecorderPanel({ draft, state, active, disabled = false, submitDisabled = false, scriptVisible = false, confirmStop = true, statusText, readyPrompt, goalSeconds, startLabel = '녹음 시작', submitLabel = 'AI 코칭', showReadyMeter = false, inline = false, compact = false, beforeStart, onRequestStart, onCompleted, onRepeatPractice, onSubmit }: {
   draft: RecordingDraft; state: DraftState; active: boolean; disabled?: boolean; submitDisabled?: boolean; scriptVisible?: boolean;
-  confirmStop?: boolean; statusText?: string; readyPrompt?: string; goalSeconds?:number; startLabel?: string; showReadyMeter?: boolean; inline?: boolean; compact?: boolean;
+  confirmStop?: boolean; statusText?: string; readyPrompt?: string; goalSeconds?:number; startLabel?: string; submitLabel?: string; showReadyMeter?: boolean; inline?: boolean; compact?: boolean;
   onRequestStart?: () => boolean | Promise<boolean>;
   beforeStart?: () => Promise<void>; onCompleted?: () => Promise<void>; onRepeatPractice?: () => Promise<void>; onSubmit?: () => Promise<void>;
 }) {
@@ -201,8 +201,8 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
                 style={styles.compactAction}
               />
               <ActionButton
-                label="AI 코칭"
-                accessibilityLabel="AI 코칭 받기"
+                label={submitLabel}
+                accessibilityLabel={submitLabel}
                 variant="primary"
                 disabled={busy || submitDisabled}
                 onPress={() => void onSubmit()}

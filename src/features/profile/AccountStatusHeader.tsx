@@ -6,9 +6,9 @@ import {ActionButton,Icon} from '../../ui/primitives';
 import {colors,layoutForWindow,radius,space,type} from '../../ui/theme';
 import {BRAND_NAME} from '../../config/brand';
 
-export function AccountStatusHeader({identity,allowance,remaining=allowance?.remaining??null,loading=false,error=false,needsConsent=false,onRetry,onOpenProfile,onRequestLogin,inset=true}:{
+export function AccountStatusHeader({identity,allowance,remaining=allowance?.remaining??null,loading=false,error=false,needsConsent=false,onRetry,onOpenProfile,onRequestLogin,inset=true,centerSlot}:{
   identity?:Pick<AuthenticatedAccount,'email'|'displayName'>|null;allowance?:AllowanceView|null;remaining?:number|null;
-  inset?:boolean;loading?:boolean;error?:boolean;needsConsent?:boolean;onRetry?:()=>void;onOpenProfile?:()=>void;onRequestLogin?:()=>void;
+  inset?:boolean;loading?:boolean;error?:boolean;needsConsent?:boolean;onRetry?:()=>void;onOpenProfile?:()=>void;onRequestLogin?:()=>void;centerSlot?:React.ReactNode;
 }){
   const {width,fontScale=1}=useWindowDimensions();
   const credits=allowance?.model==='credit-packs';
@@ -20,6 +20,7 @@ export function AccountStatusHeader({identity,allowance,remaining=allowance?.rem
       </View>
       {!identity&&onRequestLogin?<ActionButton testID="learning-login" label="로그인" variant="secondary" style={styles.login} onPress={onRequestLogin}/>:null}
     </View>
+    {centerSlot}
     <View style={styles.feedback}>
       <View testID="learning-account-allowance" style={styles.balance} accessible accessibilityLiveRegion="polite" accessibilityLabel={credits?`AI 코칭 ${remaining}회 남음, 무료 ${allowance.freeRemaining}회, 구매 ${allowance.purchasedRemaining}회${allowance.reserved?`, ${allowance.reserved}회 처리 중`:''}`:loading&&remaining===null?'AI 코칭 횟수 확인 중':remaining!==null?`AI 코칭 ${remaining}${allowance?` / ${allowance.total}`:''}회 남음`:'AI 코칭 횟수 확인 전'}>
         <Text style={styles.label}>AI 코칭</Text>
