@@ -67,3 +67,23 @@ test('a delayed balance from the previous account epoch cannot update the speaki
   await new Promise(r=>setTimeout(r,0));activateGatewaySession(null);
   resolve(new Response(JSON.stringify({plan:'free',total:3,remaining:2,renewsAtMs:Date.now()+86400000,exhausted:false})));await denied;unbind();
 });
+test('credit-packs allowance accepts bridge cutover freeRemaining up to 6 and still rejects 7+',async()=>{
+  await client.connect();
+  fetcher.mockResolvedValueOnce(new Response(JSON.stringify({
+    model:'credit-packs',plan:'free',total:6,remaining:5,freeRemaining:5,purchasedRemaining:0,
+    reserved:1,available:4,refundDebt:0,exhausted:false,renewsAtMs:Date.now()+86400000,
+  })));
+  await expect(client.allowance()).resolves.toMatchObject({model:'credit-packs',freeRemaining:5,total:6,remaining:5,available:4});
+
+  fetcher.mockResolvedValueOnce(new Response(JSON.stringify({
+    model:'credit-packs',plan:'paid',total:11,remaining:11,freeRemaining:6,purchasedRemaining:5,
+    reserved:0,available:11,refundDebt:0,exhausted:false,renewsAtMs:Date.now()+86400000,
+  })));
+  await expect(client.allowance()).resolves.toMatchObject({model:'credit-packs',plan:'paid',freeRemaining:6,purchasedRemaining:5,total:11,remaining:11,available:11});
+
+  fetcher.mockResolvedValueOnce(new Response(JSON.stringify({
+    model:'credit-packs',plan:'free',total:7,remaining:7,freeRemaining:7,purchasedRemaining:0,
+    reserved:0,available:7,refundDebt:0,exhausted:false,renewsAtMs:Date.now()+86400000,
+  })));
+  await expect(client.allowance()).rejects.toThrow('BILLING_UNAVAILABLE');
+});

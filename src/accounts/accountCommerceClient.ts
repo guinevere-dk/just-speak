@@ -80,7 +80,7 @@ export class AccountCommerceClient implements BillingAccountClient {
     const raw=await this.json<AllowanceView>('/api/v1/billing/allowance');
     if(raw?.model==='credit-packs'){
       const counts=[raw.total,raw.remaining,raw.freeRemaining,raw.purchasedRemaining,raw.reserved,raw.available,raw.refundDebt];
-      if(!['free','paid'].includes(raw.plan)||!counts.every(n=>Number.isSafeInteger(n)&&n!>=0)||raw.total<3||raw.freeRemaining!>3||raw.remaining!==raw.freeRemaining!+raw.purchasedRemaining!||raw.remaining>raw.total||raw.available!>raw.remaining||raw.exhausted!==(raw.available===0)||!Number.isSafeInteger(raw.renewsAtMs)||raw.renewsAtMs<=(this.deps.now??Date.now)())throw Error('BILLING_UNAVAILABLE');
+      if(!['free','paid'].includes(raw.plan)||!counts.every(n=>Number.isSafeInteger(n)&&n!>=0)||raw.total<3||raw.freeRemaining!>6||raw.remaining!==raw.freeRemaining!+raw.purchasedRemaining!||raw.remaining>raw.total||raw.available!>raw.remaining||raw.exhausted!==(raw.available===0)||!Number.isSafeInteger(raw.renewsAtMs)||raw.renewsAtMs<=(this.deps.now??Date.now)())throw Error('BILLING_UNAVAILABLE');
       return {model:'credit-packs',plan:raw.plan,total:raw.total,remaining:raw.remaining,renewsAtMs:raw.renewsAtMs,exhausted:raw.exhausted,freeRemaining:raw.freeRemaining,purchasedRemaining:raw.purchasedRemaining,reserved:raw.reserved,available:raw.available,refundDebt:raw.refundDebt};
     }
     if(!raw||!['free','paid'].includes(raw.plan)||raw.total!==(raw.plan==='free'?3:33)||!Number.isSafeInteger(raw.remaining)||raw.remaining<0||raw.remaining>raw.total
