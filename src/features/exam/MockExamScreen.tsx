@@ -1201,13 +1201,13 @@ export function MockExamScreen({
                     ? `답변 녹음 중 · ${recTimeText}`
                     : '녹음 준비 중'}
             </Text>
-            <Text style={ui.muted}>
+            <Text style={[ui.muted, { textAlign: 'center' }]}>
               {runnerStage === 'listening'
                 ? '실전과 동일하게 질문 텍스트는 표시되지 않습니다.'
                 : runnerStage === 'replay_wait'
-                  ? `다시 들으려면 왼쪽 아래 Replay를 누르세요. ${replayWindowSec}초 후 녹음이 자동으로 시작됩니다.`
+                  ? `다시 듣거나 바로 답변을 시작할 수 있어요. ${replayWindowSec}초 후 녹음이 자동으로 시작됩니다.`
                   : state.phase === 'recording'
-                    ? '답변을 마친 뒤 오른쪽 아래 Next 버튼을 눌러 다음 문항으로 이동하세요.'
+                    ? `답변을 마친 뒤 아래 ${isLast ? 'Finish' : 'Next'} 버튼을 눌러 다음 문항으로 이동하세요.`
                     : '자동 녹음을 시작하지 못했습니다. 아래 버튼으로 녹음을 시작해 주세요.'}
             </Text>
             {runnerStage === 'listening' ? (
@@ -1219,12 +1219,31 @@ export function MockExamScreen({
               />
             ) : null}
             {runnerStage === 'replay_wait' ? (
-              <ActionButton
-                testID="mock-exam-start-record-now"
-                label="바로 답변 시작"
-                variant="secondary"
-                onPress={() => beginQuestionRecording(runnerGeneration.current)}
-              />
+              <View style={styles.stageActionRow}>
+                <TouchableOpacity
+                  testID="mock-exam-replay"
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: !canReplay || busy }}
+                  disabled={!canReplay || busy}
+                  onPress={() => void handleReplay()}
+                  style={[styles.replayBtn, (!canReplay || busy) && styles.btnDisabled]}
+                >
+                  <Icon name="rotate-ccw" size={16} color={canReplay ? colors.ink : colors.muted} />
+                  <Text style={[styles.replayBtnText, !canReplay && { color: colors.muted }]}>
+                    {`다시 듣기 (${replayWindowSec}s)`}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  testID="mock-exam-start-record-now"
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: busy }}
+                  disabled={busy}
+                  onPress={() => beginQuestionRecording(runnerGeneration.current)}
+                  style={[styles.nextBtn, busy && styles.btnDisabled]}
+                >
+                  <Text style={styles.nextBtnText}>바로 답변 시작</Text>
+                </TouchableOpacity>
+              </View>
             ) : null}
             {state.phase === 'recording' ? (
               <View style={styles.meterTrack}>
@@ -1242,42 +1261,23 @@ export function MockExamScreen({
                 }}
               />
             ) : null}
+            {(runnerStage === 'recording' || runnerStage === 'ready_fallback') ? (
+              <TouchableOpacity
+                testID="mock-exam-next"
+                accessibilityRole="button"
+                accessibilityState={{ disabled: busy }}
+                disabled={busy}
+                onPress={() => void handleNext()}
+                style={[styles.nextBtn, { marginTop: space.xs, minWidth: 160 }, busy && styles.btnDisabled]}
+              >
+                {busy ? (
+                  <ActivityIndicator size="small" color={colors.surface} />
+                ) : (
+                  <Text style={styles.nextBtnText}>{isLast ? 'Finish' : 'Next >'}</Text>
+                )}
+              </TouchableOpacity>
+            ) : null}
             {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
-          </View>
-
-          <View style={styles.examBottomBar}>
-            <TouchableOpacity
-              testID="mock-exam-replay"
-              accessibilityRole="button"
-              accessibilityState={{ disabled: !canReplay }}
-              disabled={!canReplay}
-              onPress={() => void handleReplay()}
-              style={[styles.replayBtn, !canReplay && styles.btnDisabled]}
-            >
-              <Icon name="rotate-ccw" size={16} color={canReplay ? colors.ink : colors.muted} />
-              <Text style={[styles.replayBtnText, !canReplay && { color: colors.muted }]}>
-                {currentItem.replayCount >= 2
-                  ? 'Replay 완료'
-                  : canReplay
-                    ? `Replay (${replayWindowSec}s)`
-                    : 'Replay'}
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              testID="mock-exam-next"
-              accessibilityRole="button"
-              accessibilityState={{ disabled: busy || runnerStage === 'listening' || runnerStage === 'replay_wait' }}
-              disabled={busy || runnerStage === 'listening' || runnerStage === 'replay_wait'}
-              onPress={() => void handleNext()}
-              style={[styles.nextBtn, (busy || runnerStage === 'listening' || runnerStage === 'replay_wait') && styles.btnDisabled]}
-            >
-              {busy ? (
-                <ActivityIndicator size="small" color={colors.surface} />
-              ) : (
-                <Text style={styles.nextBtnText}>{isLast ? 'Finish' : 'Next >'}</Text>
-              )}
-            </TouchableOpacity>
           </View>
         </View>
       </Screen>
@@ -1612,7 +1612,7 @@ const styles = StyleSheet.create({
   stageTitle: { fontSize: 18, lineHeight: 26, fontWeight: '700', color: colors.ink, textAlign: 'center' },
   meterTrack: { width: '100%', height: 6, borderRadius: 3, backgroundColor: colors.surfaceSubtle, overflow: 'hidden' },
   meterFill: { height: '100%', backgroundColor: colors.danger, borderRadius: 3 },
-  examBottomBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
+  stageActionRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: space.sm, marginTop: space.xs },
   replayBtn: {
     flexDirection: 'row',
     alignItems: 'center',
