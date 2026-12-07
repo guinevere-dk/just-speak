@@ -67,6 +67,16 @@ export function SurveyScreen({ db, userId, initial, onChanged, onApplied, onClos
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const filtered = group?.options.filter(option => option.label.toLocaleLowerCase().includes(normalizedQuery)) ?? [];
   const errors = surveyErrors(answers);
+  const totalInterests = surveyInterestCount(answers);
+  const stepTabs = [
+    { key: 'bg', label: '배경', done: BACKGROUND_GROUPS.every(section => section.options.some(o => o.id === answers[section.id])) },
+    ...SURVEY_GROUPS.map((g, idx) => ({
+      key: g.id,
+      label: `${idx === 0 ? '여가' : idx === 1 ? '취미' : idx === 2 ? '운동' : '휴가'} ${answers[g.id].length}/${g.minimum}+`,
+      done: answers[g.id].length >= g.minimum,
+    })),
+    { key: 'confirm', label: '확인', done: errors.length === 0 },
+  ];
   const title = step === 0 ? '기본 배경' : step === 5 ? '선택 내용 확인' : group!.title;
   const apply = async () => {
     const saved = await persist({ kind: 'apply', answers });
@@ -78,7 +88,20 @@ export function SurveyScreen({ db, userId, initial, onChanged, onApplied, onClos
   };
   return <Screen testID="survey-screen">
     <ScreenHeader title="내 오픽 서베이" onBack={() => close.current()} disabled={busy || needsRetry} backLabel="서베이 닫기" />
-    {!keyboardOpen ? <View style={styles.progress}><Text style={ui.muted}>{step + 1}/6 · {title}</Text><Text style={ui.muted}>작성은 선택 사항이에요</Text></View> : null}
+    {!keyboardOpen ? <View style={styles.progress}>
+      <View style={styles.progressTop}><Text style={ui.muted}>{step + 1}/6 · {title}</Text><Text style={ui.muted}>작성은 선택 사항이에요</Text></View>
+      <View style={styles.stepRow}>
+        {stepTabs.map((item, idx) => {
+          const current = step === idx;
+          return <TouchableOpacity key={item.key} testID={`survey-step-${idx}`} disabled={busy || needsRetry}
+            accessibilityRole="button" accessibilityState={{ selected: current, disabled: busy || needsRetry }}
+            onPress={() => void go(idx)}
+            style={[styles.stepChip, current ? styles.stepChipActive : item.done ? styles.stepChipDone : null]}>
+            <Text style={[styles.stepChipText, current ? styles.stepChipTextActive : item.done ? styles.stepChipTextDone : null]}>{item.label}</Text>
+          </TouchableOpacity>;
+        })}
+      </View>
+    </View> : null}
     <PageScroll key={step} contentContainerStyle={{ paddingBottom: space.lg, gap: space.md }} testID="survey-scroll">
       {step === 0 ? <>
         <Text style={ui.body}>시험에서 선택할 배경을 골라 주세요. 실제 이름이나 주소는 입력하지 않아요.</Text>
@@ -97,6 +120,7 @@ export function SurveyScreen({ db, userId, initial, onChanged, onApplied, onClos
       </> : group ? <>
         <Text style={ui.heading}>{group.title}</Text>
         <Text style={ui.muted}>{group.minimum}개 이상 선택 · 현재 {answers[group.id].length}개</Text>
+        <Text style={ui.muted}>4개 분야(여가 2+ · 취미 1+ · 운동 1+ · 휴가 1+) 합계 12개 이상 선택 · 출제 범위를 줄이려면 12개 추천</Text>
         {group.options.length > 12 ? <TextInput style={styles.search} placeholder={`${group.title} 검색`} value={query} onChangeText={setQuery}
           accessibilityLabel={`${group.title} 선택지 검색`} autoCorrect={false} returnKeyType="done" onSubmitEditing={() => Keyboard.dismiss()} testID="survey-search" /> : null}
         <View style={styles.choices} onLayout={event => setContentWidth(event.nativeEvent.layout.width)}>
@@ -126,6 +150,7 @@ export function SurveyScreen({ db, userId, initial, onChanged, onApplied, onClos
           <Text style={ui.body}>{section.options.filter(o => answers[section.id].includes(o.id)).map(o => o.label).join(' · ') || '선택 안 함'}</Text>
           <ActionButton label={`${section.title} 수정`} variant="quiet" onPress={() => void go(index + 1)} disabled={busy} />
         </View>)}
+        {totalInterests > 12 ? <Text style={styles.tipText}>현재 관심 활동 {totalInterests}개 선택됨 · 실제 오픽은 12개 이상 저장할 수 있지만, 출제 주제를 좁히려면 12개에 맞추는 것을 추천해요.</Text> : null}
         {errors.map(message => <Text style={ui.muted} key={message}>{message}</Text>)}
         <Text style={ui.muted}>인터넷에 공개된 서베이 정리 항목을 참고했어요. 실제 시험의 항목과 다를 수 있어요.</Text>
         {state.applied ? <ActionButton label="전체 주제로 연습하기" variant="quiet" disabled={busy} onPress={() => void (async () => {
@@ -134,7 +159,17 @@ export function SurveyScreen({ db, userId, initial, onChanged, onApplied, onClos
       </>}
     </PageScroll>
     {!keyboardOpen ? <View style={styles.footer} testID="survey-footer">
-      <Text style={ui.muted} accessibilityLiveRegion="polite">관심 활동 {surveyInterestCount(answers)}/12개 이상 선택{state.applied && state.draft ? ' · 이전 서베이 적용 중' : ''}</Text>
+      <Text
+        style={totalInterests === 12 ? styles.footerGood : totalInterests > 12 ? styles.footerWarn : ui.muted}
+        accessibilityLiveRegion="polite"
+      >
+        {totalInterests < 12
+          ? `관심 활동 ${totalInterests}/12개 선택 · 최소 ${12 - totalInterests}개 더 필요`
+          : totalInterests === 12
+            ? '관심 활동 12/12개 · 딱 맞게 선택했어요 (12개 추천)'
+            : `관심 활동 ${totalInterests}개 선택 · 12개 이상 가능하지만 출제 범위를 줄이려면 12개 추천`}
+        {state.applied && state.draft ? ' · 이전 서베이 적용 중' : ''}
+      </Text>
       {error ? <Text style={ui.muted} accessibilityRole="alert">{error}</Text> : null}
       {needsRetry ? <View style={styles.actions}>
         <ActionButton label="저장하지 않고 닫기" variant="secondary" onPress={onClose} disabled={busy} style={{ flex: 1 }} />
@@ -149,6 +184,17 @@ export function SurveyScreen({ db, userId, initial, onChanged, onApplied, onClos
 }
 const styles = StyleSheet.create({
   progress: { paddingHorizontal: space.lg, paddingBottom: space.sm, gap: space.xs },
+  progressTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm },
+  stepRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  stepChip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+  stepChipActive: { backgroundColor: colors.ink, borderColor: colors.ink },
+  stepChipDone: { borderColor: colors.primary, backgroundColor: colors.soft },
+  stepChipText: { fontSize: 12, lineHeight: 16, fontWeight: '600', color: colors.muted },
+  stepChipTextActive: { color: colors.surface },
+  stepChipTextDone: { color: colors.primary },
+  tipText: { fontSize: 13, lineHeight: 19, fontWeight: '600', color: '#B45309' },
+  footerGood: { fontSize: 13, lineHeight: 18, fontWeight: '600', color: colors.primary },
+  footerWarn: { fontSize: 13, lineHeight: 18, fontWeight: '600', color: '#B45309' },
   section: { gap: space.sm, paddingVertical: space.sm },
   radio: { flexDirection: 'row', alignItems: 'center', minHeight: 48, padding: space.md, gap: space.sm, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
   choices: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: space.sm },
