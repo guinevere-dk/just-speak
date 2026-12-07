@@ -37,7 +37,6 @@ export function CramBoostGuideScreen({
 }) {
   const [selectedId, setSelectedId] = useState(CRAM_BOOST_GUIDES[0].id);
   const [selectedStepIdx, setSelectedStepIdx] = useState(0);
-  const [selectedQuestionTopic, setSelectedQuestionTopic] = useState<string>('all');
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [speechError, setSpeechError] = useState<string | null>(null);
@@ -54,6 +53,7 @@ export function CramBoostGuideScreen({
   const canViewAll = selected.freePreview || effectiveUnlocked;
   const savedSet = new Set(savedIds);
   const questionTopics = getGuideQuestionTopics(selected.taskType);
+  const allQuestions = questionTopics.flatMap(g => g.questions);
   const QUESTIONS_STEP_IDX = selected.steps.length;
 
   useEffect(() => {
@@ -190,7 +190,7 @@ export function CramBoostGuideScreen({
               testID={`cram-type-${guide.taskType}`}
               accessibilityRole="tab"
               accessibilityState={{ selected: isSelected }}
-              onPress={() => { setSelectedId(guide.id); setSelectedStepIdx(0); setSelectedQuestionTopic('all'); }}
+              onPress={() => { setSelectedId(guide.id); setSelectedStepIdx(0); }}
               style={[styles.typeChip, isSelected && styles.typeChipActive]}
             >
               {isLocked ? <Icon name="lock" size={12} color={isSelected ? colors.surface : colors.muted} /> : null}
@@ -265,7 +265,7 @@ export function CramBoostGuideScreen({
                   <Text style={[styles.flowStepText, isQActive && styles.flowStepTextActive]} numberOfLines={1}>
                     어떤 문제가 나오나요?
                   </Text>
-                  <Text style={styles.flowMetaText}>{questionTopics.length}개 주제</Text>
+                  <Text style={styles.flowMetaText}>{questionTopics.length}개 주제 · {allQuestions.length}개</Text>
                   {qLocked ? <Icon name="lock" size={12} color={colors.muted} /> : null}
                 </TouchableOpacity>
               );
@@ -279,75 +279,25 @@ export function CramBoostGuideScreen({
           selectedStepIdx === QUESTIONS_STEP_IDX ? (
             (() => {
               const totalFlowCount = selected.steps.length + 1;
-              const activeGroup = selectedQuestionTopic === 'all'
-                ? null
-                : questionTopics.find(g => g.topicId === selectedQuestionTopic) ?? null;
-              const visibleRows = activeGroup
-                ? activeGroup.questions.map(q => ({ q, moreCount: 0 }))
-                : questionTopics.map(g => ({ q: g.questions[0], moreCount: g.questions.length - 1 }));
               return (
                 <>
                   <View key="questions-card" testID="cram-questions-card" style={styles.card}>
                     <View style={styles.stepItem}>
                       <Text style={styles.stepLabel}>어떤 문제가 나오나요?</Text>
-                      <Text style={styles.stepTip}>주제별 대표 실제 질문 예시예요. 같은 의도의 유사 질문은 대표 1개만 정리했어요.</Text>
+                      <Text style={styles.stepTip}>주제별 대표 실제 질문 {allQuestions.length}개예요. 아래로 내리며 바로 확인하고 들어보세요.</Text>
                     </View>
-                    <ScrollView
-                      horizontal
-                      showsHorizontalScrollIndicator={false}
-                      style={styles.topicFilterBar}
-                      contentContainerStyle={styles.topicFilterContent}
-                    >
-                      <TouchableOpacity
-                        testID="cram-q-topic-all"
-                        accessibilityRole="tab"
-                        accessibilityState={{ selected: !activeGroup }}
-                        onPress={() => setSelectedQuestionTopic('all')}
-                        style={[styles.topicPill, !activeGroup && styles.topicPillActive]}
-                      >
-                        <Text style={[styles.topicPillText, !activeGroup && styles.topicPillTextActive]}>
-                          전체 ({questionTopics.length}개 주제)
-                        </Text>
-                      </TouchableOpacity>
-                      {questionTopics.map(g => {
-                        const isTopicSelected = activeGroup?.topicId === g.topicId;
-                        return (
-                          <TouchableOpacity
-                            key={g.topicId}
-                            testID={`cram-q-topic-${g.topicId}`}
-                            accessibilityRole="tab"
-                            accessibilityState={{ selected: isTopicSelected }}
-                            onPress={() => setSelectedQuestionTopic(g.topicId)}
-                            style={[styles.topicPill, isTopicSelected && styles.topicPillActive]}
-                          >
-                            <Text style={[styles.topicPillText, isTopicSelected && styles.topicPillTextActive]}>
-                              {g.topicLabelKo} ({g.questions.length})
-                            </Text>
-                          </TouchableOpacity>
-                        );
-                      })}
-                    </ScrollView>
                     <View style={{ gap: space.sm }}>
-                      {visibleRows.map(({ q, moreCount }) => {
+                      {allQuestions.map(q => {
                         const speechKey = `q_${q.variantId}`;
                         const isSpeakingQ = speakingId === speechKey;
                         return (
                           <View key={q.familyId} testID={`cram-question-${q.familyId}`} style={styles.exprCard}>
-                            <View style={styles.exprTop}>
+                            <View style={styles.questionHeaderRow}>
                               <View style={styles.tagChip}>
                                 <Text style={styles.tagText}>{q.topicLabelKo}</Text>
                               </View>
-                              {moreCount > 0 ? (
-                                <TouchableOpacity
-                                  accessibilityRole="button"
-                                  onPress={() => setSelectedQuestionTopic(q.topicId)}
-                                  style={styles.moreTopicBtn}
-                                >
-                                  <Text style={styles.moreTopicText}>+{moreCount}개 더 보기</Text>
-                                </TouchableOpacity>
-                              ) : null}
+                              <Text style={styles.questionTitleKo}>{q.titleKo}</Text>
                             </View>
-                            <Text style={styles.questionTitleKo}>{q.titleKo}</Text>
                             <View style={styles.exprRow}>
                               <Text style={styles.questionPromptEn}>{q.promptEn}</Text>
                               <TouchableOpacity
@@ -583,22 +533,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceSubtle,
   },
   flowMetaText: { fontSize: 11, lineHeight: 15, fontWeight: '600', color: colors.muted, includeFontPadding: false },
-  topicFilterBar: { flexGrow: 0 },
-  topicFilterContent: { gap: 6, paddingVertical: 2 },
-  topicPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surfaceSubtle,
-  },
-  topicPillActive: { backgroundColor: colors.ink, borderColor: colors.ink },
-  topicPillText: { fontSize: 12, lineHeight: 16, fontWeight: '600', color: colors.ink, includeFontPadding: false },
-  topicPillTextActive: { color: colors.surface },
-  moreTopicBtn: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.sm, backgroundColor: colors.surfaceSubtle },
-  moreTopicText: { fontSize: 11, lineHeight: 16, fontWeight: '600', color: colors.primary, includeFontPadding: false },
-  questionTitleKo: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.ink },
+  questionHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, flexWrap: 'wrap' },
+  questionTitleKo: { flex: 1, fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.ink },
   questionPromptEn: { flex: 1, fontSize: 14, lineHeight: 20, fontWeight: '600', color: colors.ink },
   flowNum: {
     width: 18,
