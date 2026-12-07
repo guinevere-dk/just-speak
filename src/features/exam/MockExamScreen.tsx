@@ -1163,29 +1163,30 @@ export function MockExamScreen({
     return (
       <Screen focus>
         <View testID="mock-exam-runner" style={[styles.runnerShell, { paddingHorizontal: gutter }]}>
-          <View style={styles.runnerHeader}>
-            <View>
-              <Text style={styles.progressBadge} testID="mock-exam-progress">
-                Question {currentIdx + 1} of {activeExam.items.length}
-              </Text>
-              <Text style={ui.muted}>{currentItem.sectionLabel}</Text>
-            </View>
-            <View style={styles.rowGap}>
-              <Text style={styles.timerText} testID="mock-exam-timer">{formatTimer(remainingSec)}</Text>
-              <TouchableOpacity
-                testID="mock-exam-pause"
-                accessibilityRole="button"
-                accessibilityLabel="모의시험 일시중단"
-                onPress={() => void pauseAndLeave()}
-                style={styles.pauseBtn}
-              >
-                <Text style={styles.pauseBtnText}>일시중단</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-
           <View style={styles.examStageCard}>
-            <View style={[styles.audioOrb, (runnerStage === 'listening' || runnerStage === 'replay_wait') && styles.audioOrbListening, state.phase === 'recording' && styles.audioOrbRecording]}>
+            <View style={styles.runnerHeader}>
+              <View>
+                <Text style={styles.progressBadge} testID="mock-exam-progress">
+                  Question {currentIdx + 1} of {activeExam.items.length}
+                </Text>
+                <Text style={ui.muted}>{currentItem.sectionLabel}</Text>
+              </View>
+              <View style={styles.rowGap}>
+                <Text style={styles.timerText} testID="mock-exam-timer">{formatTimer(remainingSec)}</Text>
+                <TouchableOpacity
+                  testID="mock-exam-pause"
+                  accessibilityRole="button"
+                  accessibilityLabel="모의시험 일시중단"
+                  onPress={() => void pauseAndLeave()}
+                  style={styles.pauseBtn}
+                >
+                  <Text style={styles.pauseBtnText}>일시중단</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            <View style={styles.stageCenter}>
+              <View style={[styles.audioOrb, (runnerStage === 'listening' || runnerStage === 'replay_wait') && styles.audioOrbListening, state.phase === 'recording' && styles.audioOrbRecording]}>
               <Icon
                 name={runnerStage === 'listening' ? 'volume-2' : runnerStage === 'replay_wait' ? 'clock' : state.phase === 'recording' ? 'mic' : 'circle'}
                 size={34}
@@ -1277,7 +1278,8 @@ export function MockExamScreen({
                 )}
               </TouchableOpacity>
             ) : null}
-            {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
+              {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
+            </View>
           </View>
         </View>
       </Screen>
@@ -1580,22 +1582,36 @@ const styles = StyleSheet.create({
   },
   checkPillOk: { color: colors.primary, backgroundColor: colors.soft },
   checkPillError: { color: colors.danger, backgroundColor: '#FDF2F2' },
-  runnerShell: { flex: 1, justifyContent: 'space-between', paddingTop: space.sm, paddingBottom: space.lg, gap: space.md },
-  runnerHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
+  runnerShell: { flex: 1, paddingTop: space.sm, paddingBottom: space.lg },
+  runnerHeader: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.sm,
+    paddingBottom: space.md,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
+  },
   timerText: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.ink, fontVariant: ['tabular-nums'] },
   progressBadge: { fontSize: 15, lineHeight: 20, fontWeight: '700', color: colors.ink },
   pauseBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full, backgroundColor: colors.soft },
   pauseBtnText: { fontSize: 12, lineHeight: 16, fontWeight: '600', color: colors.ink },
   examStageCard: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.line,
-    padding: space.xl,
+    padding: space.lg,
+  },
+  stageCenter: {
+    flex: 1,
+    width: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
     gap: space.md,
+    paddingVertical: space.md,
   },
   audioOrb: {
     width: 84,
