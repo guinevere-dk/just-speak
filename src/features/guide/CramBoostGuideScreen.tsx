@@ -35,6 +35,7 @@ export function CramBoostGuideScreen({
   onSavedChange?: () => void;
 }) {
   const [selectedId, setSelectedId] = useState(CRAM_BOOST_GUIDES[0].id);
+  const [selectedStepIdx, setSelectedStepIdx] = useState(0);
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [speechError, setSpeechError] = useState<string | null>(null);
@@ -185,7 +186,7 @@ export function CramBoostGuideScreen({
               testID={`cram-type-${guide.taskType}`}
               accessibilityRole="tab"
               accessibilityState={{ selected: isSelected }}
-              onPress={() => setSelectedId(guide.id)}
+              onPress={() => { setSelectedId(guide.id); setSelectedStepIdx(0); }}
               style={[styles.typeChip, isSelected && styles.typeChipActive]}
             >
               {isLocked ? <Icon name="lock" size={12} color={isSelected ? colors.surface : colors.muted} /> : null}
@@ -198,7 +199,7 @@ export function CramBoostGuideScreen({
       </ScrollView>
 
       <ScrollView contentContainerStyle={[styles.body, { paddingHorizontal: gutter }]}>
-        <View style={styles.heroCard}>
+        <View testID="cram-flow-overview" style={styles.heroCard}>
           <View style={styles.heroHeader}>
             <Text style={styles.heroTitle}>{selected.titleKo} 공략</Text>
             <Text style={styles.badgeText}>
@@ -206,28 +207,88 @@ export function CramBoostGuideScreen({
             </Text>
           </View>
           <Text style={styles.heroSubtitle}>{selected.subtitleKo}</Text>
+          <View style={styles.flowDivider} />
+          <Text style={styles.flowHint}>답변 4단계 흐름 · 단계를 눌러 추천 표현 보기</Text>
+          <View style={styles.flowGrid}>
+            {selected.steps.map((step, idx) => {
+              const activeIdx = canViewAll ? selectedStepIdx : 0;
+              const isStepActive = activeIdx === idx;
+              const stepLocked = !canViewAll && idx > 0;
+              const shortTitle = step.label.replace(/^\d+\.\s*/, '');
+              return (
+                <TouchableOpacity
+                  key={step.label}
+                  testID={`cram-flow-step-${idx}`}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: isStepActive }}
+                  onPress={() => {
+                    if (stepLocked) { setBuyOpen(true); return; }
+                    setSelectedStepIdx(idx);
+                  }}
+                  style={[styles.flowStepChip, isStepActive && styles.flowStepChipActive, stepLocked && styles.flowStepChipLocked]}
+                >
+                  <View style={[styles.flowNum, isStepActive && styles.flowNumActive]}>
+                    <Text style={[styles.flowNumText, isStepActive && styles.flowNumTextActive]}>{idx + 1}</Text>
+                  </View>
+                  <Text
+                    style={[styles.flowStepText, isStepActive && styles.flowStepTextActive]}
+                    numberOfLines={1}
+                  >
+                    {shortTitle}
+                  </Text>
+                  {stepLocked ? <Icon name="lock" size={12} color={colors.muted} /> : null}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
         </View>
 
         {speechError ? <Text accessibilityRole="alert" style={styles.errorText}>{speechError}</Text> : null}
 
         {canViewAll ? (
-          <>
-            {selected.steps.map(step => (
-              <View key={step.label} testID="cram-steps-card" style={styles.card}>
-                <View style={styles.stepItem}>
-                  <Text style={styles.stepLabel}>{step.label}</Text>
-                  <Text style={styles.stepTip}>{step.tip}</Text>
+          (() => {
+            const activeStep = selected.steps[selectedStepIdx] ?? selected.steps[0];
+            return (
+              <>
+                <View key={activeStep.label} testID="cram-steps-card" style={styles.card}>
+                  <View style={styles.stepItem}>
+                    <Text style={styles.stepLabel}>{activeStep.label}</Text>
+                    <Text style={styles.stepTip}>{activeStep.tip}</Text>
+                  </View>
+                  <View style={{ gap: space.sm }}>
+                    {activeStep.expressions.map(renderExpression)}
+                  </View>
+                  <View style={styles.stepNavRow}>
+                    <TouchableOpacity
+                      testID="cram-step-prev"
+                      accessibilityRole="button"
+                      disabled={selectedStepIdx === 0}
+                      onPress={() => setSelectedStepIdx(i => Math.max(0, i - 1))}
+                      style={[styles.stepNavBtn, selectedStepIdx === 0 && styles.stepNavBtnDisabled]}
+                    >
+                      <Icon name="chevron-left" size={15} color={selectedStepIdx === 0 ? colors.muted : colors.ink} />
+                      <Text style={[styles.stepNavText, selectedStepIdx === 0 && { color: colors.muted }]}>이전 단계</Text>
+                    </TouchableOpacity>
+                    <Text style={styles.stepCounter}>{selectedStepIdx + 1} / {selected.steps.length}</Text>
+                    <TouchableOpacity
+                      testID="cram-step-next"
+                      accessibilityRole="button"
+                      disabled={selectedStepIdx >= selected.steps.length - 1}
+                      onPress={() => setSelectedStepIdx(i => Math.min(selected.steps.length - 1, i + 1))}
+                      style={[styles.stepNavBtn, selectedStepIdx >= selected.steps.length - 1 && styles.stepNavBtnDisabled]}
+                    >
+                      <Text style={[styles.stepNavText, selectedStepIdx >= selected.steps.length - 1 && { color: colors.muted }]}>다음 단계</Text>
+                      <Icon name="chevron-right" size={15} color={selectedStepIdx >= selected.steps.length - 1 ? colors.muted : colors.ink} />
+                    </TouchableOpacity>
+                  </View>
                 </View>
-                <View style={{ gap: space.sm }}>
-                  {step.expressions.map(renderExpression)}
+                <View style={styles.cautionBox}>
+                  <Icon name="alert-circle" size={15} color={colors.primary} />
+                  <Text style={styles.cautionText}>{selected.cautionTip}</Text>
                 </View>
-              </View>
-            ))}
-            <View style={styles.cautionBox}>
-              <Icon name="alert-circle" size={15} color={colors.primary} />
-              <Text style={styles.cautionText}>{selected.cautionTip}</Text>
-            </View>
-          </>
+              </>
+            );
+          })()
         ) : (
           <>
             <View style={styles.card}>
@@ -344,6 +405,56 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
   },
   heroSubtitle: { ...type.small, color: colors.muted },
+  flowDivider: { height: 1, backgroundColor: colors.lineSubtle, marginVertical: space.xs },
+  flowHint: { fontSize: 12, lineHeight: 17, fontWeight: '600', color: colors.muted },
+  flowGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, marginTop: 2 },
+  flowStepChip: {
+    width: '48.8%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surfaceSubtle,
+  },
+  flowStepChipActive: { borderColor: colors.ink, backgroundColor: colors.soft },
+  flowStepChipLocked: { opacity: 0.72 },
+  flowNum: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: colors.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  flowNumActive: { backgroundColor: colors.ink },
+  flowNumText: { fontSize: 11, lineHeight: 14, fontWeight: '700', color: colors.ink, includeFontPadding: false },
+  flowNumTextActive: { color: colors.surface },
+  flowStepText: { flex: 1, fontSize: 12, lineHeight: 17, fontWeight: '600', color: colors.inkSubtle, includeFontPadding: false },
+  flowStepTextActive: { color: colors.ink, fontWeight: '700' },
+  stepNavRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: space.xs,
+    borderTopWidth: 1,
+    borderTopColor: colors.lineSubtle,
+  },
+  stepNavBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: radius.sm,
+    backgroundColor: colors.surfaceSubtle,
+  },
+  stepNavBtnDisabled: { opacity: 0.45 },
+  stepNavText: { fontSize: 12, lineHeight: 17, fontWeight: '600', color: colors.ink, includeFontPadding: false },
+  stepCounter: { fontSize: 12, lineHeight: 17, fontWeight: '700', color: colors.muted, fontVariant: ['tabular-nums'] },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,
@@ -376,8 +487,8 @@ const styles = StyleSheet.create({
     gap: space.xs,
   },
   exprTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  tagChip: { backgroundColor: colors.soft, paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.sm },
-  tagText: { fontSize: 11, lineHeight: 16, fontWeight: '600', color: colors.ink },
+  tagChip: { backgroundColor: colors.soft, paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.sm, flexShrink: 0 },
+  tagText: { fontSize: 11, lineHeight: 16, fontWeight: '600', color: colors.ink, includeFontPadding: false },
   saveBtn: {
     flexDirection: 'row',
     alignItems: 'center',
