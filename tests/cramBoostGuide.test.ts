@@ -6,6 +6,7 @@ import {
   findGuideExpression,
   guideExpressionToVocabularyItem,
 } from '../src/data/cramBoostGuide';
+import { getGuideQuestionTopics } from '../src/data/cramBoostQuestions';
 import {
   getSavedGuideExpressionIds,
   getSavedGuideVocabularyItems,
@@ -84,4 +85,22 @@ test('guide expressions can be toggled into saved vocabulary, rated for mastery,
   await expect(getSavedGuideExpressionIds(portB, a.snapshot.profileId)).rejects.toThrow('VAULT_ACCESS_DENIED');
 
   expect(await fixture.db.getFirstAsync('PRAGMA user_version')).toEqual({ user_version: 8 });
+});
+
+test('cram boost question examples group active families by topic without duplicating similar variants', () => {
+  for (const guide of CRAM_BOOST_GUIDES) {
+    const groups = getGuideQuestionTopics(guide.taskType);
+    expect(groups.length).toBeGreaterThan(0);
+    const seenFamilies = new Set<string>();
+    for (const group of groups) {
+      expect(group.topicLabelKo.trim().length).toBeGreaterThan(0);
+      expect(group.questions.length).toBeGreaterThan(0);
+      for (const q of group.questions) {
+        expect(q.promptEn.trim().length).toBeGreaterThan(0);
+        expect(q.meaningKo.trim().length).toBeGreaterThan(0);
+        expect(seenFamilies.has(q.familyId)).toBe(false);
+        seenFamilies.add(q.familyId);
+      }
+    }
+  }
 });

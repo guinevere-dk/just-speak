@@ -1,6 +1,6 @@
 /** Keep aligned with app.json and android/app/build.gradle for release artifacts. */
-export const APP_VERSION = '1.1.33';
-export const ANDROID_VERSION_CODE = 112;
+export const APP_VERSION = '1.1.34';
+export const ANDROID_VERSION_CODE = 113;
 
 export interface AppBuildInfo { version: string; buildNumber: number; source: 'native' | 'source' }
 export function resolveAppBuildInfo(native: unknown): AppBuildInfo {
