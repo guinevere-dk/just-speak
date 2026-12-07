@@ -110,3 +110,27 @@ test('load(true) with empty Play inventory avoids a second billing status call a
     sub.remove();
   }finally{jest.useRealTimers();}
 });
+test('load(true) keeps store offers when device Play inventory holds another account purchase that fails verification',async()=>{
+  const foreignToken='foreign_token_long_enough_for_play_validation_123456';
+  const offer:CreditPackOffer={...CREDIT_PACKS[0],purchaseOptionId:'buy',offerToken:'fixture-offer',formattedPrice:'2,900원'};
+  const store:CreditPackStoreClient={
+    getCreditPackOffers:jest.fn(async()=>[offer]),
+    queryCreditPacks:jest.fn(async()=>[{purchaseToken:foreignToken,productIds:[offer.productId],state:'purchased' as const}]),
+    purchaseCreditPack:jest.fn(async()=>[{purchaseToken:foreignToken,productIds:[offer.productId],state:'purchased' as const}]),
+    cancelPendingPurchase:jest.fn(),
+    subscribe:()=>({remove:jest.fn()}),
+  };
+  const account:BillingAccountClient={
+    sessionKey:()=>session,
+    request:async<T>(path:'/api/v1/billing/status'|'/api/v1/billing/verify',body?:{purchaseToken:string}):Promise<T>=>{
+      if(path==='/api/v1/billing/verify'&&body?.purchaseToken===foreignToken)throw Error('BILLING_UNAVAILABLE');
+      return server.status(auth) as T;
+    },
+  };
+  const client=new CreditPackClient(account,store);
+  const view=await client.load(true);
+  expect(view.status?.available).toBe(true);
+  expect(view.offers).toHaveLength(1);
+  expect(view.status?.purchases).toHaveLength(0);
+  await expect(client.purchase(offer)).rejects.toThrow('BILLING_UNAVAILABLE');
+});
