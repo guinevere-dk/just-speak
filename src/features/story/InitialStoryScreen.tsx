@@ -5,12 +5,12 @@ import type {AccountExperienceHandle} from '../../accounts/accountExperience';
 import type {AuthenticatedAccount} from '../../accounts/authProvider';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Modal, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { ActionButton, PageScroll, Screen, ui } from '../../ui/primitives';
+import { ActionButton, Icon, PageScroll, Screen, ui } from '../../ui/primitives';
 import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 import { IDatabase } from '../../data/databaseInterface';
 import { QuestionFamily, QuestionVariant } from '../../domain/types';
 import { RegisterLeaveGuard } from '../../services/recordingDraft';
-import { executeLearningPipeline, PipelineError } from '../../services/learningPipelineService';
+import { executeLearningPipeline, PipelineError, PipelineStage } from '../../services/learningPipelineService';
 import { createGatewayAiProviders } from '../../ai/adapters/gatewayAiProvider';
 import { QuestionSpeechService } from '../../services/questionSpeechService';
 import { useAiDisclosure } from '../settings/AiDataDisclosure';
@@ -32,7 +32,7 @@ import { PracticeClassPicker } from '../goals/PracticeClassPicker';
 import type { PracticeGoal } from '../../domain/practiceGoal';
 
 interface InitialStoryScreenProps {
-  showAccountHeader?:boolean; accountIdentity?:Pick<AuthenticatedAccount,'email'|'displayName'>|null; accountExperience?:AccountExperienceHandle; localOnly?: boolean; onOpenNotes?:()=>void; onOpenSubscription?:()=>void; onRequestLogin?:()=>void;
+  showAccountHeader?:boolean; accountIdentity?:Pick<AuthenticatedAccount,'email'|'displayName'>|null; accountExperience?:AccountExperienceHandle; localOnly?: boolean; onOpenNotes?:()=>void; onOpenSubscription?:()=>void; onRequestLogin?:()=>void; onOpenSurvey?:()=>void;
   db: IDatabase; userId: string; family: QuestionFamily; variant: QuestionVariant;
   active: boolean; registerLeaveGuard: RegisterLeaveGuard; onNextQuestion: () => void | Promise<void>;
   discoveryBusy?: boolean; hasAlternative?: boolean; beforeRecord?: () => Promise<void>;
@@ -43,7 +43,7 @@ interface InitialStoryScreenProps {
 
 /** The Speaking destination itself always records a NEW answer, including existing notes. */
 export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
-  showAccountHeader=true,accountIdentity,accountExperience,localOnly=false,onOpenNotes,onOpenSubscription,onRequestLogin,db, userId, family, variant, active, registerLeaveGuard, onNextQuestion, onStorySaved, discoveryBusy = false, hasAlternative = true, beforeRecord,onSubmissionSettled,onCancelAdditional,onLocalRecordingSaved,
+  showAccountHeader=true,accountIdentity,accountExperience,localOnly=false,onOpenNotes,onOpenSubscription,onRequestLogin,onOpenSurvey,db, userId, family, variant, active, registerLeaveGuard, onNextQuestion, onStorySaved, discoveryBusy = false, hasAlternative = true, beforeRecord,onSubmissionSettled,onCancelAdditional,onLocalRecordingSaved,
 }) => {
   const disclosure = useAiDisclosure(false,true);
   const goalContext=usePracticeGoal();
@@ -59,7 +59,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
   const [switchingQuestion, setSwitchingQuestion] = useState(false);
   const { draft, state } = useRecordingDraft('initial_story', active, registerLeaveGuard,
     () => localSavePending.current || disclosurePending.current || submissionRef.current.isBusy, false, db);
-  const [progress, setProgress] = useState<string | null>(null), [error, setError] = useState<PipelineError | null>(null);
+  const [progress, setProgress] = useState<string | null>(null), [progressStage, setProgressStage] = useState<PipelineStage | null>(null), [error, setError] = useState<PipelineError | null>(null);
   const [meaning, setMeaning] = useState(false), [listening, setListening] = useState(false);
   const [speechError, setSpeechError] = useState<string | null>(null);
   const [savingLocal,setSavingLocal]=useState(false),[localSaveError,setLocalSaveError]=useState('');
@@ -108,6 +108,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
     try {
       await disclosure.run(async () => {
         setError(null);
+        setProgressStage('transcribing');
         setProgress('답변을 정리하고 있어요...');
         let submissionError:unknown=null,preparedJobId:string|null=null;
         const scope=getVaultSession(db);
@@ -122,7 +123,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
             return executeLearningPipeline({
               db, userId, family, variant, audioAsset: state.asset!, requestedStyle: 'simple',practiceGoal:recordingGoal.current,
               costInvocationId: invocationId, costRetryKind: previous ? 'manual' : 'initial', costRetryOfInvocationId: previous,
-              providers: accountExperience?createGatewayAiProviders(undefined,{session:accountExperience.controller.vault}):createGatewayAiProviders(), onProgress: stage => setProgress(getLearningProgressCopy(stage)),
+              providers: accountExperience?createGatewayAiProviders(undefined,{session:accountExperience.controller.vault}):createGatewayAiProviders(), onProgress: stage => { setProgressStage(stage); setProgress(getLearningProgressCopy(stage)); },
             });
            }, result => { draft.markCommitted(); onStorySaved(result.note.id, result.learningRecord.id); });
           };
@@ -135,7 +136,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
             draft.markCommitted();
           }
           setError(cause instanceof PipelineError ? cause : new PipelineError('asr_error', cause?.message || String(cause), 1, cause));
-        } finally { setProgress(null); notifyBetaChange();onSubmissionSettled?.(submissionError,preparedJobId); }
+        } finally { setProgress(null); setProgressStage(null); notifyBetaChange();onSubmissionSettled?.(submissionError,preparedJobId); }
       });
     } finally { disclosurePending.current = false; }
   };
@@ -208,19 +209,36 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
         </View>
 
         {onCancelAdditional?<View style={ui.section}><Text style={ui.muted}>같은 질문에 새 답변을 남겨요.</Text><ActionButton testID="additional-answer-cancel" label="답변노트로 돌아가기" variant="quiet" onPress={onCancelAdditional}/></View>:null}
-        {!accountExperience&&remaining===0&&!accountAllowance?<Text style={ui.muted}>이번 베타의 AI 코칭을 모두 사용했어요. 저장된 노트와 연습은 계속 이용할 수 있어요.</Text>:null}
-        {progress ? (
-          <View style={styles.progressCard}>
-            <ActivityIndicator size="large" color={colors.primary} />
-            <Text style={styles.progressText}>{progress}</Text>
-          </View>
-        ) : (
+        {!accountExperience&&remaining===0&&!accountAllowance?<Text style={ui.muted}>무료 AI 코칭 횟수를 모두 사용했어요. 저장된 답변노트와 연습은 계속 무료로 이용할 수 있어요.</Text>:null}
+        {progress ? (() => {
+          const activeStepIdx = progressStage === 'persisting' ? 2 : progressStage === 'generating_answer' || progressStage === 'analyzing_practice' ? 1 : 0;
+          const progressSteps = ['1 음성 확인', '2 추천 답변', '3 노트 저장'];
+          return (
+            <View testID="speaking-progress-card" style={styles.progressCard}>
+              <ActivityIndicator size="large" color={colors.primary} />
+              <View style={styles.progressStepRow}>
+                {progressSteps.map((label, idx) => {
+                  const isDone = idx < activeStepIdx;
+                  const isCurrent = idx === activeStepIdx;
+                  return (
+                    <View key={label} style={[styles.progressStepChip, isCurrent && styles.progressStepChipActive, isDone && styles.progressStepChipDone]}>
+                      {isDone ? <Icon name="check" size={12} color={colors.primary} /> : null}
+                      <Text style={[styles.progressStepText, (isCurrent || isDone) && styles.progressStepTextActive]}>{label}</Text>
+                    </View>
+                  );
+                })}
+              </View>
+              <Text style={styles.progressText}>{progress}</Text>
+              <Text style={styles.progressEta}>보통 10~15초 정도 걸려요</Text>
+            </View>
+          );
+        })() : (
           <RecorderPanel
             draft={draft}
             state={state}
             active={active}
             compact={compactHeight}
-            readyPrompt={compactWide ? '한국어를 섞어도 괜찮아요. 내 이야기로 편하게 말해보세요.' : '한국어를 섞어도 괜찮아요.\n내 이야기로 편하게 말해보세요.'}
+            readyPrompt={compactWide ? '영어로 막히면 한국어로 말해도 돼요. 추천 영어 답변으로 바꿔드려요.' : '영어로 막히면 한국어로 말해도 돼요.\n내 이야기로 추천 영어 답변을 만들어 드려요.'}
             goalSeconds={recordingGoal.current?.seconds}
             disabled={discoveryBusy || switchingQuestion || savingLocal || !goalContext.ready}
             beforeStart={async () => {
@@ -244,15 +262,28 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
           {localSaveError?<Text accessibilityRole="alert" style={ui.body}>{localSaveError}</Text>:null}
         </View>:null}
         {state.phase === 'ready' && !progress ? (
-          <ActionButton
-            label="다른 질문"
-            disabled={!editable || !hasAlternative}
-            testID="discovery-next"
-            icon="refresh-cw"
-            variant="quiet"
-            onPress={() => void nextQuestion()}
-            style={[styles.nextQuestionButton, compactHeight && styles.compactNextQuestionButton]}
-          />
+          <View style={styles.discoveryRow}>
+            <ActionButton
+              label="다른 질문"
+              disabled={!editable || !hasAlternative}
+              testID="discovery-next"
+              icon="refresh-cw"
+              variant="quiet"
+              onPress={() => void nextQuestion()}
+              style={[styles.nextQuestionButton, compactHeight && styles.compactNextQuestionButton, onOpenSurvey ? { flex: 1 } : null]}
+            />
+            {onOpenSurvey ? (
+              <ActionButton
+                label="서베이·주제"
+                disabled={!editable}
+                testID="discovery-survey"
+                icon="sliders"
+                variant="quiet"
+                onPress={onOpenSurvey}
+                style={[styles.nextQuestionButton, compactHeight && styles.compactNextQuestionButton, { flex: 1 }]}
+              />
+            ) : null}
+          </View>
         ) : null}
 
         {errorCopy ? (
@@ -269,6 +300,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
             <ScrollView contentContainerStyle={styles.quotaContent}>
               <Text testID="speaking-quota-title" accessibilityRole="header" style={styles.quotaTitle}>{displayedAllowance?.model==='credit-packs'?'AI 코칭 횟수를 모두 사용했어요.':'이번 달 AI 코칭을 모두 사용했어요.'}</Text>
               <Text testID="speaking-quota-balance" accessibilityLabel={displayedAllowance?.model==='credit-packs'?'AI 코칭 0회 남음':`AI 코칭 0 / ${displayedAllowance?.total}회 남음`} style={styles.quotaBalance}>{displayedAllowance?.model==='credit-packs'?'0회 남음':`0 / ${displayedAllowance?.total}`}</Text>
+              <Text style={styles.quotaMessage}>여기까지 잘 오셨어요. 저장된 답변노트와 말하기 연습은 계속 무료예요. AI 코칭이 더 필요하면 이용권을 충전해 이어서 받을 수 있어요.</Text>
               {(displayedAllowance?.model==='credit-packs'||displayedAllowance?.plan==='free')&&onOpenSubscription?<ActionButton testID="speaking-quota-subscribe" label={displayedAllowance?.model==='credit-packs'?'횟수권 보기':'구독하러 가기'} onPress={()=>{setQuotaOpen(false);onOpenSubscription();}}/>:null}
               <ActionButton testID="speaking-quota-close" label="닫기" variant="secondary" onPress={()=>setQuotaOpen(false)}/>
             </ScrollView>
@@ -285,7 +317,8 @@ const styles = StyleSheet.create({
   quotaCard: {width:'100%',maxWidth:420,maxHeight:'100%',borderRadius:radius.xl,backgroundColor:colors.surface,overflow:'hidden'},
   quotaContent: {padding:space.xl,gap:space.lg},
   quotaTitle: {...type.heading,color:colors.ink,textAlign:'center'},
-  quotaBalance: {fontSize:36,lineHeight:46,fontWeight:'700',color:colors.ink,textAlign:'center',marginBottom:space.sm},
+  quotaBalance: {fontSize:36,lineHeight:46,fontWeight:'700',color:colors.ink,textAlign:'center',marginBottom:space.xs},
+  quotaMessage: {...type.small, color:colors.inkSubtle, textAlign:'center', marginBottom:space.sm},
   questionCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
@@ -334,16 +367,62 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.line,
-    padding: space.xxl,
+    padding: space.xl,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: space.lg,
+    gap: space.md,
     marginVertical: space.lg,
+  },
+  progressStepRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: space.xs,
+  },
+  progressStepChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surfaceSubtle,
+  },
+  progressStepChipActive: {
+    borderColor: colors.ink,
+    backgroundColor: colors.soft,
+  },
+  progressStepChipDone: {
+    borderColor: colors.primary,
+    backgroundColor: colors.soft,
+  },
+  progressStepText: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '600',
+    color: colors.muted,
+  },
+  progressStepTextActive: {
+    color: colors.ink,
+    fontWeight: '700',
   },
   progressText: {
     ...type.heading,
     color: colors.ink,
     textAlign: 'center',
+  },
+  progressEta: {
+    ...type.caption,
+    color: colors.muted,
+    textAlign: 'center',
+  },
+  discoveryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.sm,
   },
   nextQuestionButton: {
     marginVertical: space.md,

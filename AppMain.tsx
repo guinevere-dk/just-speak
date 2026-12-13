@@ -388,6 +388,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
           }
         }}
         onNextQuestion={() => updateDiscovery(preferences, true)}
+        onOpenSurvey={openSurvey}
         onLocalRecordingSaved={(noteId,recordId)=>{
           setAdditionalAnswer(null);setDiscovery({kind:'exhausted'});setDiscoveryBusy(true);setSpeakingGeneration(value=>value+1);setRefresh(value=>value+1);openAnswerDirect(noteId,recordId);onTabChange?.('notes');
         }}

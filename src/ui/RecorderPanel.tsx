@@ -151,7 +151,7 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
                 const barHeight = 6 + Math.sin((i / 15) * Math.PI) * 16;
                 const isLit = !paused && i / 16 < level;
                 return <View key={i} style={[styles.meterBar, {
-                  height: barHeight, backgroundColor: isLit ? colors.ink : colors.line,
+                  height: barHeight, backgroundColor: isLit ? colors.accent : colors.line,
                 }]} />;
               })}
             </View>
@@ -203,7 +203,7 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
               <ActionButton
                 label={submitLabel}
                 accessibilityLabel={submitLabel}
-                variant="primary"
+                variant="accent"
                 disabled={busy || submitDisabled}
                 onPress={() => void onSubmit()}
                 testID="speaking-submit"
@@ -239,7 +239,7 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
           <ActionButton
             label={startLabel}
             icon="mic"
-            variant="primary"
+            variant="accent"
             disabled={busy}
             busy={busy}
             onPress={() => void act(start)}

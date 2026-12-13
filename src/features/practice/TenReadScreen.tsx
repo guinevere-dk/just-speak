@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   progressBarComplete: {
-    backgroundColor: '#10B981',
+    backgroundColor: colors.success,
   },
   progressSubText: { ...type.small, color: colors.muted, },
   scriptCard: { backgroundColor: colors.surface, borderRadius: radius.md, padding: space.xl, marginBottom: space.xl, },

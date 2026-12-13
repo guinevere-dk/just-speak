@@ -998,6 +998,7 @@ export function MockExamScreen({
           <ActionButton
             testID="mock-exam-confirm-start"
             label="모의 시험 시작하기"
+            variant="accent"
             busy={busy}
             disabled={busy || !precheckReady}
             onPress={() => void confirmStartExam()}
@@ -1512,6 +1513,7 @@ export function MockExamScreen({
               <ActionButton
                 testID="mock-exam-start"
                 label={`${mockExamQuestionCount(mode, difficulty)}문항 모의시험 준비하기`}
+                variant="accent"
                 busy={busy}
                 disabled={busy || billingLoading || !goalContext.ready}
                 onPress={prepareBriefing}
@@ -1650,7 +1652,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
   },
   checkPillOk: { color: colors.primary, backgroundColor: colors.soft },
-  checkPillError: { color: colors.danger, backgroundColor: '#FDF2F2' },
+  checkPillError: { color: colors.danger, backgroundColor: colors.dangerSoft },
   runnerShell: { flex: 1, paddingTop: space.sm, paddingBottom: space.lg },
   runnerHeader: {
     width: '100%',
@@ -1693,10 +1695,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   audioOrbListening: { borderColor: colors.primary, backgroundColor: colors.soft },
-  audioOrbRecording: { borderColor: colors.danger, backgroundColor: '#FDF2F2' },
+  audioOrbRecording: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   stageTitle: { fontSize: 18, lineHeight: 26, fontWeight: '700', color: colors.ink, textAlign: 'center' },
   meterTrack: { width: '100%', height: 6, borderRadius: 3, backgroundColor: colors.surfaceSubtle, overflow: 'hidden' },
-  meterFill: { height: '100%', backgroundColor: colors.danger, borderRadius: 3 },
+  meterFill: { height: '100%', backgroundColor: colors.accent, borderRadius: 3 },
   stageActionRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: space.sm, marginTop: space.xs },
   replayBtn: {
     flexDirection: 'row',

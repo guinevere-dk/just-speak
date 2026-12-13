@@ -51,13 +51,13 @@ export function ScreenHeader({ title, onBack, backLabel = '돌아가기', disabl
 }
 
 export function ActionButton({ label, icon, variant = 'primary', busy = false, disabled, style, ...props }:
-  TouchableOpacityProps & { label: string; icon?: IconName; variant?: 'primary' | 'secondary' | 'quiet'; busy?: boolean }) {
+  TouchableOpacityProps & { label: string; icon?: IconName; variant?: 'primary' | 'accent' | 'secondary' | 'quiet'; busy?: boolean }) {
   const inactive = disabled || busy;
-  const color = inactive ? colors.muted : variant === 'primary' ? colors.surface : colors.primary;
+  const color = inactive ? colors.muted : (variant === 'primary' || variant === 'accent') ? colors.surface : colors.primary;
   return <TouchableOpacity accessibilityRole="button" accessibilityLabel={label} {...props}
     accessibilityState={{ ...props.accessibilityState, disabled: Boolean(inactive), busy }} disabled={inactive}
-    style={[ui.action, variant === 'primary' ? ui.primary : variant === 'secondary' ? ui.secondary : ui.quiet,
-      inactive && variant === 'primary' && ui.disabled, style]}>
+    style={[ui.action, variant === 'accent' ? ui.accent : variant === 'primary' ? ui.primary : variant === 'secondary' ? ui.secondary : ui.quiet,
+      inactive && (variant === 'primary' || variant === 'accent') && ui.disabled, style]}>
     {busy ? <ActivityIndicator size="small" color={color} /> : icon ? <Icon name={icon} color={color} size={18} /> : null}
     <Text style={[ui.actionText, { color }]}>{label}</Text>
   </TouchableOpacity>;
@@ -93,6 +93,7 @@ export const ui = StyleSheet.create({
   iconButton: { minWidth: 48, minHeight: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   action: { minHeight: 50, borderRadius: radius.md, paddingHorizontal: space.lg, paddingVertical: space.md, flexDirection: 'row', gap: space.sm, alignItems: 'center', justifyContent: 'center' },
   primary: { backgroundColor: colors.primary },
+  accent: { backgroundColor: colors.accentButton },
   secondary: { backgroundColor: colors.soft },
   quiet: { backgroundColor: 'transparent' },
   disabled: { backgroundColor: colors.disabled },
@@ -106,7 +107,7 @@ export const ui = StyleSheet.create({
   compactRecordArea: { paddingVertical: space.md, gap: space.sm },
   recordStatus: { ...type.small, fontWeight: '600', color: colors.muted },
   timer: { fontSize: 34, lineHeight: 44, color: colors.ink, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  recordButton: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
+  recordButton: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentButton },
   recordReady: { backgroundColor: colors.soft },
   recordActive: { backgroundColor: colors.danger },
   recordLabel: { ...type.small, color: colors.ink, fontWeight: '600' },

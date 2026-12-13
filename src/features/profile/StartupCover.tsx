@@ -48,7 +48,7 @@ export function StartupCover({stage='account',failed=false,failureMessage,onRetr
 const styles={
  page:{flexGrow:1,justifyContent:'center' as const,paddingVertical:space.xxxl,gap:48},
  brand:{alignItems:'center' as const,gap:space.sm},
- mark:{width:88,height:88,marginBottom:space.lg},
+ mark:{width:88,height:88,borderRadius:20,marginBottom:space.lg},
  title:{fontSize:36,lineHeight:46,fontWeight:'700' as const,color:colors.ink,textAlign:'center' as const},
  preparation:{width:'100%' as const,maxWidth:260,alignSelf:'center' as const,gap:space.md},
  status:{...type.small,textAlign:'center' as const,color:colors.muted},

@@ -33,7 +33,7 @@ export function AccountStatusHeader({identity,allowance,remaining=allowance?.rem
 }
 const styles={
   header:{width:'100%' as const,maxWidth:680,alignSelf:'center' as const,flexDirection:'row' as const,flexWrap:'wrap' as const,alignItems:'center' as const,justifyContent:'space-between' as const,gap:space.md,minHeight:72,paddingVertical:space.md,borderBottomWidth:1,borderBottomColor:colors.lineSubtle,backgroundColor:colors.canvas},
-  brand:{flex:1,gap:space.sm},wordmark:{flexDirection:'row' as const,alignItems:'center' as const,gap:space.sm},mark:{width:28,height:28},name:{fontSize:22,lineHeight:30,fontWeight:'700' as const,color:colors.ink,letterSpacing:-0.5},
+  brand:{flex:1,gap:space.sm},wordmark:{flexDirection:'row' as const,alignItems:'center' as const,gap:space.sm},mark:{width:28,height:28,borderRadius:6},name:{fontSize:22,lineHeight:30,fontWeight:'700' as const,color:colors.ink,letterSpacing:-0.5},
   login:{alignSelf:'flex-start' as const,minHeight:48,paddingHorizontal:space.md,paddingVertical:space.xs},
   feedback:{flexDirection:'row' as const,alignItems:'center' as const,marginLeft:'auto' as const,backgroundColor:colors.soft,borderRadius:radius.full,paddingLeft:space.md,paddingRight:space.md,paddingVertical:space.sm,gap:space.xs},
   balance:{flexDirection:'row' as const,alignItems:'center' as const,gap:space.sm},
