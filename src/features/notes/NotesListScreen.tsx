@@ -1,7 +1,7 @@
 import type {SubmissionSummary} from '../../services/submissionJournal';
 import { getVaultLearning } from '../../accounts/learningAccess';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import type {RegisterLeaveGuard} from '../../services/recordingDraft';
 import { IDatabase } from '../../data/databaseInterface';
 import { AnswerItem, AnswerSort, getAnswerItems, topicLabel } from '../../data/answerLearning';
@@ -115,7 +115,7 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
           testID="notes-sort-toggle"
         >
           <Icon name="sliders" size={13} color={colors.ink} />
-          {sort!=='recent'?<Text style={styles.sortToggleText}>{currentSortConfig.short}</Text>:null}
+          <Text style={styles.sortToggleText}>{sort === 'recent' ? '정렬' : currentSortConfig.short}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -228,9 +228,9 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
                 {topics.map(summary => {
                   const id = summary.topic;
                   return (
-                    <TouchableOpacity
+                    <Pressable
                       key={id}
-                      style={[styles.folderCard,{width:folderWidth}]}
+                      style={({ pressed }) => [styles.folderCard, { width: folderWidth }, pressed && styles.cardPressed]}
                       onPress={() => setTopic(id)}
                       accessibilityRole="button"
                       accessibilityLabel={`${topicLabel(id)} 폴더, 답변 ${summary.answerCount}개`}
@@ -241,7 +241,7 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
                         <Text style={styles.folderTitle}>{topicLabel(id)}</Text>
                         <Text style={styles.folderMeta}>답변 {summary.answerCount}</Text>
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   );
                 })}
               </View>
@@ -262,25 +262,32 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
             openFamily(family);
           };
           return (
-            <TouchableOpacity
-              style={styles.noteCard}
+            <Pressable
+              style={({ pressed }) => [styles.noteCard, pressed && styles.cardPressed]}
               accessibilityRole="button"
               accessibilityLabel={`${topicLabel(family.topic)}: ${family.titleKo}, 답변 ${totalAnswers}, 읽기 ${family.readingCount}, 말하기 ${family.speakingCount}${statusSuffix}. 유형 보기`}
               onPress={handlePress}
               testID={'notes-family-' + family.familyId}
             >
-              <View style={styles.noteTitleRow}>
-                <View style={styles.topicBadge}><Text style={styles.topicBadgeText}>{topicLabel(family.topic)}</Text></View>
-                <Text style={styles.familyTitle} numberOfLines={fontScale>=1.3?undefined:1} ellipsizeMode="tail">{family.titleKo}</Text>
-                {hasUncoached ? <View testID={'notes-dot-uncoached-' + family.familyId} style={[styles.statusDot, styles.statusDotUncoached]} /> : null}
-                {hasUnread ? <View testID={'notes-dot-unread-' + family.familyId} style={[styles.statusDot, styles.statusDotUnread]} /> : null}
-                <Text style={styles.answerCount}>답변 {totalAnswers}</Text>
+              <View style={styles.noteCardBody}>
+                <View style={styles.noteTitleRow}>
+                  <View style={styles.topicBadge}><Text style={styles.topicBadgeText}>{topicLabel(family.topic)}</Text></View>
+                  <Text style={styles.familyTitle} numberOfLines={fontScale>=1.3?undefined:1} ellipsizeMode="tail">{family.titleKo}</Text>
+                  {hasUncoached ? <View testID={'notes-dot-uncoached-' + family.familyId} style={[styles.statusDot, styles.statusDotUncoached]} /> : null}
+                  {hasUnread ? <View testID={'notes-dot-unread-' + family.familyId} style={[styles.statusDot, styles.statusDotUnread]} /> : null}
+                  <Text style={styles.answerCount}>답변 {totalAnswers}</Text>
+                </View>
+                <View style={styles.cardMetaRow}>
+                  <Text style={styles.dateText}>최근 {family.latestAt.slice(5,10).replace('-','.')}</Text>
+                  {family.readingCount + family.speakingCount > 0 ? (
+                    <View style={styles.practiceBadge}>
+                      <Text style={styles.practiceCountText}>읽기 {family.readingCount} · 말하기 {family.speakingCount}</Text>
+                    </View>
+                  ) : null}
+                </View>
               </View>
-              <View style={styles.cardMetaRow}>
-                <Text style={styles.dateText}>최근 {family.latestAt.slice(5,10).replace('-','.')}</Text>
-                <Text style={styles.practiceCountText}>읽기 {family.readingCount} · 말하기 {family.speakingCount}</Text>
-              </View>
-            </TouchableOpacity>
+              <Icon name="chevron-right" size={18} color={colors.muted} />
+            </Pressable>
           );
         }}
         ListEmptyComponent={
@@ -330,25 +337,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.soft,
     borderRadius: radius.full,
-    padding: 2,
+    padding: 3,
     gap: 2,
   },
   sectionPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    minHeight: 36,
+    justifyContent: 'center',
     borderRadius: radius.full,
   },
   sectionPillActive: {
-    backgroundColor: colors.ink,
+    backgroundColor: colors.primary,
   },
   sectionPillText: {
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 14,
+    lineHeight: 20,
     fontWeight: '600',
     color: colors.muted,
   },
   sectionPillTextActive: {
     color: colors.surface,
+    fontWeight: '700',
   },
   title: {
     flexShrink:1,
@@ -501,6 +511,11 @@ const styles = StyleSheet.create({
     borderRadius:radius.lg,
     padding:space.lg,
     gap:space.md,
+    shadowColor: colors.ink,
+    shadowOpacity: 0.06,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
   },
   folderIconWrap: {
     width:48,
@@ -519,6 +534,8 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   noteCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor:colors.surface,
     borderRadius:radius.md,
     borderWidth:1,
@@ -527,6 +544,19 @@ const styles = StyleSheet.create({
     padding:space.md,
     marginVertical:3,
     gap:space.sm,
+    shadowColor: colors.ink,
+    shadowOpacity: 0.06,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
+  cardPressed: {
+    backgroundColor: colors.surfaceSubtle,
+  },
+  noteCardBody: {
+    flex: 1,
+    minWidth: 0,
+    gap: space.sm,
   },
   noteTitleRow:{flexDirection:'row',alignItems:'center',gap:space.sm},
   familyTitle:{...type.subheading,color:colors.ink,fontSize:15,flex:1,minWidth:0},
@@ -538,7 +568,8 @@ const styles = StyleSheet.create({
   topicBadge:{backgroundColor:colors.soft,paddingHorizontal:6,paddingVertical:2,borderRadius:radius.sm,flexShrink:0},
   topicBadgeText:{...type.caption,color:colors.ink,fontWeight:'600'},
   dateText:{...type.caption,color:colors.muted},
-  practiceCountText:{...type.caption,color:colors.muted},
+  practiceBadge:{backgroundColor:colors.soft,paddingHorizontal:8,paddingVertical:2,borderRadius:radius.full},
+  practiceCountText:{...type.caption,fontSize:12,color:colors.inkSubtle,fontWeight:'600'},
   emptyCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,

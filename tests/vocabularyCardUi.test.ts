@@ -12,7 +12,8 @@ jest.mock('react', () => ({ ...jest.requireActual('react'),
     if (!previous || deps.some((value, i) => !Object.is(value, previous[i]))) { mockSlots[index] = deps; mockEffects.push(() => { const cleanup = effect(); if (cleanup) mockCleanups.push(cleanup); }); } },
 }));
 jest.mock('react-native', () => ({
-  View: 'View', Text: 'Text', ScrollView: 'ScrollView', Pressable: 'Pressable', StyleSheet: { create: (value: any) => value },
+  View: 'View', Text: 'Text', ScrollView: 'ScrollView', Pressable: 'Pressable', TouchableOpacity: 'TouchableOpacity', StyleSheet: { create: (value: any) => value },
+  PanResponder: { create: () => ({ panHandlers: {} }) },
   useWindowDimensions: () => ({ width: 360, height: 780, fontScale: 1 }),
   Easing: { cubic: 'cubic', inOut: (value: any) => value },
   AccessibilityInfo: { isReduceMotionEnabled: async () => mockReduced, addEventListener: () => ({ remove: jest.fn() }) },
@@ -27,7 +28,16 @@ jest.mock('react-native', () => ({
     }, stop: jest.fn() }),
   },
 }));
-jest.mock('../src/ui/primitives', () => ({ ActionButton: 'ActionButton' }));
+jest.mock('../src/ui/primitives', () => ({ ActionButton: 'ActionButton', Icon: 'Icon' }));
+const mockSpeak = jest.fn(async (_text: string) => {});
+const mockStopSpeak = jest.fn(async () => {});
+jest.mock('../src/services/questionSpeechService', () => ({
+  QuestionSpeechService: {
+    speakQuestion: (text: string) => mockSpeak(text),
+    stopQuestionSpeech: () => mockStopSpeak(),
+    addStateListener: () => ({ remove: jest.fn() }),
+  },
+}));
 const nodes = (value: any): any[] => !value || typeof value !== 'object' ? [] : Array.isArray(value) ? value.flatMap(nodes) : [value, ...nodes(value.props?.children)];
 const text = (value: any): string => typeof value === 'string' || typeof value === 'number' ? String(value) : Array.isArray(value) ? value.map(text).join(' ') : value?.props ? text(value.props.children) : '';
 const item: VocabularyItem = { key: 'close', expression: 'close to work', meaning: '직장에서 가까운', sources: [
@@ -40,6 +50,7 @@ const find = (id: string) => nodes(tree).find(node => node.props?.testID === id)
 const settle = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
 beforeEach(() => {
   mockSlots = []; mockCursor = 0; mockEffects = []; mockCleanups = []; mockReduced = true; mockHoldAnimation = false; mockAnimations = []; mockAnimationCallbacks = [];
+  mockSpeak.mockClear(); mockStopSpeak.mockClear();
   props = { item, topic: 'home', direction: 'english', exposureId: 'one', progress: { easy: 1, hard: 2, cycleEasy: 1, mastered: false },
     onRate: jest.fn(async () => {}), onNext: jest.fn(), onShowMastered: jest.fn() };
 });
@@ -51,8 +62,8 @@ test('question hides the translation and assessment actions; answer exposes both
   expect(find('vocabulary-rating-actions')).toBeUndefined(); expect(text(tree)).not.toContain('눌러서 정답');
   find('vocabulary-card-flip').props.onPress(); render();
   expect(text(tree)).toContain('우리 집은 직장에서 가깝다.'); expect(text(tree)).not.toContain('My home is close to work.');
-  expect(find('vocabulary-rate-hard').props.label).toBe('어렵네');
-  expect(find('vocabulary-rate-easy').props.label).toBe('쉽네');
+  expect(find('vocabulary-rate-hard').props.label).toBe('어렵네 · 자주 다시');
+  expect(find('vocabulary-rate-easy').props.label).toBe('쉽네 · 2회 더');
 });
 
 test('reverse direction uses the selected topic source and never leaks an untranslated English example onto the Korean face', () => {
@@ -136,4 +147,18 @@ test('unmounting during a save prevents the old card from advancing another scre
   render(); await settle(); render(); find('vocabulary-card-flip').props.onPress(); render();
   find('vocabulary-rate-easy').props.onPress(); mockCleanups.splice(0).forEach(cleanup => cleanup()); finish(); await settle();
   expect(props.onNext).not.toHaveBeenCalled();
+});
+
+test('shows card progress, first-3 flip hint, and plays pronunciation without flipping', async () => {
+  const onFlipped = jest.fn();
+  props = { ...props, progressText: '3 / 24', showFlipHint: true, onFlipped };
+  render(); await settle(); render();
+  expect(text(find('vocabulary-card-progress'))).toContain('3 / 24');
+  expect(text(find('vocabulary-flip-hint'))).toContain('눌러서 뒤집기');
+  find('vocabulary-card-speak').props.onPress();
+  expect(mockSpeak).toHaveBeenCalledWith('close to work');
+  expect(onFlipped).not.toHaveBeenCalled();
+  find('vocabulary-card-flip').props.onPress(); render();
+  expect(onFlipped).toHaveBeenCalledTimes(1);
+  expect(find('vocabulary-flip-hint')).toBeUndefined();
 });

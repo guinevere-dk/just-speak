@@ -34,6 +34,7 @@ jest.mock('react-native', () => ({
   View: 'View',
   Text: 'Text',
   TouchableOpacity: 'TouchableOpacity',
+  Pressable: 'Pressable',
   TextInput: 'TextInput',
   StyleSheet: { create: (s: unknown) => s },
   PanResponder: {

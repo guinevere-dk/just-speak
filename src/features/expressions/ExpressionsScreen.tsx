@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FlatList, Keyboard, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { FlatList, Keyboard, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { collectVocabulary, getAnswerItems, topicLabel, VocabularyItem, VocabularySource } from '../../data/answerLearning';
 import { getSavedGuideVocabularyItems } from '../../data/guideVocabulary';
 import { IDatabase } from '../../data/databaseInterface';
@@ -15,16 +15,16 @@ export function VocabularyRow({ item, topic, expanded = false, onToggle, onOpenS
   const sources = item.sources.filter(s => topic === 'all' || s.topic === topic);
   const example = sources.find(s => s.example)?.example;
   return <View style={styles.itemRow}>
-    <TouchableOpacity accessibilityRole="button" accessibilityLabel={item.expression + (expanded ? ' 접기' : ' 자세히 보기')}
-      accessibilityState={{ expanded }} onPress={onToggle} testID="vocabulary-expand" style={styles.itemToggle}>
-      <View style={{flex:1,minWidth:0}}>
-      <Text style={styles.expressionLine} numberOfLines={expanded ? undefined : 1}>
-        <Text style={styles.expressionTitle}>{item.expression}</Text> — {item.meaning}
-      </Text>
+    <Pressable accessibilityRole="button" accessibilityLabel={item.expression + (expanded ? ' 접기' : ' 자세히 보기')}
+      accessibilityState={{ expanded }} onPress={onToggle} testID="vocabulary-expand"
+      style={({ pressed }) => [styles.itemToggle, pressed && styles.itemPressed]}>
+      <View style={{flex:1,minWidth:0,gap:2}}>
+      <Text style={styles.expressionTitle} numberOfLines={expanded ? undefined : 2}>{item.expression}</Text>
+      <Text style={styles.meaningLine} numberOfLines={expanded ? undefined : 1}>{item.meaning}</Text>
       {!expanded && example ? <Text style={styles.exampleText} numberOfLines={1}>"{example}"</Text> : null}
       </View>
       <Icon name={expanded?'chevron-up':'chevron-down'} size={18} color={colors.muted}/>
-    </TouchableOpacity>
+    </Pressable>
     {expanded ? sources.map((source, index) => <View key={source.recordId + ':' + source.source_group + ':' + index} style={ui.section}>
       {source.example ? <Text style={styles.exampleText}>"{source.example}"</Text> : <Text style={styles.exampleText}>저장된 예문이 없어요.</Text>}
       <Text style={styles.exampleText}>{topicLabel(source.topic)} · {source.date.slice(0, 10)}{source.mock ? ' · 예시 데이터' : ''}</Text>
@@ -50,6 +50,7 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
   const topicViewport = useRef(0);
   const [direction, setDirection] = useState<VocabularyDirection>('english');
   const [mastered, setMastered] = useState(false), [cardKey, setCardKey] = useState<string | null>(null), [deal, setDeal] = useState(0);
+  const [flippedCount, setFlippedCount] = useState(0);
   const [restoring, setRestoring] = useState<string | null>(null);
   const requests = useRef(0), scope = useRef({ db, userId, active });
   const owner = useRef<{ db: IDatabase; userId: string } | null>({ db, userId });
@@ -140,6 +141,8 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
 
   const availableTopics = [...new Set(ownedItems.flatMap(item => item.sources.map(s => s.topic)))];
   const masteredCount = ownedItems.filter(item => progress[item.key]?.mastered).length;
+  const currentPos = current ? Math.max(1, learning.findIndex(item => item.key === current.key) + 1) : 0;
+  const cardProgressText = current && learning.length > 0 ? `${currentPos} / ${learning.length}` : undefined;
 
   const hasCard = mode === 'cards' && active && ownedItems.length > 0 && (matching.length > 0 || (!query && topic === 'all'));
   const searchBox = <View style={styles.searchBox}>
@@ -253,7 +256,7 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
     {mode === 'cards' ? <View style={[styles.cardScreen, { paddingHorizontal: gutter }]} testID="vocabulary-card-screen">
       {compactCards ? compactHeader : header}
       {hasCard ? <VocabularyCard key={JSON.stringify([userId,topic,query,direction,active])} item={current} progress={current ? progress[current.key] : undefined}
-        topic={topic} direction={direction} compact={compactCards} exposureId={exposureId} onRate={rate} onNext={next} onShowMastered={showMastered} /> : empty}
+        topic={topic} direction={direction} compact={compactCards} progressText={cardProgressText} showFlipHint={flippedCount < 3} onFlipped={() => setFlippedCount(n => n + 1)} exposureId={exposureId} onRate={rate} onNext={next} onShowMastered={showMastered} /> : empty}
     </View> : <FlatList
         data={filtered}
         keyExtractor={item => item.key}
@@ -264,13 +267,17 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
         extraData={[expandedKey, progress, mastered]}
-        renderItem={({ item }) => <View>
-          <VocabularyRow item={item} topic={topic} expanded={expandedKey === item.key}
-            onToggle={() => setExpandedKey(previous => previous === item.key ? null : item.key)} onOpenSource={onOpenSource} />
-          {progress[item.key] ? <View style={styles.rowProgress}><VocabularyCounts progress={progress[item.key]} /></View> : null}
-          {mastered ? <ActionButton label="다시 공부하기" testID="vocabulary-restart" variant="quiet" busy={restoring === item.key}
-            disabled={restoring !== null} onPress={() => void restore(item)} /> : null}
-        </View>}
+        renderItem={({ item }) => {
+          const itemProgress = progress[item.key];
+          const hasProgress = Boolean(itemProgress && (itemProgress.easy > 0 || itemProgress.hard > 0));
+          return <View>
+            <VocabularyRow item={item} topic={topic} expanded={expandedKey === item.key}
+              onToggle={() => setExpandedKey(previous => previous === item.key ? null : item.key)} onOpenSource={onOpenSource} />
+            {hasProgress ? <View style={styles.rowProgress}><VocabularyCounts progress={itemProgress} /></View> : null}
+            {mastered ? <ActionButton label="다시 공부하기" testID="vocabulary-restart" variant="quiet" busy={restoring === item.key}
+              disabled={restoring !== null} onPress={() => void restore(item)} /> : null}
+          </View>;
+        }}
       />}
     {compactCards && optionsOpen ? <Modal visible animationType="slide" onRequestClose={closeOptions}>
       <SafeWindow>
@@ -318,8 +325,8 @@ const styles = StyleSheet.create({
   topics: { flexDirection: 'row', gap: space.sm, paddingVertical: space.xs, paddingRight: space.xl },
   topicButton: { minHeight: 44, paddingHorizontal: space.lg, paddingVertical: 9, justifyContent: 'center', borderRadius: radius.full,
     borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
-  topicSelected: { backgroundColor: '#E8F3EE', borderColor: '#197354' },
-  topicText: { ...type.small, color: colors.muted }, topicSelectedText: { color: '#17674D', fontWeight: '700' },
+  topicSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  topicText: { ...type.small, color: colors.muted }, topicSelectedText: { color: colors.surface, fontWeight: '700' },
   libraryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: space.sm },
   libraryText: { ...type.caption }, libraryLink: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 2 },
   libraryLinkText: { ...type.caption, color: colors.inkSubtle },
@@ -366,14 +373,17 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.line,
     gap: 2,
   },
-  itemToggle: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
+  itemToggle: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm, paddingHorizontal: space.xs },
+  itemPressed: { backgroundColor: colors.surfaceSubtle, borderRadius: radius.sm },
   sourceLink: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start' },
-  expressionLine: {
+  expressionTitle: {
     ...type.body,
+    fontWeight: '700',
     color: colors.ink,
   },
-  expressionTitle: {
-    fontWeight: '700',
+  meaningLine: {
+    ...type.small,
+    color: colors.inkSubtle,
   },
   exampleText: {
     ...type.small,

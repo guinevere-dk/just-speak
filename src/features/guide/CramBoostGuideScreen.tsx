@@ -43,7 +43,11 @@ export function CramBoostGuideScreen({
   const [savingId, setSavingId] = useState<string | null>(null);
   const [buyOpen, setBuyOpen] = useState(false);
   const [adminPreviewUnlocked, setAdminPreviewUnlocked] = useState(false);
+  const [anchorHintVisible, setAnchorHintVisible] = useState(true);
+  const [expandedTranslations, setExpandedTranslations] = useState<Record<string, boolean>>({});
   const mounted = useRef(true);
+  const bodyScrollRef = useRef<ScrollView>(null);
+  const sectionOffsets = useRef<Record<number, number>>({});
   const { width, height } = useWindowDimensions();
   const gutter = layoutForWindow(width).gutter;
 
@@ -130,30 +134,31 @@ export function CramBoostGuideScreen({
           <View style={styles.tagChip}>
             <Text style={styles.tagText}>{expr.tag}</Text>
           </View>
-          <TouchableOpacity
-            testID={`cram-save-${expr.id}`}
-            accessibilityRole="button"
-            accessibilityLabel={saved ? '단어장에서 빼기' : '단어장에 담기'}
-            accessibilityState={{ selected: saved }}
-            disabled={savingId === expr.id}
-            onPress={() => void toggleSave(expr.id)}
-            style={[styles.saveBtn, saved && styles.saveBtnActive]}
-          >
-            <Icon name={saved ? 'check' : 'bookmark'} size={14} color={saved ? colors.surface : colors.ink} />
-            <Text style={[styles.saveBtnText, saved && styles.saveBtnTextActive]}>{saved ? '단어장 담김' : '단어장 담기'}</Text>
-          </TouchableOpacity>
+          <View style={styles.cardTopActions}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={isSpeakingExpr ? '표현 듣기 중지' : '표현 듣기'}
+              hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+              onPress={() => void speak(expr.id, expr.expression)}
+              style={styles.ttsBtn}
+            >
+              <Icon name={isSpeakingExpr ? 'volume-x' : 'volume-2'} size={17} color={colors.ink} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              testID={`cram-save-${expr.id}`}
+              accessibilityRole="button"
+              accessibilityLabel={saved ? '단어장에서 빼기' : '단어장에 담기'}
+              accessibilityState={{ selected: saved }}
+              disabled={savingId === expr.id}
+              hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+              onPress={() => void toggleSave(expr.id)}
+              style={[styles.saveIconBtn, saved && styles.saveIconBtnActive]}
+            >
+              <Icon name="bookmark" size={16} color={saved ? colors.surface : colors.ink} />
+            </TouchableOpacity>
+          </View>
         </View>
-        <View style={styles.exprRow}>
-          <Text style={styles.exprEn}>{expr.expression}</Text>
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel={isSpeakingExpr ? '표현 듣기 중지' : '표현 듣기'}
-            onPress={() => void speak(expr.id, expr.expression)}
-            style={styles.ttsBtn}
-          >
-            <Icon name={isSpeakingExpr ? 'volume-x' : 'volume-2'} size={17} color={colors.ink} />
-          </TouchableOpacity>
-        </View>
+        <Text style={styles.exprEn}>{expr.expression}</Text>
         <Text style={styles.exprKo}>{expr.meaningKo}</Text>
         <View style={styles.exampleBox}>
           <View style={styles.exprRow}>
@@ -190,7 +195,13 @@ export function CramBoostGuideScreen({
               testID={`cram-type-${guide.taskType}`}
               accessibilityRole="tab"
               accessibilityState={{ selected: isSelected }}
-              onPress={() => { setSelectedId(guide.id); setSelectedStepIdx(0); }}
+              onPress={() => {
+                sectionOffsets.current = {};
+                setSelectedId(guide.id);
+                setSelectedStepIdx(0);
+                bodyScrollRef.current?.scrollTo({ y: 0, animated: false });
+                if (isLocked) setBuyOpen(true);
+              }}
               style={[styles.typeChip, isSelected && styles.typeChipActive]}
             >
               {isLocked ? <Icon name="lock" size={12} color={isSelected ? colors.surface : colors.muted} /> : null}
@@ -202,7 +213,7 @@ export function CramBoostGuideScreen({
         })}
       </ScrollView>
 
-      <ScrollView contentContainerStyle={[styles.body, { paddingHorizontal: gutter }]}>
+      <ScrollView ref={bodyScrollRef} contentContainerStyle={[styles.body, { paddingHorizontal: gutter }]}>
         <View testID="cram-flow-overview" style={styles.heroCard}>
           <View style={styles.heroHeader}>
             <Text style={styles.heroTitle}>{selected.titleKo} 공략</Text>
@@ -212,7 +223,7 @@ export function CramBoostGuideScreen({
           </View>
           <Text style={styles.heroSubtitle}>{selected.subtitleKo}</Text>
           <View style={styles.flowDivider} />
-          <Text style={styles.flowHint}>답변 4단계 흐름 + 실제 질문 · 항목을 눌러 바로 확인</Text>
+          <Text style={styles.flowHint}>답변 4단계 흐름 · 아래로 내리며 모두 외울 수 있어요</Text>
           <View style={styles.flowGrid}>
             {selected.steps.map((step, idx) => {
               const activeIdx = canViewAll ? selectedStepIdx : 0;
@@ -228,6 +239,8 @@ export function CramBoostGuideScreen({
                   onPress={() => {
                     if (stepLocked) { setBuyOpen(true); return; }
                     setSelectedStepIdx(idx);
+                    setAnchorHintVisible(false);
+                    bodyScrollRef.current?.scrollTo({ y: Math.max(0, (sectionOffsets.current[idx] ?? 0) - 8), animated: true });
                   }}
                   style={[styles.flowStepChip, isStepActive && styles.flowStepChipActive, stepLocked && styles.flowStepChipLocked]}
                 >
@@ -256,6 +269,8 @@ export function CramBoostGuideScreen({
                   onPress={() => {
                     if (qLocked) { setBuyOpen(true); return; }
                     setSelectedStepIdx(QUESTIONS_STEP_IDX);
+                    setAnchorHintVisible(false);
+                    bodyScrollRef.current?.scrollTo({ y: Math.max(0, (sectionOffsets.current[QUESTIONS_STEP_IDX] ?? 0) - 8), animated: true });
                   }}
                   style={[styles.flowQuestionChip, isQActive && styles.flowStepChipActive, qLocked && styles.flowStepChipLocked]}
                 >
@@ -265,128 +280,109 @@ export function CramBoostGuideScreen({
                   <Text style={[styles.flowStepText, isQActive && styles.flowStepTextActive]} numberOfLines={1}>
                     어떤 문제가 나오나요?
                   </Text>
-                  <Text style={styles.flowMetaText}>{questionTopics.length}개 주제 · {allQuestions.length}개</Text>
+                  <Text style={[styles.flowMetaText, isQActive && styles.flowMetaTextActive]}>{questionTopics.length}개 주제 · {allQuestions.length}개</Text>
                   {qLocked ? <Icon name="lock" size={12} color={colors.muted} /> : null}
                 </TouchableOpacity>
               );
             })()}
           </View>
+          {anchorHintVisible && canViewAll ? (
+            <View testID="cram-anchor-hint" style={styles.anchorHintRow}>
+              <Text style={styles.anchorHintText}>단계를 눌러 해당 위치로 이동하거나 아래로 내려 보세요.</Text>
+              <TouchableOpacity
+                testID="cram-anchor-hint-close"
+                accessibilityRole="button"
+                accessibilityLabel="단계 이동 안내 닫기"
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                onPress={() => setAnchorHintVisible(false)}
+                style={styles.anchorHintClose}
+              >
+                <Icon name="x" size={14} color={colors.muted} />
+              </TouchableOpacity>
+            </View>
+          ) : null}
         </View>
 
         {speechError ? <Text accessibilityRole="alert" style={styles.errorText}>{speechError}</Text> : null}
 
         {canViewAll ? (
-          selectedStepIdx === QUESTIONS_STEP_IDX ? (
-            (() => {
-              const totalFlowCount = selected.steps.length + 1;
-              return (
-                <>
-                  <View key="questions-card" testID="cram-questions-card" style={styles.card}>
-                    <View style={styles.stepItem}>
-                      <Text style={styles.stepLabel}>어떤 문제가 나오나요?</Text>
-                      <Text style={styles.stepTip}>주제별 대표 실제 질문 {allQuestions.length}개예요. 아래로 내리며 바로 확인하고 들어보세요.</Text>
-                    </View>
-                    <View style={{ gap: space.sm }}>
-                      {allQuestions.map(q => {
-                        const speechKey = `q_${q.variantId}`;
-                        const isSpeakingQ = speakingId === speechKey;
-                        return (
-                          <View key={q.familyId} testID={`cram-question-${q.familyId}`} style={styles.exprCard}>
-                            <View style={styles.questionHeaderRow}>
-                              <View style={styles.tagChip}>
-                                <Text style={styles.tagText}>{q.topicLabelKo}</Text>
-                              </View>
-                              <Text style={styles.questionTitleKo}>{q.titleKo}</Text>
-                            </View>
-                            <View style={styles.exprRow}>
-                              <Text style={styles.questionPromptEn}>{q.promptEn}</Text>
-                              <TouchableOpacity
-                                accessibilityRole="button"
-                                accessibilityLabel={isSpeakingQ ? '질문 듣기 중지' : '질문 듣기'}
-                                onPress={() => void speak(speechKey, q.promptEn)}
-                                style={styles.ttsBtn}
-                              >
-                                <Icon name={isSpeakingQ ? 'volume-x' : 'volume-2'} size={17} color={colors.ink} />
-                              </TouchableOpacity>
-                            </View>
-                            <Text style={styles.exampleKo}>{q.meaningKo}</Text>
+          <>
+            {selected.steps.map((step, idx) => (
+              <View
+                key={step.label}
+                testID={idx === 0 ? 'cram-steps-card' : `cram-steps-card-${idx}`}
+                onLayout={e => { sectionOffsets.current[idx] = e.nativeEvent.layout.y; }}
+                style={styles.card}
+              >
+                <View style={styles.stepItem}>
+                  <Text style={styles.stepLabel}>{step.label}</Text>
+                  <Text style={styles.stepTip}>{step.tip}</Text>
+                </View>
+                <View style={{ gap: space.sm }}>
+                  {step.expressions.map(renderExpression)}
+                </View>
+              </View>
+            ))}
+
+            <View
+              key="questions-card"
+              testID="cram-questions-card"
+              onLayout={e => { sectionOffsets.current[QUESTIONS_STEP_IDX] = e.nativeEvent.layout.y; }}
+              style={styles.card}
+            >
+              <View style={styles.stepItem}>
+                <Text style={styles.stepLabel}>어떤 문제가 나오나요?</Text>
+                <Text style={styles.stepTip}>주제별 대표 실제 질문 {allQuestions.length}개예요. 아래로 내리며 바로 확인하고 들어보세요.</Text>
+              </View>
+              <View style={{ gap: space.sm }}>
+                {allQuestions.map(q => {
+                  const speechKey = `q_${q.variantId}`;
+                  const isSpeakingQ = speakingId === speechKey;
+                  const isTransExpanded = !!expandedTranslations[q.familyId];
+                  return (
+                    <View key={q.familyId} testID={`cram-question-${q.familyId}`} style={styles.exprCard}>
+                      <View style={styles.questionHeaderRow}>
+                        <View style={styles.questionMetaGroup}>
+                          <View style={styles.tagChip}>
+                            <Text style={styles.tagText}>{q.topicLabelKo}</Text>
                           </View>
-                        );
-                      })}
-                    </View>
-                    <View style={styles.stepNavRow}>
+                          <Text style={styles.questionTitleKo}>{q.titleKo}</Text>
+                        </View>
+                        <TouchableOpacity
+                          testID={`cram-q-speak-${q.familyId}`}
+                          accessibilityRole="button"
+                          accessibilityLabel={isSpeakingQ ? '질문 듣기 중지' : '질문 듣기'}
+                          hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+                          onPress={() => void speak(speechKey, q.promptEn)}
+                          style={styles.ttsBtn}
+                        >
+                          <Icon name={isSpeakingQ ? 'volume-x' : 'volume-2'} size={17} color={colors.ink} />
+                        </TouchableOpacity>
+                      </View>
+                      <Text style={styles.questionPromptEn}>{q.promptEn}</Text>
                       <TouchableOpacity
-                        testID="cram-step-prev"
+                        testID={`cram-q-trans-${q.familyId}`}
                         accessibilityRole="button"
-                        onPress={() => setSelectedStepIdx(selected.steps.length - 1)}
-                        style={styles.stepNavBtn}
+                        accessibilityState={{ expanded: isTransExpanded }}
+                        hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+                        onPress={() => setExpandedTranslations(prev => ({ ...prev, [q.familyId]: !prev[q.familyId] }))}
+                        style={styles.translationToggle}
                       >
-                        <Icon name="chevron-left" size={15} color={colors.ink} />
-                        <Text style={styles.stepNavText}>이전 단계</Text>
+                        <Text style={styles.translationToggleText}>{isTransExpanded ? '번역 숨기기' : '번역 보기'}</Text>
+                        <Icon name={isTransExpanded ? 'chevron-up' : 'chevron-down'} size={14} color={colors.muted} />
                       </TouchableOpacity>
-                      <Text style={styles.stepCounter}>{totalFlowCount} / {totalFlowCount}</Text>
-                      <TouchableOpacity
-                        testID="cram-step-next"
-                        accessibilityRole="button"
-                        disabled
-                        style={[styles.stepNavBtn, styles.stepNavBtnDisabled]}
-                      >
-                        <Text style={[styles.stepNavText, { color: colors.muted }]}>다음 단계</Text>
-                        <Icon name="chevron-right" size={15} color={colors.muted} />
-                      </TouchableOpacity>
+                      {isTransExpanded ? <Text style={styles.questionMeaningKo}>{q.meaningKo}</Text> : null}
                     </View>
-                  </View>
-                  <View style={styles.cautionBox}>
-                    <Icon name="alert-circle" size={15} color={colors.primary} />
-                    <Text style={styles.cautionText}>{selected.cautionTip}</Text>
-                  </View>
-                </>
-              );
-            })()
-          ) : (() => {
-            const activeStep = selected.steps[selectedStepIdx] ?? selected.steps[0];
-            const totalFlowCount = selected.steps.length + 1;
-            const nextIsQuestions = selectedStepIdx === selected.steps.length - 1;
-            return (
-              <>
-                <View key={activeStep.label} testID="cram-steps-card" style={styles.card}>
-                  <View style={styles.stepItem}>
-                    <Text style={styles.stepLabel}>{activeStep.label}</Text>
-                    <Text style={styles.stepTip}>{activeStep.tip}</Text>
-                  </View>
-                  <View style={{ gap: space.sm }}>
-                    {activeStep.expressions.map(renderExpression)}
-                  </View>
-                  <View style={styles.stepNavRow}>
-                    <TouchableOpacity
-                      testID="cram-step-prev"
-                      accessibilityRole="button"
-                      disabled={selectedStepIdx === 0}
-                      onPress={() => setSelectedStepIdx(i => Math.max(0, i - 1))}
-                      style={[styles.stepNavBtn, selectedStepIdx === 0 && styles.stepNavBtnDisabled]}
-                    >
-                      <Icon name="chevron-left" size={15} color={selectedStepIdx === 0 ? colors.muted : colors.ink} />
-                      <Text style={[styles.stepNavText, selectedStepIdx === 0 && { color: colors.muted }]}>이전 단계</Text>
-                    </TouchableOpacity>
-                    <Text style={styles.stepCounter}>{selectedStepIdx + 1} / {totalFlowCount}</Text>
-                    <TouchableOpacity
-                      testID="cram-step-next"
-                      accessibilityRole="button"
-                      onPress={() => setSelectedStepIdx(i => Math.min(QUESTIONS_STEP_IDX, i + 1))}
-                      style={styles.stepNavBtn}
-                    >
-                      <Text style={styles.stepNavText}>{nextIsQuestions ? '출제 문제 보기' : '다음 단계'}</Text>
-                      <Icon name="chevron-right" size={15} color={colors.ink} />
-                    </TouchableOpacity>
-                  </View>
-                </View>
-                <View style={styles.cautionBox}>
-                  <Icon name="alert-circle" size={15} color={colors.primary} />
-                  <Text style={styles.cautionText}>{selected.cautionTip}</Text>
-                </View>
-              </>
-            );
-          })()
+                  );
+                })}
+              </View>
+            </View>
+
+            <View style={styles.cautionBox}>
+              <Icon name="alert-circle" size={15} color={colors.primary} />
+              <Text style={styles.cautionText}>{selected.cautionTip}</Text>
+            </View>
+          </>
         ) : (
           <>
             <View style={styles.card}>
@@ -493,14 +489,17 @@ const styles = StyleSheet.create({
   heroHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   heroTitle: { ...type.heading, fontSize: 18, color: colors.ink },
   badgeText: {
-    fontSize: 11,
-    lineHeight: 16,
+    fontSize: 13,
+    lineHeight: 18,
     fontWeight: '700',
     color: colors.primary,
     backgroundColor: colors.soft,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
+    borderWidth: 1,
+    borderColor: colors.line,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
     borderRadius: radius.full,
+    overflow: 'hidden',
   },
   heroSubtitle: { ...type.small, color: colors.muted },
   flowDivider: { height: 1, backgroundColor: colors.lineSubtle, marginVertical: space.xs },
@@ -516,9 +515,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     borderWidth: 1,
     borderColor: colors.line,
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: colors.surface,
   },
-  flowStepChipActive: { borderColor: colors.ink, backgroundColor: colors.soft },
+  flowStepChipActive: { borderColor: colors.primary, backgroundColor: colors.primary },
   flowStepChipLocked: { opacity: 0.72 },
   flowQuestionChip: {
     width: '100%',
@@ -530,25 +529,43 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     borderWidth: 1,
     borderColor: colors.line,
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: colors.surface,
   },
   flowMetaText: { fontSize: 11, lineHeight: 15, fontWeight: '600', color: colors.muted, includeFontPadding: false },
-  questionHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, flexWrap: 'wrap' },
-  questionTitleKo: { flex: 1, fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.ink },
-  questionPromptEn: { flex: 1, fontSize: 14, lineHeight: 20, fontWeight: '600', color: colors.ink },
+  flowMetaTextActive: { color: colors.surface },
+  anchorHintRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.xs,
+    marginTop: space.xs,
+    paddingHorizontal: space.sm,
+    paddingVertical: 6,
+    borderRadius: radius.sm,
+    backgroundColor: colors.surfaceSubtle,
+  },
+  anchorHintText: { flex: 1, fontSize: 12, lineHeight: 17, color: colors.inkSubtle },
+  anchorHintClose: { minWidth: 28, minHeight: 28, alignItems: 'center', justifyContent: 'center' },
+  questionHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
+  questionMetaGroup: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.xs, flexWrap: 'wrap' },
+  questionTitleKo: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.ink, flexShrink: 1 },
+  questionPromptEn: { fontSize: 16, lineHeight: 24, fontWeight: '700', color: colors.ink },
+  translationToggle: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 4, minHeight: 36, paddingVertical: 4 },
+  translationToggleText: { fontSize: 12, lineHeight: 17, fontWeight: '600', color: colors.muted },
+  questionMeaningKo: { fontSize: 13, lineHeight: 19, color: colors.muted },
   flowNum: {
     width: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: colors.line,
+    backgroundColor: colors.soft,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  flowNumActive: { backgroundColor: colors.ink },
+  flowNumActive: { backgroundColor: colors.surface },
   flowNumText: { fontSize: 11, lineHeight: 14, fontWeight: '700', color: colors.ink, includeFontPadding: false },
-  flowNumTextActive: { color: colors.surface },
+  flowNumTextActive: { color: colors.primary },
   flowStepText: { flex: 1, fontSize: 12, lineHeight: 17, fontWeight: '600', color: colors.inkSubtle, includeFontPadding: false },
-  flowStepTextActive: { color: colors.ink, fontWeight: '700' },
+  flowStepTextActive: { color: colors.surface, fontWeight: '700' },
   stepNavRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -603,20 +620,18 @@ const styles = StyleSheet.create({
   exprTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   tagChip: { backgroundColor: colors.soft, paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.sm, flexShrink: 0 },
   tagText: { fontSize: 11, lineHeight: 16, fontWeight: '600', color: colors.ink, includeFontPadding: false },
-  saveBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: radius.full,
+  cardTopActions: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  saveIconBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.sm,
     borderWidth: 1,
     borderColor: colors.line,
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  saveBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  saveBtnText: { fontSize: 12, lineHeight: 16, fontWeight: '600', color: colors.ink },
-  saveBtnTextActive: { color: colors.surface },
+  saveIconBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   exprRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   exprEn: { flex: 1, fontSize: 16, lineHeight: 23, fontWeight: '700', color: colors.ink },
   exprKo: { fontSize: 13, lineHeight: 19, color: colors.inkSubtle },

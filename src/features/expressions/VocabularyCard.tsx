@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, PanResponder, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { VocabularyItem } from '../../data/answerLearning';
 import { emptyVocabularyProgress, VocabularyProgress, VocabularyRating } from '../../data/vocabularyStudy';
-import { ActionButton } from '../../ui/primitives';
+import { QuestionSpeechService } from '../../services/questionSpeechService';
+import { ActionButton, Icon } from '../../ui/primitives';
 import { colors, radius, space, type } from '../../ui/theme';
 
 export type VocabularyDirection = 'english' | 'korean';
@@ -15,18 +16,24 @@ export function vocabularyFace(item: VocabularyItem, topic: string, direction: V
 }
 
 export function VocabularyCounts({ progress = emptyVocabularyProgress() }: { progress?: VocabularyProgress }) {
-  return <View style={styles.counts} accessibilityLabel={`쉽네 ${progress.easy}회, 어렵네 ${progress.hard}회`}>
-    <Text style={styles.countText}>쉽네 {progress.easy}회</Text>
-    <Text style={styles.countText}>어렵네 {progress.hard}회</Text>
+  if (progress.easy === 0 && progress.hard === 0) return null;
+  const parts: string[] = [];
+  if (progress.easy > 0) parts.push(`쉽네 ${progress.easy}회`);
+  if (progress.hard > 0) parts.push(`어렵네 ${progress.hard}회`);
+  return <View style={styles.counts} accessibilityLabel={parts.join(', ')}>
+    {progress.easy > 0 ? <Text style={styles.countText}>쉽네 {progress.easy}회</Text> : null}
+    {progress.hard > 0 ? <Text style={styles.countText}>어렵네 {progress.hard}회</Text> : null}
   </View>;
 }
 
 /** Independent cards lift upwards inside their viewport, without a binding or pivot. */
-export function VocabularyCard({ item, progress, topic, direction, compact = false, exposureId, onRate, onNext, onShowMastered }: {
+export function VocabularyCard({ item, progress, topic, direction, compact = false, progressText, showFlipHint = false, onFlipped, exposureId, onRate, onNext, onShowMastered }: {
   item: VocabularyItem | null; progress?: VocabularyProgress; topic: string; direction: VocabularyDirection;
-  compact?: boolean; exposureId: string; onRate: (rating: VocabularyRating) => Promise<void>; onNext: () => void; onShowMastered: () => void;
+  compact?: boolean; progressText?: string; showFlipHint?: boolean; onFlipped?: () => void;
+  exposureId: string; onRate: (rating: VocabularyRating) => Promise<void>; onNext: () => void; onShowMastered: () => void;
 }) {
   const [answer, setAnswer] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   const [reduced, setReduced] = useState(true), [outgoing, setOutgoing] = useState<React.ReactNode>(null);
   const [pageHeight, setPageHeight] = useState(300), [wordsHeight, setWordsHeight] = useState(0);
   const [fitStep, setFitStep] = useState(0);
@@ -59,12 +66,21 @@ export function VocabularyCard({ item, progress, topic, direction, compact = fal
       }
     }).catch(() => {});
     const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', update);
-    return () => { alive.current = false; generation.current++; subscription.remove(); hint?.stop(); turnAnimation.current?.stop(); curl.stopAnimation(); };
+    const speechSub = QuestionSpeechService?.addStateListener?.(event => {
+      if (alive.current && event.state !== 'speaking') setSpeaking(false);
+    });
+    return () => {
+      alive.current = false; generation.current++;
+      subscription.remove(); speechSub?.remove();
+      hint?.stop(); turnAnimation.current?.stop(); curl.stopAnimation();
+      void QuestionSpeechService?.stopQuestionSpeech?.();
+    };
   }, [curl]);
 
   useEffect(() => {
     generation.current++;
-    setAnswer(false); setError(false); pendingRating.current = null;
+    setAnswer(false); setError(false); setSpeaking(false); pendingRating.current = null;
+    void QuestionSpeechService?.stopQuestionSpeech?.();
   }, [exposureId, direction, topic]);
 
   const face = item ? vocabularyFace(item, topic, direction, answer) : null;
@@ -86,10 +102,39 @@ export function VocabularyCard({ item, progress, topic, direction, compact = fal
     setMeasured(previous => previous.key === measureKey && previous[part] === size ? previous
       : { ...(previous.key === measureKey ? previous : { key: measureKey }), [part]: size });
   };
+  const toggleSpeak = () => {
+    if (!item) return;
+    if (speaking) {
+      setSpeaking(false);
+      void QuestionSpeechService?.stopQuestionSpeech?.();
+      return;
+    }
+    setSpeaking(true);
+    void QuestionSpeechService?.speakQuestion?.(item.expression)?.catch?.(() => {
+      if (alive.current) setSpeaking(false);
+    });
+  };
   // Preserve system font scaling; exceptionally long content can scroll at the readable minimum.
   const scrollNeeded = overflow && fitStep === 4;
   const renderPage = (live: boolean) => <View style={[styles.pageContent, compact && styles.compactPage]}>
-    {item ? <VocabularyCounts progress={progress} /> : null}
+    <View style={styles.cardTopRow}>
+      <View style={styles.cardTopMeta}>
+        {progressText ? <Text testID={live ? 'vocabulary-card-progress' : undefined} style={styles.progressText}>{progressText}</Text> : null}
+        {item ? <VocabularyCounts progress={progress} /> : null}
+      </View>
+      {item ? (
+        <TouchableOpacity
+          testID={live ? 'vocabulary-card-speak' : undefined}
+          accessibilityRole="button"
+          accessibilityLabel={speaking ? '발음 듣기 중지' : '발음 듣기'}
+          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+          onPress={toggleSpeak}
+          style={styles.speakBtn}
+        >
+          <Icon name={speaking ? 'volume-x' : 'volume-2'} size={18} color={colors.ink} />
+        </TouchableOpacity>
+      ) : null}
+    </View>
     <View testID={live ? 'vocabulary-word-area' : undefined} style={styles.wordArea} onLayout={live ? event => setWordsHeight(Math.round(event.nativeEvent.layout.height)) : undefined}>
       <ScrollView ref={live ? wordScroll : undefined} testID={live ? 'vocabulary-card-content' : undefined} scrollEnabled={live && scrollNeeded} showsVerticalScrollIndicator={live && scrollNeeded}
         contentContainerStyle={[styles.words, scrollNeeded && styles.overflowWords]} keyboardShouldPersistTaps="handled">
@@ -100,6 +145,7 @@ export function VocabularyCard({ item, progress, topic, direction, compact = fal
           {face?.example ?? '외운 표현에서 다시 공부할 수 있어요.'}</Text> : null}
       </ScrollView>
     </View>
+    {!answer && item && showFlipHint ? <Text testID={live ? 'vocabulary-flip-hint' : undefined} style={styles.flipHint}>눌러서 뒤집기</Text> : null}
   </View>;
 
   const animatePage = (change: () => void) => {
@@ -117,6 +163,7 @@ export function VocabularyCard({ item, progress, topic, direction, compact = fal
 
   const flip = () => {
     if (!item || locked.current || pendingRating.current) return;
+    if (!answer) onFlipped?.();
     locked.current = true; setBusy(true);
     animatePage(() => setAnswer(value => !value));
   };
@@ -133,8 +180,36 @@ export function VocabularyCard({ item, progress, topic, direction, compact = fal
     }
   };
 
+  const swipeRef = useRef({ canSwipe: false, rateHard: () => {}, rateEasy: () => {}, error: false, pending: null as VocabularyRating | null });
+  swipeRef.current = {
+    canSwipe: Boolean(answer && item && !busy),
+    rateHard: () => void rate('hard'),
+    rateEasy: () => void rate('easy'),
+    error,
+    pending: pendingRating.current,
+  };
+  const panResponder = useRef(
+    PanResponder?.create
+      ? PanResponder.create({
+          onMoveShouldSetPanResponder: (_evt, gs) =>
+            swipeRef.current.canSwipe && Math.abs(gs.dx) > 16 && Math.abs(gs.dx) > Math.abs(gs.dy) * 1.2,
+          onPanResponderRelease: (_evt, gs) => {
+            if (!swipeRef.current.canSwipe) return;
+            if (gs.dx > 60 && (!swipeRef.current.error || swipeRef.current.pending === 'easy')) {
+              swipeRef.current.rateEasy();
+            } else if (gs.dx < -60 && (!swipeRef.current.error || swipeRef.current.pending === 'hard')) {
+              swipeRef.current.rateHard();
+            }
+          },
+        })
+      : { panHandlers: {} },
+  ).current;
+
+  const remaining = Math.max(1, 3 - (progress?.cycleEasy ?? 0));
+  const easyLabel = remaining <= 1 ? '쉽네 · 외움 완료' : `쉽네 · ${remaining}회 더`;
+
   return <View style={styles.book}>
-    <View testID="vocabulary-card-viewport" style={styles.viewport} onLayout={event => setPageHeight(event.nativeEvent.layout.height)}>
+    <View testID="vocabulary-card-viewport" style={styles.viewport} onLayout={event => setPageHeight(event.nativeEvent.layout.height)} {...panResponder.panHandlers}>
         <Pressable testID="vocabulary-card-flip" accessibilityRole="button" disabled={busy || !item || !!pendingRating.current}
           accessibilityLabel={item ? `${answer ? '정답' : '문제'} 카드, ${face?.title}` : '모두 외웠어요'}
           accessibilityHint="두 번 탭하여 카드의 반대쪽 보기" accessibilityState={{ disabled: busy || !item || !!pendingRating.current, busy }}
@@ -155,9 +230,9 @@ export function VocabularyCard({ item, progress, topic, direction, compact = fal
     </View>
     <View style={[styles.actionDock, { minHeight: Math.max(50, Math.ceil(22 * (fontScale ?? 1)) + 24) }]} testID="vocabulary-action-dock">
     {answer && item ? <View style={styles.actions} testID="vocabulary-rating-actions">
-      <ActionButton testID="vocabulary-rate-hard" label="어렵네" variant="secondary" disabled={busy || (error && pendingRating.current !== 'hard')}
+      <ActionButton testID="vocabulary-rate-hard" label="어렵네 · 자주 다시" variant="secondary" disabled={busy || (error && pendingRating.current !== 'hard')}
         onPress={() => void rate('hard')} style={styles.action} />
-      <ActionButton testID="vocabulary-rate-easy" label="쉽네" disabled={busy || (error && pendingRating.current !== 'easy')}
+      <ActionButton testID="vocabulary-rate-easy" label={easyLabel} disabled={busy || (error && pendingRating.current !== 'easy')}
         onPress={() => void rate('easy')} style={styles.action} />
     </View> : !item ? <ActionButton label="외운 표현 보기" variant="secondary" onPress={onShowMastered} /> : null}
     </View>
@@ -169,11 +244,15 @@ export function VocabularyCard({ item, progress, topic, direction, compact = fal
 
 const styles = StyleSheet.create({
   book: { flex: 1, minHeight: 0, width: '100%', maxWidth: 440, alignSelf: 'center', gap: space.sm },
-  viewport: { width: '100%', aspectRatio: 2, maxHeight: 220, flexShrink: 1, minHeight: 0, overflow: 'hidden', borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, backgroundColor: colors.surface },
+  viewport: { flex: 1, minHeight: 240, maxHeight: 360, width: '100%', overflow: 'hidden', borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, backgroundColor: colors.surface },
   turningPage: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: colors.surface, backfaceVisibility: 'hidden' },
   cardTouch: { flex: 1, minHeight: 0, borderRadius: radius.lg, overflow: 'hidden' },
-  pageContent: { flex: 1, minHeight: 0, padding: 10, paddingBottom: 14, gap: 6 },
+  pageContent: { flex: 1, minHeight: 0, padding: 12, paddingBottom: 14, gap: 6 },
   compactPage: { padding: 8, paddingBottom: 12, gap: 6 },
+  cardTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, minHeight: 36 },
+  cardTopMeta: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.sm },
+  progressText: { ...type.caption, fontWeight: '700', color: colors.inkSubtle, fontVariant: ['tabular-nums'] },
+  speakBtn: { minWidth: 36, minHeight: 36, alignItems: 'center', justifyContent: 'center' },
   counts: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md, rowGap: 2 },
   countText: { ...type.caption, color: colors.muted },
   wordArea: { flex: 1, minHeight: 0 },
@@ -181,8 +260,9 @@ const styles = StyleSheet.create({
   overflowWords: { justifyContent: 'flex-start' },
   expression: { fontWeight: '700', color: colors.ink, textAlign: 'center' },
   example: { color: colors.inkSubtle, textAlign: 'center' },
+  flipHint: { ...type.caption, color: colors.muted, textAlign: 'center' },
   corner: { position: 'absolute', bottom: -1, right: -1, width: 0, height: 0,
-    borderTopWidth: 16, borderRightWidth: 16, borderTopColor: '#E4EBE6', borderRightColor: colors.canvas },
+    borderTopWidth: 16, borderRightWidth: 16, borderTopColor: colors.soft, borderRightColor: colors.canvas },
   actionDock: { minHeight: 50 },
   actions: { flexDirection: 'row', gap: space.sm },
   action: { flex: 1, minWidth: 0 },

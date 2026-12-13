@@ -15,7 +15,7 @@ jest.mock('react', () => ({ ...jest.requireActual('react'),
   useEffect: (effect: () => any, deps: any[]) => { const i = mockCursor++, previous = mockSlots[i];
     if (!previous || deps.some((value, index) => !Object.is(value, previous[index]))) { mockSlots[i] = deps; mockEffects.push(() => { previous?.cleanup?.(); const cleanup = effect(); if (cleanup) { mockCleanups.push(cleanup); mockSlots[i].cleanup = cleanup; } }); } },
 }));
-jest.mock('react-native', () => ({ View: 'View', Text: 'Text', TextInput: 'TextInput', TouchableOpacity: 'Touch', ScrollView: 'ScrollView', FlatList: 'FlatList', Modal: 'Modal',
+jest.mock('react-native', () => ({ View: 'View', Text: 'Text', TextInput: 'TextInput', TouchableOpacity: 'Touch', Pressable: 'Pressable', ScrollView: 'ScrollView', FlatList: 'FlatList', Modal: 'Modal',
   Keyboard: { dismiss: jest.fn() }, StyleSheet: { create: (value: any) => value }, useWindowDimensions: () => mockWindow }));
 jest.mock('../src/ui/primitives', () => ({ Screen: 'Screen', SafeWindow: 'SafeWindow', Icon: 'Icon', ActionButton: 'ActionButton', ui: {} }));
 jest.mock('../src/features/expressions/VocabularyCard', () => ({ VocabularyCard: 'VocabularyCard', VocabularyCounts: 'Counts' }));
