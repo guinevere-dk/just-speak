@@ -117,8 +117,10 @@ test('mock exam tickets deduct on start, refund only when 0 AI jobs started, and
   entitlements.startExamTicket(accountId, 'exam_2', 'half');
   const resv = entitlements.reserveExamJob(accountId, 'exam_2', 'job_q1', hash);
   expect(resv.kind).toBe('admitted');
+  expect(entitlements.reservationForCost(accountId, 'job_q1')).toEqual({ reserved: true, pool: 'paid', origin: 'real' });
   expect(entitlements.settleJob(accountId, 'missing_job', 'commit', receipt(99), hash)).toBe('missing');
   expect(entitlements.settleJob(accountId, 'job_q1', 'commit', receipt(1), hash)).toBe('committed');
+  expect(entitlements.reservationForCost(accountId, 'job_q1')).toBeNull();
 
   // Cannot cancel/refund once AI job started
   const blockedCancel = entitlements.cancelExamTicket(accountId, 'exam_2');

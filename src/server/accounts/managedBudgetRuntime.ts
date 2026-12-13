@@ -7,6 +7,7 @@ import {VerifiedInputTokenCounter} from './accountInputTokenCounter';
 import {createVerifiedFfmpegDecoder} from './verifiedFfmpegDecoder';
 import {GmailBudgetAlerts,ManagedBudgetController,OpenAiProjectSpendCap} from '../admin/budgetConnections';
 import type {SqliteCreditPackLedger} from '../billing/creditPackLedger';
+import type {SqliteStoreEntitlements} from '../billing/storeEntitlementsLedger';
 import type {AccountCostGate} from './accountCostAuthority';
 import type {AdminCapacitySnapshot,ProviderCosts} from '../../config/adminMonitor';
 import type {LocalMaintenanceQuiescence} from './maintenanceQuiescence';
@@ -39,7 +40,7 @@ export function gmailSendToken(serialized:string){
  * authorizes external writes: owner resume must first arm this process.
  * PUBLIC remains blocked by the separate release boundary until deployment review.
  */
-export function openManagedBudgetRuntime(options:{root:string;config:ManagedBudgetConfiguration;ledger:SqliteCreditPackLedger;
+export function openManagedBudgetRuntime(options:{root:string;config:ManagedBudgetConfiguration;ledger:SqliteCreditPackLedger;entitlements?:Pick<SqliteStoreEntitlements,'reservationForCost'>;
  projectId:string;adminKey:string;inferenceKey:string;ownerIdentitySha256:string;fetchImpl:typeof fetch;
  infrastructure:{read():InfrastructureReceipt|null;refresh():Promise<unknown>};gmailToken:()=>Promise<string>;
  providerCosts?:()=>Promise<ProviderCosts>;now?:()=>number;quiescence?:LocalMaintenanceQuiescence;
@@ -65,7 +66,7 @@ export function openManagedBudgetRuntime(options:{root:string;config:ManagedBudg
  // Callers supplying a tracker must bind both named surfaces BEFORE opening
  // stores. This covers this constructor only, not other stores/processes.
  const openBudget=()=>new ManagedAiBudget(join(options.root,'managed-ai-budget.sqlite'),options.root,options.config.tariff,options.config.policy,
-  ()=>options.ledger.fundingSnapshot(),()=>options.infrastructure.read(),now,(account,job)=>options.ledger.reservationForCost(account,job),{trialMonthlyBudgetKrw:options.config.trialMonthlyBudgetKrw},
+  ()=>options.ledger.fundingSnapshot(),()=>options.infrastructure.read(),now,(account,job)=>options.ledger.reservationForCost(account,job)??options.entitlements?.reservationForCost(account,job)??null,{trialMonthlyBudgetKrw:options.config.trialMonthlyBudgetKrw},
   accountId=>options.ledger.fundingSnapshot(new Set([accountId])),()=>costs,{projectId:options.projectId,ownerIdentitySha256:options.ownerIdentitySha256},
   {autoPilot:options.autoPilot,capacity:options.capacity});
  const budget=options.quiescence?options.quiescence.runSync('managed-budget-startup',openBudget):openBudget();
@@ -85,7 +86,7 @@ export function openManagedBudgetRuntime(options:{root:string;config:ManagedBudg
   if(observed)costs=observed;
  }});
  const gate:AccountCostGate<ManagedAiBudget>={authority:budget,asrParser:parser,
-  context:(accountId,jobId,operation)=>{const r=options.ledger.reservationForCost(accountId,jobId);if(!r?.reserved)throw Error('COST_RESERVATION_REQUIRED');return {accountId,jobId,operation,pool:r.pool,...(r.origin?{origin:r.origin}:{})};},
+  context:(accountId,jobId,operation)=>{const r=options.ledger.reservationForCost(accountId,jobId)??options.entitlements?.reservationForCost(accountId,jobId);if(!r?.reserved)throw Error('COST_RESERVATION_REQUIRED');return {accountId,jobId,operation,pool:r.pool,...(r.origin?{origin:r.origin}:{})};},
   measure:(operation,input,signal)=>operation==='answer_generation'?counter.measure(input,signal):undefined};
  let timer:ReturnType<typeof setTimeout>|undefined,closed=false,started=false,inFlight:Promise<void>|undefined;
  const schedule=()=>{if(!closed){timer=setTimeout(tick,60000);timer.unref();}};

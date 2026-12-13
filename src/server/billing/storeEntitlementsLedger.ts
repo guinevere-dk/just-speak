@@ -326,6 +326,22 @@ export class SqliteStoreEntitlements {
     return j ? { ...j, period_id: 'mock_exam:' + j.session_id, purchaseRef: null as string | null } : null;
   }
 
+  reservationForCost(account: string, jobId: string): { reserved: boolean; pool: 'paid'; origin: 'real' | 'test' } | null {
+    if (!validId(account) || !validId(jobId)) return null;
+    const j = this.db.prepare('SELECT state FROM mock_exam_ai_jobs WHERE account_id=? AND job_id=?').get(account, jobId) as { state: string } | undefined;
+    if (!j || j.state !== 'reserved') return null;
+    const row = this.db.prepare(
+      'SELECT contract FROM store_purchases WHERE account_id=? AND purchase_ref NOT IN (SELECT purchase_ref FROM store_revocations) ORDER BY created_at DESC LIMIT 1',
+    ).get(account) as { contract: string } | undefined;
+    let origin: 'real' | 'test' = 'real';
+    if (row?.contract) {
+      try {
+        if (JSON.parse(row.contract)?.purchaseOrigin === 'test') origin = 'test';
+      } catch {}
+    }
+    return { reserved: true, pool: 'paid', origin };
+  }
+
   assertReserved(account: string, jobId: string): void {
     const j = this.db.prepare('SELECT * FROM mock_exam_ai_jobs WHERE account_id=? AND job_id=?').get(account, jobId) as ExamJobRow | undefined;
     if (!j || j.state !== 'reserved') throw Error('ALLOWANCE_ADMISSION_STALE');

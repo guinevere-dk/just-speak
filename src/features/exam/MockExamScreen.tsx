@@ -36,6 +36,7 @@ import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 import { useRecordingDraft } from '../../ui/useRecordingDraft';
 import { PracticeClassPicker } from '../goals/PracticeClassPicker';
 import { usePracticeGoal } from '../goals/PracticeGoalContext';
+import { SpeakingFeedbackRevealModal } from '../story/SpeakingFeedbackRevealModal';
 
 type ScreenView = 'home' | 'briefing' | 'runner' | 'difficulty_adjust' | 'report';
 type RunnerStage = 'listening' | 'replay_wait' | 'recording' | 'ready_fallback';
@@ -111,10 +112,12 @@ export function MockExamScreen({
   const [retryingAi, setRetryingAi] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [classPromptRequest, setClassPromptRequest] = useState(0);
+  const [coachingPreview, setCoachingPreview] = useState<{ noteId: string; recordId: string } | null>(null);
 
   const mounted = useRef(true);
   const savingAnswer = useRef(false);
   const analyzeQueue = useRef<Promise<void>>(Promise.resolve());
+  const ticketedSessions = useRef<Set<string>>(new Set());
   const remainingRef = useRef(0);
   remainingRef.current = remainingSec;
   const activeExamRef = useRef<{ session: MockExamSession; items: MockExamItem[] } | null>(null);
@@ -521,33 +524,40 @@ export function MockExamScreen({
     };
   }, [active, view, activeExam?.session.id, currentRunnerIdx]);
 
+  const refreshReportIfViewing = async (sessionId: string) => {
+    if (!mounted.current) return;
+    const refreshed = await getMockExamSessionDetail(db, userId, sessionId).catch(() => null);
+    if (mounted.current && refreshed) {
+      setReportExam(prev => (prev?.session.id === sessionId ? refreshed : prev));
+    }
+  };
+
   const enqueueItemAnalysis = (sessionId: string, orderIndex: number, recordId: string) => {
     analyzeQueue.current = analyzeQueue.current.then(async () => {
       const vault = getVaultSession(db);
       if (!vault || !accountExperience || accountExperience.state.phase !== 'ready' || !accountExperience.state.aiReady) {
         await updateMockExamItem(db, userId, sessionId, orderIndex, { status: 'retry_pending' }).catch(() => {});
+        await refreshReportIfViewing(sessionId);
         return;
       }
       try {
         await updateMockExamItem(db, userId, sessionId, orderIndex, { status: 'analyzing' });
+        await refreshReportIfViewing(sessionId);
         const job = await vault.learning.prepareSavedAnswer(recordId);
-        // Pass sessionId so paid mock exam tickets cover all exam items without draining regular AI credits
-        const result = await resumeQueuedSubmission(vault, job, accountExperience, false, sessionId);
+        // Paid exam ticket sessions pass mockExamSessionId; 0-ticket admin preview falls back to regular AI credits
+        const mockSessionArg = !isAdmin || ticketedSessions.current.has(sessionId) ? sessionId : undefined;
+        const result = await resumeQueuedSubmission(vault, job, accountExperience, false, mockSessionArg);
         const summary = extractCoachingSummary(result.learningRecord.answer_generation_json);
         await updateMockExamItem(db, userId, sessionId, orderIndex, {
           status: 'analyzed',
           transcript: result.learningRecord.transcript_raw,
           coachingSummary: summary ?? '코칭이 답변노트에 저장됐어요.',
         });
-        if (mounted.current) {
-          const refreshed = await getMockExamSessionDetail(db, userId, sessionId);
-          if (mounted.current && refreshed) {
-            setReportExam(prev => (prev?.session.id === sessionId ? refreshed : prev));
-          }
-          onDataChanged();
-        }
+        await refreshReportIfViewing(sessionId);
+        if (mounted.current) onDataChanged();
       } catch {
         await updateMockExamItem(db, userId, sessionId, orderIndex, { status: 'retry_pending' }).catch(() => {});
+        await refreshReportIfViewing(sessionId);
       }
     });
   };
@@ -598,6 +608,7 @@ export function MockExamScreen({
             return;
           }
           ticketClaimedOnServer = true;
+          ticketedSessions.current.add(sessionId);
         }
       }
       const questions = buildMockExamQuestions(mode, difficulty, surveyState.applied, PRACTICE_CATALOG);
@@ -697,7 +708,15 @@ export function MockExamScreen({
 
   if (view === 'report' && reportExam) {
     const summary = summarizeMockExamFlow(reportExam.session, reportExam.items, goalContext.goal);
-    const hasPendingAi = reportExam.items.some(i => ['recorded', 'analyzing', 'retry_pending'].includes(i.status) && i.learningRecordId);
+    const inProgressCount = reportExam.items.filter(
+      i => (i.status === 'recorded' || i.status === 'analyzing') && i.learningRecordId,
+    ).length;
+    const failedCount = reportExam.items.filter(
+      i => i.status === 'retry_pending' && i.learningRecordId,
+    ).length;
+    const analyzedItems = reportExam.items.filter(
+      i => i.status === 'analyzed' && i.coachingSummary,
+    );
     return (
       <Screen>
         <ScrollView testID="mock-exam-report" contentContainerStyle={[styles.scrollBody, { paddingHorizontal: gutter }]}>
@@ -707,9 +726,18 @@ export function MockExamScreen({
               label="모의시험 목록으로"
               icon="arrow-left"
               variant="quiet"
-              onPress={() => { setReportExam(null); setView('home'); }}
+              onPress={() => { setReportExam(null); setCoachingPreview(null); setView('home'); }}
             />
           </View>
+
+          {inProgressCount > 0 || retryingAi ? (
+            <View testID="mock-exam-analyzing-banner" style={styles.analyzingBanner}>
+              <ActivityIndicator size="small" color={colors.primary} />
+              <Text style={styles.analyzingText}>
+                전 문항 AI 코칭 분석 중 ({summary.analyzedCount}/{summary.answeredCount} 완료)
+              </Text>
+            </View>
+          ) : null}
 
           <View style={styles.card}>
             <View style={styles.rowBetween}>
@@ -735,18 +763,31 @@ export function MockExamScreen({
           </View>
 
           <View testID="mock-exam-flow-coaching" style={styles.card}>
-            <Text style={styles.sectionTitle}>전체 시험 흐름 종합 코칭</Text>
+            <Text style={styles.sectionTitle}>시험 발화 패턴 요약</Text>
             {summary.coachingPoints.map(point => (
               <Text key={point} style={styles.bodyLine}>• {point}</Text>
             ))}
-            {hasPendingAi ? (
+            <View style={styles.sectionDivider} />
+            <Text style={styles.sectionTitle}>AI 문항별 핵심 피드백 종합</Text>
+            {analyzedItems.length > 0 ? (
+              analyzedItems.map(item => (
+                <Text key={item.id} style={styles.coachingLine}>
+                  • Q{item.orderIndex + 1}: {item.coachingSummary}
+                </Text>
+              ))
+            ) : (
+              <Text style={ui.muted}>
+                {inProgressCount > 0 || retryingAi
+                  ? 'AI가 각 답변을 분석하고 있어요. 완료되면 핵심 피드백이 자동으로 모여요.'
+                  : '아직 생성된 AI 코칭 피드백이 없어요.'}
+              </Text>
+            )}
+            {inProgressCount === 0 && !retryingAi && failedCount > 0 ? (
               <View style={{ marginTop: space.xs, gap: space.xs }}>
                 <ActionButton
                   testID="mock-exam-retry-pending"
-                  label={retryingAi ? '문항별 AI 코칭 진행 중...' : '미완료 문항 AI 코칭 받기'}
+                  label={`실패한 ${failedCount}문항 AI 코칭 다시 받기`}
                   variant="secondary"
-                  busy={retryingAi}
-                  disabled={retryingAi}
                   onPress={() => void retryPendingItems()}
                 />
                 {(accountExperience?.state.allowance?.remaining ?? 0) === 0 && onOpenStore ? (
@@ -767,21 +808,38 @@ export function MockExamScreen({
                   {item.status === 'analyzed'
                     ? '코칭 완료'
                     : item.status === 'analyzing'
-                      ? '코칭 중'
+                      ? 'AI 코칭 중'
                       : item.status === 'skipped'
                         ? '건너뜀'
                         : item.status === 'retry_pending'
-                          ? '코칭 대기'
-                          : '녹음 저장'}
+                          ? '코칭 실패'
+                          : '분석 대기'}
                 </Text>
               </View>
               <Text style={styles.promptSmall}>{item.promptEn}</Text>
               {item.durationMs ? <Text style={ui.muted}>녹음 시간 {formatTimer(Math.round(item.durationMs / 1000))}</Text> : null}
               {item.coachingSummary ? <Text style={styles.coachingNote}>{item.coachingSummary}</Text> : null}
-              {item.noteId ? (
+              {item.status === 'analyzed' && item.noteId && item.learningRecordId ? (
+                <View style={styles.reportActionsRow}>
+                  <ActionButton
+                    testID={`mock-exam-view-coaching-${item.orderIndex}`}
+                    label="결과 확인하기"
+                    variant="secondary"
+                    style={{ flex: 1, minHeight: 44 }}
+                    onPress={() => setCoachingPreview({ noteId: item.noteId!, recordId: item.learningRecordId! })}
+                  />
+                  <ActionButton
+                    testID={`mock-exam-open-note-${item.orderIndex}`}
+                    label="답변노트 보기"
+                    variant="quiet"
+                    style={{ minHeight: 44 }}
+                    onPress={() => onOpenNote(item.noteId!, item.learningRecordId)}
+                  />
+                </View>
+              ) : item.noteId ? (
                 <ActionButton
                   testID={`mock-exam-open-note-${item.orderIndex}`}
-                  label="답변노트에서 자세히 보기"
+                  label="답변노트 보기"
                   variant="quiet"
                   style={{ alignSelf: 'flex-start', paddingHorizontal: 0, minHeight: 40 }}
                   onPress={() => onOpenNote(item.noteId!, item.learningRecordId)}
@@ -790,6 +848,17 @@ export function MockExamScreen({
             </View>
           ))}
         </ScrollView>
+        {coachingPreview ? (
+          <SpeakingFeedbackRevealModal
+            allowReplay
+            reporter={accountExperience?.controller}
+            db={db}
+            userId={userId}
+            pending={coachingPreview}
+            onCompleted={() => setCoachingPreview(null)}
+            onDefer={() => setCoachingPreview(null)}
+          />
+        ) : null}
       </Screen>
     );
   }
@@ -1659,6 +1728,21 @@ const styles = StyleSheet.create({
   statLabel: { fontSize: 11, lineHeight: 16, color: colors.muted },
   statValue: { fontSize: 15, lineHeight: 20, fontWeight: '700', color: colors.ink },
   bodyLine: { fontSize: 13, lineHeight: 20, color: colors.inkSubtle },
+  coachingLine: { fontSize: 13, lineHeight: 20, color: colors.ink, fontWeight: '500' },
+  sectionDivider: { height: 1, backgroundColor: colors.line, marginVertical: space.xs },
+  analyzingBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    backgroundColor: colors.soft,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+  },
+  analyzingText: { flex: 1, fontSize: 13, lineHeight: 19, fontWeight: '700', color: colors.primary },
+  reportActionsRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.xs },
   itemHeader: { flex: 1, fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.ink },
   promptSmall: { fontSize: 13, lineHeight: 19, color: colors.inkSubtle },
   coachingNote: { fontSize: 13, lineHeight: 19, color: colors.primary, fontWeight: '500' },

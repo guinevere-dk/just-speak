@@ -45,12 +45,13 @@ function animateTo(value: Animated.Value, toValue: number, duration: number) {
   });
 }
 
-export function SpeakingFeedbackRevealModal({ reporter,db, userId, pending, onCompleted, onDefer }: {
+export function SpeakingFeedbackRevealModal({ reporter,db, userId, pending, onCompleted, onDefer, allowReplay = false }: {
   reporter?:AiReporter;db: IDatabase;
   userId: string;
   pending: PendingFeedbackRevealAnswer;
   onCompleted: (noteId: string, recordId: string) => void;
   onDefer?: () => void;
+  allowReplay?: boolean;
 }) {
   const [data, setData] = useState<FeedbackRevealAnswerData | null>(null);
   const [displayFailureCode,setDisplayFailureCode]=useState('LOCAL_RESULT_READ_FAILED');
@@ -63,6 +64,7 @@ export function SpeakingFeedbackRevealModal({ reporter,db, userId, pending, onCo
   const [reducedMotion, setReducedMotion] = useState<boolean | null>(null);
   const [transcriptReady, setTranscriptReady] = useState(false);
   const entranceStarted = useRef(false);
+  const alreadyCompleted = useRef(false);
   const actionScope=useRef({epoch:0,active:false,locked:false});
   const onCompletedRef = useRef(onCompleted);
   const transcriptAnim = useRef(new Animated.Value(0)).current;
@@ -99,7 +101,8 @@ export function SpeakingFeedbackRevealModal({ reporter,db, userId, pending, onCo
       if (!mounted) return;
       if (!record || record.noteId !== pending.noteId || !reveal) { setPhase('error'); setBusy(false); return; }
       const restoredPhase = resolveFeedbackRevealPhase(reveal);
-      if (restoredPhase === 'COMPLETE') { onCompletedRef.current(record.noteId, record.recordId); return; }
+      if (restoredPhase === 'COMPLETE' && !allowReplay) { onCompletedRef.current(record.noteId, record.recordId); return; }
+      alreadyCompleted.current = restoredPhase === 'COMPLETE';
       const restoredAnswer = parseAnswer(record.answerGenerationJson);
       const restored = normalizeFeedbackToAtomicItems(restoredAnswer);
       const restoredCount = orderFeedbackForReveal(
@@ -107,10 +110,10 @@ export function SpeakingFeedbackRevealModal({ reporter,db, userId, pending, onCo
         record.transcript,
       ).length;
       // Start the saved feedback pass on open, without another CTA or AI call.
-      if(restoredPhase!=='COACHING')await startFeedbackReveal(db, record.recordId);
+      if(restoredPhase!=='COACHING'&&restoredPhase!=='COMPLETE')await startFeedbackReveal(db, record.recordId);
       if(!mounted)return;
       setData(record);
-      setIndex(Math.min(Math.max(0, reveal.progress_index), restoredCount - 1));
+      setIndex(restoredPhase === 'COMPLETE' ? 0 : Math.min(Math.max(0, reveal.progress_index), restoredCount - 1));
       setReducedMotion(reduceMotion);
       setPhase('coaching');
     }).catch(() => { if (mounted) { setPhase('error'); setBusy(false); } });
@@ -161,7 +164,7 @@ export function SpeakingFeedbackRevealModal({ reporter,db, userId, pending, onCo
       if(!actionScope.current.active||ticket!==actionScope.current.epoch)return;
       setHighlightVisible(false);
       if(!actionScope.current.active||ticket!==actionScope.current.epoch)return;
-      await saveFeedbackRevealProgress(db, data.recordId, nextIndex);
+      if(!alreadyCompleted.current)await saveFeedbackRevealProgress(db, data.recordId, nextIndex);
       if(!actionScope.current.active||ticket!==actionScope.current.epoch)return;
       setCardAnchorTop(null);
       setCardHeight(0);
@@ -179,7 +182,7 @@ export function SpeakingFeedbackRevealModal({ reporter,db, userId, pending, onCo
       if(!actionScope.current.active||ticket!==actionScope.current.epoch)return;
       setHighlightVisible(false);
       if(!actionScope.current.active||ticket!==actionScope.current.epoch)return;
-      await completeFeedbackReveal(db, data.recordId, Math.max(0, items.length - 1));
+      if(!alreadyCompleted.current)await completeFeedbackReveal(db, data.recordId, Math.max(0, items.length - 1));
       if(!actionScope.current.active||ticket!==actionScope.current.epoch)return;
       setPhase('finishing');
       await animateTo(transcriptAnim, 0, reducedMotion ? 60 : 140);
