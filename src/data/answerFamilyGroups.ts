@@ -1,4 +1,5 @@
 import { AnswerItem, AnswerSort, filterAnswers, topicLabel } from './answerLearning';
+import type { SubmissionSummary } from '../services/submissionJournal';
 
 export interface LegacyFamilyNote {
   id: string;
@@ -14,6 +15,7 @@ export interface AnswerFamilyGroup {
   topic: string;
   titleKo: string;
   answers: AnswerItem[];
+  pendingSubmissions?: SubmissionSummary[];
   readingCount: number;
   speakingCount: number;
   latestAt: string;
@@ -42,10 +44,45 @@ export function groupAnswerFamilies(items: readonly AnswerItem[], legacy: readon
   return [...groups.values()];
 }
 
+/** Merge standalone pending/failed submissions into AnswerFamilyGroups, deduplicating by sourceRecordId. */
+export function mergePendingSubmissions(groups: readonly AnswerFamilyGroup[], submissions: readonly SubmissionSummary[]): AnswerFamilyGroup[] {
+  const existingRecordIds = new Set<string>();
+  const cloned: AnswerFamilyGroup[] = groups.map(group => {
+    for (const answer of group.answers) existingRecordIds.add(answer.id);
+    return { ...group, answers: [...group.answers], pendingSubmissions: group.pendingSubmissions ? [...group.pendingSubmissions] : [] };
+  });
+  const byFamily = new Map<string, AnswerFamilyGroup>(cloned.map(g => [g.familyId, g]));
+  for (const sub of submissions) {
+    if (sub.sourceRecordId && existingRecordIds.has(sub.sourceRecordId)) continue;
+    const key = sub.familyId ?? sub.jobId;
+    const existing = sub.familyId ? byFamily.get(sub.familyId) : undefined;
+    if (existing) {
+      existing.pendingSubmissions!.push(sub);
+      if (sub.createdAt > existing.latestAt) existing.latestAt = sub.createdAt;
+    } else {
+      const created: AnswerFamilyGroup = {
+        familyId: key,
+        noteId: '',
+        topic: sub.topicId ?? 'other',
+        titleKo: sub.topic,
+        answers: [],
+        pendingSubmissions: [sub],
+        readingCount: 0,
+        speakingCount: 0,
+        latestAt: sub.createdAt,
+      };
+      byFamily.set(key, created);
+      cloned.push(created);
+    }
+  }
+  return cloned;
+}
+
 export function browseAnswerFamilies(groups: readonly AnswerFamilyGroup[], query: string, topic: string | null, sort: AnswerSort): AnswerFamilyGroup[] {
   const needle = query.trim().toLocaleLowerCase();
   return groups.filter(group => (!topic || group.topic === topic) && (!needle ||
     [group.titleKo, topicLabel(group.topic)].some(text => text.toLocaleLowerCase().includes(needle)) ||
+    group.pendingSubmissions?.some(sub => sub.question.toLocaleLowerCase().includes(needle)) ||
     filterAnswers(group.answers, needle, null, 'recent').length > 0)).sort((a, b) => {
     const count = a.readingCount + a.speakingCount - b.readingCount - b.speakingCount;
     return (sort === 'least' ? count : sort === 'most' ? -count : 0) ||
@@ -57,7 +94,7 @@ export function topicSummaries(groups: readonly AnswerFamilyGroup[]) {
   const summaries = new Map<string, { topic: string; answerCount: number; readingCount: number; speakingCount: number; latestAt: string }>();
   for (const group of groups) {
     const summary = summaries.get(group.topic) || { topic: group.topic, answerCount: 0, readingCount: 0, speakingCount: 0, latestAt: group.latestAt };
-    summary.answerCount += group.answers.length;
+    summary.answerCount += group.answers.length + (group.pendingSubmissions?.length ?? 0);
     summary.readingCount += group.readingCount;
     summary.speakingCount += group.speakingCount;
     if (group.latestAt > summary.latestAt) summary.latestAt = group.latestAt;

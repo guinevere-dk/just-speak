@@ -19,6 +19,7 @@ import Feather from '@expo/vector-icons/Feather';
 import { ActionButton, Icon, IconName, SafeWindow, ui } from './src/ui/primitives';
 import { colors } from './src/ui/theme';
 import { getAnswerItems, getAnswerTaskContext, VocabularySource } from './src/data/answerLearning';
+import { markAnswerUnread } from './src/data/noteIndicators';
 import { IDatabase } from './src/data/databaseInterface';
 import { getDatabase } from './src/data/database';
 import { getOrCreateLocalProfile, getLearningRecordForNote, reconcileAudioAssets } from './src/data/repository';
@@ -315,6 +316,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     });
   };
   const cancelAdditionalAnswer=()=>void navigate(()=>{setAdditionalAnswer(null);setTab('notes');onTabChange?.('notes');});
+  const openSubmissionRecovery=(job:string)=>void navigate(()=>{setSubmissionFailure(null);setNote(null);setSelectedSubmission(job);setShowSubmissionArchive(true);});
   const backFromAnswer = () => void navigate(() => {
     setNote(null);
     if (wordbookReturn) { setTab('vocabulary'); setWordbookReturn(false); }
@@ -393,6 +395,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
           setAdditionalAnswer(null);setDiscovery({kind:'exhausted'});setDiscoveryBusy(true);setSpeakingGeneration(value=>value+1);setRefresh(value=>value+1);openAnswerDirect(noteId,recordId);onTabChange?.('notes');
         }}
         onStorySaved={(noteId, recordId) => {
+          void markAnswerUnread(db, profile.id, recordId).catch(() => {});
           setAdditionalAnswer(null);
           setRefresh(value => value + 1);
           setPendingFeedbackReveal({ noteId, recordId });
@@ -406,14 +409,14 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     <View style={panel('notes')}>
       {additionalError?<Text testID="additional-answer-error" accessibilityRole="alert" style={ui.body}>{additionalError}</Text>:null}
       <View style={{ flex: 1, display: note || showNotesSubmissionRecovery ? 'none' : 'flex' }}>
-        <NotesListScreen storedSubmissions={submissions} onOpenSubmission={job=>void navigate(()=>{setSubmissionFailure(null);setNote(null);setSelectedSubmission(job);setShowSubmissionArchive(true);})} registerBackHandler={registerNotesBack} db={db} userId={profile.id} active={!surveyOpen && tab === 'notes' && !note && !showNotesSubmissionRecovery} refresh={refresh}
+        <NotesListScreen storedSubmissions={submissions} onOpenSubmission={openSubmissionRecovery} registerBackHandler={registerNotesBack} db={db} userId={profile.id} active={!surveyOpen && tab === 'notes' && !note && !showNotesSubmissionRecovery} refresh={refresh}
           isAdmin={isAdmin} accountExperience={accountExperience} onOpenStore={()=>openStoreOverlay('single')} onSavedVocabularyChange={() => setRefresh(value => value + 1)}
           onSelectNote={(noteId, recordId, contextIds) => void openAnswer(noteId, recordId, contextIds)} onGoHome={() => changeTab('speaking')} />
       </View>
       {showNotesSubmissionRecovery && !note ? <SubmissionRecoveryPanel vault={vault!} inNotes items={selectedSubmission?submissions.filter(item=>item.jobId===selectedSubmission):submissions} experience={accountExperience} initialFailure={submissionFailure} onOpenProfile={()=>changeTab('profile')} active={tab==='notes'} registerLeaveGuard={registerNotes}
-        onChanged={()=>setSubmissionRefresh(n=>n+1)} onBack={()=>void navigate(()=>{setShowSubmissionArchive(false);setSelectedSubmission(null);})}
-        onSaved={(noteId,recordId)=>{setSubmissionFailure(null);setSelectedSubmission(null);setNote(null);setAdditionalAnswer(null);setShowSubmissionArchive(false);setRefresh(n=>n+1);setPendingFeedbackReveal({noteId,recordId});setFeedbackDeferred(false);}}/> : null}
-      {note ? <NoteDetailScreen surveyPrompt={surveyState.prompt==='available'&&surveyState.promptRecordId===note.recordId&&!surveyState.applied?<SurveyFeedbackPrompt onOpen={openSurvey} onDismiss={()=>void dismissSurveyPrompt()} busy={surveyPromptBusy} error={surveyPromptError}/>:null} feedbackBlocked={submissionBlocked||!!pendingFeedbackReveal} accountExperience={accountExperience} onOpenProfile={()=>changeTab('profile')} onOpenSubscription={openSubscription} onFeedbackPending={()=>setSubmissionRefresh(n=>n+1)} onFeedbackSaved={(noteId,recordId)=>{setNote(null);setRefresh(n=>n+1);setPendingFeedbackReveal({noteId,recordId});setFeedbackDeferred(false);setTab('speaking');onTabChange?.('speaking');}} reporter={accountExperience?.controller} db={db} userId={profile.id} noteId={note.noteId} learningRecordId={note.recordId}
+        onChanged={()=>{setSubmissionRefresh(n=>n+1);setRefresh(n=>n+1);}} onBack={()=>void navigate(()=>{setShowSubmissionArchive(false);setSelectedSubmission(null);})}
+        onSaved={(noteId,recordId)=>{void markAnswerUnread(db,profile.id,recordId).catch(()=>{});setSubmissionFailure(null);setSelectedSubmission(null);setNote(null);setAdditionalAnswer(null);setShowSubmissionArchive(false);setRefresh(n=>n+1);setPendingFeedbackReveal({noteId,recordId});setFeedbackDeferred(false);}}/> : null}
+      {note ? <NoteDetailScreen surveyPrompt={surveyState.prompt==='available'&&surveyState.promptRecordId===note.recordId&&!surveyState.applied?<SurveyFeedbackPrompt onOpen={openSurvey} onDismiss={()=>void dismissSurveyPrompt()} busy={surveyPromptBusy} error={surveyPromptError}/>:null} feedbackBlocked={submissionBlocked||!!pendingFeedbackReveal} accountExperience={accountExperience} pendingSubmissions={submissions} onOpenSubmission={openSubmissionRecovery} onOpenProfile={()=>changeTab('profile')} onOpenSubscription={openSubscription} onFeedbackPending={()=>setSubmissionRefresh(n=>n+1)} onFeedbackSaved={(noteId,recordId)=>{void markAnswerUnread(db,profile.id,recordId).catch(()=>{});setNote(null);setRefresh(n=>n+1);setPendingFeedbackReveal({noteId,recordId});setFeedbackDeferred(false);setTab('speaking');onTabChange?.('speaking');}} reporter={accountExperience?.controller} db={db} userId={profile.id} noteId={note.noteId} learningRecordId={note.recordId}
         onNewAnswer={recordId=>void startAdditionalAnswer(recordId)} active={!surveyOpen && tab === 'notes'} localOnly={localOnly} registerLeaveGuard={registerNotes} contextIds={note.contextIds}
         onAnswerChange={(noteId, recordId) => void openAnswer(noteId, recordId, note.contextIds)}
         onDataChange={() => setRefresh(value => value + 1)} onBack={backFromAnswer} backLabel={wordbookReturn ? '단어장으로 돌아가기' : undefined} /> : null}

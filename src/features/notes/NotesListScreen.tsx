@@ -1,4 +1,3 @@
-import {StoredSubmissionList} from './StoredSubmissionList';
 import type {SubmissionSummary} from '../../services/submissionJournal';
 import { getVaultLearning } from '../../accounts/learningAccess';
 import React, { useEffect, useState } from 'react';
@@ -6,7 +5,8 @@ import { ActivityIndicator, FlatList, StyleSheet, Text, TextInput, TouchableOpac
 import type {RegisterLeaveGuard} from '../../services/recordingDraft';
 import { IDatabase } from '../../data/databaseInterface';
 import { AnswerItem, AnswerSort, getAnswerItems, topicLabel } from '../../data/answerLearning';
-import { AnswerFamilyGroup, LegacyFamilyNote, answerFamilySelection, browseAnswerFamilies, groupAnswerFamilies, topicSummaries } from '../../data/answerFamilyGroups';
+import { AnswerFamilyGroup, LegacyFamilyNote, answerFamilySelection, browseAnswerFamilies, groupAnswerFamilies, mergePendingSubmissions, topicSummaries } from '../../data/answerFamilyGroups';
+import { getUnreadCoachedRecordIds } from '../../data/noteIndicators';
 import type { AccountExperienceHandle } from '../../accounts/accountExperience';
 import { ActionButton, Icon, Screen } from '../../ui/primitives';
 import { CramBoostGuideScreen } from '../guide/CramBoostGuideScreen';
@@ -32,6 +32,7 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
   const [sort, setSort] = useState<AnswerSort>('recent');
   const [topic, setTopic] = useState<string | null>(null);
   const [legacy, setLegacy] = useState<LegacyFamilyNote[]>([]);
+  const [unreadIds, setUnreadIds] = useState<Set<string>>(() => new Set());
   const [section, setSection] = useState<'answers' | 'cram'>('answers');
   const {width,fontScale}=useWindowDimensions();
   const layout=layoutForWindow(width,fontScale);
@@ -45,6 +46,7 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
       setItems(await getAnswerItems(db, userId));
       setLegacy(getVaultLearning(db,userId)?await getVaultLearning(db,userId)!.getLegacyNotes():await db.getAllAsync<LegacyFamilyNote>(`SELECT n.id,n.family_id,n.updated_at,f.topic,f.title_ko FROM user_question_notes n JOIN question_families f ON f.id=n.family_id
         WHERE n.user_id=? AND NOT EXISTS(SELECT 1 FROM question_learning_records r WHERE r.note_id=n.id) ORDER BY n.updated_at DESC`, [userId]));
+      try { setUnreadIds(new Set(await getUnreadCoachedRecordIds(db, userId))); } catch { setUnreadIds(new Set()); }
       setError(false);
     } catch { setError(true); } finally { setLoading(false); }
   };
@@ -53,7 +55,7 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
 
   const currentSortConfig = SORT_OPTIONS.find(o => o.id === sort) || SORT_OPTIONS[0];
 
-  const families = groupAnswerFamilies(items, legacy);
+  const families = mergePendingSubmissions(groupAnswerFamilies(items, legacy), storedSubmissions);
   const visibleFamilies = browseAnswerFamilies(families, search, mode === 'topic' ? topic : null, sort);
   const topics = topicSummaries(families);
   const grouping = mode === 'topic' && !topic && !search.trim();
@@ -143,7 +145,6 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
           <View style={styles.header}>
             {headerTopRow}
 
-            {onOpenSubmission?<StoredSubmissionList items={storedSubmissions} onOpen={onOpenSubmission}/>:null}
             <View style={[styles.toolbarRow, fontScale >= 1.3 && styles.toolbarStack]}>
               <View style={styles.modeSegment}>
                 <View pointerEvents="none" style={[styles.controlBackground, styles.modeBackground]} />
@@ -247,27 +248,43 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
             ) : null}
           </View>
         }
-        renderItem={({ item: family }) => (
-          <TouchableOpacity
-            style={styles.noteCard}
-            accessibilityRole="button"
-            accessibilityLabel={`${topicLabel(family.topic)}: ${family.titleKo}, 답변 ${family.answers.length}, 읽기 ${family.readingCount}, 말하기 ${family.speakingCount}. 유형 보기`}
-            onPress={() => openFamily(family)}
-            testID={'notes-family-' + family.familyId}
-          >
-            <View style={styles.noteTitleRow}>
-              <View style={styles.topicBadge}><Text style={styles.topicBadgeText}>{topicLabel(family.topic)}</Text></View>
-              <Text style={styles.familyTitle} numberOfLines={fontScale>=1.3?undefined:1} ellipsizeMode="tail">{family.titleKo}</Text>
-              <Text style={styles.answerCount}>답변 {family.answers.length}</Text>
-            </View>
-            <View style={styles.cardMetaRow}>
-              <Text style={styles.dateText}>최근 {family.latestAt.slice(5,10).replace('-','.')}</Text>
-              <Text style={styles.practiceCountText}>읽기 {family.readingCount} · 말하기 {family.speakingCount}</Text>
-            </View>
-          </TouchableOpacity>
-        )}
+        renderItem={({ item: family }) => {
+          const pendingCount = family.pendingSubmissions?.length ?? 0;
+          const totalAnswers = family.answers.length + pendingCount;
+          const hasUncoached = family.answers.some(a => !a.answer_version_id) || pendingCount > 0;
+          const hasUnread = !hasUncoached && family.answers.some(a => !!a.answer_version_id && unreadIds.has(a.id));
+          const statusSuffix = hasUncoached ? ', 코칭 미완료' : hasUnread ? ', 새 AI 코칭' : '';
+          const handlePress = () => {
+            if (family.answers.length === 0 && pendingCount > 0 && onOpenSubmission) {
+              onOpenSubmission(family.pendingSubmissions![0].jobId);
+              return;
+            }
+            openFamily(family);
+          };
+          return (
+            <TouchableOpacity
+              style={styles.noteCard}
+              accessibilityRole="button"
+              accessibilityLabel={`${topicLabel(family.topic)}: ${family.titleKo}, 답변 ${totalAnswers}, 읽기 ${family.readingCount}, 말하기 ${family.speakingCount}${statusSuffix}. 유형 보기`}
+              onPress={handlePress}
+              testID={'notes-family-' + family.familyId}
+            >
+              <View style={styles.noteTitleRow}>
+                <View style={styles.topicBadge}><Text style={styles.topicBadgeText}>{topicLabel(family.topic)}</Text></View>
+                <Text style={styles.familyTitle} numberOfLines={fontScale>=1.3?undefined:1} ellipsizeMode="tail">{family.titleKo}</Text>
+                {hasUncoached ? <View testID={'notes-dot-uncoached-' + family.familyId} style={[styles.statusDot, styles.statusDotUncoached]} /> : null}
+                {hasUnread ? <View testID={'notes-dot-unread-' + family.familyId} style={[styles.statusDot, styles.statusDotUnread]} /> : null}
+                <Text style={styles.answerCount}>답변 {totalAnswers}</Text>
+              </View>
+              <View style={styles.cardMetaRow}>
+                <Text style={styles.dateText}>최근 {family.latestAt.slice(5,10).replace('-','.')}</Text>
+                <Text style={styles.practiceCountText}>읽기 {family.readingCount} · 말하기 {family.speakingCount}</Text>
+              </View>
+            </TouchableOpacity>
+          );
+        }}
         ListEmptyComponent={
-          !loading && !error && !storedSubmissions.length && (grouping ? topics.length === 0 : visibleFamilies.length === 0) ? (
+          !loading && !error && (grouping ? topics.length === 0 : visibleFamilies.length === 0) ? (
             <View style={styles.emptyCard}>
               <Text style={styles.emptyTitle}>
                 {families.length ? '검색 결과가 없어요.' : '첫 답변을 남겨 보세요.'}
@@ -514,6 +531,9 @@ const styles = StyleSheet.create({
   noteTitleRow:{flexDirection:'row',alignItems:'center',gap:space.sm},
   familyTitle:{...type.subheading,color:colors.ink,fontSize:15,flex:1,minWidth:0},
   answerCount:{...type.caption,color:colors.ink,fontWeight:'600',flexShrink:0},
+  statusDot:{width:8,height:8,borderRadius:4,flexShrink:0},
+  statusDotUncoached:{backgroundColor:colors.danger},
+  statusDotUnread:{backgroundColor:colors.success},
   cardMetaRow:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:space.sm},
   topicBadge:{backgroundColor:colors.soft,paddingHorizontal:6,paddingVertical:2,borderRadius:radius.sm,flexShrink:0},
   topicBadgeText:{...type.caption,color:colors.ink,fontWeight:'600'},

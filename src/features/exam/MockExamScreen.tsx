@@ -13,6 +13,7 @@ import {
 } from '../../data/mockExams';
 import { PRACTICE_CATALOG } from '../../data/practiceCatalog';
 import { persistLocalSpokenAnswer } from '../../data/localSpokenAnswer';
+import { markAnswerUnread } from '../../data/noteIndicators';
 import { TASK_TYPE_LABELS } from '../../data/questionPresentation';
 import {
   buildMockExamQuestions,
@@ -547,6 +548,7 @@ export function MockExamScreen({
         // Paid exam ticket sessions pass mockExamSessionId; 0-ticket admin preview falls back to regular AI credits
         const mockSessionArg = !isAdmin || ticketedSessions.current.has(sessionId) ? sessionId : undefined;
         const result = await resumeQueuedSubmission(vault, job, accountExperience, false, mockSessionArg);
+        void markAnswerUnread(db, userId, result.learningRecord.id).catch(() => {});
         const summary = extractCoachingSummary(result.learningRecord.answer_generation_json);
         await updateMockExamItem(db, userId, sessionId, orderIndex, {
           status: 'analyzed',

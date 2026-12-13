@@ -196,3 +196,52 @@ export async function getAnswerTaskContext(db:IDatabase,userId:string,recordId:s
   if(!family||!variant)throw Error('ANSWER_TASK_NOT_FOUND');return {family,variant,noteId:row.note_id,recordId};
  });
 }
+
+/** Delete an uncoached audio-only answer record and prune its empty parent note without touching audio files on disk. */
+export async function discardUncoachedAnswerRecord(db: IDatabase, userId: string, recordId: string): Promise<void> {
+  const scoped = getVaultLearning(db, userId);
+  if (scoped) return scoped.discardUncoachedRecord(recordId);
+  await db.withExclusiveTransactionAsync(async txn => {
+    const record = await txn.getFirstAsync<{
+      id: string; note_id: string; audio_asset_id: string | null;
+      answer_version_id: string | null; practice_session_id: string | null; practice_attempt_id: string | null;
+    }>(`SELECT r.id, r.note_id, r.audio_asset_id, r.answer_version_id, r.practice_session_id, r.practice_attempt_id
+        FROM question_learning_records r JOIN user_question_notes n ON n.id = r.note_id
+        WHERE r.id = ? AND n.user_id = ?`, [recordId, userId]);
+    if (!record) throw Error('RECORD_NOT_FOUND');
+    if (record.answer_version_id || record.practice_session_id || record.practice_attempt_id) {
+      throw Error('RECORD_ALREADY_COACHED');
+    }
+    const optionalTable = async (name: string) =>
+      Boolean(await txn.getFirstAsync("SELECT name FROM sqlite_master WHERE type='table' AND name=?", [name]));
+    if (await optionalTable('note_seen_state')) {
+      await txn.runAsync('DELETE FROM note_seen_state WHERE user_id=? AND record_id=?', [userId, recordId]);
+    }
+    if (await optionalTable('mock_exam_items')) {
+      await txn.runAsync('UPDATE mock_exam_items SET learning_record_id=NULL WHERE learning_record_id=?', [recordId]);
+    }
+    if (await optionalTable('feedback_reveal_state')) {
+      await txn.runAsync('DELETE FROM feedback_reveal_state WHERE submitted_answer_id=?', [recordId]);
+    }
+    if (await optionalTable('quality_signals')) {
+      await txn.runAsync('DELETE FROM quality_signals WHERE submitted_answer_id=?', [recordId]);
+    }
+    if (await optionalTable('quality_case_metadata')) {
+      await txn.runAsync('DELETE FROM quality_case_metadata WHERE submitted_answer_id=?', [recordId]);
+    }
+    await txn.runAsync('DELETE FROM question_learning_records WHERE id=?', [recordId]);
+
+    const remainingRecords = await txn.getFirstAsync<{ n: number }>('SELECT COUNT(*) n FROM question_learning_records WHERE note_id=?', [record.note_id]);
+    const remainingVersions = await txn.getFirstAsync<{ n: number }>('SELECT COUNT(*) n FROM answer_versions WHERE note_id=?', [record.note_id]);
+    const remainingSessions = await txn.getFirstAsync<{ n: number }>('SELECT COUNT(*) n FROM practice_sessions WHERE note_id=?', [record.note_id]);
+    if ((remainingRecords?.n ?? 0) === 0 && (remainingVersions?.n ?? 0) === 0 && (remainingSessions?.n ?? 0) === 0) {
+      if (record.audio_asset_id) {
+        await txn.runAsync('DELETE FROM initial_stories WHERE note_id=? AND id=?', [record.note_id, 'local_story_' + record.audio_asset_id]);
+      }
+      const remainingStories = await txn.getFirstAsync<{ n: number }>('SELECT COUNT(*) n FROM initial_stories WHERE note_id=?', [record.note_id]);
+      if ((remainingStories?.n ?? 0) === 0) {
+        await txn.runAsync('DELETE FROM user_question_notes WHERE id=?', [record.note_id]);
+      }
+    }
+  });
+}

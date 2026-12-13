@@ -9,6 +9,7 @@ import { getSubmittedQuestions } from './questionDiscovery';
 import { loadTopicPreferences, saveTopicPreferences } from './topicPreferences';
 import { getVocabularyProgress, saveVocabularyRating } from './vocabularyStudy';
 import { getSavedGuideExpressionIds, toggleSavedGuideExpression, getSavedGuideVocabularyItems } from './guideVocabulary';
+import { getUnreadCoachedRecordIds, markAnswerSeen, markAnswerUnread } from './noteIndicators';
 import * as mockExams from './mockExams';
 import { loadSurvey, mutateSurvey, offerSurveyAfterFeedback } from './opicSurvey';
 import * as goals from './practiceGoals';
@@ -65,7 +66,26 @@ export class ScopedLearningRepository {
   listSubmissions(includeArchived=false):Promise<SubmissionSummary[]>{if(this.#lifecycle.ownerKey()==='guest')return Promise.resolve([]);return this.journal().list(includeArchived);}
   archiveSubmission(job:string){return this.journal().archive(job);}
   reopenSubmission(job:string){return this.journal().reopen(job);}
-  discardSubmission(job:string){return this.journal().discard(job);}
+  async discardUncoachedRecord(recordId:string):Promise<void>{
+    const audioAssetId=await this.#transaction(async db=>{
+      const rec=await this.record(db,recordId);
+      await answers.discardUncoachedAnswerRecord(db,this.#profileId,recordId);
+      return rec.audio_asset_id;
+    });
+    if(this.#lifecycle.ownerKey()!=='guest'&&audioAssetId){
+      try{await this.journal().discard('learning_'+audioAssetId);}
+      catch(error){const msg=(error as Error)?.message;if(msg!=='SUBMISSION_NOT_FOUND'&&msg!=='SUBMISSION_ALREADY_SAVED')throw error;}
+    }
+  }
+  async discardSubmission(job:string):Promise<void>{
+    const row=await this.journal().load(job);
+    const sourceRecordId=this.journal().input(row).sourceRecordId;
+    await this.journal().discard(job);
+    if(sourceRecordId){
+      try{await this.discardUncoachedRecord(sourceRecordId);}
+      catch(error){const msg=(error as Error)?.message;if(msg!=='RECORD_NOT_FOUND'&&msg!=='RECORD_ALREADY_COACHED'&&msg!=='VAULT_ACCESS_DENIED')throw error;}
+    }
+  }
   async retrySubmission(job:string,providers:NonNullable<import('../services/learningPipelineService').ExecuteLearningPipelineParams['providers']>,onProgress?:import('../services/learningPipelineService').ExecuteLearningPipelineParams['onProgress']){
     await this.getSubmissionAudio(job);
     const wrappedResultProvider=providers.resultProvider?{recover:(...args:Parameters<NonNullable<typeof providers.resultProvider>['recover']>)=>this.#lifecycle.request(async()=>{await this.getSubmissionAudio(job);const result=await providers.resultProvider!.recover(...args);this.#lifecycle.assertActive();return result;})}:undefined;
@@ -330,6 +350,9 @@ export class ScopedLearningRepository {
   getSavedGuideExpressionIds(): ReturnType<typeof getSavedGuideExpressionIds> { return this.#transaction(db=>getSavedGuideExpressionIds(db,this.#profileId)); }
   toggleSavedGuideExpression(expressionId:string): ReturnType<typeof toggleSavedGuideExpression> { return this.#transaction(db=>toggleSavedGuideExpression(db,this.#profileId,expressionId)); }
   getSavedGuideVocabularyItems(): ReturnType<typeof getSavedGuideVocabularyItems> { return this.#transaction(db=>getSavedGuideVocabularyItems(db,this.#profileId)); }
+  getUnreadCoachedRecordIds(): ReturnType<typeof getUnreadCoachedRecordIds> { return this.#transaction(db=>getUnreadCoachedRecordIds(db,this.#profileId)); }
+  markAnswerUnread(recordId:string): ReturnType<typeof markAnswerUnread> { return this.#transaction(async db=>{await this.owned(db,'record',recordId);return markAnswerUnread(db,this.#profileId,recordId);}); }
+  markAnswerSeen(recordId:string): ReturnType<typeof markAnswerSeen> { return this.#transaction(async db=>{await this.owned(db,'record',recordId);return markAnswerSeen(db,this.#profileId,recordId);}); }
   createMockExamSession(input:Parameters<typeof mockExams.createMockExamSession>[2]) { return this.#transaction(db=>mockExams.createMockExamSession(db,this.#profileId,input)); }
   getActiveMockExamSession() { return this.#transaction(db=>mockExams.getActiveMockExamSession(db,this.#profileId)); }
   listMockExamSessions(limit=20) { return this.#transaction(db=>mockExams.listMockExamSessions(db,this.#profileId,limit)); }

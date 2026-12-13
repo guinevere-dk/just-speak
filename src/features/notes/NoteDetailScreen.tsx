@@ -6,9 +6,11 @@ import type {AiReporter} from '../../config/aiSafety';
 import { getVaultLearning, authorizeVaultAudio, isVaultDatabaseActive } from '../../accounts/learningAccess';
 import { getAudioAssetById } from '../../data/repository';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { IDatabase } from '../../data/databaseInterface';
-import { ReadingProgress, getReadingProgress, AnswerItem, getAnswerItems, getDefaultPracticeScript, getLearningExpressions, topicLabel } from '../../data/answerLearning';
+import { ReadingProgress, discardUncoachedAnswerRecord, getReadingProgress, AnswerItem, getAnswerItems, getDefaultPracticeScript, getLearningExpressions, topicLabel } from '../../data/answerLearning';
+import { markAnswerSeen } from '../../data/noteIndicators';
+import type { SubmissionSummary } from '../../services/submissionJournal';
 import { AnswerVersion, AudioAsset } from '../../domain/types';
 import { AnswerGenerationOutput, PracticeAnalysisOutput } from '../../ai/contracts';
 import { NotePlayback } from '../../services/notePlayback';
@@ -24,9 +26,9 @@ import {AudioPlayback} from '../../ui/AudioPlayback';
 import { AnswerPractice } from '../practice/AnswerPractice';
 import { LevelUpSuggestionBanner, PracticeGoalLabel, RecordingFacts } from '../goals/PracticeGoalLabel';
 
-export function NoteDetailScreen({ surveyPrompt,feedbackBlocked=false,accountExperience,onFeedbackSaved,onFeedbackPending,onOpenProfile,onOpenSubscription,reporter,localOnly=false,db, userId, noteId, learningRecordId, contextIds, active, registerLeaveGuard, onBack, backLabel, onAnswerChange, onDataChange, onNewAnswer }: {
+export function NoteDetailScreen({ surveyPrompt,feedbackBlocked=false,accountExperience,pendingSubmissions,onOpenSubmission,onFeedbackSaved,onFeedbackPending,onOpenProfile,onOpenSubscription,reporter,localOnly=false,db, userId, noteId, learningRecordId, contextIds, active, registerLeaveGuard, onBack, backLabel, onAnswerChange, onDataChange, onNewAnswer }: {
   surveyPrompt?:React.ReactNode;
-  feedbackBlocked?:boolean;accountExperience?:AccountExperienceHandle;onFeedbackSaved?:(noteId:string,recordId:string)=>void;onFeedbackPending?:()=>void;onOpenProfile?:()=>void;onOpenSubscription?:()=>void;
+  feedbackBlocked?:boolean;accountExperience?:AccountExperienceHandle;pendingSubmissions?:SubmissionSummary[];onOpenSubmission?:(job:string)=>void;onFeedbackSaved?:(noteId:string,recordId:string)=>void;onFeedbackPending?:()=>void;onOpenProfile?:()=>void;onOpenSubscription?:()=>void;
   reporter?:AiReporter;localOnly?:boolean; onNewAnswer?:(recordId:string)=>void;
   db: IDatabase; userId: string; noteId: string; learningRecordId?: string | null; contextIds?: string[];
   active: boolean; registerLeaveGuard: RegisterLeaveGuard; onBack: () => void; backLabel?: string;
@@ -43,7 +45,9 @@ export function NoteDetailScreen({ surveyPrompt,feedbackBlocked=false,accountExp
   const [showHistory, setShowHistory] = useState(false);
 
   const [showOriginal,setShowOriginal]=useState(false),[moreOpen,setMoreOpen]=useState(false),[practiceMode,setPracticeMode]=useState<'reading'|'speaking'>('speaking'),[readingProgress,setReadingProgress]=useState<ReadingProgress|null>(null);
+  const [discardBusy, setDiscardBusy] = useState(false);
   const loadEpoch=useRef(0);
+  const markedSeen = useRef<Set<string>>(new Set());
   const localGuard = useRef<LeaveGuard | null>(null), moving = useRef(false);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
   const playbackSource=useRef({db,asset:audio});playbackSource.current={db,asset:audio};
@@ -95,6 +99,16 @@ export function NoteDetailScreen({ surveyPrompt,feedbackBlocked=false,accountExp
     return () => { listener.remove(); clearInterval(timer); playback.current?.cancel(); };
   }, [active, isPracticing, noteId, learningRecordId]);
 
+  useEffect(() => { markedSeen.current.clear(); }, [db, userId]);
+
+  useEffect(() => {
+    if (!active || !current || !current.answer_version_id || markedSeen.current.has(current.id)) return;
+    markedSeen.current.add(current.id);
+    void markAnswerSeen(db, userId, current.id).then(changed => {
+      if (changed && isVaultDatabaseActive(db)) onDataChange();
+    }).catch(() => {});
+  }, [active, db, userId, current?.id, current?.answer_version_id]);
+
   useEffect(() => {
     if (!active) return;
     registerLeaveGuard(async () => !localGuard.current || await localGuard.current());
@@ -141,6 +155,33 @@ export function NoteDetailScreen({ surveyPrompt,feedbackBlocked=false,accountExp
   const combinedExpressions = getLearningExpressions(current);
 
   const resumeReading=!!readingProgress&&readingProgress.completed>0&&!readingProgress.finished;
+  const canDiscardUncoached = !current.answer_version_id && !current.practice_session_id && !current.practice_attempt_id;
+  const familyPending = pendingSubmissions?.filter(sub => sub.familyId === current.family_id && (!sub.sourceRecordId || !items.some(a => a.id === sub.sourceRecordId))) ?? [];
+  const confirmDiscardUncoached = () => {
+    if (!canDiscardUncoached || discardBusy) return;
+    Alert.alert('보관한 녹음 삭제', 'AI 코칭을 완료하지 않은 녹음을 답변노트에서 삭제할까요?\n삭제한 녹음은 복구할 수 없어요.', [
+      { text: '취소', style: 'cancel' },
+      {
+        text: '삭제',
+        style: 'destructive',
+        onPress: () => {
+          void (async () => {
+            setDiscardBusy(true);
+            try {
+              await discardUncoachedAnswerRecord(db, userId, current.id);
+              onDataChange();
+              onFeedbackPending?.();
+              onBack();
+            } catch {
+              if (isVaultDatabaseActive(db)) Alert.alert('삭제 실패', '녹음을 삭제하지 못했어요. 다시 시도해 주세요.');
+            } finally {
+              if (isVaultDatabaseActive(db)) setDiscardBusy(false);
+            }
+          })();
+        },
+      },
+    ]);
+  };
 
   return (
     <Screen>
@@ -174,6 +215,17 @@ export function NoteDetailScreen({ surveyPrompt,feedbackBlocked=false,accountExp
       </View>:null}
 
       <PageScroll key={current.id}>
+        {familyPending.length && onOpenSubmission ? (
+          <View style={[ui.card, { marginBottom: space.md, gap: space.sm }]} testID="note-pending-submissions">
+            <Text style={ui.muted}>코칭 미완료 녹음 {familyPending.length}건</Text>
+            <ActionButton
+              testID="note-open-pending-submission"
+              label="미완료 코칭 확인"
+              variant="secondary"
+              onPress={() => void move(() => onOpenSubmission(familyPending[0].jobId))}
+            />
+          </View>
+        ) : null}
         {onNewAnswer&&moreOpen?<View style={ui.card}><ActionButton testID="note-new-answer" label="새 답변 추가" icon="plus" variant="quiet" onPress={()=>void move(()=>{setMoreOpen(false);onNewAnswer(current.id);})}/></View>:null}
         {/* Compact Context */}
         <View style={styles.questionHeader}>
@@ -273,6 +325,7 @@ export function NoteDetailScreen({ surveyPrompt,feedbackBlocked=false,accountExp
         </View>
 
         {current.id==='local_learning_'+current.audio_asset_id&&!current.answer_version_id&&audio&&getVaultSession(db)?.snapshot.ownerKey!=='guest'&&getVaultSession(db)&&onFeedbackSaved?<SavedRecordingFeedback key={current.id} vault={getVaultSession(db)!} recordId={current.id} experience={accountExperience} active={active&&!feedbackBlocked} registerLeaveGuard={registerPractice} onSaved={onFeedbackSaved} onPending={onFeedbackPending??(()=>{})} onOpenProfile={onOpenProfile??(()=>{})} onOpenSubscription={onOpenSubscription??(()=>{})}/>:null}
+        {canDiscardUncoached?<ActionButton testID="note-discard-uncoached" label="녹음 삭제" variant="quiet" busy={discardBusy} disabled={discardBusy} onPress={confirmDiscardUncoached} style={{marginTop:space.sm}}/>:null}
         {current.transcript_raw?<View style={ui.section}>
           <TouchableOpacity testID="note-original-toggle" accessibilityRole="button" accessibilityLabel={showOriginal?'내 원문 접기':'내 원문 보기'} accessibilityState={{expanded:showOriginal}} style={styles.historyToggle} onPress={()=>setShowOriginal(v=>!v)}><Text style={styles.historyToggleText}>내 원문</Text><Icon name={showOriginal?'chevron-up':'chevron-down'} size={18}/></TouchableOpacity>
           {showOriginal?<View testID="note-original-comparison" style={{gap:space.md}}><Text style={ui.body}>{current.transcript_raw}</Text></View>:null}

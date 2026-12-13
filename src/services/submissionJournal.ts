@@ -13,7 +13,7 @@ export function serverSubmissionId(jobId:string,retryAttempt?:number):string{
 }
 export type SubmissionRow={job_id:string;profile_id:string;owner_key:string;audio_id:string;file_uri:string;file_identity:string;status:'pending'|'archived'|'saved';
  asr_dispatched:number;answer_dispatched:number;input_json:string;audio_json:string;asr_json:string|null;answer_json:string|null;created_at:string;updated_at:string};
-export type SubmissionSummary={jobId:string;question:string;topic:string;createdAt:string;archived:boolean;readyToSave:boolean;stage:'prepared'|'asr_pending'|'answer_prepared'|'answer_pending'|'save_pending'};
+export type SubmissionSummary={jobId:string;question:string;topic:string;familyId?:string;topicId?:string;sourceRecordId?:string;createdAt:string;archived:boolean;readyToSave:boolean;stage:'prepared'|'asr_pending'|'answer_prepared'|'answer_pending'|'save_pending'};
 export const SUBMISSION_TABLE_SQL=`CREATE TABLE vault_submissions (
  job_id TEXT NOT NULL,profile_id TEXT NOT NULL REFERENCES vault_bindings(profile_id) ON DELETE RESTRICT,owner_key TEXT NOT NULL,
  audio_id TEXT NOT NULL,file_uri TEXT NOT NULL,file_identity TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN('pending','archived','saved')),
@@ -45,7 +45,7 @@ export class SubmissionJournal{
  }
  async list(includeArchived=false):Promise<SubmissionSummary[]>{return this.store(async db=>{
   const rows=await db.getAllAsync<SubmissionRow>(`SELECT * FROM vault_submissions WHERE profile_id=? AND owner_key=? AND status ${includeArchived?"IN('pending','archived')":"='pending'"} ORDER BY created_at,job_id`,[this.profileId,this.ownerKey]);
-  return rows.map(row=>{const input=this.input(row);this.audio(row);return {jobId:row.job_id,question:input.variant.prompt_en,topic:input.family.title_ko,createdAt:row.created_at,archived:row.status==='archived',readyToSave:!!row.asr_json&&!!row.answer_json,stage:row.asr_json&&row.answer_json?'save_pending':row.answer_dispatched?'answer_pending':row.asr_json?'answer_prepared':row.asr_dispatched?'asr_pending':'prepared'};});
+  return rows.map(row=>{const input=this.input(row);this.audio(row);return {jobId:row.job_id,question:input.variant.prompt_en,topic:input.family.title_ko,familyId:input.family.id,topicId:input.family.topic,sourceRecordId:input.sourceRecordId,createdAt:row.created_at,archived:row.status==='archived',readyToSave:!!row.asr_json&&!!row.answer_json,stage:row.asr_json&&row.answer_json?'save_pending':row.answer_dispatched?'answer_pending':row.asr_json?'answer_prepared':row.asr_dispatched?'asr_pending':'prepared'};});
  });}
  async archive(job:string){await this.store(async db=>{if(!await this.row(db,job))throw Error('SUBMISSION_NOT_FOUND');await db.runAsync("UPDATE vault_submissions SET status='archived',updated_at=? WHERE profile_id=? AND owner_key=? AND job_id=? AND status='pending'",[new Date().toISOString(),this.profileId,this.ownerKey,job]);});}
  async reopen(job:string){await this.store(async db=>{if(!await this.row(db,job))throw Error('SUBMISSION_NOT_FOUND');await db.runAsync("UPDATE vault_submissions SET status='pending',updated_at=? WHERE profile_id=? AND owner_key=? AND job_id=? AND status='archived'",[new Date().toISOString(),this.profileId,this.ownerKey,job]);});}
