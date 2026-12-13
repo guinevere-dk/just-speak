@@ -88,7 +88,7 @@ function openManagedBudgetRuntime(options) {
     };
     // Callers supplying a tracker must bind both named surfaces BEFORE opening
     // stores. This covers this constructor only, not other stores/processes.
-    const openBudget = () => new managedAiBudget_1.ManagedAiBudget((0, path_1.join)(options.root, 'managed-ai-budget.sqlite'), options.root, options.config.tariff, options.config.policy, () => options.ledger.fundingSnapshot(), () => options.infrastructure.read(), now, (account, job) => options.ledger.reservationForCost(account, job), { trialMonthlyBudgetKrw: options.config.trialMonthlyBudgetKrw }, accountId => options.ledger.fundingSnapshot(new Set([accountId])), () => costs, { projectId: options.projectId, ownerIdentitySha256: options.ownerIdentitySha256 }, { autoPilot: options.autoPilot, capacity: options.capacity });
+    const openBudget = () => new managedAiBudget_1.ManagedAiBudget((0, path_1.join)(options.root, 'managed-ai-budget.sqlite'), options.root, options.config.tariff, options.config.policy, () => options.ledger.fundingSnapshot(), () => options.infrastructure.read(), now, (account, job) => options.ledger.reservationForCost(account, job) ?? options.entitlements?.reservationForCost(account, job) ?? null, { trialMonthlyBudgetKrw: options.config.trialMonthlyBudgetKrw }, accountId => options.ledger.fundingSnapshot(new Set([accountId])), () => costs, { projectId: options.projectId, ownerIdentitySha256: options.ownerIdentitySha256 }, { autoPilot: options.autoPilot, capacity: options.capacity });
     const budget = options.quiescence ? options.quiescence.runSync('managed-budget-startup', openBudget) : openBudget();
     const controller = new budgetConnections_1.ManagedBudgetController({ budget, project, ownerIdentitySha256: options.ownerIdentitySha256, onDiagnostic: options.onDiagnostic, autoPilot: options.autoPilot, alerts: new budgetConnections_1.GmailBudgetAlerts({ token: options.gmailToken, fetch: options.fetchImpl, summary: () => budget.alertSummary() }), refreshInputs: async () => {
             // Absence/failure is never converted into a zero invoice. The core decides
@@ -116,7 +116,7 @@ function openManagedBudgetRuntime(options) {
                 costs = observed;
         } });
     const gate = { authority: budget, asrParser: parser,
-        context: (accountId, jobId, operation) => { const r = options.ledger.reservationForCost(accountId, jobId); if (!r?.reserved)
+        context: (accountId, jobId, operation) => { const r = options.ledger.reservationForCost(accountId, jobId) ?? options.entitlements?.reservationForCost(accountId, jobId); if (!r?.reserved)
             throw Error('COST_RESERVATION_REQUIRED'); return { accountId, jobId, operation, pool: r.pool, ...(r.origin ? { origin: r.origin } : {}) }; },
         measure: (operation, input, signal) => operation === 'answer_generation' ? counter.measure(input, signal) : undefined };
     let timer, closed = false, started = false, inFlight;

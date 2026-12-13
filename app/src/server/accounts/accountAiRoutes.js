@@ -112,7 +112,7 @@ function createAccountAiRoutes(deps) {
                                 throw Error('ACCOUNT_RESULT_FAILED');
                         }
                         else if (!deps.results.recoveryStage(account, job, 'answer_generation').state)
-                            deps.results.resumeTranscribed(account, job, p.account.session.sessionId, () => { assertParticipation(); deps.allowances.assertReserved(p, job); });
+                            deps.results.resumeTranscribed(account, job, p.account.session.sessionId, () => { assertParticipation(); jl.assertReserved(p, job); });
                     }
                     assertParticipation();
                     send(200, { state: 'ready', output: result.output });
@@ -120,7 +120,7 @@ function createAccountAiRoutes(deps) {
                 }
                 if (!state.state && operation === 'answer_generation' && prior.state === 'reserved' && deps.results.recoveryStage(account, job, 'transcription').state === 'retained') {
                     await validateReservation();
-                    deps.results.resumeTranscribed(account, job, p.account.session.sessionId, () => { assertParticipation(); deps.allowances.assertReserved(p, job); });
+                    deps.results.resumeTranscribed(account, job, p.account.session.sessionId, () => { assertParticipation(); jl.assertReserved(p, job); });
                     send(200, { state: 'not_started' });
                     return;
                 }

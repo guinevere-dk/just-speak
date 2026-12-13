@@ -296,6 +296,23 @@ class SqliteStoreEntitlements {
         const j = this.db.prepare('SELECT * FROM mock_exam_ai_jobs WHERE account_id=? AND job_id=?').get(account, jobId);
         return j ? { ...j, period_id: 'mock_exam:' + j.session_id, purchaseRef: null } : null;
     }
+    reservationForCost(account, jobId) {
+        if (!validId(account) || !validId(jobId))
+            return null;
+        const j = this.db.prepare('SELECT state FROM mock_exam_ai_jobs WHERE account_id=? AND job_id=?').get(account, jobId);
+        if (!j || j.state !== 'reserved')
+            return null;
+        const row = this.db.prepare('SELECT contract FROM store_purchases WHERE account_id=? AND purchase_ref NOT IN (SELECT purchase_ref FROM store_revocations) ORDER BY created_at DESC LIMIT 1').get(account);
+        let origin = 'real';
+        if (row?.contract) {
+            try {
+                if (JSON.parse(row.contract)?.purchaseOrigin === 'test')
+                    origin = 'test';
+            }
+            catch { }
+        }
+        return { reserved: true, pool: 'paid', origin };
+    }
     assertReserved(account, jobId) {
         const j = this.db.prepare('SELECT * FROM mock_exam_ai_jobs WHERE account_id=? AND job_id=?').get(account, jobId);
         if (!j || j.state !== 'reserved')
