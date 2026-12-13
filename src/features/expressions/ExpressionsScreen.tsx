@@ -8,29 +8,34 @@ import { getVocabularyProgress, newVocabularyExposureId, pickVocabularyCard, sav
 import { VocabularyCard, VocabularyCounts, VocabularyDirection } from './VocabularyCard';
 import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 
-export function VocabularyRow({ item, topic, expanded = false, onToggle, onOpenSource }: {
+export function VocabularyRow({ item, topic, expanded = false, onToggle, onOpenSource, progressNode, footerAction }: {
   item: VocabularyItem; topic: string; expanded?: boolean; onToggle?: () => void;
   onOpenSource?: (source: VocabularySource) => void;
+  progressNode?: React.ReactNode; footerAction?: React.ReactNode;
 }) {
   const sources = item.sources.filter(s => topic === 'all' || s.topic === topic);
   const example = sources.find(s => s.example)?.example;
-  return <View style={styles.itemRow}>
+  return <View style={styles.vocabCard}>
     <Pressable accessibilityRole="button" accessibilityLabel={item.expression + (expanded ? ' 접기' : ' 자세히 보기')}
       accessibilityState={{ expanded }} onPress={onToggle} testID="vocabulary-expand"
       style={({ pressed }) => [styles.itemToggle, pressed && styles.itemPressed]}>
-      <View style={{flex:1,minWidth:0,gap:2}}>
-      <Text style={styles.expressionTitle} numberOfLines={expanded ? undefined : 2}>{item.expression}</Text>
-      <Text style={styles.meaningLine} numberOfLines={expanded ? undefined : 1}>{item.meaning}</Text>
-      {!expanded && example ? <Text style={styles.exampleText} numberOfLines={1}>"{example}"</Text> : null}
+      <View style={{flex:1,minWidth:0,gap:3}}>
+        <Text style={styles.expressionTitle} numberOfLines={expanded ? undefined : 2}>{item.expression}</Text>
+        <Text style={styles.meaningLine} numberOfLines={expanded ? undefined : 1}>{item.meaning}</Text>
+        {!expanded && example ? <Text style={styles.exampleText} numberOfLines={1}>"{example}"</Text> : null}
+        {progressNode ? <View style={styles.rowProgress}>{progressNode}</View> : null}
       </View>
       <Icon name={expanded?'chevron-up':'chevron-down'} size={18} color={colors.muted}/>
     </Pressable>
-    {expanded ? sources.map((source, index) => <View key={source.recordId + ':' + source.source_group + ':' + index} style={ui.section}>
-      {source.example ? <Text style={styles.exampleText}>"{source.example}"</Text> : <Text style={styles.exampleText}>저장된 예문이 없어요.</Text>}
-      <Text style={styles.exampleText}>{topicLabel(source.topic)} · {source.date.slice(0, 10)}{source.mock ? ' · 예시 데이터' : ''}</Text>
-      <Text style={styles.exampleText}>{source.question}</Text>
-      {source.recordId.startsWith('guide:') ? <Text style={[ui.muted, { color: colors.ink }]}>벼락치기 가이드에서 담은 표현</Text> : onOpenSource ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="출처 답변 보기" style={styles.sourceLink} testID={'vocabulary-source-' + index} onPress={() => onOpenSource(source)}><Text style={[ui.muted,{color:colors.ink}]}>출처 답변</Text><Icon name="arrow-up-right" size={18}/></TouchableOpacity> : null}
-    </View>) : null}
+    {expanded ? <View style={styles.expandedBody}>
+      {sources.map((source, index) => <View key={source.recordId + ':' + source.source_group + ':' + index} style={styles.expandedSource}>
+        {source.example ? <Text style={styles.expandedExample}>"{source.example}"</Text> : <Text style={styles.exampleText}>저장된 예문이 없어요.</Text>}
+        <Text style={styles.exampleText}>{topicLabel(source.topic)} · {source.date.slice(0, 10)}{source.mock ? ' · 예시 데이터' : ''}</Text>
+        <Text style={styles.exampleText}>{source.question}</Text>
+        {source.recordId.startsWith('guide:') ? <Text style={[ui.muted, { color: colors.ink }]}>벼락치기 가이드에서 담은 표현</Text> : onOpenSource ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="출처 답변 보기" style={styles.sourceLink} testID={'vocabulary-source-' + index} onPress={() => onOpenSource(source)}><Text style={[ui.muted,{color:colors.ink}]}>출처 답변</Text><Icon name="arrow-up-right" size={18}/></TouchableOpacity> : null}
+      </View>)}
+    </View> : null}
+    {footerAction ? <View style={styles.cardFooter}>{footerAction}</View> : null}
   </View>;
 }
 
@@ -183,8 +188,8 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
   const directions = <View style={styles.directionRow}>
     {(['english','korean'] as const).map(value => <TouchableOpacity key={value} accessibilityRole="tab"
       accessibilityLabel={value === 'english' ? '영어 먼저' : '한글 먼저'} accessibilityState={{ selected: direction === value }}
-      testID={'vocabulary-direction-' + value} style={[styles.directionButton, direction === value && styles.segmentSelected]}
-      onPress={() => setDirection(value)}><Text style={[styles.segmentText, direction === value && styles.selectedText]}>
+      testID={'vocabulary-direction-' + value} style={[styles.directionButton, direction === value && styles.subSegmentSelected]}
+      onPress={() => setDirection(value)}><Text style={[styles.subSegmentText, direction === value && styles.subSelectedText]}>
         {value === 'english' ? '영어 먼저' : '한글 먼저'}</Text></TouchableOpacity>)}
   </View>;
   const masteredLink = <TouchableOpacity accessibilityRole="button" accessibilityLabel={mastered ? '공부할 표현 보기' : '외운 표현 보기'}
@@ -199,25 +204,23 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
             <View style={styles.titleRow}>
               <Text style={styles.title}>단어장</Text>
               <View style={styles.titleActions}>
-              {mode === 'cards' ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="단어장 검색 열기" testID="vocabulary-search-toggle"
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={searchOpen ? '단어장 검색 닫기' : '단어장 검색 열기'} testID="vocabulary-search-toggle"
                 onPress={() => { if (searchOpen) Keyboard.dismiss(); setSearchOpen(value => !value); }} style={styles.searchToggle}>
-                <Icon name="search" size={18} color={search ? colors.primary : colors.muted} />
-              </TouchableOpacity> : null}
+                <Icon name="search" size={18} color={searchOpen || search ? colors.primary : colors.muted} />
+              </TouchableOpacity>
               <View style={styles.segment}>
                 {(['list','cards'] as const).map(value => <TouchableOpacity key={value} accessibilityRole="tab"
                   accessibilityState={{ selected: mode === value }} accessibilityLabel={value === 'list' ? '목록' : '단어카드'}
                   testID={'vocabulary-mode-' + value} onPress={() => { setMode(value); setSearchOpen(false); if (value === 'cards') { setMastered(false); setCardKey(null); } }}
                   style={[styles.segmentButton, mode === value && styles.segmentSelected]}>
-                  {mode === 'list' ? <Icon name={value === 'list' ? 'list' : 'layers'} size={16} color={mode === value ? colors.ink : colors.muted} /> : null}
                   <Text style={[styles.segmentText, mode === value && styles.selectedText]}>{value === 'list' ? '목록' : '카드'}</Text>
                 </TouchableOpacity>)}
               </View>
               </View>
             </View>
 
-
-    {mode === 'list' || searchOpen ? searchBox : null}
     {topicFilters}
+    {searchOpen || Boolean(search) ? searchBox : null}
     <View style={styles.libraryRow}>
       {mode === 'cards' ? directions : <Text style={styles.libraryText}>{mastered ? `외운 표현 ${filtered.length}개` : `공부할 표현 ${learning.length}개`}</Text>}
       {masteredLink}
@@ -270,13 +273,16 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
         renderItem={({ item }) => {
           const itemProgress = progress[item.key];
           const hasProgress = Boolean(itemProgress && (itemProgress.easy > 0 || itemProgress.hard > 0));
-          return <View>
-            <VocabularyRow item={item} topic={topic} expanded={expandedKey === item.key}
-              onToggle={() => setExpandedKey(previous => previous === item.key ? null : item.key)} onOpenSource={onOpenSource} />
-            {hasProgress ? <View style={styles.rowProgress}><VocabularyCounts progress={itemProgress} /></View> : null}
-            {mastered ? <ActionButton label="다시 공부하기" testID="vocabulary-restart" variant="quiet" busy={restoring === item.key}
-              disabled={restoring !== null} onPress={() => void restore(item)} /> : null}
-          </View>;
+          return <VocabularyRow
+            item={item}
+            topic={topic}
+            expanded={expandedKey === item.key}
+            onToggle={() => setExpandedKey(previous => previous === item.key ? null : item.key)}
+            onOpenSource={onOpenSource}
+            progressNode={hasProgress ? <VocabularyCounts progress={itemProgress} /> : undefined}
+            footerAction={mastered ? <ActionButton label="다시 공부하기" testID="vocabulary-restart" variant="quiet" busy={restoring === item.key}
+              disabled={restoring !== null} onPress={() => void restore(item)} /> : undefined}
+          />;
         }}
       />}
     {compactCards && optionsOpen ? <Modal visible animationType="slide" onRequestClose={closeOptions}>
@@ -314,27 +320,31 @@ const styles = StyleSheet.create({
   optionsTitle: { ...type.heading, color: colors.ink, flexShrink: 1 },
   optionsContent: { gap: space.md, paddingBottom: space.xl },
   optionLabel: { ...type.small, color: colors.inkSubtle },
-  cardScreen: { flex: 1, minHeight: 0, paddingTop: space.xs, paddingBottom: space.sm },
-  titleActions: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  cardScreen: { flex: 1, minHeight: 0, paddingTop: space.sm, paddingBottom: space.sm },
+  titleActions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   searchToggle: { width: 40, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  segment: { flexDirection: 'row', backgroundColor: colors.soft, padding: 3, borderRadius: radius.md },
-  segmentButton: { minHeight: 40, paddingHorizontal: space.sm, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: radius.sm },
-  segmentSelected: { backgroundColor: colors.surface },
-  segmentText: { ...type.small, color: colors.muted }, selectedText: { color: colors.ink, fontWeight: '600' },
+  titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, paddingVertical: space.xs },
+  segment: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.soft, padding: 3, borderRadius: radius.full, gap: 2 },
+  segmentButton: { minHeight: 36, paddingHorizontal: 14, paddingVertical: 7, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: radius.full },
+  segmentSelected: { backgroundColor: colors.primary },
+  segmentText: { fontSize: 14, lineHeight: 20, fontWeight: '600', color: colors.muted },
+  selectedText: { color: colors.surface, fontWeight: '700' },
   topics: { flexDirection: 'row', gap: space.sm, paddingVertical: space.xs, paddingRight: space.xl },
   topicButton: { minHeight: 44, paddingHorizontal: space.lg, paddingVertical: 9, justifyContent: 'center', borderRadius: radius.full,
     borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
   topicSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
   topicText: { ...type.small, color: colors.muted }, topicSelectedText: { color: colors.surface, fontWeight: '700' },
-  libraryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: space.sm },
+  libraryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: space.sm, minHeight: 44 },
   libraryText: { ...type.caption }, libraryLink: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 2 },
   libraryLinkText: { ...type.caption, color: colors.inkSubtle },
-  directionRow: { flexDirection: 'row', alignSelf: 'flex-start', backgroundColor: colors.soft, borderRadius: radius.md, padding: 3 },
-  directionButton: { minHeight: 40, paddingHorizontal: space.sm, justifyContent: 'center', borderRadius: radius.sm },
-  rowProgress: { paddingVertical: space.sm },
+  directionRow: { flexDirection: 'row', alignSelf: 'flex-start', backgroundColor: colors.soft, borderRadius: radius.full, padding: 3, gap: 2 },
+  directionButton: { minHeight: 34, paddingHorizontal: space.sm + 2, justifyContent: 'center', borderRadius: radius.full },
+  subSegmentSelected: { backgroundColor: colors.surface },
+  subSegmentText: { ...type.caption, fontSize: 12, fontWeight: '500', color: colors.muted },
+  subSelectedText: { color: colors.ink, fontWeight: '700' },
+  rowProgress: { paddingTop: space.xs },
   listContent: {
-    paddingTop: space.md,
+    paddingTop: space.sm,
     paddingBottom: space.xxxl,
   },
   header: {
@@ -367,14 +377,31 @@ const styles = StyleSheet.create({
     fontSize: 15,
     paddingVertical: space.sm,
   },
-  itemRow: {
-    paddingVertical: space.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.line,
-    gap: 2,
+  vocabCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.line,
+    marginVertical: 4,
+    shadowColor: colors.ink,
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
+    overflow: 'hidden',
   },
-  itemToggle: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm, paddingHorizontal: space.xs },
-  itemPressed: { backgroundColor: colors.surfaceSubtle, borderRadius: radius.sm },
+  itemToggle: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
+  itemPressed: { backgroundColor: colors.surfaceSubtle },
+  expandedBody: {
+    borderTopWidth: 1,
+    borderTopColor: colors.lineSubtle,
+    backgroundColor: colors.surfaceSubtle,
+    padding: space.md,
+    gap: space.sm,
+  },
+  expandedSource: { gap: space.xs },
+  expandedExample: { ...type.small, color: colors.ink, fontWeight: '600' },
+  cardFooter: { borderTopWidth: 1, borderTopColor: colors.lineSubtle, paddingHorizontal: space.md, paddingVertical: space.xs },
   sourceLink: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start' },
   expressionTitle: {
     ...type.body,
