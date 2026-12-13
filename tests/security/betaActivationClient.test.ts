@@ -26,11 +26,13 @@ test('expiry updates secure credential status and uses learner-facing error', as
   await expect(transport.decode(401, JSON.stringify({ error_code: 'AUTH_EXPIRED' }))).rejects.toThrow('이용 권한을 확인하지 못했어요');
   expect(reject).toHaveBeenCalledWith('invalid');
 });
-test('manual code component is guarded by intentional developer entry; APK contains verified HTTPS filter only', () => {
+test('manual code component is guarded by intentional developer entry; APK excludes retired deep link filters', () => {
   const settings = fs.readFileSync('src/features/settings/SettingsScreen.tsx', 'utf8');
   const guard=/developerTools\s*&&\s*!localOnly\s*\?/.exec(settings);
   expect(guard).not.toBeNull();expect(settings.indexOf('<BetaAccessSection')).toBeGreaterThan(guard!.index);
   const manifest = fs.readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
-  expect(manifest).toContain('android:autoVerify="true"'); expect(manifest).toContain('android:path="/activate"');
+  expect(manifest).not.toContain('android:autoVerify="true"');
+  expect(manifest).not.toContain('just-speak-beta-gateway.onrender.com');
+  expect(manifest).not.toContain('android:path="/activate"');
   expect(manifest).not.toContain('android:scheme="justspeak"');
 });

@@ -40,21 +40,13 @@ test.each([[], ['invalid'], [dksoft, 'invalid']])('missing or malformed certific
   expect(await response.json()).toEqual({ error_code: 'NOT_FOUND' });
 });
 
-test('native and Expo release declarations use only the exact HTTPS activation host and path', () => {
+test('native and Expo release declarations do not expose retired beta-gateway autoVerify deep links', () => {
   const manifest = readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
   const filters = manifest.match(/<intent-filter android:autoVerify="true">[\s\S]*?<\/intent-filter>/g) || [];
-  expect(filters).toHaveLength(1);
-  const filter = filters[0];
-  if (!filter) throw new Error('Verified activation filter missing');
-  expect(filter.match(/<data\b/g)).toHaveLength(1);
-  expect(filter).toContain('android:scheme="https"');
-  expect(filter).toContain(`android:host="${new URL(ACTIVATION_ORIGIN).hostname}"`);
-  expect(filter).toContain(`android:path="${ACTIVATION_PATH}"`);
-  expect(filter).not.toMatch(/pathPrefix|pathPattern|\*/);
+  expect(filters).toHaveLength(0);
+  expect(manifest).not.toContain('just-speak-beta-gateway.onrender.com');
+  expect(manifest).not.toContain('android:path="/activate"');
   const app = JSON.parse(readFileSync('app.json', 'utf8')).expo.android;
   expect(app.package).toBe(policy.applicationId);
-  expect(app.intentFilters).toEqual([{
-    action: 'VIEW', autoVerify: true, category: ['BROWSABLE', 'DEFAULT'],
-    data: [{ scheme: 'https', host: new URL(ACTIVATION_ORIGIN).hostname, path: ACTIVATION_PATH }],
-  }]);
+  expect(app.intentFilters ?? []).toEqual([]);
 });
