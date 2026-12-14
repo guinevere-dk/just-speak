@@ -17,7 +17,7 @@ import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-c
 import { useFonts } from 'expo-font';
 import Feather from '@expo/vector-icons/Feather';
 import { ActionButton, Icon, IconName, SafeWindow, ui } from './src/ui/primitives';
-import { colors } from './src/ui/theme';
+import { colors, radius, space, type } from './src/ui/theme';
 import { getAnswerItems, getAnswerTaskContext, VocabularySource } from './src/data/answerLearning';
 import { markAnswerUnread } from './src/data/noteIndicators';
 import { IDatabase } from './src/data/databaseInterface';
@@ -332,15 +332,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     <PracticeClassPicker autoOpenWhenUnset blocked={updateBlocked || surveyOpen || !!pendingFeedbackReveal || updates.state.presentation === 'required' || updates.state.presentation === 'notice' || updates.state.phase === 'updating'} triggerStyle="none" />
     {betaNotice}
     <AppUpdateNotice updates={updates} onUpdate={installUpdate} blocked={updateBlocked}/>
-    {commonAccountHeader&&tab!=='profile'&&!settingsOpen?<AccountStatusHeader identity={vault?.snapshot.ownerKey==='guest'?null:accountIdentity} allowance={accountExperience?.state.allowance} loading={accountExperience?.state.phase==='connecting'||accountExperience?.state.operation==='connect'||accountExperience?.state.operation==='refresh'} error={accountExperience?.state.phase==='error'} needsConsent={accountExperience?.state.phase==='consent'} onRetry={accountExperience?retryAccountStatus:undefined} onOpenProfile={()=>changeTab('profile')} onRequestLogin={onRequestLogin&&vault?.snapshot.ownerKey==='guest'?()=>void navigate(()=>{setSettingsOpen(false);setTab('profile');onTabChange?.('profile');onRequestLogin();}):undefined}
-      centerSlot={tab==='speaking'&&!additionalAnswer?<View style={{flexDirection:'row',alignItems:'center',backgroundColor:colors.soft,borderRadius:999,padding:2,gap:2}}>
-        <TouchableOpacity testID="speaking-mode-practice" accessibilityRole="tab" accessibilityState={{selected:speakingMode==='practice'}} onPress={()=>void navigate(()=>{setSpeakingMode('practice');})} style={{paddingHorizontal:10,paddingVertical:4,borderRadius:999,backgroundColor:speakingMode==='practice'?colors.ink:'transparent'}}>
-          <Text style={{fontSize:12,lineHeight:16,fontWeight:'600',color:speakingMode==='practice'?colors.surface:colors.muted}}>연습</Text>
-        </TouchableOpacity>
-        <TouchableOpacity testID="speaking-mode-exam" accessibilityRole="tab" accessibilityState={{selected:speakingMode==='exam'}} onPress={()=>void navigate(()=>{setSpeakingMode('exam');})} style={{paddingHorizontal:10,paddingVertical:4,borderRadius:999,backgroundColor:speakingMode==='exam'?colors.ink:'transparent'}}>
-          <Text style={{fontSize:12,lineHeight:16,fontWeight:'600',color:speakingMode==='exam'?colors.surface:colors.muted}}>시험</Text>
-        </TouchableOpacity>
-      </View>:null}/>:null}
+    {commonAccountHeader&&tab!=='profile'&&!settingsOpen?<AccountStatusHeader identity={vault?.snapshot.ownerKey==='guest'?null:accountIdentity} allowance={accountExperience?.state.allowance} loading={accountExperience?.state.phase==='connecting'||accountExperience?.state.operation==='connect'||accountExperience?.state.operation==='refresh'} error={accountExperience?.state.phase==='error'} needsConsent={accountExperience?.state.phase==='consent'} onRetry={accountExperience?retryAccountStatus:undefined} onOpenProfile={()=>changeTab('profile')} onRequestLogin={onRequestLogin&&vault?.snapshot.ownerKey==='guest'?()=>void navigate(()=>{setSettingsOpen(false);setTab('profile');onTabChange?.('profile');onRequestLogin();}):undefined}/>:null}
     {pendingFeedbackReveal&&feedbackDeferred?<View style={ui.section} testID="feedback-deferred">
       <Text style={ui.body}>새 답변을 시작하기 전에 저장된 코칭을 확인해 주세요.</Text>
       <ActionButton testID="feedback-resume" label="미완료 코칭 다시 확인" variant="secondary" onPress={()=>setFeedbackDeferred(false)}/>
@@ -351,6 +343,17 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     <View style={{flex:1,display:surveyOpen?'none':'flex'}}>
     <StatusBar barStyle="dark-content" />
     <View style={panel('speaking')}>
+      {!additionalAnswer ? <View style={styles.speakingHeaderRow}>
+        <Text style={styles.speakingTitle}>말하기</Text>
+        <View style={styles.speakingModePills}>
+          <TouchableOpacity testID="speaking-mode-practice" accessibilityRole="button" accessibilityState={{ selected: speakingMode === 'practice' }} onPress={() => void navigate(() => { setSpeakingMode('practice'); })} style={[styles.speakingModePill, speakingMode === 'practice' && styles.speakingModePillActive]}>
+            <Text style={[styles.speakingModeText, speakingMode === 'practice' && styles.speakingModeTextActive]}>연습</Text>
+          </TouchableOpacity>
+          <TouchableOpacity testID="speaking-mode-exam" accessibilityRole="button" accessibilityState={{ selected: speakingMode === 'exam' }} onPress={() => void navigate(() => { setSpeakingMode('exam'); })} style={[styles.speakingModePill, speakingMode === 'exam' && styles.speakingModePillActive]}>
+            <Text style={[styles.speakingModeText, speakingMode === 'exam' && styles.speakingModeTextActive]}>시험</Text>
+          </TouchableOpacity>
+        </View>
+      </View> : null}
       {speakingMode==='exam'&&!additionalAnswer?<MockExamScreen db={db} userId={profile.id} active={!surveyOpen&&tab==='speaking'&&speakingMode==='exam'&&!pendingFeedbackReveal} surveyState={surveyState} isAdmin={isAdmin} accountExperience={accountExperience} registerLeaveGuard={registerSpeaking} onOpenNote={(noteId,recordId)=>void openAnswer(noteId,recordId)} onOpenSurvey={openSurvey} onOpenStore={()=>openStoreOverlay('exam')} onDataChanged={()=>setRefresh(v=>v+1)} />:<>
       {submissionLoadError?<View style={ui.section}><Text style={ui.body}>제출 중인 기록을 확인하지 못했어요.</Text><ActionButton testID="submission-load-retry" label="다시 확인" onPress={()=>setSubmissionRefresh(n=>n+1)}/></View>:null}
       {!selected && discoveryBusy ? <ActivityIndicator color={colors.primary} /> : null}
@@ -479,6 +482,51 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
 }
 
 const styles = {
+  speakingHeaderRow: {
+    width: '100%' as const,
+    maxWidth: 680,
+    alignSelf: 'center' as const,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
+    gap: space.sm,
+    paddingHorizontal: space.xl,
+    paddingTop: space.sm,
+    paddingBottom: space.xs,
+  },
+  speakingTitle: {
+    ...type.title,
+    color: colors.ink,
+    flexShrink: 1,
+  },
+  speakingModePills: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    backgroundColor: colors.soft,
+    borderRadius: radius.full,
+    padding: 3,
+    gap: 2,
+  },
+  speakingModePill: {
+    minHeight: 36,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    justifyContent: 'center' as const,
+    borderRadius: radius.full,
+  },
+  speakingModePillActive: {
+    backgroundColor: colors.primary,
+  },
+  speakingModeText: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: '600' as const,
+    color: colors.muted,
+  },
+  speakingModeTextActive: {
+    color: colors.surface,
+    fontWeight: '700' as const,
+  },
   tabBar: {
     flexDirection: 'row' as const,
     minHeight: 60,
