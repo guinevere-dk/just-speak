@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Linking,Modal,ScrollView,Text,TouchableOpacity,useWindowDimensions,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import type {AccountExperienceHandle} from '../../accounts/accountExperience';
-import {CREDIT_PACKS,CREDIT_PACK_TERMS,CreditPackOffer,PLANNED_STORE_PRODUCTS,sameCreditOffer,STORE_CATEGORIES,StoreCategoryId} from '../../commerce/billing/creditPacks';
+import {buildStoreCatalogPresentation,CREDIT_PACK_TERMS,CreditPackOffer,sameCreditOffer,StoreCategoryId,StoreTierItem} from '../../commerce/billing/creditPacks';
 import {PLAY_ORDERS_URL,PLAY_REFUND_URL,SUBSCRIPTION_TERMS,subscriptionSupportMailto} from '../../config/subscriptionTerms';
 import {ActionButton,Icon,ui} from '../../ui/primitives';
 import {colors,radius,space} from '../../ui/theme';
@@ -10,7 +10,7 @@ import {colors,radius,space} from '../../ui/theme';
 export interface MembershipProps {planLabel?:string|null;experience?:AccountExperienceHandle;active?:boolean;authenticated?:boolean;onRequestLogin?:()=>void;subscriptionRequest?:number;initialStoreCategory?:StoreCategoryId;modalOnly?:boolean;onDismiss?:()=>void;}
 export function CreditPackMembershipSection({experience,active=false,authenticated=false,onRequestLogin,subscriptionRequest=0,initialStoreCategory='single',modalOnly=false,onDismiss}:MembershipProps){
   const {height}=useWindowDimensions();
-  const [open,setOpen]=useState(false),[details,setDetails]=useState(false),[error,setError]=useState(false),[storeCategory,setStoreCategory]=useState<StoreCategoryId>('single');
+  const [open,setOpen]=useState(false),[details,setDetails]=useState(false),[moreOpen,setMoreOpen]=useState(false),[error,setError]=useState(false);
   const panelOpen=useRef(false),checkoutRunning=useRef(false),handled=useRef(0),alive=useRef(true);
   const state=experience?.state,balance=state?.allowance?.model==='credit-packs'?state.allowance:null,offers=state?.creditBilling?.offers??[];
   const entitlements=state?.creditBilling?.status?.entitlements??null;
@@ -18,9 +18,9 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
   const live=useRef({canBuy,offers,experience});live.current={canBuy,offers,experience};
   const close=()=>{panelOpen.current=false;live.current.canBuy=false;experience?.controller.cancelPurchaseReview();setOpen(false);onDismiss?.();};
   const run=async(action:()=>Promise<unknown>)=>{setError(false);try{await action();}catch{if(alive.current&&live.current.experience===experience)setError(true);}};
-  const show=(cat:StoreCategoryId='single')=>{
+  const show=(_cat:StoreCategoryId='single')=>{
     if(!active)return;if(!authenticated){onRequestLogin?.();return;}
-    experience?.controller.cancelPurchaseReview();panelOpen.current=true;setDetails(false);setError(false);setStoreCategory(cat);setOpen(true);
+    experience?.controller.cancelPurchaseReview();panelOpen.current=true;setDetails(false);setMoreOpen(false);setError(false);setOpen(true);
     const current=experience?.controller.snapshot();
     const hasLoadedOffers=!!(current?.phase==='ready'&&current.creditBilling?.status?.available&&current.creditBilling.offers.length>0&&!current.billingError);
     if(experience&&!current?.busy&&!hasLoadedOffers)void run(async()=>{
@@ -47,25 +47,31 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
   const checking=!!(state?.busy&&['refresh','connect','resume'].includes(state.operation??''));
   const balanceLabel=balance?`AI 코칭 ${balance.remaining}회 남음`:checking?'AI 코칭 횟수 확인 중':'AI 코칭 횟수를 불러오지 못했어요';
   const issue=state?.message??(error||state?.phase==='error'?'횟수를 불러오지 못했어요. 새로고침 아이콘으로 다시 확인해 주세요.':null);
-  const renderStoreProducts=(category:StoreCategoryId)=>PLANNED_STORE_PRODUCTS.filter(p=>p.category===category).map(item=>{
+  const catalog=buildStoreCatalogPresentation(!!entitlements?.cramBoostUnlocked);
+  const renderTierCard=(item:StoreTierItem)=>{
     const offer=offers.find(o=>o.productId===item.productId);
     const owned=item.productId==='verory_cram_boost_pack'&&!!entitlements?.cramBoostUnlocked;
     const disabled=!canBuy||!offer||owned;
-    return <TouchableOpacity key={item.productId} testID={'store-pack-'+item.productId} accessibilityRole="button" accessibilityLabel={`${item.title} ${offer?.formattedPrice??item.priceKrw.toLocaleString('ko-KR')+'원'} 구매하기`} accessibilityState={{disabled}} disabled={disabled} onPress={()=>{if(offer&&!owned)buy(offer);}} style={[styles.packCard,disabled&&styles.packDisabled]}>
-      <View style={{flex:1,gap:2}}>
-        <View style={{flexDirection:'row',alignItems:'center',gap:6}}>
-          <Text style={styles.plannedTitle}>{item.title}</Text>
-          {item.badge?<Text style={styles.freeChip}>{item.badge}</Text>:null}
+    const isAccent=item.emphasis==='accent',isPrimary=item.emphasis==='primary';
+    return <TouchableOpacity key={item.productId} testID={item.testID} accessibilityRole="button" accessibilityLabel={`${item.tierTitle} ${offer?.formattedPrice??item.priceKrw.toLocaleString('ko-KR')+'원'} 구매하기`} accessibilityState={{disabled}} disabled={disabled} onPress={()=>{if(offer&&!owned)buy(offer);}} style={[styles.packCard,isAccent&&styles.packCardAccent,isPrimary&&styles.packCardPrimary,disabled&&styles.packDisabled]}>
+      {item.credits!==undefined?(
+        <View style={styles.packIdentity}><Text style={styles.packCount}>{item.credits}<Text style={styles.packUnit}>회</Text></Text><View style={{flex:1,gap:2}}><Text style={styles.plannedTitle}>{item.tierTitle}</Text><Text style={styles.unitPrice}>{item.subtitle}</Text></View></View>
+      ):(
+        <View style={{flex:1,gap:2}}>
+          <View style={{flexDirection:'row',alignItems:'center',gap:6,flexWrap:'wrap'}}>
+            <Text style={styles.plannedTitle}>{item.tierTitle}</Text>
+            {item.badge?<Text style={[styles.freeChip,isAccent&&styles.accentBadge,isPrimary&&styles.primaryBadge]}>{item.badge}</Text>:null}
+          </View>
+          <Text style={styles.unitPrice}>{item.subtitle}</Text>
         </View>
-        <Text style={styles.unitPrice}>{item.subtitle}</Text>
-      </View>
+      )}
       <View style={styles.packPrice}>
         <Text style={styles.price}>{owned?'보유 중':(offer?.formattedPrice??item.priceKrw.toLocaleString('ko-KR')+'원')}</Text>
-        <Text style={styles.unitPrice}>{owned?'평생 소장':offer?'바로 결제':'상품 확인 중'}</Text>
+        <Text style={styles.unitPrice}>{owned?'평생 소장':item.unitPrice?`회당 ${item.unitPrice}`:offer?'바로 결제':'상품 확인 중'}</Text>
       </View>
-      <Icon name={owned?'check':'chevron-right'} size={18} color={owned?colors.primary:colors.muted}/>
+      <Icon name={owned?'check':'chevron-right'} size={18} color={owned?colors.primary:isAccent?colors.accentButton:colors.muted}/>
     </TouchableOpacity>;
-  });
+  };
 
   const modalNode=<Modal testID={modalOnly?'overlay-credit-pack-sheet':'credit-pack-sheet'} visible={open&&active&&authenticated} transparent animationType="slide" onRequestClose={close}>
       <View style={styles.scrim}><SafeAreaView edges={['bottom','left','right']} style={[styles.sheet,{maxHeight:height*0.92}]}>
@@ -75,31 +81,28 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
             <Text style={ui.muted}>AI 코칭 {balance?`${balance.remaining}회`:'—'}{entitlements?` · 하프 ${entitlements.halfExamCredits}회 · 실전 ${entitlements.fullExamCredits}회`:''}</Text>
             <Text style={styles.sheetBalanceNumber}>{balance?`${balance.remaining}회`:'—'}</Text>
           </View>
-          <View style={styles.categoryTabs}>
-            {STORE_CATEGORIES.map(cat=>{
-              const activeCat=storeCategory===cat.id;
-              return <TouchableOpacity key={cat.id} testID={'store-tab-'+cat.id} accessibilityRole="tab" accessibilityState={{selected:activeCat}} onPress={()=>setStoreCategory(cat.id)} style={[styles.categoryTab,activeCat&&styles.categoryTabActive]}>
-                <Text style={[styles.categoryTabText,activeCat&&styles.categoryTabTextActive]}>{cat.label}</Text>
-              </TouchableOpacity>;
-            })}
-          </View>
-          {!offers.length&&(state?.busy||state?.phase==='connecting')?<View testID="credit-pack-loading" style={styles.loadingBox}><ActivityIndicator size="small" color={colors.ink}/><Text accessibilityLiveRegion="polite" style={ui.muted}>구매 정보를 불러오고 있어요.</Text></View>:storeCategory==='single'?(
-            <View testID="credit-pack-options" style={{gap:space.sm}}>{CREDIT_PACKS.map(pack=>{
-              const offer=offers.find(o=>o.productId===pack.productId),disabled=!canBuy||!offer;
-              return <TouchableOpacity key={pack.productId} testID={'buy-pack-'+pack.credits} accessibilityRole="button" accessibilityLabel={`${pack.name} ${offer?.formattedPrice??pack.priceKrw.toLocaleString('ko-KR')+'원'} 구매하기`} accessibilityState={{disabled}} disabled={disabled} onPress={()=>{if(offer)buy(offer);}} style={[styles.packCard,disabled&&styles.packDisabled]}>
-                <View style={styles.packIdentity}><Text style={styles.packCount}>{pack.credits}<Text style={styles.packUnit}>회</Text></Text><Text style={styles.packName}>{pack.name.replace(/ \d+회권$/,'')}</Text></View>
-                <View style={styles.packPrice}><Text style={styles.price}>{offer?.formattedPrice??pack.priceKrw.toLocaleString('ko-KR')+'원'}</Text><Text style={styles.unitPrice}>회당 {pack.unitPrice}</Text></View>
-                <Icon name="chevron-right" size={18} color={colors.muted}/>
-              </TouchableOpacity>;
-            })}
-            {renderStoreProducts('single')}
-            </View>
-          ):(
-            <View testID={'store-category-'+storeCategory} style={{gap:space.sm}}>
-              {renderStoreProducts(storeCategory)}
-            </View>
-          )}
           <Text style={styles.purchaseNote}>자동 결제 없음 · 구매 횟수·모의시험권 만료 없음</Text>
+          {!offers.length&&(state?.busy||state?.phase==='connecting')?<View testID="credit-pack-loading" style={styles.loadingBox}><ActivityIndicator size="small" color={colors.ink}/><Text accessibilityLiveRegion="polite" style={ui.muted}>구매 정보를 불러오고 있어요.</Text></View>:(
+            <>
+              <View testID="credit-pack-options" style={{gap:space.sm}}>
+                {catalog.recommended.map(renderTierCard)}
+              </View>
+              <View style={styles.moreWrap}>
+                <TouchableOpacity testID="store-more-toggle" accessibilityRole="button" accessibilityLabel="단품 및 기타 옵션 더보기" accessibilityState={{expanded:moreOpen}} onPress={()=>setMoreOpen(v=>!v)} style={styles.moreToggle}>
+                  <Text style={styles.moreToggleText}>단품 및 기타 옵션 더보기</Text>
+                  <Icon name={moreOpen?'chevron-up':'chevron-down'} size={18} color={colors.ink}/>
+                </TouchableOpacity>
+                {moreOpen?<View testID="store-more-options" style={{gap:space.md,paddingTop:space.sm}}>
+                  {catalog.accordionGroups.map(group=>(
+                    <View key={group.id} testID={'store-group-'+group.id} style={{gap:space.sm}}>
+                      <Text style={styles.groupHeader}>{group.title}</Text>
+                      {group.items.map(renderTierCard)}
+                    </View>
+                  ))}
+                </View>:null}
+              </View>
+            </>
+          )}
           {state?.busy&&open&&offers.length>0?<Text accessibilityLiveRegion="polite" style={ui.muted}>{state.operation==='purchase'?'결제를 확인하고 있어요.':state.operation==='restore'?'구매 내역을 확인하고 있어요.':'구매 정보를 불러오고 있어요.'}</Text>:null}
           {state?.creditBilling?.pending?<Text style={ui.muted}>결제 대기 중이에요. 결제 완료와 확인 후 지급돼요.</Text>:null}
           {state?.service?.ageDeclaration&&state.service.ageDeclaration.band!=='19_plus'?<Text style={ui.muted}>새 결제는 보호자 결제 동의 절차를 준비 중이에요. 무료 코칭과 복습은 계속 이용할 수 있어요.</Text>:null}
@@ -164,6 +167,6 @@ const styles={
   categoryTabTextActive:{color:colors.surface},
   plannedTitle:{fontSize:15,lineHeight:20,fontWeight:'700' as const,color:colors.ink},
   loadingBox:{minHeight:140,alignItems:'center' as const,justifyContent:'center' as const,gap:space.sm,paddingVertical:space.xl},
-  packCard:{flexDirection:'row' as const,alignItems:'center' as const,gap:space.sm,paddingHorizontal:space.lg,paddingVertical:space.lg,borderWidth:1,borderColor:colors.line,borderRadius:radius.lg,backgroundColor:colors.surface,minHeight:82},packDisabled:{opacity:0.55},packIdentity:{flex:1,flexDirection:'row' as const,flexWrap:'wrap' as const,alignItems:'center' as const,gap:space.sm},packCount:{fontSize:26,lineHeight:34,fontWeight:'700' as const,color:colors.ink},packUnit:{fontSize:17},packName:{fontSize:13,lineHeight:20,color:colors.inkSubtle},packPrice:{alignItems:'flex-end' as const,gap:2},price:{fontSize:18,lineHeight:26,fontWeight:'700' as const,color:colors.ink},unitPrice:{fontSize:12,lineHeight:18,color:colors.muted},
+  packCard:{flexDirection:'row' as const,alignItems:'center' as const,gap:space.sm,paddingHorizontal:space.lg,paddingVertical:space.lg,borderWidth:1,borderColor:colors.line,borderRadius:radius.lg,backgroundColor:colors.surface,minHeight:82},packCardAccent:{borderColor:colors.accent,borderWidth:1.5,backgroundColor:colors.accentSoft},packCardPrimary:{borderColor:colors.ink,borderWidth:1.5},accentBadge:{backgroundColor:colors.accentButton,color:colors.surface,fontWeight:'700' as const},primaryBadge:{backgroundColor:colors.ink,color:colors.surface,fontWeight:'700' as const},moreWrap:{borderTopWidth:1,borderTopColor:colors.lineSubtle,paddingTop:space.xs},moreToggle:{minHeight:46,flexDirection:'row' as const,alignItems:'center' as const,justifyContent:'space-between' as const},moreToggleText:{fontSize:14,lineHeight:20,fontWeight:'600' as const,color:colors.ink},groupHeader:{fontSize:12,lineHeight:18,fontWeight:'700' as const,color:colors.muted,paddingTop:space.xs},packDisabled:{opacity:0.55},packIdentity:{flex:1,flexDirection:'row' as const,flexWrap:'wrap' as const,alignItems:'center' as const,gap:space.sm},packCount:{fontSize:26,lineHeight:34,fontWeight:'700' as const,color:colors.ink},packUnit:{fontSize:17},packName:{fontSize:13,lineHeight:20,color:colors.inkSubtle},packPrice:{alignItems:'flex-end' as const,gap:2},price:{fontSize:18,lineHeight:26,fontWeight:'700' as const,color:colors.ink},unitPrice:{fontSize:12,lineHeight:18,color:colors.muted},
   purchaseNote:{fontSize:12,lineHeight:20,color:colors.muted,textAlign:'center' as const},guide:{borderTopWidth:1,borderTopColor:colors.lineSubtle},guideToggle:{minHeight:48,flexDirection:'row' as const,alignItems:'center' as const,justifyContent:'space-between' as const,gap:space.sm},guideLabel:{fontSize:14,lineHeight:22,color:colors.inkSubtle},guideBody:{gap:space.md,paddingBottom:space.sm},supportLinks:{flexDirection:'row' as const,flexWrap:'wrap' as const},supportLink:{width:'50%' as const,paddingHorizontal:space.sm},footer:{paddingHorizontal:space.xl,paddingBottom:space.md,paddingTop:space.sm},error:{fontSize:14,lineHeight:22,color:colors.danger},
 };

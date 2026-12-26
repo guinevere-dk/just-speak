@@ -16,14 +16,19 @@ import { persistLocalSpokenAnswer } from '../../data/localSpokenAnswer';
 import { markAnswerUnread } from '../../data/noteIndicators';
 import { TASK_TYPE_LABELS } from '../../data/questionPresentation';
 import {
+  buildFreeTrialMockExamQuestions,
   buildMockExamQuestions,
+  FREE_TRIAL_DURATION_SECONDS,
+  FREE_TRIAL_QUESTION_COUNT,
   mockExamDurationSeconds,
   MockExamDifficulty,
   MockExamItem,
   MockExamMode,
   mockExamQuestionCount,
   MockExamSession,
+  mockExamSessionLabel,
   MockExamSessionSummary,
+  shouldUsePaidMockExamTicket,
   summarizeMockExamFlow,
 } from '../../domain/mockExam';
 import { surveyInterestCount, SurveyState } from '../../domain/opicSurvey';
@@ -96,6 +101,7 @@ export function MockExamScreen({
   const [view, setView] = useState<ScreenView>('home');
   const [mode, setMode] = useState<MockExamMode>('half');
   const [difficulty, setDifficulty] = useState<MockExamDifficulty>(3);
+  const [briefingFreeTrial, setBriefingFreeTrial] = useState(false);
   const [activeExam, setActiveExam] = useState<{ session: MockExamSession; items: MockExamItem[] } | null>(null);
   const [history, setHistory] = useState<MockExamSessionSummary[]>([]);
   const [reportExam, setReportExam] = useState<{ session: MockExamSession; items: MockExamItem[] } | null>(null);
@@ -163,6 +169,8 @@ export function MockExamScreen({
   const halfCredits = entitlements?.halfExamCredits ?? 0;
   const fullCredits = entitlements?.fullExamCredits ?? 0;
   const selectedModeCredits = mode === 'half' ? halfCredits : fullCredits;
+  const aiRemaining = billingState?.allowance?.remaining ?? 0;
+  const completedFreeTrial = history.find(entry => entry.session.isFreeTrial && entry.session.status === 'completed') ?? null;
 
   const clearRunnerTimers = () => {
     if (replayTimerRef.current) { clearInterval(replayTimerRef.current); replayTimerRef.current = null; }
@@ -547,8 +555,14 @@ export function MockExamScreen({
         await updateMockExamItem(db, userId, sessionId, orderIndex, { status: 'analyzing' });
         await refreshReportIfViewing(sessionId);
         const job = await vault.learning.prepareSavedAnswer(recordId);
-        // Paid exam ticket sessions pass mockExamSessionId; 0-ticket admin preview falls back to regular AI credits
-        const mockSessionArg = !isAdmin || ticketedSessions.current.has(sessionId) ? sessionId : undefined;
+        const sessionInfo = await getMockExamSessionDetail(db, userId, sessionId).catch(() => null);
+        // Free trial sessions never touch paid mock exam tickets; they use regular AI coaching credits.
+        const usePaidTicket = shouldUsePaidMockExamTicket({
+          isFreeTrial: Boolean(sessionInfo?.session.isFreeTrial),
+          isAdmin,
+          hasTicketForSession: ticketedSessions.current.has(sessionId),
+        });
+        const mockSessionArg = usePaidTicket ? sessionId : undefined;
         const result = await resumeQueuedSubmission(vault, job, accountExperience, false, mockSessionArg);
         void markAnswerUnread(db, userId, result.learningRecord.id).catch(() => {});
         const summary = extractCoachingSummary(result.learningRecord.answer_generation_json);
@@ -589,6 +603,23 @@ export function MockExamScreen({
       onOpenStore?.();
       return;
     }
+    setBriefingFreeTrial(false);
+    setError(null);
+    cleanupPrecheck(true);
+    setView('briefing');
+  };
+
+  const prepareFreeTrialBriefing = () => {
+    if (busy || activeExam || completedFreeTrial) return;
+    if (goalContext.available && !goalContext.goal) {
+      setClassPromptRequest(n => n + 1);
+      return;
+    }
+    if (hasServerBilling && aiRemaining < FREE_TRIAL_QUESTION_COUNT) {
+      onOpenStore?.();
+      return;
+    }
+    setBriefingFreeTrial(true);
     setError(null);
     cleanupPrecheck(true);
     setView('briefing');
@@ -600,10 +631,16 @@ export function MockExamScreen({
       setError('스피커와 마이크 테스트를 모두 완료해 주세요.');
       return;
     }
-    if (!surveyState.applied) {
+    if (!briefingFreeTrial && !surveyState.applied) {
       cleanupPrecheck(true);
       setView('home');
       onOpenSurvey?.();
+      return;
+    }
+    if (briefingFreeTrial && hasServerBilling && aiRemaining < FREE_TRIAL_QUESTION_COUNT) {
+      cleanupPrecheck(true);
+      setError(`무료 2문항 체험에는 AI 코칭 ${FREE_TRIAL_QUESTION_COUNT}회가 필요해요 (현재 ${aiRemaining}회 보유).`);
+      setView('home');
       return;
     }
     cleanupPrecheck(false);
@@ -612,7 +649,7 @@ export function MockExamScreen({
     const sessionId = `exam_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
     let ticketClaimedOnServer = false;
     try {
-      if (accountExperience && accountExperience.state.phase === 'ready') {
+      if (!briefingFreeTrial && accountExperience && accountExperience.state.phase === 'ready') {
         if (selectedModeCredits > 0 || !isAdmin) {
           const res = await accountExperience.controller.startMockExamTicket(sessionId, mode);
           if (!res.ok) {
@@ -624,17 +661,21 @@ export function MockExamScreen({
           ticketedSessions.current.add(sessionId);
         }
       }
-      const questions = buildMockExamQuestions(mode, difficulty, surveyState.applied, PRACTICE_CATALOG);
-      const seconds = mockExamDurationSeconds(mode);
+      const questions = briefingFreeTrial
+        ? buildFreeTrialMockExamQuestions(surveyState.applied, PRACTICE_CATALOG)
+        : buildMockExamQuestions(mode, difficulty, surveyState.applied, PRACTICE_CATALOG);
+      const seconds = briefingFreeTrial ? FREE_TRIAL_DURATION_SECONDS : mockExamDurationSeconds(mode);
       const created = await createMockExamSession(db, userId, {
         id: sessionId,
-        mode,
-        difficulty,
+        mode: briefingFreeTrial ? 'half' : mode,
+        difficulty: briefingFreeTrial ? 3 : difficulty,
         remainingSec: seconds,
         questions,
+        isFreeTrial: briefingFreeTrial,
       });
       if (!mounted.current) return;
       autoPlayedKey.current = null;
+      setBriefingFreeTrial(false);
       setActiveExam(created);
       setRemainingSec(seconds);
       setView('runner');
@@ -643,9 +684,13 @@ export function MockExamScreen({
         await accountExperience.controller.cancelMockExamTicket(sessionId).catch(() => {});
       }
       if (mounted.current) {
-        setError(e?.message === 'MOCK_EXAM_ALREADY_IN_PROGRESS'
-          ? '이미 중단된 모의시험이 있어요. 먼저 이어서 풀거나 종료해 주세요.'
-          : '모의시험을 시작하지 못했어요. 다시 시도해 주세요.');
+        setError(
+          e?.message === 'MOCK_EXAM_FREE_TRIAL_ALREADY_USED'
+            ? '무료 2문항 체험은 1회만 이용할 수 있어요.'
+            : e?.message === 'MOCK_EXAM_ALREADY_IN_PROGRESS'
+              ? '이미 중단된 모의시험이 있어요. 먼저 이어서 풀거나 종료해 주세요.'
+              : '모의시험을 시작하지 못했어요. 다시 시도해 주세요.',
+        );
         setView('home');
         void loadOverview();
       }
@@ -691,7 +736,7 @@ export function MockExamScreen({
   const cancelUnansweredExam = async (session: MockExamSession) => {
     setBusy(true);
     try {
-      if (accountExperience && accountExperience.state.phase === 'ready') {
+      if (!session.isFreeTrial && accountExperience && accountExperience.state.phase === 'ready') {
         await accountExperience.controller.cancelMockExamTicket(session.id).catch(() => {});
       }
       await updateMockExamProgress(db, userId, session.id, { status: 'canceled' });
@@ -757,7 +802,7 @@ export function MockExamScreen({
 
           <View style={styles.card}>
             <View style={styles.rowBetween}>
-              <Text style={styles.title}>{reportExam.session.mode === 'half' ? '하프 모의시험' : '실전 모의시험'} 리포트</Text>
+              <Text style={styles.title}>{mockExamSessionLabel(reportExam.session)} 리포트</Text>
               <Text style={styles.badge}>
                 응답 {summary.answeredCount}/{summary.totalCount}
               </Text>
@@ -812,6 +857,23 @@ export function MockExamScreen({
               </View>
             ) : null}
           </View>
+
+          {reportExam.session.isFreeTrial && onOpenStore ? (
+            <View testID="mock-exam-trial-upgrade-banner" style={styles.trialUpgradeCard}>
+              <Text style={styles.trialUpgradeTitle}>
+                실전 15문항 또는 하프 6문항으로 내 진짜 OPIc 등급 확인하기
+              </Text>
+              <Text style={ui.muted}>
+                2문항 미니 체험은 감 잡기용이에요. 서베이 콤보·돌발·롤플레이까지 포함한 전체 시험으로 정확한 등급과 약점을 진단받아 보세요.
+              </Text>
+              <ActionButton
+                testID="mock-exam-trial-upgrade-cta"
+                label="모의시험권 보러 가기"
+                variant="accent"
+                onPress={onOpenStore}
+              />
+            </View>
+          ) : null}
 
           <Text style={styles.sectionTitle}>문항별 기록 (답변노트 자동 저장)</Text>
           {reportExam.items.map(item => (
@@ -886,8 +948,8 @@ export function MockExamScreen({
 
   if (view === 'briefing') {
     const interests = surveyState.applied ? surveyInterestCount(surveyState.applied) : 0;
-    const totalQ = mockExamQuestionCount(mode, difficulty);
-    const totalMin = Math.round(mockExamDurationSeconds(mode) / 60);
+    const totalQ = briefingFreeTrial ? FREE_TRIAL_QUESTION_COUNT : mockExamQuestionCount(mode, difficulty);
+    const totalMin = Math.round((briefingFreeTrial ? FREE_TRIAL_DURATION_SECONDS : mockExamDurationSeconds(mode)) / 60);
     const precheckReady = speakerCheck === 'ok' && micCheck === 'ok';
     const checkStatusText = (s: CheckStatus) =>
       s === 'ok' ? 'OK' : s === 'active' ? '확인 중' : s === 'error' ? '오류' : '확인 전';
@@ -901,17 +963,19 @@ export function MockExamScreen({
               label="뒤로"
               icon="arrow-left"
               variant="quiet"
-              onPress={() => { cleanupPrecheck(true); setView('home'); }}
+              onPress={() => { cleanupPrecheck(true); setBriefingFreeTrial(false); setView('home'); }}
             />
           </View>
 
           <View style={styles.card}>
-            <Text style={styles.title}>시험 시작 전 최종 안내</Text>
+            <Text style={styles.title}>{briefingFreeTrial ? '무료 2문항 체험 시작 전 안내' : '시험 시작 전 최종 안내'}</Text>
             <View style={styles.briefRow}>
               <Text style={ui.muted}>시험 유형</Text>
-              <Text style={styles.briefValue}>{mode === 'half' ? '하프 모의시험' : '실전 모의시험'} · {totalQ}문항 ({totalMin}분)</Text>
+              <Text style={styles.briefValue}>
+                {briefingFreeTrial ? `무료 2문항 체험 · ${totalQ}문항 (${totalMin}분)` : `${mode === 'half' ? '하프 모의시험' : '실전 모의시험'} · ${totalQ}문항 (${totalMin}분)`}
+              </Text>
             </View>
-            {mode === 'full' ? (
+            {!briefingFreeTrial && mode === 'full' ? (
               <View style={styles.briefRow}>
                 <Text style={ui.muted}>시작 난이도</Text>
                 <Text style={styles.briefValue}>{difficulty}단계</Text>
@@ -920,8 +984,10 @@ export function MockExamScreen({
             <View style={styles.briefRow}>
               <Text style={ui.muted}>선택된 서베이</Text>
               <View style={styles.rowGap}>
-                <Text style={styles.briefValue}>{interests}개 항목 선택됨</Text>
-                {onOpenSurvey ? (
+                <Text style={styles.briefValue}>
+                  {surveyState.applied ? `${interests}개 항목 선택됨` : '기본 빈출 주제로 출제'}
+                </Text>
+                {onOpenSurvey && !briefingFreeTrial ? (
                   <TouchableOpacity testID="mock-exam-briefing-edit-survey" onPress={() => { cleanupPrecheck(true); setView('home'); onOpenSurvey(); }}>
                     <Text style={styles.linkText}>서베이 변경</Text>
                   </TouchableOpacity>
@@ -930,9 +996,13 @@ export function MockExamScreen({
             </View>
             {hasServerBilling ? (
               <View style={styles.briefRow}>
-                <Text style={ui.muted}>차감 응시권</Text>
+                <Text style={ui.muted}>{briefingFreeTrial ? '차감 안내' : '차감 응시권'}</Text>
                 <Text style={styles.briefValue}>
-                  {selectedModeCredits > 0 ? `${mode === 'half' ? '하프' : '실전'} 1회 차감 (전 문항 AI 코칭 포함)` : '관리자 체험 모드'}
+                  {briefingFreeTrial
+                    ? 'AI 코칭 2회 사용 (모의시험권 차감 없음)'
+                    : selectedModeCredits > 0
+                      ? `${mode === 'half' ? '하프' : '실전'} 1회 차감 (전 문항 AI 코칭 포함)`
+                      : '관리자 체험 모드'}
                 </Text>
               </View>
             ) : null}
@@ -1008,7 +1078,7 @@ export function MockExamScreen({
             <Text style={styles.bodyLine}>• 문항이 시작되면 질문 음성이 즉시 자동 재생됩니다.</Text>
             <Text style={styles.bodyLine}>• 첫 청취가 끝나면 5초간 Replay(1회) 선택 및 준비 시간이 주어집니다.</Text>
             <Text style={styles.bodyLine}>• 5초 대기 후 자동으로 녹음이 시작되며 재녹음·일시정지는 불가합니다.</Text>
-            <Text style={styles.bodyLine}>• {mode === 'full' ? '7번 문항 완료 후 실제 시험처럼 난이도 재조정 화면이 나옵니다.' : '6문항 완료 후 전체 흐름 코칭 리포트가 생성됩니다.'}</Text>
+            <Text style={styles.bodyLine}>• {briefingFreeTrial ? '2문항 완료 후 예상 OPIc 등급과 4대 역량 미니 리포트가 생성됩니다.' : mode === 'full' ? '7번 문항 완료 후 실제 시험처럼 난이도 재조정 화면이 나옵니다.' : '하프 모의시험 6문항 완료 후 종합 등급·4대 역량 리포트가 생성됩니다.'}</Text>
           </View>
 
           {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
@@ -1018,7 +1088,7 @@ export function MockExamScreen({
 
           <ActionButton
             testID="mock-exam-confirm-start"
-            label="모의 시험 시작하기"
+            label={briefingFreeTrial ? '무료 2문항 체험 시작하기' : '모의 시험 시작하기'}
             variant="accent"
             busy={busy}
             disabled={busy || !precheckReady}
@@ -1260,7 +1330,9 @@ export function MockExamScreen({
                 <Text style={styles.progressBadge} testID="mock-exam-progress">
                   Question {currentIdx + 1} of {activeExam.items.length}
                 </Text>
-                <Text style={ui.muted}>{currentItem.sectionLabel}</Text>
+                <Text style={ui.muted}>
+                  {activeExam.session.isFreeTrial ? `무료 2문항 체험 · ${currentItem.sectionLabel}` : currentItem.sectionLabel}
+                </Text>
               </View>
               <View style={styles.rowGap}>
                 <Text style={styles.timerText} testID="mock-exam-timer">{formatTimer(remainingSec)}</Text>
@@ -1411,17 +1483,85 @@ export function MockExamScreen({
           </View>
         ) : null}
 
+        {!activeExam ? (
+          completedFreeTrial ? (
+            <View testID="mock-exam-free-trial-done" style={styles.card}>
+              <View style={styles.rowBetween}>
+                <Text style={styles.sectionTitle}>무료 2문항 체험 완료</Text>
+                {completedFreeTrial.summaryAssessment ? (
+                  <OpicGradeBadge grade={completedFreeTrial.summaryAssessment.estimatedGrade} compact testID="mock-exam-free-trial-grade" />
+                ) : null}
+              </View>
+              <Text style={ui.muted}>
+                1회 무료 체험을 마쳤어요. 미니 리포트를 다시 확인하거나 하프·실전 모의시험으로 전체 등급을 진단해 보세요.
+              </Text>
+              <View style={styles.rowGap}>
+                <ActionButton
+                  testID="mock-exam-free-trial-view-report"
+                  label="무료 체험 완료 · 결과 다시 보기"
+                  variant="secondary"
+                  style={{ flex: 1 }}
+                  onPress={() => void openReport(completedFreeTrial.session.id)}
+                />
+                {onOpenStore && halfCredits === 0 && fullCredits === 0 ? (
+                  <ActionButton
+                    testID="mock-exam-free-trial-store-cta"
+                    label="응시권 보기"
+                    variant="quiet"
+                    onPress={onOpenStore}
+                  />
+                ) : null}
+              </View>
+            </View>
+          ) : (
+            <View testID="mock-exam-free-trial-card" style={styles.trialHeroCard}>
+              <View style={styles.rowBetween}>
+                <Text style={styles.title}>무료 2문항 미니 체험</Text>
+                <Text style={styles.trialPill}>1회 체험</Text>
+              </View>
+              <Text style={ui.body}>
+                실제 시험과 같은 음성 출제·녹음 흐름으로 2문항(자기소개 + 주제 1문항)을 체험하고 예상 OPIc 등급과 4대 역량 진단을 받아 보세요.
+              </Text>
+              {hasServerBilling && aiRemaining < FREE_TRIAL_QUESTION_COUNT ? (
+                <View style={{ gap: space.xs }}>
+                  <Text testID="mock-exam-free-trial-insufficient" style={styles.errorText}>
+                    무료 2문항 체험에는 AI 코칭 {FREE_TRIAL_QUESTION_COUNT}회가 필요해요 (현재 {aiRemaining}회 보유)
+                  </Text>
+                  {onOpenStore ? (
+                    <ActionButton
+                      testID="mock-exam-free-trial-buy"
+                      label="이용권 · AI 코칭 충전하기"
+                      onPress={onOpenStore}
+                    />
+                  ) : null}
+                </View>
+              ) : (
+                <ActionButton
+                  testID="mock-exam-free-trial-start"
+                  label="무료 2문항 체험하기"
+                  variant="accent"
+                  busy={busy}
+                  disabled={busy || billingLoading || !goalContext.ready}
+                  onPress={prepareFreeTrialBriefing}
+                />
+              )}
+            </View>
+          )
+        ) : null}
+
         {activeExam ? (
           <View testID="mock-exam-resume-card" style={styles.resumeCard}>
-            <Text style={styles.sectionTitle}>진행 중인 모의시험이 있어요</Text>
+            <Text style={styles.sectionTitle}>
+              {activeExam.session.isFreeTrial ? '진행 중인 무료 2문항 체험이 있어요' : '진행 중인 모의시험이 있어요'}
+            </Text>
             <Text style={ui.body}>
-              {activeExam.session.mode === 'half' ? '하프 모의시험' : '실전 모의시험'} · {answeredInActive}/{activeExam.session.totalQuestions}문항 응답 · 남은 시간 {formatTimer(activeExam.session.remainingSec)}
+              {mockExamSessionLabel(activeExam.session)} · {answeredInActive}/{activeExam.session.totalQuestions}문항 응답 · 남은 시간 {formatTimer(activeExam.session.remainingSec)}
             </Text>
             <Text style={ui.muted}>진행 중인 시험을 이어서 보거나 마친 뒤에만 새 모의시험을 시작할 수 있어요.</Text>
             <View style={styles.rowGap}>
               <ActionButton
                 testID="mock-exam-resume"
-                label="이어서 시험 보기"
+                label={activeExam.session.isFreeTrial ? '이어서 체험 보기' : '이어서 시험 보기'}
                 onPress={() => {
                   autoPlayedKey.current = null;
                   setRemainingSec(activeExam.session.remainingSec);
@@ -1439,7 +1579,7 @@ export function MockExamScreen({
               ) : (
                 <ActionButton
                   testID="mock-exam-cancel"
-                  label={hasServerBilling ? '시험 취소 (응시권 환불)' : '시험 취소'}
+                  label={activeExam.session.isFreeTrial ? '체험 취소' : hasServerBilling ? '시험 취소 (응시권 환불)' : '시험 취소'}
                   variant="quiet"
                   disabled={busy}
                   onPress={() => void cancelUnansweredExam(activeExam.session)}
@@ -1506,7 +1646,12 @@ export function MockExamScreen({
                   ))}
                 </View>
               </View>
-            ) : null}
+            ) : (
+              <View testID="mock-exam-half-info" style={styles.diffBox}>
+                <Text style={styles.diffLabel}>하프 모의시험 구성 (난이도 무관 6문항 · 15분 고정)</Text>
+                <Text style={ui.muted}>자기소개 1 + 서베이 콤보 3 + 롤플레이 2문항으로 구성돼요.</Text>
+              </View>
+            )}
 
             {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
 
@@ -1520,13 +1665,13 @@ export function MockExamScreen({
                   label={`${mode === 'half' ? '하프' : '실전'} 모의시험권 구매하기`}
                   onPress={() => onOpenStore?.()}
                 />
-                {isAdmin ? (
+                {hasServerBilling && isAdmin ? (
                   <ActionButton
                     testID="mock-exam-admin-start"
                     label="관리자 체험으로 준비 화면 보기"
                     variant="quiet"
                     disabled={busy || !goalContext.ready}
-                    onPress={() => { setError(null); cleanupPrecheck(true); setView('briefing'); }}
+                    onPress={() => { setBriefingFreeTrial(false); setError(null); cleanupPrecheck(true); setView('briefing'); }}
                   />
                 ) : null}
               </View>
@@ -1560,7 +1705,7 @@ export function MockExamScreen({
               >
                 <View style={styles.rowBetween}>
                   <Text style={styles.itemHeader}>
-                    {item.session.mode === 'half' ? '하프 모의시험' : '실전 모의시험'} ({item.session.totalQuestions}문항)
+                    {mockExamSessionLabel(item.session)} ({item.session.totalQuestions}문항)
                   </Text>
                   <View style={styles.rowGap}>
                     {item.summaryAssessment ? (
@@ -1620,6 +1765,38 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
     padding: space.md,
     gap: space.sm,
+  },
+  trialHeroCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1.5,
+    borderColor: colors.accent,
+    padding: space.md,
+    gap: space.sm,
+  },
+  trialPill: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '700',
+    color: colors.accentButton,
+    backgroundColor: colors.accentSoft,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: radius.full,
+  },
+  trialUpgradeCard: {
+    backgroundColor: colors.accentSoft,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.accent,
+    padding: space.md,
+    gap: space.sm,
+  },
+  trialUpgradeTitle: {
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: '700',
+    color: colors.ink,
   },
   title: { ...type.heading, fontSize: 18, color: colors.ink },
   sectionTitle: { ...type.subheading, fontSize: 15, color: colors.ink },

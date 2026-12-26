@@ -47,6 +47,7 @@ test('real paid renderer: automatic load rejects, repeated/captured purchase and
  const blocked=jest.fn(),e=syntheticExperience('balance',blocked),render=()=>CreditPackMembershipSection({experience:e,active:true,authenticated:true});
  let tree=draw(render);find(tree,'profile-credit-packs').props.onPress();tree=draw(render);await settle();
  expect(blocked).toHaveBeenCalledWith('loadBilling');expect(words(tree)).toContain('연결·구매·삭제');
+ find(tree,'store-more-toggle').props.onPress();tree=draw(render);
  for(const credits of [5,15,30]){const b=find(tree,'buy-pack-'+credits);expect(b.props.disabled).toBe(true);b.props.onPress();b.props.onPress();}
  find(tree,'credit-pack-guide-toggle').props.onPress();tree=draw(render);
  for(const label of ['거래내역','환불 요청','결제 문의','구매 복원']){const b=button(tree,label);expect(b.props.disabled).toBe(true);b.props.onPress();b.props.onPress();}

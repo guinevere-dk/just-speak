@@ -12,7 +12,7 @@ import {AiDataDisclosureNotice} from '../features/settings/AiDataDisclosure';
 import {AI_DISCLOSURE_COPY} from '../config/aiDataDisclosure';
 import {BalanceScenario,QA_BLOCKED,QA_LABEL,syntheticExperience} from './syntheticPresentation';
 
-const allowedIds=new Set(['profile-credit-packs','credit-pack-guide-toggle','credit-balance-refresh',
+const allowedIds=new Set(['profile-credit-packs','credit-pack-guide-toggle','store-more-toggle','credit-balance-refresh',
   'account-deletion-open','account-deletion-details-toggle','login-age-cancel','ai-disclosure-cancel','account-service-notice-open']);
 const allowedLabels=new Set(['닫기','간단히 보기',AI_DISCLOSURE_COPY.details,'구매 정보 다시 확인','이용 안내 확인']);
 const blockedPress=()=>{/* Captured callbacks also cannot dispatch any original action. */};

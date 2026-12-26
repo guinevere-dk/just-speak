@@ -82,8 +82,9 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
   const [isAdmin, setIsAdmin] = useState(false);
   useEffect(() => {
     let alive = true;
+    setIsAdmin(false);
     if (!accountExperience || accountExperience.state.phase !== 'ready' || !vault || vault.snapshot.ownerKey === 'guest') {
-      setIsAdmin(false); return;
+      return;
     }
     const ctrl = accountExperience.controller;
     const checkAdmin = typeof ctrl.operationsCapabilities === 'function'
@@ -95,7 +96,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
       .then(res => { if (alive) setIsAdmin(Boolean(res?.admin)); })
       .catch(() => { if (alive) setIsAdmin(false); });
     return () => { alive = false; };
-  }, [accountExperience?.controller, accountExperience?.state.phase, vault]);
+  }, [accountExperience?.controller, accountExperience?.state.phase, vault, vault?.snapshot.ownerKey]);
   const [discovery, setDiscovery] = useState<DiscoverySelection>({ kind: 'exhausted' });
   const [discoveryBusy, setDiscoveryBusy] = useState(false);
   const [discoveryError, setDiscoveryError] = useState(false);

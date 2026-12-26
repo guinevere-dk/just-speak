@@ -32,7 +32,8 @@ CREATE TABLE IF NOT EXISTS mock_exam_sessions (
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
   completed_at TEXT,
-  summary_assessment_json TEXT
+  summary_assessment_json TEXT,
+  is_free_trial INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_mock_exam_sessions_user ON mock_exam_sessions(user_id, updated_at DESC);
 CREATE TABLE IF NOT EXISTS mock_exam_items (
@@ -72,6 +73,7 @@ type RawSessionRow = {
   updated_at: string;
   completed_at: string | null;
   summary_assessment_json?: string | null;
+  is_free_trial?: number | null;
 };
 
 type RawItemRow = {
@@ -111,6 +113,7 @@ function mapSession(r: RawSessionRow): MockExamSession {
     updatedAt: r.updated_at,
     completedAt: r.completed_at,
     summaryAssessment: parseMockExamAssessmentSummary(r.summary_assessment_json),
+    isFreeTrial: Number(r.is_free_trial ?? 0) === 1,
   };
 }
 
@@ -147,6 +150,9 @@ export async function ensureMockExamAssessmentColumns(db: IDatabase): Promise<vo
     if (!sessionCols.some(c => c.name === 'summary_assessment_json')) {
       await db.execAsync('ALTER TABLE mock_exam_sessions ADD COLUMN summary_assessment_json TEXT;');
     }
+    if (!sessionCols.some(c => c.name === 'is_free_trial')) {
+      await db.execAsync('ALTER TABLE mock_exam_sessions ADD COLUMN is_free_trial INTEGER NOT NULL DEFAULT 0;');
+    }
   }
   const itemsTable = await db.getFirstAsync("SELECT name FROM sqlite_master WHERE type='table' AND name='mock_exam_items'");
   if (itemsTable) {
@@ -172,6 +178,7 @@ export async function createMockExamSession(
     difficulty: MockExamDifficulty;
     remainingSec: number;
     questions: readonly MockExamQuestionSeed[];
+    isFreeTrial?: boolean;
   },
 ): Promise<{ session: MockExamSession; items: MockExamItem[] }> {
   const scoped = getVaultLearning(db, userId);
@@ -180,15 +187,23 @@ export async function createMockExamSession(
   const now = new Date().toISOString();
   return db.withExclusiveTransactionAsync(async txn => {
     await txn.execAsync(MOCK_EXAM_SQL);
+    await ensureMockExamAssessmentColumns(txn);
     const activeExisting = await txn.getFirstAsync<{ id: string }>(
       "SELECT id FROM mock_exam_sessions WHERE user_id=? AND status='in_progress' LIMIT 1",
       [userId],
     );
     if (activeExisting) throw Error('MOCK_EXAM_ALREADY_IN_PROGRESS');
+    if (input.isFreeTrial) {
+      const usedTrial = await txn.getFirstAsync<{ id: string }>(
+        "SELECT id FROM mock_exam_sessions WHERE user_id=? AND is_free_trial=1 AND status!='canceled' LIMIT 1",
+        [userId],
+      );
+      if (usedTrial) throw Error('MOCK_EXAM_FREE_TRIAL_ALREADY_USED');
+    }
     await txn.runAsync(
-      `INSERT INTO mock_exam_sessions (id, user_id, mode, difficulty, total_questions, current_index, remaining_sec, status, created_at, updated_at, completed_at)
-       VALUES (?, ?, ?, ?, ?, 0, ?, 'in_progress', ?, ?, NULL)`,
-      [input.id, userId, input.mode, input.difficulty, input.questions.length, input.remainingSec, now, now],
+      `INSERT INTO mock_exam_sessions (id, user_id, mode, difficulty, total_questions, current_index, remaining_sec, status, created_at, updated_at, completed_at, is_free_trial)
+       VALUES (?, ?, ?, ?, ?, 0, ?, 'in_progress', ?, ?, NULL, ?)`,
+      [input.id, userId, input.mode, input.difficulty, input.questions.length, input.remainingSec, now, now, input.isFreeTrial ? 1 : 0],
     );
     for (const q of input.questions) {
       await txn.runAsync(
@@ -248,6 +263,7 @@ export async function listMockExamSessions(
     analyzedCount: Number(r.analyzed_count ?? 0),
     skippedCount: Number(r.skipped_count ?? 0),
     summaryAssessment: parseMockExamAssessmentSummary(r.summary_assessment_json),
+    isFreeTrial: Number(r.is_free_trial ?? 0) === 1,
   }));
 }
 

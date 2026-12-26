@@ -23,6 +23,7 @@ export interface MockExamSession {
   updatedAt: string;
   completedAt: string | null;
   summaryAssessment?: MockExamAssessmentSummary | null;
+  isFreeTrial?: boolean;
 }
 
 export interface MockExamItem {
@@ -65,6 +66,7 @@ export interface MockExamSessionSummary {
   analyzedCount: number;
   skippedCount: number;
   summaryAssessment?: MockExamAssessmentSummary | null;
+  isFreeTrial?: boolean;
 }
 
 export interface MockExamTaskBreakdown {
@@ -87,6 +89,91 @@ export interface MockExamFlowSummary {
   avgSentences: number | null;
   byTaskType: MockExamTaskBreakdown[];
   coachingPoints: string[];
+}
+
+export const FREE_TRIAL_QUESTION_COUNT = 2;
+export const FREE_TRIAL_DURATION_SECONDS = 300;
+
+export function mockExamSessionLabel(session: Pick<MockExamSession, 'mode' | 'isFreeTrial'>): string {
+  if (session.isFreeTrial) return '무료 2문항 체험';
+  return session.mode === 'half' ? '하프 모의시험' : '실전 모의시험';
+}
+
+export function shouldUsePaidMockExamTicket(options: {
+  isFreeTrial?: boolean;
+  isAdmin?: boolean;
+  hasTicketForSession?: boolean;
+}): boolean {
+  if (options.isFreeTrial) return false;
+  return !options.isAdmin || Boolean(options.hasTicketForSession);
+}
+
+export function buildFreeTrialMockExamQuestions(
+  surveyAnswers: SurveyAnswers | null,
+  catalog: QuestionCatalog,
+  random: () => number = Math.random,
+): MockExamQuestionSeed[] {
+  const activeVariantsByFamily = new Map<string, typeof catalog.variants[number][]>();
+  for (const v of catalog.variants) {
+    if (v.selection_status !== 'active') continue;
+    const list = activeVariantsByFamily.get(v.family_id) ?? [];
+    list.push(v);
+    activeVariantsByFamily.set(v.family_id, list);
+  }
+  const activeFamilies = catalog.families.filter(
+    f => f.selection_status === 'active' && (activeVariantsByFamily.get(f.id)?.length ?? 0) > 0,
+  );
+  const familyMap = new Map(activeFamilies.map(f => [f.id, f]));
+  const used = new Set<string>();
+  const picked: MockExamQuestionSeed[] = [];
+
+  const pushFamily = (family: typeof activeFamilies[number] | undefined, sectionLabel: string): boolean => {
+    if (!family || used.has(family.id) || picked.length >= FREE_TRIAL_QUESTION_COUNT) return false;
+    const variants = activeVariantsByFamily.get(family.id) ?? [];
+    if (!variants.length) return false;
+    const chosen = variants[Math.floor(random() * variants.length) % variants.length];
+    used.add(family.id);
+    picked.push({
+      orderIndex: picked.length,
+      familyId: family.id,
+      variantId: chosen.id,
+      promptEn: chosen.prompt_en,
+      meaningKo: chosen.meaning_ko,
+      topic: family.topic,
+      taskType: family.task_type,
+      sectionLabel,
+    });
+    return true;
+  };
+
+  // Q1: Self-introduction
+  const intro = familyMap.get('fam_free_time_self_introduction')
+    ?? activeFamilies.find(f => f.topic === 'free_time' && f.task_type === 'description');
+  pushFamily(intro, '자기소개');
+
+  // Q2: 1 survey-aligned question if survey exists, else 1 everyday default question
+  const surveyIds = surveyAnswers ? new Set(surveyFamilyIds(surveyAnswers)) : null;
+  const fallbackTopics = ['home', 'neighborhood', 'cafes', 'free_time', 'movies', 'travel'];
+  const q2Candidates = shuffleWith(
+    activeFamilies.filter(
+      f =>
+        !used.has(f.id)
+        && f.task_type !== 'roleplay'
+        && (surveyIds ? surveyIds.has(f.id) : fallbackTopics.includes(f.topic)),
+    ),
+    random,
+  );
+  pushFamily(q2Candidates[0], surveyAnswers ? '서베이 체험' : '기본 체험');
+
+  if (picked.length < FREE_TRIAL_QUESTION_COUNT) {
+    const fallback = shuffleWith(activeFamilies.filter(f => !used.has(f.id)), random);
+    for (const f of fallback) {
+      if (picked.length >= FREE_TRIAL_QUESTION_COUNT) break;
+      pushFamily(f, '기본 체험');
+    }
+  }
+
+  return picked;
 }
 
 export function mockExamQuestionCount(mode: MockExamMode, difficulty: MockExamDifficulty): number {
