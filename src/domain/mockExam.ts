@@ -3,6 +3,7 @@ import type { TaskType } from './types';
 import { surveyFamilyIds, SurveyAnswers } from './opicSurvey';
 import { estimateSpokenSentences, PracticeGoal } from './practiceGoal';
 import { UNEXPECTED_PREP_TOPICS } from '../data/questionPresentation';
+import type { MockExamAssessmentSummary, OpicAssessment } from './opicAssessment';
 
 export type MockExamMode = 'half' | 'full';
 export type MockExamDifficulty = 1 | 2 | 3 | 4 | 5 | 6;
@@ -21,6 +22,7 @@ export interface MockExamSession {
   createdAt: string;
   updatedAt: string;
   completedAt: string | null;
+  summaryAssessment?: MockExamAssessmentSummary | null;
 }
 
 export interface MockExamItem {
@@ -41,6 +43,7 @@ export interface MockExamItem {
   durationMs: number | null;
   transcript: string | null;
   coachingSummary: string | null;
+  assessment?: OpicAssessment | null;
   replayCount: number;
   updatedAt: string;
 }
@@ -61,6 +64,7 @@ export interface MockExamSessionSummary {
   answeredCount: number;
   analyzedCount: number;
   skippedCount: number;
+  summaryAssessment?: MockExamAssessmentSummary | null;
 }
 
 export interface MockExamTaskBreakdown {

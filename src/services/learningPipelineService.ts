@@ -59,6 +59,8 @@ import {
   PracticeAnalysisRequest,
   PracticeAnalysisOutput,
   validatePracticeAnalysisOutput,
+  parseOpicAssessment,
+  enforceKoreanMixGuardrail,
 } from '../ai/contracts';
 
 export type PipelineStage =
@@ -292,6 +294,7 @@ export async function executeLearningPipeline(
     practiceGoal,
     durationMs: typeof audioAsset.duration_ms === 'number' && Number.isFinite(audioAsset.duration_ms) && audioAsset.duration_ms > 0 ? Math.round(audioAsset.duration_ms) : null,
     spokenSentenceCount: estimateSpokenSentences(transcriptRaw.text),
+    includeAssessment: true,
     requestId: 'gen_' + audioAsset.id,
     submissionId: serverSubmission,
     topicId: family.topic,
@@ -320,6 +323,15 @@ export async function executeLearningPipeline(
     (output) => validateAnswerGenerationOutput(output, answerGenRequest)
   );
   const generationLatencyMs=Date.now()-generationStarted;
+
+  if (answerGenOutput.assessment !== undefined) {
+    const parsedAssessment = parseOpicAssessment(answerGenOutput.assessment);
+    if (parsedAssessment) {
+      answerGenOutput.assessment = enforceKoreanMixGuardrail(parsedAssessment, transcriptRaw.text);
+    } else {
+      delete answerGenOutput.assessment;
+    }
+  }
 
   // schema 1.1 already supplies coaching. No PracticeAnalysis call for a new answer.
   const practiceAnalysisOutput = null;

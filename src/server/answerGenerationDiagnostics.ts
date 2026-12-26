@@ -1,4 +1,4 @@
-import { AnswerGenerationOutput, AnswerGenerationRequest, validateAnswerGenerationOutput } from '../ai/contracts';
+import { AnswerGenerationOutput, AnswerGenerationRequest, enforceKoreanMixGuardrail, parseOpicAssessment, validateAnswerGenerationOutput } from '../ai/contracts';
 import { normalizeRepertoireExpressions } from './repertoireQuality';
 
 export type AnswerFailureStage = 'http_provider' | 'missing_model_content' | 'json_parse' |
@@ -73,7 +73,7 @@ export function processAnswerGenerationResponse(body: string, request: AnswerGen
     [issue('SCHEMA_VERSION_UNSUPPORTED', 'schema_version', '1.1', parsed.schema_version)], content, usage);
 
   const shape: AnswerDiagnosticIssue[] = [];
-  const allowedRoot = new Set(['schema_version','status','answer','question_alignment','feedback_cards','expressions']);
+  const allowedRoot = new Set(['schema_version','status','answer','question_alignment','feedback_cards','expressions','assessment']);
   for (const key of Object.keys(parsed)) if (!allowedRoot.has(key)) shape.push(issue('UNEXPECTED_FIELD', `output.${key}`));
   if (parsed.status !== 'ready') shape.push(issue('STATUS', 'status', 'ready', parsed.status));
   if (typeof parsed.answer !== 'string' || !parsed.answer.trim())
@@ -121,10 +121,21 @@ export function processAnswerGenerationResponse(body: string, request: AnswerGen
     parsed.answer as string,
     parsed.expressions as NonNullable<AnswerGenerationOutput['expressions']>,
   );
+  const softIssues = repertoire.issues.map(entry => issue(entry.code, `expressions[${entry.index}]`));
+  let assessment: AnswerGenerationOutput['assessment'];
+  if (request.includeAssessment === true && parsed.assessment !== undefined) {
+    const parsedAssessment = parseOpicAssessment(parsed.assessment);
+    if (parsedAssessment) {
+      assessment = enforceKoreanMixGuardrail(parsedAssessment, request.originalStoryText);
+    } else {
+      softIssues.push(issue('ASSESSMENT_MALFORMED_FALLBACK', 'assessment'));
+    }
+  }
   const output: AnswerGenerationOutput = { schema_version: '1.1', status: 'ready', answer: parsed.answer as string,
     question_alignment: parsed.question_alignment as 'on_question' | 'needs_redirect',
     feedback_cards: parsed.feedback_cards as AnswerGenerationOutput['feedback_cards'],
     expressions: repertoire.expressions,
+    ...(assessment ? { assessment } : {}),
     provider_metadata: { provider: 'openai', model, style: request.requestedStyle } };
   const validation = validateAnswerGenerationOutput(output, request);
   if (!validation.valid) {
@@ -140,5 +151,5 @@ export function processAnswerGenerationResponse(body: string, request: AnswerGen
     return fail(semantic ? 'semantic_validation' : 'schema_parse', issues, content, usage);
   }
   return { output, raw_model_content: content, usage,
-    softQualityIssues: repertoire.issues.map(entry => issue(entry.code, `expressions[${entry.index}]`)) };
+    softQualityIssues: softIssues };
 }

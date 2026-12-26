@@ -38,6 +38,8 @@ import { useRecordingDraft } from '../../ui/useRecordingDraft';
 import { PracticeClassPicker } from '../goals/PracticeClassPicker';
 import { usePracticeGoal } from '../goals/PracticeGoalContext';
 import { SpeakingFeedbackRevealModal } from '../story/SpeakingFeedbackRevealModal';
+import { aggregateMockExamAssessment, extractOpicAssessmentFromJson } from '../../domain/opicAssessment';
+import { MockExamAssessmentHeroCard, OpicGradeBadge } from '../notes/OpicAssessmentCard';
 
 type ScreenView = 'home' | 'briefing' | 'runner' | 'difficulty_adjust' | 'report';
 type RunnerStage = 'listening' | 'replay_wait' | 'recording' | 'ready_fallback';
@@ -550,11 +552,20 @@ export function MockExamScreen({
         const result = await resumeQueuedSubmission(vault, job, accountExperience, false, mockSessionArg);
         void markAnswerUnread(db, userId, result.learningRecord.id).catch(() => {});
         const summary = extractCoachingSummary(result.learningRecord.answer_generation_json);
+        const itemAssessment = extractOpicAssessmentFromJson(result.learningRecord.answer_generation_json);
         await updateMockExamItem(db, userId, sessionId, orderIndex, {
           status: 'analyzed',
           transcript: result.learningRecord.transcript_raw,
           coachingSummary: summary ?? '코칭이 답변노트에 저장됐어요.',
+          assessment: itemAssessment,
         });
+        const updatedDetail = await getMockExamSessionDetail(db, userId, sessionId).catch(() => null);
+        if (updatedDetail) {
+          const summaryAssessment = aggregateMockExamAssessment(updatedDetail.items);
+          if (summaryAssessment) {
+            await updateMockExamProgress(db, userId, sessionId, { summaryAssessment }).catch(() => {});
+          }
+        }
         await refreshReportIfViewing(sessionId);
         if (mounted.current) onDataChanged();
       } catch {
@@ -719,6 +730,7 @@ export function MockExamScreen({
     const analyzedItems = reportExam.items.filter(
       i => i.status === 'analyzed' && i.coachingSummary,
     );
+    const examAssessment = reportExam.session.summaryAssessment ?? aggregateMockExamAssessment(reportExam.items);
     return (
       <Screen>
         <ScrollView testID="mock-exam-report" contentContainerStyle={[styles.scrollBody, { paddingHorizontal: gutter }]}>
@@ -740,6 +752,8 @@ export function MockExamScreen({
               </Text>
             </View>
           ) : null}
+
+          {examAssessment ? <MockExamAssessmentHeroCard summary={examAssessment} /> : null}
 
           <View style={styles.card}>
             <View style={styles.rowBetween}>
@@ -806,17 +820,22 @@ export function MockExamScreen({
                 <Text style={styles.itemHeader}>
                   Q{item.orderIndex + 1} · {item.sectionLabel} ({TASK_TYPE_LABELS[item.taskType] ?? item.taskType})
                 </Text>
-                <Text style={styles.badge}>
-                  {item.status === 'analyzed'
-                    ? '코칭 완료'
-                    : item.status === 'analyzing'
-                      ? 'AI 코칭 중'
-                      : item.status === 'skipped'
-                        ? '건너뜀'
-                        : item.status === 'retry_pending'
-                          ? '코칭 실패'
-                          : '분석 대기'}
-                </Text>
+                <View style={styles.rowGap}>
+                  {item.assessment ? (
+                    <OpicGradeBadge grade={item.assessment.estimatedGrade} compact testID={`mock-exam-item-grade-${item.orderIndex}`} />
+                  ) : null}
+                  <Text style={styles.badge}>
+                    {item.status === 'analyzed'
+                      ? '코칭 완료'
+                      : item.status === 'analyzing'
+                        ? 'AI 코칭 중'
+                        : item.status === 'skipped'
+                          ? '건너뜀'
+                          : item.status === 'retry_pending'
+                            ? '코칭 실패'
+                            : '분석 대기'}
+                  </Text>
+                </View>
               </View>
               <Text style={styles.promptSmall}>{item.promptEn}</Text>
               {item.durationMs ? <Text style={ui.muted}>녹음 시간 {formatTimer(Math.round(item.durationMs / 1000))}</Text> : null}
@@ -1543,7 +1562,12 @@ export function MockExamScreen({
                   <Text style={styles.itemHeader}>
                     {item.session.mode === 'half' ? '하프 모의시험' : '실전 모의시험'} ({item.session.totalQuestions}문항)
                   </Text>
-                  <Text style={styles.badge}>응답 {item.answeredCount}/{item.session.totalQuestions}</Text>
+                  <View style={styles.rowGap}>
+                    {item.summaryAssessment ? (
+                      <OpicGradeBadge grade={item.summaryAssessment.estimatedGrade} compact testID={`mock-exam-history-grade-${item.session.id}`} />
+                    ) : null}
+                    <Text style={styles.badge}>응답 {item.answeredCount}/{item.session.totalQuestions}</Text>
+                  </View>
                 </View>
                 <Text style={ui.muted}>
                   {item.session.createdAt.slice(0, 10)} · AI 코칭 완료 {item.analyzedCount}문항 · 리포트 보기

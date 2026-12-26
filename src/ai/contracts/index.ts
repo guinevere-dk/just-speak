@@ -9,3 +9,19 @@ export * from './transcript.v1';
 export * from './transcription.v1';
 export * from './answer-generation.v1';
 export * from './practice-analysis.v1';
+export {
+  OPIC_GRADES,
+  OPIC_METRIC_LABELS,
+  OPIC_METRIC_ORDER,
+  parseOpicAssessment,
+  extractOpicAssessmentFromJson,
+  parseMockExamAssessmentSummary,
+  enforceKoreanMixGuardrail,
+  aggregateMockExamAssessment,
+  type OpicGrade,
+  type OpicMetricKey,
+  type OpicMetricScore,
+  type OpicAssessmentMetrics,
+  type OpicAssessment,
+  type MockExamAssessmentSummary,
+} from '../../domain/opicAssessment';

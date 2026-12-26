@@ -225,6 +225,48 @@ export const ANSWER_GENERATION_COACHING_JSON_SCHEMA = {
   additionalProperties: false,
 } as const;
 
+const OPIC_ASSESSMENT_METRIC_SCHEMA = {
+  type: 'object',
+  properties: {
+    score: { type: 'integer', minimum: 0, maximum: 100 },
+    comment: { type: 'string', description: 'Short 1-line Korean comment (<= 35 chars).' },
+  },
+  required: ['score', 'comment'],
+  additionalProperties: false,
+} as const;
+
+export const ANSWER_GENERATION_COACHING_WITH_ASSESSMENT_JSON_SCHEMA = {
+  type: 'object',
+  properties: {
+    ...ANSWER_GENERATION_COACHING_JSON_SCHEMA.properties,
+    assessment: {
+      type: 'object',
+      properties: {
+        estimatedGrade: { type: 'string', enum: ['NH', 'IL', 'IM1', 'IM2', 'IM3', 'IH', 'AL'] },
+        gradeSummary: { type: 'string', description: '1-2 concise Korean sentences (<= 80 chars) explaining the grade.' },
+        nextGradeTarget: { type: ['string', 'null'], enum: ['NH', 'IL', 'IM1', 'IM2', 'IM3', 'IH', 'AL', null] },
+        nextStepAction: { type: 'string', description: 'One concise actionable Korean tip (<= 60 chars) for the next grade.' },
+        isMixedKorean: { type: 'boolean' },
+        metrics: {
+          type: 'object',
+          properties: {
+            volumeDetail: OPIC_ASSESSMENT_METRIC_SCHEMA,
+            fluency: OPIC_ASSESSMENT_METRIC_SCHEMA,
+            accuracy: OPIC_ASSESSMENT_METRIC_SCHEMA,
+            taskCompletion: OPIC_ASSESSMENT_METRIC_SCHEMA,
+          },
+          required: ['volumeDetail', 'fluency', 'accuracy', 'taskCompletion'],
+          additionalProperties: false,
+        },
+      },
+      required: ['estimatedGrade', 'gradeSummary', 'nextGradeTarget', 'nextStepAction', 'isMixedKorean', 'metrics'],
+      additionalProperties: false,
+    },
+  },
+  required: [...ANSWER_GENERATION_COACHING_JSON_SCHEMA.required, 'assessment'],
+  additionalProperties: false,
+} as const;
+
 export const PRACTICE_ANALYSIS_JSON_SCHEMA = {
   type: 'object',
   properties: {
@@ -316,6 +358,25 @@ Use 1–5 useful feedback groups, normally 2–4, whose flattened learner-facing
 Finalize the truthful, natural practice script FIRST; only then select 1–3 repertoire expressions. A repertoire expression is a short, natural, reusable SPOKEN chunk or pattern, NOT a copied full answer sentence and NOT every corrected sentence. Prefer roughly 1–8 words. Ask whether the learner could naturally reuse it across several unrelated speaking topics; if not, it is too question-specific. Prefer portable time phrases, connectors, comparison frames, preference frames, and verb patterns over clause-level templates. Avoid topic-specific names or nouns, mundane one-off facts, long multi-clause sentences, formal essay transitions, awkward calques, and unnecessarily advanced idioms unless the expression itself is genuinely reusable. Natural adult spoken English and easy retrieval under speaking pressure matter more than impressive vocabulary. Never slice a sentence mechanically or invent a generic chunk. If no semantically meaningful chunk can be supported, omit the weak item rather than creating nonsense.
 Each usage_example should preferably be one exact sentence copied contiguously from the finalized answer, and english_expression should appear in it as an exact or safely normalized span. Never keep bad wording in the script merely to supply an expression, and never add an unrelated example. Before final JSON, silently self-check every repertoire item: (A) is it shorter than a normal answer sentence, (B) reusable in several unrelated topics, (C) natural adult conversation, (D) worth remembering, and (E) supported by the answer/practice script? Replace or omit any item that fails. Do not show this check or reasoning.
 Return only JSON matching schema_version "1.1", status "ready", and the answer_generation_coaching schema. question_alignment is on_question or needs_redirect; this is an internal routing signal, never a score.`;
+
+export const ANSWER_GENERATION_ASSESSMENT_PROMPT = `
+ASSESSMENT OBJECT INSTRUCTIONS (only populate inside the "assessment" field; keep "feedback_cards" free of rubric/grade labels):
+- Evaluate the learner's ORIGINAL spoken transcript ("User Story") strictly against ACTFL OPIc criteria:
+  - estimatedGrade: "NH" | "IL" | "IM1" | "IM2" | "IM3" | "IH" | "AL"
+  - nextGradeTarget: immediately next OPIc grade, or null when estimatedGrade is "AL".
+  - metrics (0-100 integer score + concise 1-line Korean comment <= 35 chars each):
+    1. volumeDetail: answer length, concrete examples, supporting details.
+    2. fluency: natural clause linking, hesitation/repetition/filler control.
+    3. accuracy: tense consistency (past/present/future) and core spoken grammar.
+    4. taskCompletion: fulfills what the specific question asked (description/past experience/comparison/roleplay).
+- CONCISENESS LIMITS (strictly obey to fit token budget):
+  - metrics.*.comment: <= 35 Korean chars each.
+  - gradeSummary: <= 80 Korean chars (1-2 crisp sentences).
+  - nextStepAction: <= 60 Korean chars (1 high-impact action).
+- KOREAN-MIXED & SHORT SPEECH GUARDRAIL (CRITICAL):
+  - If the user's transcript mixes substantial Korean phrases (beyond 1-3 proper nouns like place/food names) OR has very short English output (< 15 English words), NEVER assign IM3 or above (cap at IM2 or lower; < 5 English words -> NH).
+  - When Korean is mixed, set isMixedKorean: true and write gradeSummary in an encouraging tone: "한국어 표현이 섞여 있어 현재 실전 기준은 [등급] 수준이지만, 아래 추천 답변을 익히면 [목표 등급]을 노릴 수 있어요."
+  - Otherwise set isMixedKorean: false.`;
 
 export const PRACTICE_ANALYSIS_SYSTEM_PROMPT = `You are an AI English speaking coach for the Just Speak app. Analyze the user's spoken practice against the question and the standard answer script.
 
@@ -582,10 +643,11 @@ export function buildAnswerGenerationPayload(request: AnswerGenerationRequest, m
       ? `Estimated Spoken Sentences: ${request.spokenSentenceCount}`
       : null,
   ].filter(Boolean).join('\n');
+  const includeAssessment = request.includeAssessment === true;
   return {
       model: model,
       input: [
-        { role: 'system', content: ANSWER_GENERATION_SYSTEM_PROMPT + goalText },
+        { role: 'system', content: ANSWER_GENERATION_SYSTEM_PROMPT + goalText + (includeAssessment ? ANSWER_GENERATION_ASSESSMENT_PROMPT : '') },
         { role: 'user', content: `Question (EN): ${request.promptEn}\nQuestion (KO): ${request.promptKo || ''}\nUser Story: ${request.originalStoryText}\nRequested Style: ${request.requestedStyle}${metricsLines ? '\n' + metricsLines : ''}` },
       ],
       store: false,
@@ -594,9 +656,9 @@ export function buildAnswerGenerationPayload(request: AnswerGenerationRequest, m
       text: {
         format: {
           type: 'json_schema',
-          name: 'answer_generation_coaching',
+          name: includeAssessment ? 'answer_generation_coaching_assessment' : 'answer_generation_coaching',
           strict: true,
-          schema: ANSWER_GENERATION_COACHING_JSON_SCHEMA,
+          schema: includeAssessment ? ANSWER_GENERATION_COACHING_WITH_ASSESSMENT_JSON_SCHEMA : ANSWER_GENERATION_COACHING_JSON_SCHEMA,
         },
       },
     };

@@ -12,6 +12,7 @@
 import { AnalysisStatus, ValidationResult, checkNoAdministrativeFields } from './common.v1';
 import { TelemetryLog, validateTelemetryLog } from './telemetry.v1';
 import { CostTrace } from './costTrace';
+import type { OpicAssessment } from '../../domain/opicAssessment';
 
 export type AnswerStyle = 'simple' | 'rich';
 
@@ -19,6 +20,7 @@ export interface AnswerGenerationRequest {
   practiceGoal?: import('../../domain/practiceGoal').PracticeGoal | null;
   durationMs?: number | null;
   spokenSentenceCount?: number | null;
+  includeAssessment?: boolean;
   costTrace?: CostTrace;
   requestId: string;
   submissionId?: string;
@@ -73,6 +75,7 @@ export interface AnswerGenerationOutput {
   coach_notes?: CoachNoteItem[];
   question_alignment?: 'on_question' | 'needs_redirect';
   feedback_cards?: FeedbackCard[];
+  assessment?: OpicAssessment;
   follow_up_question?: string;
   error_message?: string;
   provider_metadata?: {
@@ -203,7 +206,7 @@ export function validateAnswerGenerationOutput(
 }
 
 function validateCoachingOutput(output: any, errors: string[], request?: AnswerGenerationRequest): ValidationResult {
-  const keys = new Set(['schema_version','status','answer','expressions','feedback_cards','question_alignment','provider_metadata','telemetry','beta_evaluation']);
+  const keys = new Set(['schema_version','status','answer','expressions','feedback_cards','question_alignment','assessment','provider_metadata','telemetry','beta_evaluation']);
   if(output.beta_evaluation !== undefined) {
     const ref=output.beta_evaluation;
     if(!ref || typeof ref!=='object' || !/^eval_[a-f0-9-]{36}$/.test(ref.id||'') ||

@@ -11,6 +11,12 @@ import type {
   MockExamStatus,
 } from '../domain/mockExam';
 import type { TaskType } from '../domain/types';
+import {
+  parseMockExamAssessmentSummary,
+  parseOpicAssessment,
+  type MockExamAssessmentSummary,
+  type OpicAssessment,
+} from '../domain/opicAssessment';
 
 /** Additive local storage; the existing v8 learning/backup contract stays intact. */
 export const MOCK_EXAM_SQL = `
@@ -25,7 +31,8 @@ CREATE TABLE IF NOT EXISTS mock_exam_sessions (
   status TEXT NOT NULL CHECK (status IN ('in_progress', 'completed', 'canceled')),
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
-  completed_at TEXT
+  completed_at TEXT,
+  summary_assessment_json TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_mock_exam_sessions_user ON mock_exam_sessions(user_id, updated_at DESC);
 CREATE TABLE IF NOT EXISTS mock_exam_items (
@@ -46,6 +53,7 @@ CREATE TABLE IF NOT EXISTS mock_exam_items (
   duration_ms INTEGER,
   transcript TEXT,
   coaching_summary TEXT,
+  assessment_json TEXT,
   replay_count INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT NOT NULL,
   UNIQUE(session_id, order_index)
@@ -63,6 +71,7 @@ type RawSessionRow = {
   created_at: string;
   updated_at: string;
   completed_at: string | null;
+  summary_assessment_json?: string | null;
 };
 
 type RawItemRow = {
@@ -83,6 +92,7 @@ type RawItemRow = {
   duration_ms: number | null;
   transcript: string | null;
   coaching_summary: string | null;
+  assessment_json?: string | null;
   replay_count: number;
   updated_at: string;
 };
@@ -100,6 +110,7 @@ function mapSession(r: RawSessionRow): MockExamSession {
     createdAt: r.created_at,
     updatedAt: r.updated_at,
     completedAt: r.completed_at,
+    summaryAssessment: parseMockExamAssessmentSummary(r.summary_assessment_json),
   };
 }
 
@@ -122,9 +133,28 @@ function mapItem(r: RawItemRow): MockExamItem {
     durationMs: r.duration_ms,
     transcript: r.transcript,
     coachingSummary: r.coaching_summary,
+    assessment: parseOpicAssessment((() => { try { return r.assessment_json ? JSON.parse(r.assessment_json) : null; } catch { return null; } })()),
     replayCount: r.replay_count,
     updatedAt: r.updated_at,
   };
+}
+
+export async function ensureMockExamAssessmentColumns(db: IDatabase): Promise<void> {
+  if (typeof (db as any)?.getAllAsync !== 'function') return;
+  const sessionsTable = await db.getFirstAsync("SELECT name FROM sqlite_master WHERE type='table' AND name='mock_exam_sessions'");
+  if (sessionsTable) {
+    const sessionCols = await db.getAllAsync<{ name: string }>('PRAGMA table_info(mock_exam_sessions)');
+    if (!sessionCols.some(c => c.name === 'summary_assessment_json')) {
+      await db.execAsync('ALTER TABLE mock_exam_sessions ADD COLUMN summary_assessment_json TEXT;');
+    }
+  }
+  const itemsTable = await db.getFirstAsync("SELECT name FROM sqlite_master WHERE type='table' AND name='mock_exam_items'");
+  if (itemsTable) {
+    const itemCols = await db.getAllAsync<{ name: string }>('PRAGMA table_info(mock_exam_items)');
+    if (!itemCols.some(c => c.name === 'assessment_json')) {
+      await db.execAsync('ALTER TABLE mock_exam_items ADD COLUMN assessment_json TEXT;');
+    }
+  }
 }
 
 async function hasTables(db: IDatabase): Promise<boolean> {
@@ -180,6 +210,7 @@ export async function getActiveMockExamSession(
   const scoped = getVaultLearning(db, userId);
   if (scoped) return scoped.getActiveMockExamSession();
   if (!await hasTables(db)) return null;
+  await ensureMockExamAssessmentColumns(db);
   const row = await db.getFirstAsync<RawSessionRow>(
     "SELECT * FROM mock_exam_sessions WHERE user_id=? AND status='in_progress' ORDER BY updated_at DESC, created_at DESC LIMIT 1",
     [userId],
@@ -200,6 +231,7 @@ export async function listMockExamSessions(
   const scoped = getVaultLearning(db, userId);
   if (scoped) return scoped.listMockExamSessions(limit);
   if (!await hasTables(db)) return [];
+  await ensureMockExamAssessmentColumns(db);
   const rows = await db.getAllAsync<RawSessionRow & { answered_count: number; analyzed_count: number; skipped_count: number }>(
     `SELECT s.*,
        (SELECT COUNT(*) FROM mock_exam_items i WHERE i.session_id=s.id AND i.status IN ('recorded','analyzing','analyzed','retry_pending')) AS answered_count,
@@ -215,6 +247,7 @@ export async function listMockExamSessions(
     answeredCount: Number(r.answered_count ?? 0),
     analyzedCount: Number(r.analyzed_count ?? 0),
     skippedCount: Number(r.skipped_count ?? 0),
+    summaryAssessment: parseMockExamAssessmentSummary(r.summary_assessment_json),
   }));
 }
 
@@ -226,6 +259,7 @@ export async function getMockExamSessionDetail(
   const scoped = getVaultLearning(db, userId);
   if (scoped) return scoped.getMockExamSessionDetail(sessionId);
   if (!await hasTables(db)) return null;
+  await ensureMockExamAssessmentColumns(db);
   const row = await db.getFirstAsync<RawSessionRow>(
     'SELECT * FROM mock_exam_sessions WHERE id=? AND user_id=?',
     [sessionId, userId],
@@ -242,10 +276,11 @@ export async function updateMockExamProgress(
   db: IDatabase,
   userId: string,
   sessionId: string,
-  patch: { currentIndex?: number; remainingSec?: number; status?: MockExamStatus; difficulty?: MockExamDifficulty },
+  patch: { currentIndex?: number; remainingSec?: number; status?: MockExamStatus; difficulty?: MockExamDifficulty; summaryAssessment?: MockExamAssessmentSummary | null },
 ): Promise<MockExamSession> {
   const scoped = getVaultLearning(db, userId);
   if (scoped) return scoped.updateMockExamProgress(sessionId, patch);
+  await ensureMockExamAssessmentColumns(db);
   const now = new Date().toISOString();
   return db.withExclusiveTransactionAsync(async txn => {
     const existing = await txn.getFirstAsync<RawSessionRow>(
@@ -258,9 +293,12 @@ export async function updateMockExamProgress(
     const nextRem = patch.remainingSec !== undefined ? Math.max(0, Math.floor(patch.remainingSec)) : existing.remaining_sec;
     const nextStatus = patch.status ?? existing.status;
     const completedAt = nextStatus === 'completed' ? (existing.completed_at ?? now) : existing.completed_at;
+    const nextSummaryAssessment = patch.summaryAssessment !== undefined
+      ? (patch.summaryAssessment ? JSON.stringify(patch.summaryAssessment) : null)
+      : (existing.summary_assessment_json ?? null);
     await txn.runAsync(
-      'UPDATE mock_exam_sessions SET difficulty=?, current_index=?, remaining_sec=?, status=?, updated_at=?, completed_at=? WHERE id=? AND user_id=?',
-      [nextDifficulty, nextIndex, nextRem, nextStatus, now, completedAt, sessionId, userId],
+      'UPDATE mock_exam_sessions SET difficulty=?, current_index=?, remaining_sec=?, status=?, updated_at=?, completed_at=?, summary_assessment_json=? WHERE id=? AND user_id=?',
+      [nextDifficulty, nextIndex, nextRem, nextStatus, now, completedAt, nextSummaryAssessment, sessionId, userId],
     );
     const updated = await txn.getFirstAsync<RawSessionRow>('SELECT * FROM mock_exam_sessions WHERE id=?', [sessionId]);
     return mapSession(updated!);
@@ -280,11 +318,13 @@ export async function updateMockExamItem(
     durationMs?: number | null;
     transcript?: string | null;
     coachingSummary?: string | null;
+    assessment?: OpicAssessment | null;
     replayCount?: number;
   },
 ): Promise<MockExamItem> {
   const scoped = getVaultLearning(db, userId);
   if (scoped) return scoped.updateMockExamItem(sessionId, orderIndex, patch);
+  await ensureMockExamAssessmentColumns(db);
   const now = new Date().toISOString();
   return db.withExclusiveTransactionAsync(async txn => {
     const session = await txn.getFirstAsync<RawSessionRow>(
@@ -297,9 +337,12 @@ export async function updateMockExamItem(
       [sessionId, orderIndex],
     );
     if (!existing) throw Error('MOCK_EXAM_ITEM_NOT_FOUND');
+    const nextAssessmentJson = patch.assessment !== undefined
+      ? (patch.assessment ? JSON.stringify(patch.assessment) : null)
+      : (existing.assessment_json ?? null);
     await txn.runAsync(
       `UPDATE mock_exam_items
-       SET status=?, note_id=?, learning_record_id=?, audio_asset_id=?, duration_ms=?, transcript=?, coaching_summary=?, replay_count=?, updated_at=?
+       SET status=?, note_id=?, learning_record_id=?, audio_asset_id=?, duration_ms=?, transcript=?, coaching_summary=?, assessment_json=?, replay_count=?, updated_at=?
        WHERE id=?`,
       [
         patch.status ?? existing.status,
@@ -309,6 +352,7 @@ export async function updateMockExamItem(
         patch.durationMs !== undefined ? patch.durationMs : existing.duration_ms,
         patch.transcript !== undefined ? patch.transcript : existing.transcript,
         patch.coachingSummary !== undefined ? patch.coachingSummary : existing.coaching_summary,
+        nextAssessmentJson,
         patch.replayCount !== undefined ? patch.replayCount : existing.replay_count,
         now,
         existing.id,

@@ -17,6 +17,7 @@ import { seedDatabase } from './seedData';
 import { ANSWER_OWNERSHIP_SCHEMA_SQL, ANSWER_OWNERSHIP_BACKFILL_SQL } from './answerOwnershipSchema';
 import { QUALITY_SIGNAL_SCHEMA_SQL } from './qualitySignalSchema';
 import { FEEDBACK_REVEAL_SCHEMA_SQL } from './feedbackRevealSchema';
+import { ensureMockExamAssessmentColumns } from './mockExams';
 
 export const CURRENT_SCHEMA_VERSION = 8;
 
@@ -198,6 +199,7 @@ export async function migrateDatabase(db: IDatabase): Promise<MigrationResult> {
     actionsApplied.push('feedback_reveal_state_added_with_legacy_bypass');
   }
   await seedDatabase(db);
+  await ensureMockExamAssessmentColumns(db);
 
   // 5. Update PRAGMA user_version to current version
   if (previousVersion < CURRENT_SCHEMA_VERSION) {

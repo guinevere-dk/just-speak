@@ -20,6 +20,8 @@ import { LeaveGuard, RegisterLeaveGuard } from '../../services/recordingDraft';
 import { ActionButton, Icon, PageScroll, Screen, ScreenHeader, ui } from '../../ui/primitives';
 import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 import { CompactExpressionsList, FeedbackCarousel, parseStored } from './FeedbackContent';
+import { OpicAssessmentCard } from './OpicAssessmentCard';
+import { parseOpicAssessment } from '../../domain/opicAssessment';
 import { FeedbackSignal } from './FeedbackSignal';
 import { PracticeHistory } from './PracticeHistory';
 import {AudioPlayback} from '../../ui/AudioPlayback';
@@ -151,6 +153,7 @@ export function NoteDetailScreen({ surveyPrompt,feedbackBlocked=false,accountExp
 
   const answer = parseStored<AnswerGenerationOutput>(current.answer_generation_json);
   const analysis = parseStored<PracticeAnalysisOutput>(current.practice_analysis_json);
+  const assessment = parseOpicAssessment(answer?.assessment);
 
   const combinedExpressions = getLearningExpressions(current);
 
@@ -236,6 +239,11 @@ export function NoteDetailScreen({ surveyPrompt,feedbackBlocked=false,accountExp
           <RecordingFacts durationMs={audio?.duration_ms} transcript={current.transcript_raw} goal={script?.practice_goal}/>
           <LevelUpSuggestionBanner db={db} userId={userId} refreshKey={current.id + ':' + refresh} />
         </View>
+
+        {/* ============================================================ */}
+        {/* SECTION 0: 예상 등급 & 4대 역량 요약 (신규 분석 결과 전용) */}
+        {/* ============================================================ */}
+        {assessment ? <OpicAssessmentCard assessment={assessment} /> : null}
 
         {/* ============================================================ */}
         {/* SECTION 1: 연습 대본 (Practice Script First) */}

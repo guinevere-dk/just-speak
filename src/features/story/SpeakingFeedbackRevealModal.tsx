@@ -24,6 +24,8 @@ import { FloatingCoachingCard } from '../notes/FloatingCoachingCard';
 import { speakingRevealModalLayout } from '../notes/feedbackRevealLayout';
 import { TranscriptStage } from '../notes/TranscriptStage';
 import { LevelUpSuggestionBanner, RecordingFacts } from '../goals/PracticeGoalLabel';
+import { parseOpicAssessment } from '../../domain/opicAssessment';
+import { OpicGradeBadge } from '../notes/OpicAssessmentCard';
 
 type RevealPhase = 'loading' | 'coaching' | 'finishing' | 'error';
 
@@ -74,6 +76,7 @@ export function SpeakingFeedbackRevealModal({ reporter,db, userId, pending, onCo
   const layout = speakingRevealModalLayout(width, height, fontScale, insets.top, insets.bottom);
 
   const answer = useMemo(() => data ? parseAnswer(data.answerGenerationJson) : null, [data]);
+  const assessment = useMemo(() => parseOpicAssessment(answer?.assessment), [answer]);
   const items = useMemo(() => {
     const normalized = normalizeFeedbackToAtomicItems(answer);
     return orderFeedbackForReveal(
@@ -228,7 +231,13 @@ export function SpeakingFeedbackRevealModal({ reporter,db, userId, pending, onCo
         testID="speaking-transcript-popup"
       >
         {data && phase!=='error' ? <>
-          <View style={{paddingHorizontal:16,gap:6}}><RecordingFacts durationMs={data.durationMs} transcript={data.transcript} goal={data.practiceGoal}/>{phase==='coaching'?<LevelUpSuggestionBanner db={db} userId={userId} refreshKey={pending.recordId} compact />:null}</View>
+          <View style={{paddingHorizontal:16,gap:6}}>
+            <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8}}>
+              <View style={{flex:1}}><RecordingFacts durationMs={data.durationMs} transcript={data.transcript} goal={data.practiceGoal}/></View>
+              {assessment ? <OpicGradeBadge grade={assessment.estimatedGrade} compact testID="feedback-reveal-grade-badge" /> : null}
+            </View>
+            {phase==='coaching'?<LevelUpSuggestionBanner db={db} userId={userId} refreshKey={pending.recordId} compact />:null}
+          </View>
           <TranscriptStage
             transcript={data.transcript}
             match={phase === 'coaching' ? match : null}
