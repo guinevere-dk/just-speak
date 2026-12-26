@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.storeProduct = exports.ALL_STORE_PRODUCTS = exports.PLANNED_STORE_PRODUCTS = exports.STORE_CATEGORIES = exports.CREDIT_PACK_TERMS = exports.CREDIT_PACK_TERMS_VERSION = exports.creditPack = exports.CREDIT_PACKS = void 0;
 exports.sameCreditOffer = sameCreditOffer;
+exports.buildStoreCatalogPresentation = buildStoreCatalogPresentation;
 exports.approvedCreditOffer = approvedCreditOffer;
 /** Local catalog metadata. Importing it never registers or activates a Play product. */
 exports.CREDIT_PACKS = Object.freeze([
@@ -171,4 +172,120 @@ exports.ALL_STORE_PRODUCTS = Object.freeze([
 ]);
 const storeProduct = (id) => exports.ALL_STORE_PRODUCTS.find(p => p.productId === id);
 exports.storeProduct = storeProduct;
+function toAccordionItem(productId) {
+    const cp = (0, exports.creditPack)(productId);
+    if (cp) {
+        return {
+            productId: cp.productId,
+            tierTitle: cp.name,
+            subtitle: `회당 ${cp.unitPrice}`,
+            priceKrw: cp.priceKrw,
+            emphasis: 'default',
+            testID: `buy-pack-${cp.credits}`,
+            credits: cp.credits,
+            unitPrice: cp.unitPrice,
+        };
+    }
+    const planned = exports.PLANNED_STORE_PRODUCTS.find(p => p.productId === productId);
+    if (!planned)
+        throw Error(`UNKNOWN_STORE_PRODUCT:${productId}`);
+    return {
+        productId: planned.productId,
+        tierTitle: planned.title,
+        subtitle: planned.subtitle,
+        priceKrw: planned.priceKrw,
+        badge: planned.badge,
+        emphasis: 'default',
+        testID: `store-pack-${planned.productId}`,
+    };
+}
+/**
+ * Pure presentation layout preserving all 13 existing Play Billing SKUs:
+ * - Top 3 recommended tiers for instant comparison (swapping out cram-boost packs when already owned).
+ * - Remaining 10 SKUs grouped cleanly in the collapsible accordion.
+ */
+function buildStoreCatalogPresentation(cramBoostUnlocked) {
+    const recommended = cramBoostUnlocked
+        ? [
+            {
+                productId: 'verory_coaching_5',
+                tierTitle: '가볍게 보충',
+                subtitle: 'AI 코칭 5회 · 회당 580원',
+                priceKrw: 2900,
+                emphasis: 'default',
+                testID: 'buy-pack-5',
+                credits: 5,
+                unitPrice: '580원',
+            },
+            {
+                productId: 'verory_exam_half_pack',
+                tierTitle: '하프 시험팩 BEST',
+                subtitle: '하프 모의시험 3회 + AI 코칭 5회',
+                priceKrw: 7900,
+                badge: '추천',
+                emphasis: 'accent',
+                testID: 'store-pack-verory_exam_half_pack',
+            },
+            {
+                productId: 'verory_exam_master_pack',
+                tierTitle: '실전 마스터팩',
+                subtitle: '실전 모의시험 1회 + 하프 모의시험 2회 + AI 코칭 5회',
+                priceKrw: 9900,
+                badge: '실전 완성',
+                emphasis: 'primary',
+                testID: 'store-pack-verory_exam_master_pack',
+            },
+        ]
+        : [
+            {
+                productId: 'verory_coaching_5',
+                tierTitle: '가볍게 보충',
+                subtitle: 'AI 코칭 5회 · 회당 580원',
+                priceKrw: 2900,
+                emphasis: 'default',
+                testID: 'buy-pack-5',
+                credits: 5,
+                unitPrice: '580원',
+            },
+            {
+                productId: 'verory_beginner_focus',
+                tierTitle: '단기 벼락치기 BEST',
+                subtitle: '벼락치기 가이드 + AI 코칭 15회 + 하프 모의시험 1회',
+                priceKrw: 10900,
+                badge: '추천',
+                emphasis: 'accent',
+                testID: 'store-pack-verory_beginner_focus',
+            },
+            {
+                productId: 'verory_exam_all_in_one',
+                tierTitle: '실전 완성 올인원',
+                subtitle: '벼락치기 가이드 + 실전 모의시험 3회 + AI 코칭 15회',
+                priceKrw: 17900,
+                badge: '실전 완성',
+                emphasis: 'primary',
+                testID: 'store-pack-verory_exam_all_in_one',
+            },
+        ];
+    const guideAndBundleIds = cramBoostUnlocked
+        ? ['verory_cram_boost_pack', 'verory_beginner_starter', 'verory_beginner_focus', 'verory_exam_all_in_one']
+        : ['verory_cram_boost_pack', 'verory_beginner_starter', 'verory_exam_half_pack', 'verory_exam_master_pack'];
+    const accordionGroups = [
+        {
+            id: 'mock_single',
+            title: '모의시험 단품',
+            items: ['verory_mock_half_1', 'verory_mock_half_3', 'verory_mock_full_1', 'verory_mock_full_3'].map(toAccordionItem),
+        },
+        {
+            id: 'ai_credits',
+            title: 'AI 코칭 충전',
+            items: ['verory_coaching_15', 'verory_coaching_30'].map(toAccordionItem),
+        },
+        {
+            id: 'guide_and_bundles',
+            title: '가이드 · 보조 팩',
+            items: guideAndBundleIds.map(toAccordionItem),
+        },
+    ];
+    return { recommended, accordionGroups };
+}
 function approvedCreditOffer(o) { const p = (0, exports.storeProduct)(o.productId); return !!p && o.currencyCode === p.currencyCode && o.priceAmountMicros === p.priceAmountMicros && typeof o.offerToken === 'string' && o.offerToken.length > 0 && o.offerToken.length <= 4096 && !/[\x00-\x1f]/.test(o.offerToken) && typeof o.purchaseOptionId === 'string' && /^[a-z0-9][a-z0-9-]{0,62}$/.test(o.purchaseOptionId) && typeof o.formattedPrice === 'string' && o.formattedPrice.length > 0 && o.formattedPrice.length <= 128 && !/[\x00-\x1f]/.test(o.formattedPrice); }

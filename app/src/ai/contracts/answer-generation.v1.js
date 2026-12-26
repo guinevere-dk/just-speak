@@ -122,7 +122,7 @@ function validateAnswerGenerationOutput(output, request) {
     return { valid: errors.length === 0, errors };
 }
 function validateCoachingOutput(output, errors, request) {
-    const keys = new Set(['schema_version', 'status', 'answer', 'expressions', 'feedback_cards', 'question_alignment', 'provider_metadata', 'telemetry', 'beta_evaluation']);
+    const keys = new Set(['schema_version', 'status', 'answer', 'expressions', 'feedback_cards', 'question_alignment', 'assessment', 'provider_metadata', 'telemetry', 'beta_evaluation']);
     if (output.beta_evaluation !== undefined) {
         const ref = output.beta_evaluation;
         if (!ref || typeof ref !== 'object' || !/^eval_[a-f0-9-]{36}$/.test(ref.id || '') ||

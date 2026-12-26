@@ -54,7 +54,7 @@ function processAnswerGenerationResponse(body, request, model = 'gpt-5.6-luna') 
     if (parsed.schema_version !== '1.1')
         return fail('unsupported_schema_version', [issue('SCHEMA_VERSION_UNSUPPORTED', 'schema_version', '1.1', parsed.schema_version)], content, usage);
     const shape = [];
-    const allowedRoot = new Set(['schema_version', 'status', 'answer', 'question_alignment', 'feedback_cards', 'expressions']);
+    const allowedRoot = new Set(['schema_version', 'status', 'answer', 'question_alignment', 'feedback_cards', 'expressions', 'assessment']);
     for (const key of Object.keys(parsed))
         if (!allowedRoot.has(key))
             shape.push(issue('UNEXPECTED_FIELD', `output.${key}`));
@@ -117,10 +117,22 @@ function processAnswerGenerationResponse(body, request, model = 'gpt-5.6-luna') 
     if (shape.length)
         return fail('schema_parse', shape.slice(0, 12), content, usage);
     const repertoire = (0, repertoireQuality_1.normalizeRepertoireExpressions)(parsed.answer, parsed.expressions);
+    const softIssues = repertoire.issues.map(entry => issue(entry.code, `expressions[${entry.index}]`));
+    let assessment;
+    if (request.includeAssessment === true && parsed.assessment !== undefined) {
+        const parsedAssessment = (0, contracts_1.parseOpicAssessment)(parsed.assessment);
+        if (parsedAssessment) {
+            assessment = (0, contracts_1.enforceKoreanMixGuardrail)(parsedAssessment, request.originalStoryText);
+        }
+        else {
+            softIssues.push(issue('ASSESSMENT_MALFORMED_FALLBACK', 'assessment'));
+        }
+    }
     const output = { schema_version: '1.1', status: 'ready', answer: parsed.answer,
         question_alignment: parsed.question_alignment,
         feedback_cards: parsed.feedback_cards,
         expressions: repertoire.expressions,
+        ...(assessment ? { assessment } : {}),
         provider_metadata: { provider: 'openai', model, style: request.requestedStyle } };
     const validation = (0, contracts_1.validateAnswerGenerationOutput)(output, request);
     if (!validation.valid) {
@@ -140,5 +152,5 @@ function processAnswerGenerationResponse(body, request, model = 'gpt-5.6-luna') 
         return fail(semantic ? 'semantic_validation' : 'schema_parse', issues, content, usage);
     }
     return { output, raw_model_content: content, usage,
-        softQualityIssues: repertoire.issues.map(entry => issue(entry.code, `expressions[${entry.index}]`)) };
+        softQualityIssues: softIssues };
 }

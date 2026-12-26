@@ -11,6 +11,7 @@
  */
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.FakeAiQualityProvider = void 0;
+const contracts_1 = require("../contracts");
 class FakeAiQualityProvider {
     providerName = 'fake-deterministic-provider';
     mode;
@@ -198,6 +199,21 @@ class FakeAiQualityProvider {
                 model: 'gpt-5.6-luna',
                 style: request.requestedStyle,
             },
+            ...(request.includeAssessment ? {
+                assessment: (0, contracts_1.enforceKoreanMixGuardrail)({
+                    estimatedGrade: isRich ? 'IH' : 'IM2',
+                    gradeSummary: '질문 의도에 맞게 경험을 설명했고, 연결어와 세부 묘사를 보강하면 다음 등급에 도달할 수 있어요.',
+                    nextGradeTarget: isRich ? 'AL' : 'IM3',
+                    nextStepAction: '답변에 당시 감정과 구체적 이유를 1~2문장 더 붙여 보세요.',
+                    isMixedKorean: false,
+                    metrics: {
+                        volumeDetail: { score: isRich ? 82 : 66, comment: '핵심 사건은 전달됐지만 세부 묘사를 더 늘려 보세요.' },
+                        fluency: { score: isRich ? 84 : 68, comment: '문장 연결이 전반적으로 자연스럽게 이어졌어요.' },
+                        accuracy: { score: isRich ? 80 : 70, comment: '시제 일관성이 비교적 안정적으로 유지됐어요.' },
+                        taskCompletion: { score: isRich ? 86 : 74, comment: '질문이 요구한 핵심 포인트에 잘 답했어요.' },
+                    },
+                }, request.originalStoryText),
+            } : {}),
             telemetry: this.createTelemetry('answer_generation', 'success'),
         };
     }

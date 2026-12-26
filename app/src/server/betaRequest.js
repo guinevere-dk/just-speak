@@ -78,6 +78,7 @@ function parseBetaRequest(operation, raw, contentType, config) {
     if (operation === 'answer_generation') {
         valid = valid && str(value.promptEn, 4000) && str(value.taskType, 64) && str(value.originalStoryText)
             && ['simple', 'rich'].includes(value.requestedStyle) && (value.promptKo == null || str(value.promptKo, 4000))
+            && (value.includeAssessment == null || typeof value.includeAssessment === 'boolean')
             && (value.durationMs == null || (typeof value.durationMs === 'number' && Number.isFinite(value.durationMs) && value.durationMs > 0 && value.durationMs <= 1800000))
             && (value.spokenSentenceCount == null || (Number.isSafeInteger(value.spokenSentenceCount) && value.spokenSentenceCount >= 0 && value.spokenSentenceCount <= 500));
         const variant = practiceCatalog_1.PRACTICE_CATALOG.variants.find(v => v.id === value?.variantId);
