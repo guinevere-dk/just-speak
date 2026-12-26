@@ -24,9 +24,10 @@ import { IDatabase } from './src/data/databaseInterface';
 import { getDatabase } from './src/data/database';
 import { getOrCreateLocalProfile, getLearningRecordForNote, reconcileAudioAssets } from './src/data/repository';
 import { FileStorageService } from './src/services/fileStorage';
-import { LocalProfile } from './src/domain/types';
+import { LocalProfile, QuestionFamily, QuestionVariant } from './src/domain/types';
 import { ACTIVE_QUESTION_FAMILIES } from './src/data/seedData';
 import { PRACTICE_CATALOG as QUESTION_CATALOG } from './src/data/practiceCatalog';
+import { assertVariantFamily, getActiveCatalogQuestion } from './src/domain/questionCatalog';
 import { loadSurvey, mutateSurvey, offerSurveyAfterFeedback } from './src/data/opicSurvey';
 import { emptySurveyState, SurveyState } from './src/domain/opicSurvey';
 import { SurveyEntry, SurveyFeedbackPrompt } from './src/features/survey/SurveyEntry';
@@ -118,6 +119,8 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
   const [submissionFailure,setSubmissionFailure]=useState<unknown>(null);
   const [submissions,setSubmissions]=useState<SubmissionSummary[]>([]),[submissionRefresh,setSubmissionRefresh]=useState(0),[submissionLoadError,setSubmissionLoadError]=useState(false),[showSubmissionArchive,setShowSubmissionArchive]=useState(false);
   const [additionalAnswer,setAdditionalAnswer]=useState<Awaited<ReturnType<typeof getAnswerTaskContext>>|null>(null),[additionalError,setAdditionalError]=useState<string|null>(null);
+  const [cramOpenRequest, setCramOpenRequest] = useState(0);
+  const [pinnedQuestion, setPinnedQuestion] = useState<{ family: QuestionFamily; variant: QuestionVariant; source: 'cram_guide' } | null>(null);
   const [subscriptionRequest,setSubscriptionRequest]=useState(0);
   const [storeCategoryRequest,setStoreCategoryRequest]=useState<'single'|'beginner'|'exam'>('single');
   const [overlayStoreRequest,setOverlayStoreRequest]=useState(0);
@@ -180,7 +183,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     }
   },[showSubmissionArchive,submissionLoadError,selectedSubmission,submissions]);
   const updateDiscovery = async (next: TopicPreferences = preferences, skip = false, persistPreferences = false) => {
-    if (discoveryTransition.current || pendingFeedbackReveal || submissionBlocked || additionalAnswer&&!persistPreferences || !discoverySession.current) return;
+    if (discoveryTransition.current || pendingFeedbackReveal || submissionBlocked || (additionalAnswer||pinnedQuestion)&&!persistPreferences || !discoverySession.current) return;
     discoveryTransition.current = true; setDiscoveryBusy(true);
     try {
       const effective = persistPreferences && db && profile ? await saveTopicPreferences(db, profile.id, next) : next;
@@ -249,11 +252,12 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
         void navigate(async()=>{if(!await notesBack.current?.()){setTab('speaking');onTabChange?.('speaking');}});return true;
       }
       if(tab==='speaking'&&additionalAnswer){void navigate(()=>{setAdditionalAnswer(null);setTab('notes');onTabChange?.('notes');});return true;}
+      if(tab==='speaking'&&pinnedQuestion){returnToCramFromPinned();return true;}
       if (tab !== 'speaking') { changeTab('speaking'); return true; }
       void navigate(() => {if(onExit)onExit();else BackHandler.exitApp();}); return true;
     });
     return () => subscription.remove();
-  }, [tab, note, feedbackBlocking, wordbookReturn,onExit,settingsOpen,showSubmissionArchive,additionalAnswer,updates.state.phase,surveyOpen]);
+  }, [tab, note, feedbackBlocking, wordbookReturn,onExit,settingsOpen,showSubmissionArchive,additionalAnswer,pinnedQuestion,updates.state.phase,surveyOpen]);
   const applyPreferences = async (next: TopicPreferences) => {
     if (!db || !profile) return;
     await updateDiscovery(next, false, true);
@@ -269,10 +273,54 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     catch {if(isVaultDatabaseActive(db))setSurveyPromptError('안내를 숨기지 못했어요. 다시 눌러 주세요.');}
     finally {surveyPromptLock.current=false;if(isVaultDatabaseActive(db))setSurveyPromptBusy(false);}
   };
+  const openCramGuide = () => {
+    if (feedbackBlocking || updates.state.phase === 'updating') return;
+    void navigate(() => {
+      setWordbookReturn(false);
+      setSettingsOpen(false);
+      setSurveyOpen(false);
+      setNote(null);
+      setShowSubmissionArchive(false);
+      setSelectedSubmission(null);
+      setCramOpenRequest(n => n + 1);
+      setTab('notes');
+      onTabChange?.('notes');
+    });
+  };
+  const startPinnedCramQuestion = (familyId: string, variantId: string) => {
+    if (feedbackBlocking || updates.state.phase === 'updating' || pendingFeedbackReveal || submissionBlocked) return;
+    let resolved: ReturnType<typeof getActiveCatalogQuestion>;
+    try {
+      resolved = getActiveCatalogQuestion(QUESTION_CATALOG, variantId);
+      assertVariantFamily(familyId, resolved.variant);
+    } catch {
+      return;
+    }
+    void navigate(() => {
+      setWordbookReturn(false);
+      setSettingsOpen(false);
+      setSurveyOpen(false);
+      setNote(null);
+      setShowSubmissionArchive(false);
+      setSelectedSubmission(null);
+      setAdditionalAnswer(null);
+      setPinnedQuestion({ family: resolved.family, variant: resolved.variant, source: 'cram_guide' });
+      setSpeakingMode('practice');
+      setSpeakingGeneration(n => n + 1);
+      setTab('speaking');
+      onTabChange?.('speaking');
+    });
+  };
+  const returnToCramFromPinned = () => {
+    setPinnedQuestion(null);
+    openCramGuide();
+  };
   if (initError) return <View style={ui.section}><Text style={ui.heading}>앱을 열지 못했어요</Text><Text style={ui.body}>앱을 다시 열어 주세요.</Text>{onExit?<ActionButton label="자료 준비 화면으로 돌아가기" onPress={onExit}/>:null}</View>;
   if (!db || !profile || (!iconsLoaded && !iconError)) return <View style={[ui.fill, { justifyContent: 'center' }]}><ActivityIndicator color={colors.primary} /></View>;
   const SurveyScreen = surveyOpen ? (require('./src/features/survey/SurveyScreen') as typeof import('./src/features/survey/SurveyScreen')).SurveyScreen : null;
-  const selected = additionalAnswer?{...additionalAnswer,hasAlternative:false}:discovery.kind === 'selected' ? discovery : null;
+  const selected = additionalAnswer ? { ...additionalAnswer, hasAlternative: false }
+    : pinnedQuestion ? { family: pinnedQuestion.family, variant: pinnedQuestion.variant, hasAlternative: true }
+    : discovery.kind === 'selected' ? discovery : null;
   const openAnswerDirect = (noteId: string, recordId: string | null, contextIds?: string[]) => {
     setNote({ noteId, recordId, contextIds }); setTab('notes');
   };
@@ -312,7 +360,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
   const startAdditionalAnswer=async(recordId:string)=>{
     if(tab!=='notes'||note?.recordId!==recordId||feedbackBlocking||pendingFeedbackReveal||submissionBlocked)return;
     await navigate(async()=>{
-      try{const task=await getAnswerTaskContext(db,profile.id,recordId);vault?.assertActive();setAdditionalError(null);setAdditionalAnswer(task);setSpeakingGeneration(n=>n+1);setTab('speaking');onTabChange?.('speaking');}
+      try{const task=await getAnswerTaskContext(db,profile.id,recordId);vault?.assertActive();setAdditionalError(null);setPinnedQuestion(null);setAdditionalAnswer(task);setSpeakingGeneration(n=>n+1);setTab('speaking');onTabChange?.('speaking');}
       catch{setAdditionalError('새 답변을 준비하지 못했어요. 기존 답변은 그대로예요. 다시 눌러 주세요.');}
     });
   };
@@ -380,6 +428,9 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
             setSubmissionFailure(error);
           }
         }} accountExperience={accountExperience} localOnly={localOnly} onOpenNotes={()=>changeTab('notes')}
+        retentionRefreshKey={refresh} onOpenCramGuide={openCramGuide}
+        pinnedSourceLabel={pinnedQuestion && !additionalAnswer ? '벼락치기 기출 연습 중' : undefined}
+        onReturnToCram={pinnedQuestion && !additionalAnswer ? returnToCramFromPinned : undefined}
         accountIdentity={vault?.snapshot.ownerKey==='guest'?null:accountIdentity} onOpenSubscription={openSubscription} onRequestLogin={onRequestLogin&&vault?.snapshot.ownerKey==='guest'?()=>void navigate(()=>{setSettingsOpen(false);setTab('profile');onTabChange?.('profile');onRequestLogin();}):undefined}
         discoveryBusy={discoveryBusy || discoveryError} hasAlternative={selected.hasAlternative}
         beforeRecord={async () => {
@@ -389,18 +440,24 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
             if(fresh.noteId!==additionalAnswer.noteId||fresh.family.id!==additionalAnswer.family.id||fresh.variant.id!==additionalAnswer.variant.id||fresh.variant.variant_version!==additionalAnswer.variant.variant_version||fresh.variant.prompt_en!==additionalAnswer.variant.prompt_en)throw Error('ANSWER_TASK_CHANGED');
             return;
           }
+          if(pinnedQuestion){
+            if(pendingFeedbackReveal||submissionBlocked)throw Error('PENDING_LEARNING_WORK');
+            const fresh=getActiveCatalogQuestion(QUESTION_CATALOG,pinnedQuestion.variant.id);
+            assertVariantFamily(pinnedQuestion.family.id,fresh.variant);
+            return;
+          }
           if (discoveryTransition.current || pendingFeedbackReveal || submissionBlocked || !await discoverySession.current?.canRecord(preferences, selected.variant.id)) {
             await updateDiscovery(); throw new Error('QUESTION_NO_LONGER_DISCOVERABLE');
           }
         }}
-        onNextQuestion={() => updateDiscovery(preferences, true)}
+        onNextQuestion={() => { if (pinnedQuestion) setPinnedQuestion(null); return updateDiscovery(preferences, true); }}
         onOpenSurvey={openSurvey}
         onLocalRecordingSaved={(noteId,recordId)=>{
-          setAdditionalAnswer(null);setDiscovery({kind:'exhausted'});setDiscoveryBusy(true);setSpeakingGeneration(value=>value+1);setRefresh(value=>value+1);openAnswerDirect(noteId,recordId);onTabChange?.('notes');
+          setAdditionalAnswer(null);setPinnedQuestion(null);setDiscovery({kind:'exhausted'});setDiscoveryBusy(true);setSpeakingGeneration(value=>value+1);setRefresh(value=>value+1);openAnswerDirect(noteId,recordId);onTabChange?.('notes');
         }}
         onStorySaved={(noteId, recordId) => {
           void markAnswerUnread(db, profile.id, recordId).catch(() => {});
-          setAdditionalAnswer(null);
+          setAdditionalAnswer(null);setPinnedQuestion(null);
           setRefresh(value => value + 1);
           setPendingFeedbackReveal({ noteId, recordId });
         }} /> : !pendingFeedbackReveal && !submissionBlocked && !discoveryError && !discoveryBusy ? <View style={ui.section} testID="discovery-exhausted">
@@ -415,6 +472,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
       <View style={{ flex: 1, display: note || showNotesSubmissionRecovery ? 'none' : 'flex' }}>
         <NotesListScreen storedSubmissions={submissions} onOpenSubmission={openSubmissionRecovery} registerBackHandler={registerNotesBack} db={db} userId={profile.id} active={!surveyOpen && tab === 'notes' && !note && !showNotesSubmissionRecovery} refresh={refresh}
           isAdmin={isAdmin} accountExperience={accountExperience} onOpenStore={()=>openStoreOverlay('single')} onSavedVocabularyChange={() => setRefresh(value => value + 1)}
+          openCramRequest={cramOpenRequest} onPracticeQuestion={startPinnedCramQuestion}
           onSelectNote={(noteId, recordId, contextIds) => void openAnswer(noteId, recordId, contextIds)} onGoHome={() => changeTab('speaking')} />
       </View>
       {showNotesSubmissionRecovery && !note ? <SubmissionRecoveryPanel vault={vault!} inNotes items={selectedSubmission?submissions.filter(item=>item.jobId===selectedSubmission):submissions} experience={accountExperience} initialFailure={submissionFailure} onOpenProfile={()=>changeTab('profile')} active={tab==='notes'} registerLeaveGuard={registerNotes}

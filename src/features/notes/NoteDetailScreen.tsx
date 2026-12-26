@@ -22,6 +22,8 @@ import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 import { CompactExpressionsList, FeedbackCarousel, parseStored } from './FeedbackContent';
 import { OpicAssessmentCard } from './OpicAssessmentCard';
 import { parseOpicAssessment } from '../../domain/opicAssessment';
+import { buildAnswerComparison } from '../../domain/answerDiff';
+import { getReadingMilestoneCopy } from '../../domain/dailyStudy';
 import { FeedbackSignal } from './FeedbackSignal';
 import { PracticeHistory } from './PracticeHistory';
 import {AudioPlayback} from '../../ui/AudioPlayback';
@@ -47,6 +49,7 @@ export function NoteDetailScreen({ surveyPrompt,feedbackBlocked=false,accountExp
   const [showHistory, setShowHistory] = useState(false);
 
   const [showOriginal,setShowOriginal]=useState(false),[moreOpen,setMoreOpen]=useState(false),[practiceMode,setPracticeMode]=useState<'reading'|'speaking'>('speaking'),[readingProgress,setReadingProgress]=useState<ReadingProgress|null>(null);
+  const [scriptView, setScriptView] = useState<'script' | 'compare'>('script');
   const [discardBusy, setDiscardBusy] = useState(false);
   const loadEpoch=useRef(0);
   const markedSeen = useRef<Set<string>>(new Set());
@@ -84,7 +87,7 @@ export function NoteDetailScreen({ surveyPrompt,feedbackBlocked=false,accountExp
   };
 
   useEffect(() => {
-    setLoading(true); setIsPracticing(false);setShowOriginal(false);setMoreOpen(false);
+    setLoading(true); setIsPracticing(false);setShowOriginal(false);setMoreOpen(false);setScriptView('script');
     setIsPlayingOriginal(false);
     setIsSpeakingScript(false);
     const work=load(),ticket=loadEpoch.current;
@@ -93,6 +96,10 @@ export function NoteDetailScreen({ surveyPrompt,feedbackBlocked=false,accountExp
       loadEpoch.current++;playback.current?.cancel();
     };
   }, [db, noteId, learningRecordId]);
+
+  useEffect(() => {
+    setScriptView('script');
+  }, [current?.id, script?.id]);
 
   useEffect(() => {
     if (!active || isPracticing) { playback.current?.cancel(); return; }
@@ -156,6 +163,7 @@ export function NoteDetailScreen({ surveyPrompt,feedbackBlocked=false,accountExp
   const assessment = parseOpicAssessment(answer?.assessment);
 
   const combinedExpressions = getLearningExpressions(current);
+  const comparison = script ? buildAnswerComparison(current.transcript_raw, script.content) : null;
 
   const resumeReading=!!readingProgress&&readingProgress.completed>0&&!readingProgress.finished;
   const canDiscardUncoached = !current.answer_version_id && !current.practice_session_id && !current.practice_attempt_id;
@@ -278,10 +286,73 @@ export function NoteDetailScreen({ surveyPrompt,feedbackBlocked=false,accountExp
             <View style={styles.scriptCard} testID="practice-script-card">
               <Text testID="note-answer-origin" style={ui.muted}>{answerOriginLabel(script.source_type,answer?.provider_metadata?.provider)}</Text>
               <PracticeGoalLabel goal={script.practice_goal} target />
-              <Text style={styles.scriptText}>{script.content}</Text>
+              {comparison ? (
+                <View testID="note-script-view-toggle" style={styles.viewSegment}>
+                  <TouchableOpacity
+                    testID="note-view-script"
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: scriptView === 'script' }}
+                    onPress={() => setScriptView('script')}
+                    style={[styles.viewSegmentBtn, scriptView === 'script' && styles.viewSegmentBtnActive]}
+                  >
+                    <Text style={[styles.viewSegmentText, scriptView === 'script' && styles.viewSegmentTextActive]}>추천 답변</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    testID="note-view-compare"
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: scriptView === 'compare' }}
+                    onPress={() => setScriptView('compare')}
+                    style={[styles.viewSegmentBtn, scriptView === 'compare' && styles.viewSegmentBtnActive]}
+                  >
+                    <Text style={[styles.viewSegmentText, scriptView === 'compare' && styles.viewSegmentTextActive]}>내 원문과 비교</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : null}
+              {scriptView === 'compare' && comparison ? (
+                comparison.mode === 'word_diff' ? (
+                  <View style={styles.diffWrap}>
+                    <Text style={styles.diffLegend}>빨간 취소선: 내 표현 · 초록 강조: 다듬은 표현</Text>
+                    <Text testID="note-diff-word" style={styles.scriptText}>
+                      {comparison.segments.map((seg, idx) => (
+                        <Text
+                          key={idx}
+                          style={
+                            seg.kind === 'removed'
+                              ? styles.diffRemoved
+                              : seg.kind === 'added'
+                                ? styles.diffAdded
+                                : undefined
+                          }
+                        >
+                          {idx > 0 ? ' ' : ''}
+                          {seg.text}
+                        </Text>
+                      ))}
+                    </Text>
+                  </View>
+                ) : (
+                  <View testID="note-diff-stacked" style={styles.stackedWrap}>
+                    <View style={styles.stackedOriginalBox}>
+                      <Text style={styles.stackedLabel}>내가 말한 원문</Text>
+                      <Text style={styles.stackedOriginalText}>{comparison.originalText}</Text>
+                    </View>
+                    <Text style={styles.stackedArrow}>↓ AI가 완성한 영어 답변</Text>
+                    <View style={styles.stackedImprovedBox}>
+                      <Text style={styles.stackedImprovedText}>{comparison.improvedText}</Text>
+                    </View>
+                  </View>
+                )
+              ) : (
+                <Text style={styles.scriptText}>{script.content}</Text>
+              )}
 
               {playbackError ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" testID="note-playback-error" style={ui.body}>{playbackError}</Text> : null}
-              {readingProgress?<Text testID="note-reading-progress" style={ui.muted}>읽기 {readingProgress.completed} / 10{readingProgress.finished?' · 대본 없이 말해 볼까요?':''}</Text>:<Text style={ui.muted}>읽기 진척을 확인하지 못했어요.</Text>}
+              {readingProgress ? (
+                <View style={styles.readingProgressGroup}>
+                  <Text testID="note-reading-progress" style={ui.muted}>읽기 {readingProgress.completed} / 10{readingProgress.finished?' · 대본 없이 말해 볼까요?':''}</Text>
+                  <Text testID="note-reading-milestone" style={styles.readingMilestone}>{getReadingMilestoneCopy(readingProgress.completed)}</Text>
+                </View>
+              ) : <Text style={ui.muted}>읽기 진척을 확인하지 못했어요.</Text>}
               {/* Controls row: Listen to script, Listen to original recording, Start practice */}
               <View testID="note-script-actions" style={styles.scriptFooter}>
                 <View testID="note-audio-actions" style={[styles.audioActionGroup,{flexWrap:'wrap'}]}>
@@ -461,6 +532,66 @@ const styles = StyleSheet.create({
     color: colors.ink,
     letterSpacing: -0.2,
   },
+  viewSegment: {
+    flexDirection: 'row',
+    backgroundColor: colors.soft,
+    borderRadius: radius.full,
+    padding: 3,
+    gap: 2,
+    alignSelf: 'flex-start',
+  },
+  viewSegmentBtn: {
+    minHeight: 34,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: radius.full,
+    justifyContent: 'center',
+  },
+  viewSegmentBtnActive: {
+    backgroundColor: colors.ink,
+  },
+  viewSegmentText: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '600',
+    color: colors.muted,
+  },
+  viewSegmentTextActive: {
+    color: colors.surface,
+    fontWeight: '700',
+  },
+  diffWrap: { gap: space.xs },
+  diffLegend: { fontSize: 11, lineHeight: 16, color: colors.muted },
+  diffRemoved: {
+    backgroundColor: colors.dangerSoft,
+    color: colors.danger,
+    textDecorationLine: 'line-through',
+  },
+  diffAdded: {
+    backgroundColor: colors.successSoft,
+    color: colors.success,
+    fontWeight: '700',
+  },
+  stackedWrap: { gap: space.xs },
+  stackedOriginalBox: {
+    backgroundColor: colors.surfaceSubtle,
+    borderRadius: radius.md,
+    padding: space.md,
+    gap: 4,
+  },
+  stackedLabel: { fontSize: 11, lineHeight: 16, fontWeight: '700', color: colors.muted },
+  stackedOriginalText: { fontSize: 15, lineHeight: 23, color: colors.inkSubtle },
+  stackedArrow: { fontSize: 12, lineHeight: 17, fontWeight: '700', color: colors.success, textAlign: 'center', marginVertical: 2 },
+  stackedImprovedBox: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.success,
+    padding: space.md,
+  },
+  stackedImprovedText: { fontSize: 16, lineHeight: 25, color: colors.ink, fontWeight: '500' },
+  readingProgressGroup: { gap: 2 },
+  readingMilestone: { fontSize: 12, lineHeight: 17, fontWeight: '600', color: colors.accentButton },
   practiceActions: { flexDirection: 'row', gap: space.sm, alignItems: 'stretch' },
   scriptFooter: {
     flexDirection: 'column',

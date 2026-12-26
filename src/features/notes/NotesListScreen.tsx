@@ -18,12 +18,13 @@ const SORT_OPTIONS: { id: AnswerSort; label: string; short: string }[] = [
   { id: 'most', label: '연습 많은 순', short: '연습 많은순' },
 ];
 
-export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onGoHome, registerBackHandler, storedSubmissions=[], onOpenSubmission, onSavedVocabularyChange, isAdmin = false, accountExperience, onOpenStore }: {
+export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onGoHome, registerBackHandler, storedSubmissions=[], onOpenSubmission, onSavedVocabularyChange, isAdmin = false, accountExperience, onOpenStore, openCramRequest = 0, onPracticeQuestion }: {
   db: IDatabase; userId: string; active: boolean; refresh: number;
   storedSubmissions?:SubmissionSummary[];onOpenSubmission?:(job:string)=>void;
   onSelectNote: (noteId: string, recordId: string | null, contextIds?: string[]) => void; onGoHome: () => void; registerBackHandler?: RegisterLeaveGuard;
   onSavedVocabularyChange?: () => void; isAdmin?: boolean;
   accountExperience?: AccountExperienceHandle; onOpenStore?: () => void;
+  openCramRequest?: number; onPracticeQuestion?: (familyId: string, variantId: string) => void;
 }) {
   const [items, setItems] = useState<AnswerItem[]>([]), [loading, setLoading] = useState(true), [error, setError] = useState(false);
   const [search, setSearch] = useState('');
@@ -52,6 +53,7 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
   };
 
   useEffect(() => { if (active) void load(); }, [db, userId, active, refresh]);
+  useEffect(() => { if (openCramRequest > 0) setSection('cram'); }, [openCramRequest]);
 
   const currentSortConfig = SORT_OPTIONS.find(o => o.id === sort) || SORT_OPTIONS[0];
 
@@ -127,7 +129,7 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
         <View style={{ paddingHorizontal: gutter, paddingTop: space.sm }}>
           {headerTopRow}
         </View>
-        <CramBoostGuideScreen db={db} userId={userId} active={active} isAdmin={isAdmin} accountExperience={accountExperience} onOpenStore={onOpenStore} onSavedChange={onSavedVocabularyChange} />
+        <CramBoostGuideScreen db={db} userId={userId} active={active} isAdmin={isAdmin} accountExperience={accountExperience} onOpenStore={onOpenStore} onSavedChange={onSavedVocabularyChange} onPracticeQuestion={onPracticeQuestion} />
       </Screen>
     );
   }

@@ -10,6 +10,7 @@ import { loadTopicPreferences, saveTopicPreferences } from './topicPreferences';
 import { getVocabularyProgress, saveVocabularyRating } from './vocabularyStudy';
 import { getSavedGuideExpressionIds, toggleSavedGuideExpression, getSavedGuideVocabularyItems } from './guideVocabulary';
 import { getUnreadCoachedRecordIds, markAnswerSeen, markAnswerUnread } from './noteIndicators';
+import * as dailyStudy from './dailyStudy';
 import * as mockExams from './mockExams';
 import { loadSurvey, mutateSurvey, offerSurveyAfterFeedback } from './opicSurvey';
 import * as goals from './practiceGoals';
@@ -493,5 +494,17 @@ export class ScopedLearningRepository {
       if(!expected || expected.id!==reference.id || expected.submission_id!==reference.submission_id)deny();
       await db.runAsync('UPDATE question_learning_records SET answer_generation_json=? WHERE id=?',[JSON.stringify({...output,beta_evaluation:{...expected,acknowledged:true}}),id]);
     });
+  }
+  getExamTargetDate() {
+    return this.#transaction(db => dailyStudy.getExamTargetDate(db, this.#profileId));
+  }
+  setExamTargetDate(examDate: string | null) {
+    return this.#transaction(db => dailyStudy.setExamTargetDate(db, this.#profileId, examDate));
+  }
+  getDailyStudyActivityTimestamps() {
+    return this.#transaction(db => dailyStudy.getDailyStudyActivityTimestamps(db, this.#profileId));
+  }
+  getDailyStudySummary(now?: Date, tzOffsetMinutes?: number) {
+    return this.#transaction(db => dailyStudy.getDailyStudySummary(db, this.#profileId, now, tzOffsetMinutes));
   }
 }

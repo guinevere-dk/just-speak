@@ -25,6 +25,7 @@ export function CramBoostGuideScreen({
   accountExperience,
   onOpenStore,
   onSavedChange,
+  onPracticeQuestion,
 }: {
   db: IDatabase;
   userId: string;
@@ -34,6 +35,7 @@ export function CramBoostGuideScreen({
   accountExperience?: AccountExperienceHandle;
   onOpenStore?: () => void;
   onSavedChange?: () => void;
+  onPracticeQuestion?: (familyId: string, variantId: string) => void;
 }) {
   const [selectedId, setSelectedId] = useState(CRAM_BOOST_GUIDES[0].id);
   const [selectedStepIdx, setSelectedStepIdx] = useState(0);
@@ -360,17 +362,36 @@ export function CramBoostGuideScreen({
                         </TouchableOpacity>
                       </View>
                       <Text style={styles.questionPromptEn}>{q.promptEn}</Text>
-                      <TouchableOpacity
-                        testID={`cram-q-trans-${q.familyId}`}
-                        accessibilityRole="button"
-                        accessibilityState={{ expanded: isTransExpanded }}
-                        hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-                        onPress={() => setExpandedTranslations(prev => ({ ...prev, [q.familyId]: !prev[q.familyId] }))}
-                        style={styles.translationToggle}
-                      >
-                        <Text style={styles.translationToggleText}>{isTransExpanded ? '번역 숨기기' : '번역 보기'}</Text>
-                        <Icon name={isTransExpanded ? 'chevron-up' : 'chevron-down'} size={14} color={colors.muted} />
-                      </TouchableOpacity>
+                      <View style={styles.questionFooterRow}>
+                        <TouchableOpacity
+                          testID={`cram-q-trans-${q.familyId}`}
+                          accessibilityRole="button"
+                          accessibilityState={{ expanded: isTransExpanded }}
+                          hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+                          onPress={() => setExpandedTranslations(prev => ({ ...prev, [q.familyId]: !prev[q.familyId] }))}
+                          style={styles.translationToggle}
+                        >
+                          <Text style={styles.translationToggleText}>{isTransExpanded ? '번역 숨기기' : '번역 보기'}</Text>
+                          <Icon name={isTransExpanded ? 'chevron-up' : 'chevron-down'} size={14} color={colors.muted} />
+                        </TouchableOpacity>
+                        {onPracticeQuestion ? (
+                          <TouchableOpacity
+                            testID={`cram-q-practice-${q.familyId}`}
+                            accessibilityRole="button"
+                            accessibilityLabel={`${q.titleKo} 문제 바로 연습하기`}
+                            hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+                            onPress={() => {
+                              setSpeakingId(null);
+                              void QuestionSpeechService.stopQuestionSpeech();
+                              onPracticeQuestion(q.familyId, q.variantId);
+                            }}
+                            style={styles.practiceJumpBtn}
+                          >
+                            <Icon name="mic" size={13} color={colors.accentButton} />
+                            <Text style={styles.practiceJumpText}>이 문제 연습하기</Text>
+                          </TouchableOpacity>
+                        ) : null}
+                      </View>
                       {isTransExpanded ? <Text style={styles.questionMeaningKo}>{q.meaningKo}</Text> : null}
                     </View>
                   );
@@ -550,8 +571,28 @@ const styles = StyleSheet.create({
   questionMetaGroup: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.xs, flexWrap: 'wrap' },
   questionTitleKo: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.ink, flexShrink: 1 },
   questionPromptEn: { fontSize: 16, lineHeight: 24, fontWeight: '700', color: colors.ink },
+  questionFooterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.sm,
+    flexWrap: 'wrap',
+  },
   translationToggle: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 4, minHeight: 36, paddingVertical: 4 },
   translationToggleText: { fontSize: 12, lineHeight: 17, fontWeight: '600', color: colors.muted },
+  practiceJumpBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    minHeight: 34,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: radius.full,
+    backgroundColor: colors.accentSoft,
+    borderWidth: 1,
+    borderColor: colors.accent,
+  },
+  practiceJumpText: { fontSize: 12, lineHeight: 16, fontWeight: '700', color: colors.accentButton, includeFontPadding: false },
   questionMeaningKo: { fontSize: 13, lineHeight: 19, color: colors.muted },
   flowNum: {
     width: 18,

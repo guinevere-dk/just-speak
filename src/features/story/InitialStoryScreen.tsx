@@ -4,7 +4,7 @@ import {getVaultSession,getScopedRecording} from '../../accounts/learningAccess'
 import type {AccountExperienceHandle} from '../../accounts/accountExperience';
 import type {AuthenticatedAccount} from '../../accounts/authProvider';
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Modal, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, AppState, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { ActionButton, Icon, PageScroll, Screen, ui } from '../../ui/primitives';
 import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 import { IDatabase } from '../../data/databaseInterface';
@@ -30,9 +30,11 @@ import { usePracticeGoal } from '../goals/PracticeGoalContext';
 import { PracticeGoalLabel } from '../goals/PracticeGoalLabel';
 import { PracticeClassPicker } from '../goals/PracticeClassPicker';
 import type { PracticeGoal } from '../../domain/practiceGoal';
+import { DailyRetentionStrip } from '../home/DailyRetentionStrip';
 
 interface InitialStoryScreenProps {
   showAccountHeader?:boolean; accountIdentity?:Pick<AuthenticatedAccount,'email'|'displayName'>|null; accountExperience?:AccountExperienceHandle; localOnly?: boolean; onOpenNotes?:()=>void; onOpenSubscription?:()=>void; onRequestLogin?:()=>void; onOpenSurvey?:()=>void;
+  retentionRefreshKey?: number; onOpenCramGuide?: () => void; pinnedSourceLabel?: string; onReturnToCram?: () => void;
   db: IDatabase; userId: string; family: QuestionFamily; variant: QuestionVariant;
   active: boolean; registerLeaveGuard: RegisterLeaveGuard; onNextQuestion: () => void | Promise<void>;
   discoveryBusy?: boolean; hasAlternative?: boolean; beforeRecord?: () => Promise<void>;
@@ -43,7 +45,7 @@ interface InitialStoryScreenProps {
 
 /** The Speaking destination itself always records a NEW answer, including existing notes. */
 export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
-  showAccountHeader=true,accountIdentity,accountExperience,localOnly=false,onOpenNotes,onOpenSubscription,onRequestLogin,onOpenSurvey,db, userId, family, variant, active, registerLeaveGuard, onNextQuestion, onStorySaved, discoveryBusy = false, hasAlternative = true, beforeRecord,onSubmissionSettled,onCancelAdditional,onLocalRecordingSaved,
+  showAccountHeader=true,accountIdentity,accountExperience,localOnly=false,onOpenNotes,onOpenSubscription,onRequestLogin,onOpenSurvey,retentionRefreshKey=0,onOpenCramGuide,pinnedSourceLabel,onReturnToCram,db, userId, family, variant, active, registerLeaveGuard, onNextQuestion, onStorySaved, discoveryBusy = false, hasAlternative = true, beforeRecord,onSubmissionSettled,onCancelAdditional,onLocalRecordingSaved,
 }) => {
   const disclosure = useAiDisclosure(false,true);
   const goalContext=usePracticeGoal();
@@ -157,6 +159,21 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
     <Screen focus>
       <PageScroll contentContainerStyle={compactHeight ? styles.compactScroll : undefined}>
         {showAccountHeader?<AccountStatusHeader inset={false} identity={accountIdentity} allowance={displayedAllowance} remaining={displayedRemaining} onRequestLogin={onRequestLogin}/>:null}
+        {!onCancelAdditional?<DailyRetentionStrip db={db} userId={userId} active={active} refreshKey={retentionRefreshKey}/>:null}
+        {pinnedSourceLabel && onReturnToCram ? (
+          <View testID="pinned-cram-banner" style={styles.pinnedBanner}>
+            <Text numberOfLines={1} style={styles.pinnedBannerText}>{pinnedSourceLabel}</Text>
+            <TouchableOpacity
+              testID="pinned-cram-back"
+              accessibilityRole="button"
+              accessibilityLabel="벼락치기로 돌아가기"
+              onPress={onReturnToCram}
+              style={styles.pinnedBannerBtn}
+            >
+              <Text style={styles.pinnedBannerBtnText}>벼락치기로 돌아가기</Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
 
         <View style={[styles.questionCard, compactHeight && styles.compactQuestionCard]}>
           <QuestionMetadata family={family} variant={variant} title={family.title_ko || '오늘의 질문'} compact={compactHeight}/>
@@ -262,28 +279,46 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
           {localSaveError?<Text accessibilityRole="alert" style={ui.body}>{localSaveError}</Text>:null}
         </View>:null}
         {state.phase === 'ready' && !progress ? (
-          <View style={styles.discoveryRow}>
-            <ActionButton
-              label="다른 질문"
-              disabled={!editable || !hasAlternative}
-              testID="discovery-next"
-              icon="refresh-cw"
-              variant="quiet"
-              onPress={() => void nextQuestion()}
-              style={[styles.nextQuestionButton, compactHeight && styles.compactNextQuestionButton, onOpenSurvey ? { flex: 1 } : null]}
-            />
-            {onOpenSurvey ? (
+          <>
+            <View style={styles.discoveryRow}>
               <ActionButton
-                label="서베이·주제"
-                disabled={!editable}
-                testID="discovery-survey"
-                icon="sliders"
+                label="다른 질문"
+                disabled={!editable || !hasAlternative}
+                testID="discovery-next"
+                icon="refresh-cw"
                 variant="quiet"
-                onPress={onOpenSurvey}
-                style={[styles.nextQuestionButton, compactHeight && styles.compactNextQuestionButton, { flex: 1 }]}
+                onPress={() => void nextQuestion()}
+                style={[styles.nextQuestionButton, compactHeight && styles.compactNextQuestionButton, onOpenSurvey ? { flex: 1 } : null]}
               />
+              {onOpenSurvey ? (
+                <ActionButton
+                  label="서베이·주제"
+                  disabled={!editable}
+                  testID="discovery-survey"
+                  icon="sliders"
+                  variant="quiet"
+                  onPress={onOpenSurvey}
+                  style={[styles.nextQuestionButton, compactHeight && styles.compactNextQuestionButton, { flex: 1 }]}
+                />
+              ) : null}
+            </View>
+            {onOpenCramGuide && !onCancelAdditional ? (
+              <TouchableOpacity
+                testID="home-open-cram-guide"
+                accessibilityRole="button"
+                accessibilityLabel="벼락치기 가이드 열기"
+                disabled={!editable}
+                onPress={onOpenCramGuide}
+                style={[styles.cramQuickBar, !editable && styles.cramQuickBarDisabled]}
+              >
+                <View style={styles.cramQuickLeft}>
+                  <Icon name="zap" size={14} color={colors.accentButton} />
+                  <Text numberOfLines={1} style={styles.cramQuickText}>벼락치기 가이드 · 유형별 4단계 공략·기출 보기</Text>
+                </View>
+                <Icon name="chevron-right" size={16} color={colors.muted} />
+              </TouchableOpacity>
             ) : null}
-          </View>
+          </>
         ) : null}
 
         {errorCopy ? (
@@ -423,6 +458,73 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: space.sm,
+  },
+  pinnedBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.sm,
+    paddingHorizontal: space.md,
+    paddingVertical: 7,
+    marginBottom: 4,
+    borderRadius: radius.md,
+    backgroundColor: colors.accentSoft,
+    borderWidth: 1,
+    borderColor: colors.accent,
+  },
+  pinnedBannerText: {
+    flex: 1,
+    minWidth: 0,
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '700',
+    color: colors.accentButton,
+  },
+  pinnedBannerBtn: {
+    flexShrink: 0,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: radius.full,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  pinnedBannerBtnText: {
+    fontSize: 11,
+    lineHeight: 15,
+    fontWeight: '700',
+    color: colors.ink,
+    includeFontPadding: false,
+  },
+  cramQuickBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.xs,
+    minHeight: 40,
+    paddingHorizontal: space.md,
+    paddingVertical: 8,
+    marginTop: space.xs,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  cramQuickBarDisabled: { opacity: 0.55 },
+  cramQuickLeft: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  cramQuickText: {
+    flex: 1,
+    minWidth: 0,
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '600',
+    color: colors.ink,
   },
   nextQuestionButton: {
     marginVertical: space.md,
