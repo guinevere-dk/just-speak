@@ -15,7 +15,7 @@ export type RenderInfrastructureTariff = {
 export type RenderInfrastructureConfig = {
   token:string; serviceIds:readonly string[]; postgresIds?:readonly string[];
   disks:readonly {id:string;serviceId:string}[]; tariff:RenderInfrastructureTariff;
-  fetch:typeof fetch; now?:()=>number; timeoutMs?:number; maxAgeMs?:number;
+  fetch:typeof fetch; now?:()=>number; timeoutMs?:number; maxAgeMs?:number; ignoreTariffExpiry?:boolean;
 };
 export type InfrastructureSnapshot = {
   status:'fresh'|'stale'|'unavailable'; monthlyEstimateMicros:number|null;
@@ -85,7 +85,7 @@ export function createRenderInfrastructureMonitor(config:RenderInfrastructureCon
     }catch{return null;}
   }
   async function collect(signal:AbortSignal):Promise<InfrastructureSnapshot>{
-    const at=now();if(!integer(at)||tariff.observedAtMs>at||tariff.expiresAtMs<=at)fail();
+    const at=now();if(!integer(at)||tariff.observedAtMs>at||(!config.ignoreTariffExpiry&&tariff.expiresAtMs<=at))fail();
     const results=await Promise.allSettled([...serviceIds.map(id=>get('/services/'+id,signal)),
       ...postgresIds.map(id=>get('/postgres/'+id,signal)),...disks.map(d=>get('/disks/'+d.id,signal))]);
     const values=results.map(result=>result.status==='fulfilled'?result.value:fail());
@@ -122,9 +122,10 @@ export function createRenderInfrastructureMonitor(config:RenderInfrastructureCon
     });
     const resources=[...disks.map(d=>d.serviceId),...postgresIds];
     const used=await Promise.all(resources.map(id=>diskUsage(id,signal,at)));
-    if(signal.aborted||now()<at||now()>=Math.min(at+maxAgeMs,tariff.expiresAtMs))fail();
+    const hardExpiry=config.ignoreTariffExpiry?at+maxAgeMs:Math.min(at+maxAgeMs,tariff.expiresAtMs);
+    if(signal.aborted||now()<at||now()>=hardExpiry)fail();
     const diskCapacityGb=safe(capacity),diskUsedGb=resources.length&&used.every(v=>v!==null)?used.reduce<number>((a,b)=>a+b!.value,0):null;
-    const expiresAtMs=Math.min(at+maxAgeMs,tariff.expiresAtMs,...used.flatMap(value=>value?[value.at+maxAgeMs]:[]));
+    const expiresAtMs=Math.min(hardExpiry,...used.flatMap(value=>value?[value.at+maxAgeMs]:[]));
     return {status:'fresh',monthlyEstimateMicros:safe(serviceCost+databaseCost+storageCost+BigInt(tariff.additionalMonthlyMicros)),
       serviceComputeMicros:safe(serviceCost),databaseComputeMicros:safe(databaseCost),storageMicros:safe(storageCost),
       diskCapacityGb:resources.length?diskCapacityGb:null,diskUsedGb:diskUsedGb!==null&&diskUsedGb<=diskCapacityGb?diskUsedGb:null,

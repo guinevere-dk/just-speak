@@ -156,7 +156,7 @@ export class ManagedAiBudget {
   const policy=validateManagedPolicy(JSON.parse(c.policy));if(policy.totalMonthlyBudgetKrw<this.funding.trialMonthlyBudgetKrw)fail();return c;
  }
  private tx<T>(fn:()=>T){try{return this.db.transaction(fn).immediate();}catch(e){if(!(e instanceof AccountCostError))this.poisoned=true;throw new AccountCostError();}}
- private tariffCurrent(){const n=this.now();return n>=this.tariff.validFromMs&&n<this.tariff.validUntilMs;}
+ private tariffCurrent(){if(this.autoPilot)return true;const n=this.now();return n>=this.tariff.validFromMs&&n<this.tariff.validUntilMs;}
  /** Diagnostic access does not authorize spend; corrupt/rolled-back control still fails. */
  diagnose(code:'reconciliation_required'|'infrastructure_stale'|'provider_sync_failed',expectedRevision?:number){this.tx(()=>{
   const c=this.readControl();if(expectedRevision!==undefined&&c.revision!==expectedRevision)return;

@@ -107,7 +107,7 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
      let infrastructureConfig:any;try{const raw=env.VERORY_MANAGED_INFRASTRUCTURE_JSON!;if(raw.length>16384)throw Error();infrastructureConfig=JSON.parse(raw);
       if(!infrastructureConfig||Object.keys(infrastructureConfig).sort().join(',')!=='disks,postgresIds,serviceIds,tariff')throw Error();
      }catch{throw Error('MANAGED_INFRASTRUCTURE_CONFIG_INVALID');}
-     const infrastructure=createRenderInfrastructureMonitor({...infrastructureConfig,token:env.RENDER_READONLY_API_TOKEN!,fetch:fetch});
+     const infrastructure=createRenderInfrastructureMonitor({...infrastructureConfig,token:env.RENDER_READONLY_API_TOKEN!,fetch:fetch,ignoreTariffExpiry:true});
      managed=openManagedBudgetRuntime({root:config.root,config:managedConfig,ledger:creditPacks!.ledger,entitlements:creditPacks?.entitlements,
       projectId:operationsConfig!.costs!.projectId,adminKey:operationsConfig!.costs!.key,inferenceKey:env.OPENAI_API_KEY!,ownerIdentitySha256:operationsConfig!.ownerIdentitySha256!,
       fetchImpl:fetch,infrastructure,gmailToken:gmailSendToken(env.VERORY_BUDGET_GMAIL_OAUTH_JSON!),

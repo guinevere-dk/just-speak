@@ -102,3 +102,21 @@ test('autoPilot still enforces monthly maximum ceiling and fires all 4 pre-warni
   expect(decodedBody).toContain('오늘 무료 일일 풀: 160 / 200회');
   expect(w.snapshot().control.state).toBe('running');
 });
+
+test('autoPilot stays running even when tariff validUntilMs and infra are expired while still enforcing cap and manual_stop',()=>{
+  tariff={...tariff,validUntilMs:now-1000};
+  infraOk=false;
+  const w=open();
+  expect(w.snapshot().control).toMatchObject({state:'running',reason:'none'});
+
+  w.diagnose('infrastructure_stale');
+  expect(w.snapshot().control).toMatchObject({state:'running',reason:'none'});
+
+  const ref=w.reference('owner','job-expired-tariff','answer_generation');
+  expect(w.reserve(ref,fingerprint,100,{accountId:'owner',jobId:'job-expired-tariff',pool:'paid',operation:'answer_generation'})).not.toBe(false);
+  w.finish(ref,'success');
+
+  // manual_stop still halts even with expired tariff
+  w.setRunning(changeId(),w.snapshot().policy.revision,false,()=>{});
+  expect(w.snapshot().control).toMatchObject({state:'stopped',reason:'manual_stop'});
+});

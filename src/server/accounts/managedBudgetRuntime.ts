@@ -77,7 +77,7 @@ export function openManagedBudgetRuntime(options:{root:string;config:ManagedBudg
   await options.infrastructure.refresh();
   if(!options.infrastructure.read()){
    try{options.onDiagnostic?.({event:'budget_sync_diagnostic',stage:'refresh_infra_empty',infraStatus:'unavailable'});}catch{}
-   throw Error('INFRASTRUCTURE_UNAVAILABLE');
+   if(!options.autoPilot)throw Error('INFRASTRUCTURE_UNAVAILABLE');
   }
   if(epoch!==costsEpoch)throw unavailable();
   let observed:ProviderCosts|undefined;
