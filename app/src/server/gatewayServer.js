@@ -123,6 +123,7 @@ function createGatewayServer(options) {
         const requestId = 'gw_' + (0, crypto_1.randomUUID)(), started = Date.now();
         let tokenId, operation, acquired = false, acquiredAccount = false, dispatched = false, bytes = 0;
         let outcome = 'INTERNAL_ERROR';
+        let accountError;
         const controller = new AbortController();
         const logPlay = (stage, details = {}) => { try {
             (options.onLog || console.log)(JSON.stringify({ event: 'play_integrity_bootstrap', requestId, stage, ...details }));
@@ -346,6 +347,7 @@ function createGatewayServer(options) {
                     await options.accountAi(req, res, { synthetic: options.upstreamMode === 'mock', assertDispatchReady: () => { if (!ready())
                             throw new gatewayError_1.GatewayError('SERVICE_NOT_READY'); },
                         reportMockAsrUsage: statistic => options.onLog?.(JSON.stringify({ event: 'account_mock_asr_usage', ...statistic })),
+                        reportError: info => { accountError = info; },
                         operation: operation, safety: config, execute: async (input, signal, beforeDispatch, assertParticipation, identity) => {
                             input.requestId = requestId;
                             const admit = () => {
@@ -388,7 +390,7 @@ function createGatewayServer(options) {
                 }
                 else
                     await handler(req, res);
-                outcome = res.statusCode < 400 ? 'success' : 'INTERNAL_ERROR';
+                outcome = res.statusCode < 400 ? 'success' : (accountError?.errorCode ?? 'INTERNAL_ERROR');
                 return;
             }
             if (req.method === 'POST' && path === '/api/v1/activate') {
@@ -652,7 +654,7 @@ function createGatewayServer(options) {
             }
             if (operation || tokenId) {
                 try {
-                    (options.onLog || console.log)(JSON.stringify({ requestId, operation, tokenId, outcome, latencyMs: Date.now() - started, bytes }));
+                    (options.onLog || console.log)(JSON.stringify({ requestId, operation, tokenId, outcome, latencyMs: Date.now() - started, bytes, ...(accountError ? { httpStatus: accountError.status, failureStage: accountError.stage } : {}) }));
                 }
                 catch { /* Logs cannot crash handling. */ }
             }

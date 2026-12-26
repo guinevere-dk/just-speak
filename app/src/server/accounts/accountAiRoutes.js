@@ -4,6 +4,7 @@ exports.createAccountAiRoutes = createAccountAiRoutes;
 const managedAiBudget_1 = require("./managedAiBudget");
 const accountInputTokenCounter_1 = require("./accountInputTokenCounter");
 const accountAsrEvidence_1 = require("./accountAsrEvidence");
+const verifiedFfmpegDecoder_1 = require("./verifiedFfmpegDecoder");
 const aiModels_1 = require("../../config/aiModels");
 const accountAdmissionRoutes_1 = require("./accountAdmissionRoutes");
 const maintenanceWork_1 = require("./maintenanceWork");
@@ -39,6 +40,7 @@ function createAccountAiRoutes(deps) {
         const timer = setTimeout(cancel, ctx.safety.bodyTimeoutMs + ctx.safety.asrTimeoutMs + ctx.safety.llmTimeoutMs + 30000);
         let authority, account, job, claimed = false, dispatch = false, retained = false;
         let costRef, costReserved = false, measurementLock;
+        let failureStage = 'auth';
         const send = (status, data) => { if (!res.destroyed && !res.writableEnded) {
             res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
             res.end(JSON.stringify(data));
@@ -66,6 +68,7 @@ function createAccountAiRoutes(deps) {
             const rawExamHeader = req.headers['x-verory-mock-exam-session'];
             const examSessionId = typeof rawExamHeader === 'string' && /^[A-Za-z0-9_:-]{1,128}$/.test(rawExamHeader) ? rawExamHeader : undefined;
             if (req.url === '/api/v1/account/ai-result') {
+                failureStage = 'ai_result_recovery';
                 if (final !== 'answer_generation' || req.headers['content-encoding'] || !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type'] ?? ''))
                     throw new gatewayError_1.GatewayError('INVALID_REQUEST');
                 let body;
@@ -128,6 +131,7 @@ function createAccountAiRoutes(deps) {
                 send(200, { state: 'pending' });
                 return;
             }
+            failureStage = 'parse_request';
             const type = req.headers['content-type'] ?? '', audio = ctx.operation === 'transcription', max = audio ? ctx.safety.maxAudioBytes + 16384 : ctx.safety.maxJsonBytes;
             if (req.headers['content-encoding'] || (audio ? !/^multipart\/form-data(?:\s*;|$)/i.test(type) : !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(type)))
                 throw new gatewayError_1.GatewayError('UNSUPPORTED_MEDIA');
@@ -140,6 +144,7 @@ function createAccountAiRoutes(deps) {
                 throw new gatewayError_1.GatewayError('INVALID_REQUEST');
             job = String(input.submissionId);
             const fingerprint = digest(input), flowFingerprint = digest([job, final]);
+            failureStage = 'ledger_check';
             authority.assertCurrent();
             const jl = jobLedger(account, job, examSessionId);
             const existing = jl.jobInfo(p, job);
@@ -188,6 +193,7 @@ function createAccountAiRoutes(deps) {
                 measurementLock = key;
             }
             const asrInput = deps.cost && audio ? { ...input, model: aiModels_1.PRODUCT_AI_MODELS.transcription } : undefined;
+            failureStage = asrInput ? 'asr_measure' : 'token_count';
             const asrMeasurement = asrInput ? await (0, accountAsrEvidence_1.measureAccountAsr)(asrInput, deps.cost.asrParser, controller.signal) : undefined;
             const generationMeasurement = deps.cost && !audio
                 ? await Promise.race([(0, maintenanceWork_1.trackMaintenanceWork)(() => Promise.resolve(deps.cost.measure(ctx.operation, input, controller.signal))), timeout])
@@ -204,46 +210,64 @@ function createAccountAiRoutes(deps) {
                 if (!prior || !['reserved', 'committed'].includes(prior.state))
                     deps.admission?.store.assertAllowed(account, deps.admission.right(account));
             };
+            failureStage = 'assert_binding';
             if (deps.cost)
                 assertMeasuredInput();
+            failureStage = 'cost_quote';
             const charge = deps.cost?.authority.quote(ctx.operation, asrMeasurement ?? generationMeasurement);
+            failureStage = 'auth_revalidate';
             if (deps.cost) {
                 if (!await Promise.race([(0, maintenanceWork_1.trackMaintenanceWork)(() => authority.revalidate()), timeout]))
                     throw new gatewayError_1.GatewayError('AUTH_INVALID');
                 assertCostRequestCurrent();
             }
+            failureStage = 'allowance_refresh';
             await Promise.race([(0, maintenanceWork_1.trackMaintenanceWork)(() => deps.refreshAllowance(authority, job)), timeout]);
             authority.assertCurrent();
+            failureStage = 'auth_revalidate';
             if (deps.cost) {
                 assertCostRequestCurrent();
                 if (controller.signal.aborted)
                     throw new gatewayError_1.GatewayError('UPSTREAM_TIMEOUT');
+                failureStage = 'assert_binding';
                 assertMeasuredInput();
             }
+            failureStage = 'allowance_reserve';
             deps.results.observeJob(account, job);
             const reservation = jl.reserve(p, job, flowFingerprint);
             if (reservation.kind === 'replay')
                 jl.assertReserved(p, job);
+            failureStage = 'upstream_execute';
             const output = await Promise.race([(0, maintenanceWork_1.trackMaintenanceWork)(() => ctx.execute(asrInput ?? input, controller.signal, safetyAdmission => {
+                    failureStage = 'auth_revalidate';
                     authority.assertCurrent();
                     jl.assertReserved(p, job);
                     if (deps.cost) {
                         ctx.assertDispatchReady?.();
                         assertParticipation();
+                        failureStage = 'assert_binding';
                         assertMeasuredInput();
                         costRef = deps.cost.authority.reference(account, job, ctx.operation);
                         try {
                             if (deps.cost.authority instanceof managedAiBudget_1.ManagedAiBudget) {
+                                failureStage = 'cost_context';
                                 const context = deps.cost.context?.(account, job, ctx.operation);
                                 if (!context)
                                     throw new gatewayError_1.GatewayError('SERVICE_NOT_READY');
+                                failureStage = 'cost_reserve';
                                 deps.cost.authority.reserve(costRef, fingerprint, charge, context);
                             }
-                            else
+                            else {
+                                failureStage = 'cost_reserve';
                                 deps.cost.authority.reserve(costRef, fingerprint, charge);
+                            }
                             costReserved = true;
                         }
                         catch {
+                            if (failureStage === 'cost_reserve') {
+                                const budgetStage = deps.cost.authority instanceof managedAiBudget_1.ManagedAiBudget ? deps.cost.authority.lastReserveRejectStage() : null;
+                                failureStage = budgetStage ?? 'cost_reserve_denied';
+                            }
                             // A denied *new* job can release its proven-undispatched customer
                             // reservation. A previous ASR reservation/result stays recoverable.
                             if (reservation.kind !== 'replay')
@@ -251,12 +275,16 @@ function createAccountAiRoutes(deps) {
                             throw new gatewayError_1.GatewayError('SERVICE_NOT_READY');
                         }
                     }
+                    failureStage = 'claim_stage';
                     if (!deps.results.claim(account, job, p.account.session.sessionId, final, ctx.operation, fingerprint))
                         throw Error('ACCOUNT_RESULT_PENDING');
                     claimed = true;
+                    failureStage = 'safety_admission';
                     safetyAdmission();
                     dispatch = true;
+                    failureStage = 'upstream_execute';
                 }, assertParticipation, { accountId: account, plan: deps.allowances.status(p).plan })), timeout]);
+            failureStage = 'validate_output';
             const valid = ctx.operation === 'transcription' ? (0, contracts_1.validateTranscriptionOutput)(output) : ctx.operation === 'answer_generation' ? (0, contracts_1.validateAnswerGenerationOutput)(output, input) : (0, contracts_1.validatePracticeAnalysisOutput)(output, input);
             if (!valid.valid || output.status !== 'ready') {
                 deps.results.fail(account, job, ctx.operation);
@@ -274,6 +302,7 @@ function createAccountAiRoutes(deps) {
                     catch { /* Statistics must not affect settlement. */ }
             }
             // A deletion/revocation while the provider was pending must never recreate content.
+            failureStage = 'retain_result';
             try {
                 authority.assertCurrent();
             }
@@ -287,6 +316,7 @@ function createAccountAiRoutes(deps) {
                 throw new gatewayError_1.GatewayError('AUTH_INVALID');
             authority.assertCurrent();
             if (ctx.operation !== 'transcription') {
+                failureStage = 'settle_commit';
                 await Promise.race([(0, maintenanceWork_1.trackMaintenanceWork)(() => deps.refreshAllowance(authority, job)), timeout]);
                 authority.assertCurrent();
                 deps.results.recover(account, job, ctx.operation);
@@ -303,8 +333,12 @@ function createAccountAiRoutes(deps) {
                     deps.cost.authority.finish(costRef, 'unknown');
                 }
                 catch { /* The authority remains fail-closed. */ }
-            if (!res.destroyed && !res.writableEnded && (0, accountAdmissionRoutes_1.sendAdmissionError)(error, res))
+            const rawStage = (0, verifiedFfmpegDecoder_1.getServerFailureStage)(error) ?? failureStage;
+            const safeStage = /^[a-z0-9_]{1,64}$/.test(rawStage) ? rawStage : 'unknown';
+            if (!res.destroyed && !res.writableEnded && (0, accountAdmissionRoutes_1.sendAdmissionError)(error, res)) {
+                ctx.reportError?.({ status: res.statusCode || 403, errorCode: 'ADMISSION_DENIED', stage: safeStage });
                 return;
+            }
             // A complete allowlisted spend-limit rejection releases only the customer's
             // unconsumed hold. Prior ASR charges and the uncertain provider cost above
             // remain recorded/HOLD; unknown errors/timeouts keep the hold pending.
@@ -316,6 +350,7 @@ function createAccountAiRoutes(deps) {
             const mapped = { ALLOWANCE_EXHAUSTED: 'ACCOUNT_ALLOWANCE_EXHAUSTED', MOCK_EXAM_TICKET_REQUIRED: 'ACCOUNT_ALLOWANCE_EXHAUSTED', MOCK_EXAM_QUOTA_EXCEEDED: 'ACCOUNT_ALLOWANCE_EXHAUSTED', ACCOUNT_RESULT_PENDING: 'ACCOUNT_RESULT_PENDING', ACCOUNT_RESULT_FAILED: 'ACCOUNT_RESULT_FAILED',
                 ACCOUNT_RESULT_CONFLICT: 'ACCOUNT_RESULT_CONFLICT', IDEMPOTENCY_CONFLICT: 'ACCOUNT_RESULT_CONFLICT', ACCOUNT_RESULT_EXPIRED: 'ACCOUNT_RESULT_EXPIRED', PURCHASE_REVOKED: 'ACCOUNT_PURCHASE_REVOKED' };
             const safe = error instanceof gatewayError_1.GatewayError ? error : new gatewayError_1.GatewayError((mapped[code] ?? (dispatch && !retained ? 'UPSTREAM_ERROR' : 'SERVICE_NOT_READY')));
+            ctx.reportError?.({ status: safe.status, errorCode: safe.code, stage: safeStage });
             send(safe.status, safe.toJSON());
         }
         finally {

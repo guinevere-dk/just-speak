@@ -2,6 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DecodedPcmCounter = void 0;
 exports.isVerifiedFfmpegDecoder = isVerifiedFfmpegDecoder;
+exports.tagServerFailureStage = tagServerFailureStage;
+exports.getServerFailureStage = getServerFailureStage;
 exports.createVerifiedFfmpegDecoder = createVerifiedFfmpegDecoder;
 const child_process_1 = require("child_process");
 const crypto_1 = require("crypto");
@@ -19,8 +21,24 @@ const registered = new WeakSet();
 function isVerifiedFfmpegDecoder(value) {
     return typeof value === 'object' && value !== null && registered.has(value);
 }
-function unsupported() { throw new gatewayError_1.GatewayError('UNSUPPORTED_MEDIA'); }
-function unavailable() { throw new gatewayError_1.GatewayError('SERVICE_NOT_READY'); }
+const failureStages = new WeakMap();
+const SAFE_STAGE = /^[a-z0-9_]{1,64}$/;
+function tagServerFailureStage(error, stage) {
+    if (SAFE_STAGE.test(stage))
+        failureStages.set(error, stage);
+    return error;
+}
+function getServerFailureStage(error) {
+    return error instanceof Error ? failureStages.get(error) : undefined;
+}
+function unsupported(stage) {
+    const err = new gatewayError_1.GatewayError('UNSUPPORTED_MEDIA');
+    throw stage ? tagServerFailureStage(err, stage) : err;
+}
+function unavailable(stage) {
+    const err = new gatewayError_1.GatewayError('SERVICE_NOT_READY');
+    throw stage ? tagServerFailureStage(err, stage) : err;
+}
 const digest = (bytes) => (0, crypto_1.createHash)('sha256').update(bytes).digest('hex');
 // Streamed WAV output supplies the decoder's actual format and samples. No PCM
 // is retained and neither timestamp hints nor the container duration count it.
@@ -94,40 +112,59 @@ class DecodedPcmCounter {
 }
 exports.DecodedPcmCounter = DecodedPcmCounter;
 async function verifyExecutable(path, expected, signal) {
-    const stat = await fs_1.promises.lstat(path);
+    let stat;
+    try {
+        stat = await fs_1.promises.lstat(path);
+    }
+    catch (err) {
+        unavailable(err?.code === 'ENOENT' ? 'asr_ffmpeg_missing' : 'asr_ffmpeg_stat_error');
+    }
     const normalize = (p) => process.platform === 'win32' ? (0, path_1.resolve)(p).toLowerCase() : (0, path_1.resolve)(p);
-    if (!stat.isFile() || stat.isSymbolicLink() || stat.size <= 0 || stat.size > MAX_EXECUTABLE
-        || normalize(await fs_1.promises.realpath(path)) !== normalize(path))
-        unavailable();
+    if (!stat.isFile() || stat.isSymbolicLink() || stat.size <= 0 || stat.size > MAX_EXECUTABLE)
+        unavailable('asr_ffmpeg_stat_invalid');
+    if (normalize(await fs_1.promises.realpath(path)) !== normalize(path))
+        unavailable('asr_ffmpeg_realpath_mismatch');
     const hash = (0, crypto_1.createHash)('sha256');
     let bytes = 0;
     for await (const chunk of (0, fs_1.createReadStream)(path, { signal })) {
         bytes += Buffer.byteLength(chunk);
         if (bytes > MAX_EXECUTABLE)
-            unavailable();
+            unavailable('asr_ffmpeg_size_mismatch');
         hash.update(chunk);
     }
-    if (bytes !== stat.size || hash.digest('hex') !== expected)
-        unavailable();
+    if (bytes !== stat.size)
+        unavailable('asr_ffmpeg_size_mismatch');
+    if (hash.digest('hex') !== expected)
+        unavailable('asr_ffmpeg_sha_mismatch');
 }
 function createVerifiedFfmpegDecoder(config) {
     const { executablePath, executableSha256 } = config, timeoutMs = config.timeoutMs ?? 15_000;
     if (!(0, path_1.isAbsolute)(executablePath) || !/^[a-f0-9]{64}$/.test(executableSha256)
         || !Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 30_000)
-        unavailable();
+        unavailable('asr_decoder_config_invalid');
     let busy = false;
     const adapter = Object.freeze({ kind: 'VERIFIED_FFMPEG_DECODE', timeoutMs,
         async inspect(bytes, signal) {
             if (busy)
-                unavailable(); // Bound concurrent native processes per adapter.
+                unavailable('asr_ffmpeg_busy'); // Bound concurrent native processes per adapter.
             busy = true;
             let directory;
             try {
                 if (!Buffer.isBuffer(bytes) || !bytes.length || bytes.length > MAX_INPUT)
-                    unsupported();
+                    unsupported('asr_buffer_invalid');
                 if (signal.aborted)
                     throw new gatewayError_1.GatewayError('UPSTREAM_TIMEOUT');
-                const structure = (0, m4aContainer_1.inspectM4aContainer)(bytes, signal), originalSha256 = digest(bytes);
+                let structure;
+                try {
+                    structure = (0, m4aContainer_1.inspectM4aContainer)(bytes, signal);
+                }
+                catch (error) {
+                    if (error instanceof gatewayError_1.GatewayError && error.code === 'UNSUPPORTED_MEDIA' && !getServerFailureStage(error)) {
+                        tagServerFailureStage(error, 'asr_m4a_container');
+                    }
+                    throw error;
+                }
+                const originalSha256 = digest(bytes);
                 await verifyExecutable(executablePath, executableSha256, signal);
                 if (signal.aborted)
                     throw new gatewayError_1.GatewayError('UPSTREAM_TIMEOUT');
@@ -145,13 +182,17 @@ function createVerifiedFfmpegDecoder(config) {
                         // deliberately receives no inherited application environment.
                         env: {} });
                     let failure, stderrBytes = 0;
-                    const fail = (code) => {
-                        failure ??= new gatewayError_1.GatewayError(code);
+                    const fail = (code, stage) => {
+                        if (!failure) {
+                            failure = new gatewayError_1.GatewayError(code);
+                            if (stage)
+                                tagServerFailureStage(failure, stage);
+                        }
                         // FFmpeg runs directly and creates no children. SIGKILL maps to
                         // TerminateProcess on Windows; close is awaited before returning.
                         child.kill('SIGKILL');
                     };
-                    const abort = () => fail('UPSTREAM_TIMEOUT');
+                    const abort = () => fail('UPSTREAM_TIMEOUT', 'asr_ffmpeg_timeout');
                     const timer = setTimeout(abort, timeoutMs);
                     signal.addEventListener('abort', abort, { once: true });
                     child.stdout.on('data', (chunk) => { if (!failure) {
@@ -159,29 +200,37 @@ function createVerifiedFfmpegDecoder(config) {
                             counter.write(chunk);
                         }
                         catch {
-                            fail('UNSUPPORTED_MEDIA');
+                            fail('UNSUPPORTED_MEDIA', 'asr_pcm_header_or_limit');
                         }
                     } });
                     child.stderr.on('data', (chunk) => { stderrBytes += chunk.length; if (stderrBytes > MAX_STDERR)
-                        fail('UNSUPPORTED_MEDIA'); });
-                    child.on('error', () => { failure ??= new gatewayError_1.GatewayError('SERVICE_NOT_READY'); });
+                        fail('UNSUPPORTED_MEDIA', 'asr_ffmpeg_stderr_limit'); });
+                    child.on('error', () => { failure ??= tagServerFailureStage(new gatewayError_1.GatewayError('SERVICE_NOT_READY'), 'asr_ffmpeg_spawn_error'); });
                     child.on('close', (code, termination) => {
                         clearTimeout(timer);
                         signal.removeEventListener('abort', abort);
                         if (failure)
                             reject(failure);
                         else if (code !== 0 || termination || stderrBytes)
-                            reject(new gatewayError_1.GatewayError('UNSUPPORTED_MEDIA'));
+                            reject(tagServerFailureStage(new gatewayError_1.GatewayError('UNSUPPORTED_MEDIA'), 'asr_ffmpeg_decode_failed'));
                         else
                             accept();
                     });
                     if (signal.aborted)
                         abort();
                 });
-                const decoded = counter.finish();
+                let decoded;
+                try {
+                    decoded = counter.finish();
+                }
+                catch (error) {
+                    if (error instanceof gatewayError_1.GatewayError && !getServerFailureStage(error))
+                        tagServerFailureStage(error, 'asr_pcm_finish_invalid');
+                    throw error;
+                }
                 await verifyExecutable(executablePath, executableSha256, signal);
                 if (digest(bytes) !== originalSha256 || digest(await fs_1.promises.readFile(input)) !== originalSha256)
-                    unavailable();
+                    unavailable('asr_input_mutated');
                 if (signal.aborted)
                     throw new gatewayError_1.GatewayError('UPSTREAM_TIMEOUT');
                 return Object.freeze({ evidence: 'VERIFIED_DECODED', ...decoded, originalSha256, decoderSha256: executableSha256 });
@@ -189,7 +238,7 @@ function createVerifiedFfmpegDecoder(config) {
             catch (error) {
                 if (error instanceof gatewayError_1.GatewayError)
                     throw error;
-                throw new gatewayError_1.GatewayError('SERVICE_NOT_READY');
+                throw tagServerFailureStage(new gatewayError_1.GatewayError('SERVICE_NOT_READY'), getServerFailureStage(error) ?? 'asr_decoder_error');
             }
             finally {
                 try {

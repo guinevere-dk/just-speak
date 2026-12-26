@@ -34,8 +34,9 @@ function containerSeconds(inspection) {
         invalidMedia();
     return inspection.seconds;
 }
-function invalidMedia() {
-    throw new gatewayError_1.GatewayError('UNSUPPORTED_MEDIA');
+function invalidMedia(stage) {
+    const err = new gatewayError_1.GatewayError('UNSUPPORTED_MEDIA');
+    throw stage ? (0, verifiedFfmpegDecoder_1.tagServerFailureStage)(err, stage) : err;
 }
 function positiveInteger(value) {
     return Number.isSafeInteger(value) && value > 0;
@@ -119,17 +120,17 @@ async function measureAccountAsr(input, parser, signal) {
     const verified = (0, verifiedFfmpegDecoder_1.isVerifiedFfmpegDecoder)(parser);
     if ((!verified && process.env.NODE_ENV !== 'test') || typeof parser?.inspect !== 'function'
         || ('kind' in parser && parser.kind === 'VERIFIED_FFMPEG_DECODE' && !verified))
-        throw new gatewayError_1.GatewayError('SERVICE_NOT_READY');
+        throw (0, verifiedFfmpegDecoder_1.tagServerFailureStage)(new gatewayError_1.GatewayError('SERVICE_NOT_READY'), 'asr_parser_unverified');
     const timeoutMs = parser.timeoutMs ?? 2000;
     if (!positiveInteger(timeoutMs) || timeoutMs > (verified ? 30_000 : 5000))
-        throw new gatewayError_1.GatewayError('SERVICE_NOT_READY');
+        throw (0, verifiedFfmpegDecoder_1.tagServerFailureStage)(new gatewayError_1.GatewayError('SERVICE_NOT_READY'), 'asr_parser_timeout_config');
     // Whole, positive, safely represented milliseconds are required as telemetry.
     // No comparison to the file timeline: priming/padding can exceed the UI clock.
     // Even 1 or MAX_SAFE_INTEGER cannot alter the decoder cap or the 185s reserve.
     if (!positiveInteger(input.audioAsset?.duration_ms))
-        throw new gatewayError_1.GatewayError('INVALID_REQUEST');
+        throw (0, verifiedFfmpegDecoder_1.tagServerFailureStage)(new gatewayError_1.GatewayError('INVALID_REQUEST'), 'asr_duration_invalid');
     if (!Buffer.isBuffer(input.audioBuffer) || !input.audioBuffer.length || input.audioBuffer.length > 16 * 1024 * 1024)
-        invalidMedia();
+        invalidMedia('asr_buffer_invalid');
     const media = isContainer(parser) || verified ? undefined : mediaRange(input.audioBuffer);
     const digest = sha256(input.audioBuffer);
     const reportedMs = input.audioAsset.duration_ms;
@@ -186,13 +187,18 @@ async function measureAccountAsr(input, parser, signal) {
         return measured;
     }
     catch (error) {
-        if (deadline.signal.aborted)
-            throw new gatewayError_1.GatewayError('UPSTREAM_TIMEOUT');
+        const stage = (0, verifiedFfmpegDecoder_1.getServerFailureStage)(error);
+        if (deadline.signal.aborted) {
+            const err = new gatewayError_1.GatewayError('UPSTREAM_TIMEOUT');
+            throw stage ? (0, verifiedFfmpegDecoder_1.tagServerFailureStage)(err, stage) : err;
+        }
         // Only relay the allowlisted local gate codes, never parser details.
         if (error instanceof gatewayError_1.GatewayError && ['UNSUPPORTED_MEDIA', 'INVALID_REQUEST'].includes(error.code)) {
-            throw new gatewayError_1.GatewayError(error.code);
+            const err = new gatewayError_1.GatewayError(error.code);
+            throw stage ? (0, verifiedFfmpegDecoder_1.tagServerFailureStage)(err, stage) : err;
         }
-        throw new gatewayError_1.GatewayError('SERVICE_NOT_READY');
+        const err = new gatewayError_1.GatewayError('SERVICE_NOT_READY');
+        throw stage ? (0, verifiedFfmpegDecoder_1.tagServerFailureStage)(err, stage) : err;
     }
     finally {
         if (abort)
