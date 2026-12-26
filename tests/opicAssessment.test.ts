@@ -3,8 +3,10 @@ import {
   aggregateMockExamAssessment,
   enforceKoreanMixGuardrail,
   extractOpicAssessmentFromJson,
+  fixGradeParticlesInText,
   OpicAssessment,
   parseOpicAssessment,
+  withKoreanParticle,
 } from '../src/domain/opicAssessment';
 import { NodeDatabaseAdapter } from '../src/data/nodeDatabase';
 import { CURRENT_SCHEMA_VERSION, migrateDatabase } from '../src/data/migrations';
@@ -256,5 +258,34 @@ describe('OPIc assessment parser, guardrails, and SQLite compatibility', () => {
     } finally {
       rawDb.close();
     }
+  });
+
+  test('6. Korean batchim particles and auto-correction work for all 7 OPIc grades and metric labels', () => {
+    expect(withKoreanParticle('NH', '을/를')).toBe('NH를');
+    expect(withKoreanParticle('IL', '을/를')).toBe('IL을');
+    expect(withKoreanParticle('IM1', '을/를')).toBe('IM1을');
+    expect(withKoreanParticle('IM2', '을/를')).toBe('IM2를');
+    expect(withKoreanParticle('IM3', '을/를')).toBe('IM3를');
+    expect(withKoreanParticle('IH', '을/를')).toBe('IH를');
+    expect(withKoreanParticle('AL', '을/를')).toBe('AL을');
+    expect(withKoreanParticle('상위 등급', '을/를')).toBe('상위 등급을');
+    expect(withKoreanParticle('발화량 · 상세도', '을/를')).toBe('발화량 · 상세도를');
+    expect(withKoreanParticle('발화량 · 상세도', '이/가')).toBe('발화량 · 상세도가');
+    expect(withKoreanParticle('유창성 · 연결성', '이/가')).toBe('유창성 · 연결성이');
+    expect(withKoreanParticle('유창성 · 연결성', '은/는')).toBe('유창성 · 연결성은');
+    expect(withKoreanParticle('과제 수행도', '은/는')).toBe('과제 수행도는');
+
+    expect(
+      fixGradeParticlesInText('아래 추천 답변을 익히면 IM2을 노릴 수 있어요. IH은 아직 멀었고 AL를 목표로 하세요.'),
+    ).toBe('아래 추천 답변을 익히면 IM2를 노릴 수 있어요. IH는 아직 멀었고 AL을 목표로 하세요.');
+
+    const parsed = parseOpicAssessment(
+      sampleAssessment({
+        estimatedGrade: 'IM1',
+        nextGradeTarget: 'IM2',
+        gradeSummary: '한국어 표현이 섞여 있어 현재 실전 기준은 IM1 수준이지만, 아래 추천 답변을 익히면 IM2을 노릴 수 있어요.',
+      }),
+    );
+    expect(parsed?.gradeSummary).toContain('IM2를 노릴 수 있어요.');
   });
 });

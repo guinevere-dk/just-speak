@@ -160,7 +160,16 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
     <Screen focus>
       <PageScroll contentContainerStyle={compactHeight ? styles.compactScroll : undefined}>
         {showAccountHeader?<AccountStatusHeader inset={false} identity={accountIdentity} allowance={displayedAllowance} remaining={displayedRemaining} onRequestLogin={onRequestLogin}/>:null}
-        {!onCancelAdditional?<DailyRetentionStrip db={db} userId={userId} active={active} refreshKey={retentionRefreshKey}/>:null}
+        {!onCancelAdditional ? (
+          <DailyRetentionStrip
+            db={db}
+            userId={userId}
+            active={active}
+            refreshKey={retentionRefreshKey}
+            onOpenCramGuide={!pinnedSourceLabel && state.phase === 'ready' && !progress ? onOpenCramGuide : undefined}
+            cramDisabled={!editable}
+          />
+        ) : null}
         {pinnedSourceLabel && onReturnToCram ? (
           <View testID="pinned-cram-banner" style={styles.pinnedBanner}>
             <Text numberOfLines={1} style={styles.pinnedBannerText}>{pinnedSourceLabel}</Text>
@@ -313,22 +322,6 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
                 />
               ) : null}
             </View>
-            {onOpenCramGuide && !onCancelAdditional ? (
-              <TouchableOpacity
-                testID="home-open-cram-guide"
-                accessibilityRole="button"
-                accessibilityLabel="벼락치기 가이드 열기"
-                disabled={!editable}
-                onPress={onOpenCramGuide}
-                style={[styles.cramQuickBar, !editable && styles.cramQuickBarDisabled]}
-              >
-                <View style={styles.cramQuickLeft}>
-                  <Icon name="zap" size={14} color={colors.accentButton} />
-                  <Text numberOfLines={1} style={styles.cramQuickText}>벼락치기 가이드 · 유형별 4단계 공략·기출 보기</Text>
-                </View>
-                <Icon name="chevron-right" size={16} color={colors.muted} />
-              </TouchableOpacity>
-            ) : null}
           </>
         ) : null}
 
@@ -507,36 +500,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.ink,
     includeFontPadding: false,
-  },
-  cramQuickBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space.xs,
-    minHeight: 40,
-    paddingHorizontal: space.md,
-    paddingVertical: 8,
-    marginTop: space.xs,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
-  cramQuickBarDisabled: { opacity: 0.55 },
-  cramQuickLeft: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  cramQuickText: {
-    flex: 1,
-    minWidth: 0,
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: '600',
-    color: colors.ink,
   },
   nextQuestionButton: {
     marginVertical: space.md,

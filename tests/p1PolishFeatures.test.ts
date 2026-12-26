@@ -465,3 +465,22 @@ describe('VocabularyCard shadowing button event isolation', () => {
     expect(onFlipped).not.toHaveBeenCalled();
   });
 });
+
+describe('1.1.44 UX: above-the-fold cram chip and sticky cram segment tabs', () => {
+  test('moves home-open-cram-guide into DailyRetentionStrip and uses sticky segment tabs with preserved view cache', () => {
+    const stripSrc = readFileSync(join(__dirname, '../src/features/home/DailyRetentionStrip.tsx'), 'utf8');
+    const storySrc = readFileSync(join(__dirname, '../src/features/story/InitialStoryScreen.tsx'), 'utf8');
+    const cramSrc = readFileSync(join(__dirname, '../src/features/guide/CramBoostGuideScreen.tsx'), 'utf8');
+
+    expect(stripSrc).toContain('testID="home-open-cram-guide"');
+    expect(stripSrc).toContain('dims?.width ?? 400) < 360');
+    expect(stripSrc).toContain('flexShrink: 0');
+    expect(storySrc).not.toContain('testID="home-open-cram-guide"');
+    expect(storySrc).toContain('onOpenCramGuide=');
+
+    expect(cramSrc).toContain('testID="cram-step-tabs"');
+    expect(cramSrc).toContain('lastCramViewState');
+    expect(cramSrc).not.toContain('sectionOffsets');
+    expect(cramSrc).toContain('bodyScrollRef.current?.scrollTo({ y: 0, animated: false })');
+  });
+});

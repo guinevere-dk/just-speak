@@ -170,21 +170,16 @@ export function VocabularyCard({ item, progress, topic, direction, active = true
       </View>
       {item ? (
         <View style={styles.cardTopActions}>
-          {shadowState.hasRecording && shadowState.phase !== 'recording' ? (
-            <TouchableOpacity
-              testID={live ? 'vocabulary-card-shadow-play' : undefined}
-              accessibilityRole="button"
-              accessibilityLabel={shadowState.phase === 'playing' ? '내 발음 중지' : '내 발음 듣기'}
-              hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
-              onPress={onPressShadowPlay}
-              style={[styles.shadowChip, shadowState.phase === 'playing' && styles.shadowChipPlaying]}
-            >
-              <Icon name={shadowState.phase === 'playing' ? 'pause' : 'play'} size={13} color={shadowState.phase === 'playing' ? colors.surface : colors.ink} />
-              <Text numberOfLines={1} style={[styles.shadowChipText, shadowState.phase === 'playing' && styles.shadowChipTextActive]}>
-                {shadowState.phase === 'playing' ? '재생 중' : '내 발음'}
-              </Text>
-            </TouchableOpacity>
-          ) : null}
+          <TouchableOpacity
+            testID={live ? 'vocabulary-card-speak' : undefined}
+            accessibilityRole="button"
+            accessibilityLabel={speaking ? '발음 듣기 중지' : '발음 듣기'}
+            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+            onPress={toggleSpeak}
+            style={styles.speakBtn}
+          >
+            <Icon name={speaking ? 'volume-x' : 'volume-2'} size={18} color={colors.ink} />
+          </TouchableOpacity>
           <TouchableOpacity
             testID={live ? 'vocabulary-card-shadow' : undefined}
             accessibilityRole="button"
@@ -209,16 +204,21 @@ export function VocabularyCard({ item, progress, topic, direction, active = true
                   : '따라 말하기'}
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            testID={live ? 'vocabulary-card-speak' : undefined}
-            accessibilityRole="button"
-            accessibilityLabel={speaking ? '발음 듣기 중지' : '발음 듣기'}
-            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-            onPress={toggleSpeak}
-            style={styles.speakBtn}
-          >
-            <Icon name={speaking ? 'volume-x' : 'volume-2'} size={18} color={colors.ink} />
-          </TouchableOpacity>
+          {shadowState.hasRecording && shadowState.phase !== 'recording' ? (
+            <TouchableOpacity
+              testID={live ? 'vocabulary-card-shadow-play' : undefined}
+              accessibilityRole="button"
+              accessibilityLabel={shadowState.phase === 'playing' ? '내 발음 중지' : '내 발음 듣기'}
+              hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+              onPress={onPressShadowPlay}
+              style={[styles.shadowChip, shadowState.phase === 'playing' && styles.shadowChipPlaying]}
+            >
+              <Icon name={shadowState.phase === 'playing' ? 'pause' : 'play'} size={13} color={shadowState.phase === 'playing' ? colors.surface : colors.ink} />
+              <Text numberOfLines={1} style={[styles.shadowChipText, shadowState.phase === 'playing' && styles.shadowChipTextActive]}>
+                {shadowState.phase === 'playing' ? '재생 중' : '내 발음'}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
       ) : null}
     </View>

@@ -15,6 +15,11 @@ function validEntitlements(e:any):StoreEntitlements|undefined{
   if(!e||typeof e.cramBoostUnlocked!=='boolean'||!Number.isSafeInteger(e.halfExamCredits)||e.halfExamCredits<0||!Number.isSafeInteger(e.fullExamCredits)||e.fullExamCredits<0)throw Error('BILLING_UNAVAILABLE');
   return {cramBoostUnlocked:e.cramBoostUnlocked,halfExamCredits:e.halfExamCredits,fullExamCredits:e.fullExamCredits};
 }
+export function parseStoreEntitlements(raw: unknown): StoreEntitlements | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const e = (raw as { entitlements?: unknown }).entitlements;
+  return validEntitlements(e) ?? null;
+}
 function status(raw:any):CreditPackStatus{
   if(!raw||raw.model!=='credit-packs'||typeof raw.available!=='boolean'||!Array.isArray(raw.products)||raw.products.length>3||!raw.products.every((p:any)=>!!creditPack(p?.productId))||new Set(raw.products.map((p:any)=>p.productId)).size!==raw.products.length||!Array.isArray(raw.purchases)||raw.purchases.length>100||!raw.purchases.every(validPurchase)||(raw.available?!raw.products.length||!isAccountBinding(raw.obfuscatedAccountId):raw.obfuscatedAccountId!==null||raw.products.length!==0))throw Error('BILLING_UNAVAILABLE');
   let storeProducts:{productId:string}[]|undefined;

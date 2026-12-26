@@ -8,9 +8,12 @@ import {
   buildFreeTrialMockExamQuestions,
   FREE_TRIAL_DURATION_SECONDS,
   FREE_TRIAL_QUESTION_COUNT,
+  isMockExamSilentAsrFailure,
+  MOCK_EXAM_SILENT_ASR_REASON,
   mockExamSessionLabel,
   shouldUsePaidMockExamTicket,
 } from '../src/domain/mockExam';
+import { GatewayError } from '../src/ai/contracts/gatewayError';
 import { PRACTICE_CATALOG } from '../src/data/practiceCatalog';
 import { emptySurveyAnswers } from '../src/domain/opicSurvey';
 import { NodeDatabaseAdapter } from '../src/data/nodeDatabase';
@@ -200,6 +203,18 @@ describe('P0-2: free 2-question mock exam trial, store simplification, and admin
     expect(mockExamSrc).toContain('하프 모의시험 구성 (난이도 무관 6문항 · 15분 고정)');
     expect(mockExamSrc).toContain('!session.isFreeTrial && accountExperience');
     expect(mockExamSrc).toContain('!briefingFreeTrial && accountExperience');
+    expect(mockExamSrc).toContain('모의시험권 무료 · AI 코칭 2회 사용');
+    expect(mockExamSrc).toContain("setRunnerStage('submitting')");
+    expect(mockExamSrc).toContain('loadEntitlements');
     expect(appMainSrc).toContain('vault?.snapshot.ownerKey');
+  });
+
+  test('6. isMockExamSilentAsrFailure matches only empty/invalid ASR stage errors, never LLM failures', () => {
+    expect(MOCK_EXAM_SILENT_ASR_REASON).toContain('감지되지 않았어요');
+    expect(isMockExamSilentAsrFailure({ stage: 'asr_error', originalError: new GatewayError('INVALID_UPSTREAM_OUTPUT') })).toBe(true);
+    expect(isMockExamSilentAsrFailure({ stage: 'asr_error', message: 'transcript_raw must be a non-empty string' })).toBe(true);
+    expect(isMockExamSilentAsrFailure({ stage: 'answer_generation_error', originalError: new GatewayError('INVALID_UPSTREAM_OUTPUT') })).toBe(false);
+    expect(isMockExamSilentAsrFailure({ stage: 'asr_error', originalError: new GatewayError('UPSTREAM_TIMEOUT') })).toBe(false);
+    expect(isMockExamSilentAsrFailure(new GatewayError('INVALID_UPSTREAM_OUTPUT'))).toBe(false);
   });
 });

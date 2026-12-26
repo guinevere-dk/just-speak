@@ -21,6 +21,32 @@ jest.mock('../src/ui/primitives', () => ({ Screen: 'Screen', SafeWindow: 'SafeWi
 jest.mock('../src/features/expressions/VocabularyCard', () => ({ VocabularyCard: 'VocabularyCard', VocabularyCounts: 'Counts' }));
 jest.mock('../src/data/answerLearning', () => ({ collectVocabulary: () => [mockItem], getAnswerItems: jest.fn(async () => []), topicLabel: () => '집' }));
 jest.mock('../src/data/vocabularyStudy', () => ({ ...jest.requireActual('../src/data/vocabularyStudy'), getVocabularyProgress: jest.fn(async () => ({})), saveVocabularyRating: jest.fn() }));
+const mockSpeakQuestion = jest.fn(async (_t: string) => {});
+const mockStopSpeech = jest.fn(async () => {});
+jest.mock('../src/services/questionSpeechService', () => ({
+  QuestionSpeechService: {
+    speakQuestion: (t: string) => mockSpeakQuestion(t),
+    stopQuestionSpeech: () => mockStopSpeech(),
+    addStateListener: () => ({ remove: jest.fn() }),
+  },
+}));
+const mockShadow = {
+  phase: 'idle' as 'idle' | 'recording' | 'playing' | 'recorded',
+  listeners: new Set<() => void>(),
+  snapshot() { return { phase: mockShadow.phase, elapsedSec: 0, hasRecording: mockShadow.phase === 'recorded' || mockShadow.phase === 'playing', error: null }; },
+  subscribe(fn: () => void) { mockShadow.listeners.add(fn); return () => mockShadow.listeners.delete(fn); },
+  startRecording: jest.fn(async () => { mockShadow.phase = 'recording'; mockShadow.listeners.forEach(fn => fn()); }),
+  stopRecordingAndPlay: jest.fn(async () => { mockShadow.phase = 'playing'; mockShadow.listeners.forEach(fn => fn()); }),
+  togglePlay: jest.fn(async () => { mockShadow.phase = mockShadow.phase === 'playing' ? 'recorded' : 'playing'; mockShadow.listeners.forEach(fn => fn()); }),
+  stopPlaybackOnly: jest.fn(() => { if (mockShadow.phase === 'playing') mockShadow.phase = 'recorded'; mockShadow.listeners.forEach(fn => fn()); }),
+  cancelRecording: jest.fn(async () => { mockShadow.phase = 'idle'; mockShadow.listeners.forEach(fn => fn()); }),
+  clear: jest.fn(async () => { mockShadow.phase = 'idle'; mockShadow.listeners.forEach(fn => fn()); }),
+  handleBackground: jest.fn(async () => { mockShadow.phase = 'idle'; mockShadow.listeners.forEach(fn => fn()); }),
+  dispose: jest.fn(() => { mockShadow.phase = 'idle'; mockShadow.listeners.clear(); }),
+};
+jest.mock('../src/services/ephemeralShadowingRecorder', () => ({
+  createEphemeralShadowingRecorder: () => mockShadow,
+}));
 const nodes = (value: any): any[] => !value || typeof value !== 'object' ? [] : Array.isArray(value) ? value.flatMap(nodes) :
   [value, ...nodes(value.props?.children), ...nodes(value.props?.ListHeaderComponent)];
 let props: React.ComponentProps<typeof ExpressionsScreen>, tree: any;
@@ -31,6 +57,7 @@ const list = () => nodes(tree).find(node => node.type === 'FlatList')!.props;
 const settle = async () => { for (let i = 0; i < 10; i++) await Promise.resolve(); };
 beforeEach(() => {
   mockSlots = []; mockCursor = 0; mockEffects = []; mockCleanups = []; jest.clearAllMocks();
+  mockShadow.phase = 'idle'; mockShadow.listeners.clear();
   mockWindow = { width: 320, height: 640, fontScale: 1 };
   (getVocabularyProgress as jest.Mock).mockResolvedValue({}); props = { db: {} as any, userId: 'owner', active: true, refresh: 0 };
 });
@@ -134,4 +161,41 @@ test('opening the keyboard while searching does not replace the focused search f
   expect(find('vocabulary-compact-header')).toBeUndefined();
   find('vocabulary-mode-list').props.onPress(); render(); find('vocabulary-mode-cards').props.onPress(); render();
   expect(find('vocabulary-compact-header')).toBeDefined();
+});
+
+test('list view renders speak before shadow outside expand pressable with bidirectional mutual exclusion and cleanup', async () => {
+  render(); await settle(); render();
+  const renderRow = () => {
+    const rowEl = list().renderItem({ item: mockItem });
+    return rowEl.type(rowEl.props);
+  };
+  const rowTree = renderRow();
+  const rowNodes = nodes(rowTree);
+  const expand = rowNodes.find(n => n.props?.testID === 'vocabulary-expand')!;
+  const expandIds = nodes(expand).map(n => n.props?.testID).filter(Boolean);
+  expect(expandIds).not.toContain('vocabulary-row-speak-known');
+  expect(expandIds).not.toContain('vocabulary-row-shadow-known');
+
+  const ids = rowNodes.map(n => n.props?.testID).filter(Boolean);
+  expect(ids.indexOf('vocabulary-row-speak-known')).toBeGreaterThanOrEqual(0);
+  expect(ids.indexOf('vocabulary-row-shadow-known')).toBeGreaterThan(ids.indexOf('vocabulary-row-speak-known'));
+
+  // Shadow stops TTS immediately
+  rowNodes.find(n => n.props?.testID === 'vocabulary-row-speak-known')!.props.onPress();
+  expect(mockSpeakQuestion).toHaveBeenCalledWith('known phrase');
+  render();
+  nodes(renderRow()).find(n => n.props?.testID === 'vocabulary-row-shadow-known')!.props.onPress();
+  await settle();
+  expect(mockStopSpeech).toHaveBeenCalled();
+  expect(mockShadow.startRecording).toHaveBeenCalledTimes(1);
+
+  // Speak stops active shadowing recording immediately
+  render();
+  nodes(renderRow()).find(n => n.props?.testID === 'vocabulary-row-speak-known')!.props.onPress();
+  expect(mockShadow.cancelRecording).toHaveBeenCalledTimes(1);
+
+  // Switching to card mode clears list shadowing
+  mockShadow.clear.mockClear();
+  find('vocabulary-mode-cards').props.onPress(); render();
+  expect(mockShadow.clear).toHaveBeenCalled();
 });

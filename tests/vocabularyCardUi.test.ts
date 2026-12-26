@@ -149,12 +149,15 @@ test('unmounting during a save prevents the old card from advancing another scre
   expect(props.onNext).not.toHaveBeenCalled();
 });
 
-test('shows card progress, first-3 flip hint, and plays pronunciation without flipping', async () => {
+test('shows card progress, first-3 flip hint, orders speak left of shadow, and plays pronunciation without flipping', async () => {
   const onFlipped = jest.fn();
   props = { ...props, progressText: '3 / 24', showFlipHint: true, onFlipped };
   render(); await settle(); render();
   expect(text(find('vocabulary-card-progress'))).toContain('3 / 24');
   expect(text(find('vocabulary-flip-hint'))).toContain('눌러서 뒤집기');
+  const all = nodes(tree).map(n => n.props?.testID).filter(Boolean);
+  expect(all.indexOf('vocabulary-card-speak')).toBeGreaterThanOrEqual(0);
+  expect(all.indexOf('vocabulary-card-shadow')).toBeGreaterThan(all.indexOf('vocabulary-card-speak'));
   find('vocabulary-card-speak').props.onPress();
   expect(mockSpeak).toHaveBeenCalledWith('close to work');
   expect(onFlipped).not.toHaveBeenCalled();

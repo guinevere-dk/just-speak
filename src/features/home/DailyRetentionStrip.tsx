@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { IDatabase } from '../../data/databaseInterface';
 import { getDailyStudySummary, setExamTargetDate } from '../../data/dailyStudy';
@@ -9,7 +9,7 @@ import {
   toLocalDateKey,
   type DailyStudySummary,
 } from '../../domain/dailyStudy';
-import { ActionButton, ui } from '../../ui/primitives';
+import { ActionButton, Icon, ui } from '../../ui/primitives';
 import { colors, radius, space, type } from '../../ui/theme';
 
 const EMPTY_SUMMARY: DailyStudySummary = {
@@ -31,12 +31,18 @@ export function DailyRetentionStrip({
   userId,
   active,
   refreshKey,
+  onOpenCramGuide,
+  cramDisabled = false,
 }: {
   db: IDatabase;
   userId: string;
   active: boolean;
   refreshKey: number;
+  onOpenCramGuide?: () => void;
+  cramDisabled?: boolean;
 }) {
+  const dims = typeof useWindowDimensions === 'function' ? useWindowDimensions() : { width: 400 };
+  const narrow = (dims?.width ?? 400) < 360;
   const [summary, setSummary] = useState<DailyStudySummary>(() =>
     cachedStrip && cachedStrip.userId === userId ? cachedStrip.summary : EMPTY_SUMMARY,
   );
@@ -109,7 +115,15 @@ export function DailyRetentionStrip({
     setDraftDate(shiftDateKey(base, deltaDays));
   };
 
-  const streakLabel = summary.streakDays > 0 ? `🔥 ${summary.streakDays}일 연속` : '🔥 0일';
+  const streakLabel = summary.streakDays > 0
+    ? (narrow ? `🔥 ${summary.streakDays}일` : `🔥 ${summary.streakDays}일 연속`)
+    : '🔥 0일';
+  const todayLabel = summary.completedToday
+    ? (narrow ? '✓ 완료' : '✓ 오늘 완료')
+    : (narrow ? '오늘 1문제' : '오늘 1문제 말하기');
+  const ddayLabel = summary.dDay
+    ? summary.dDay.label
+    : (narrow ? '시험일' : '시험일 설정');
 
   return (
     <>
@@ -127,24 +141,39 @@ export function DailyRetentionStrip({
               ellipsizeMode="tail"
               style={[styles.statusText, summary.completedToday ? styles.statusTextDone : styles.statusTextTodo]}
             >
-              {summary.completedToday ? '✓ 오늘 완료' : '오늘 1문제 말하기'}
+              {todayLabel}
             </Text>
           </View>
         </View>
-        <TouchableOpacity
-          testID="daily-dday-chip"
-          accessibilityRole="button"
-          accessibilityLabel={summary.dDay ? `목표 시험일 ${summary.dDay.label}, 변경하기` : '목표 시험일 설정하기'}
-          onPress={openModal}
-          style={[styles.ddayChip, summary.dDay ? styles.ddayChipSet : styles.ddayChipUnset]}
-        >
-          <Text
-            numberOfLines={1}
-            style={[styles.ddayText, summary.dDay ? styles.ddayTextSet : styles.ddayTextUnset]}
+        <View style={styles.rightActions}>
+          {onOpenCramGuide ? (
+            <TouchableOpacity
+              testID="home-open-cram-guide"
+              accessibilityRole="button"
+              accessibilityLabel="벼락치기 가이드 열기"
+              disabled={cramDisabled}
+              onPress={onOpenCramGuide}
+              style={[styles.cramChip, cramDisabled && styles.cramChipDisabled]}
+            >
+              <Icon name="zap" size={12} color={colors.accentButton} />
+              <Text numberOfLines={1} style={styles.cramChipText}>벼락치기</Text>
+            </TouchableOpacity>
+          ) : null}
+          <TouchableOpacity
+            testID="daily-dday-chip"
+            accessibilityRole="button"
+            accessibilityLabel={summary.dDay ? `목표 시험일 ${summary.dDay.label}, 변경하기` : '목표 시험일 설정하기'}
+            onPress={openModal}
+            style={[styles.ddayChip, summary.dDay ? styles.ddayChipSet : styles.ddayChipUnset]}
           >
-            {summary.dDay ? summary.dDay.label : '시험일 설정'}
-          </Text>
-        </TouchableOpacity>
+            <Text
+              numberOfLines={1}
+              style={[styles.ddayText, summary.dDay ? styles.ddayTextSet : styles.ddayTextUnset]}
+            >
+              {ddayLabel}
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <Modal
@@ -267,9 +296,38 @@ const styles = StyleSheet.create({
   leftGroup: {
     flex: 1,
     minWidth: 0,
+    flexShrink: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  rightActions: {
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+  },
+  cramChip: {
+    flexShrink: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: radius.full,
+    backgroundColor: colors.accentSoft,
+    borderWidth: 1,
+    borderColor: colors.accent,
+  },
+  cramChipDisabled: {
+    opacity: 0.5,
+  },
+  cramChipText: {
+    fontSize: 11,
+    lineHeight: 15,
+    fontWeight: '700',
+    color: colors.accentButton,
+    includeFontPadding: false,
   },
   streakText: {
     fontSize: 13,

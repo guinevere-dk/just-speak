@@ -13,7 +13,7 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
   const [open,setOpen]=useState(false),[details,setDetails]=useState(false),[moreOpen,setMoreOpen]=useState(false),[error,setError]=useState(false);
   const panelOpen=useRef(false),checkoutRunning=useRef(false),handled=useRef(0),alive=useRef(true);
   const state=experience?.state,balance=state?.allowance?.model==='credit-packs'?state.allowance:null,offers=state?.creditBilling?.offers??[];
-  const entitlements=state?.creditBilling?.status?.entitlements??null;
+  const entitlements=state?.creditBilling?.status?.entitlements??state?.entitlements??null;
   const canBuy=!!(open&&active&&authenticated&&experience&&state?.phase==='ready'&&!state.busy&&state.purchaseReady&&state.service?.ageDeclaration?.band==='19_plus'&&!state.creditBilling?.pending);
   const live=useRef({canBuy,offers,experience});live.current={canBuy,offers,experience};
   const close=()=>{panelOpen.current=false;live.current.canBuy=false;experience?.controller.cancelPurchaseReview();setOpen(false);onDismiss?.();};

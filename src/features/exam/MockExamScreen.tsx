@@ -20,6 +20,8 @@ import {
   buildMockExamQuestions,
   FREE_TRIAL_DURATION_SECONDS,
   FREE_TRIAL_QUESTION_COUNT,
+  isMockExamSilentAsrFailure,
+  MOCK_EXAM_SILENT_ASR_REASON,
   mockExamDurationSeconds,
   MockExamDifficulty,
   MockExamItem,
@@ -48,8 +50,14 @@ import { aggregateMockExamAssessment, extractOpicAssessmentFromJson } from '../.
 import { MockExamAssessmentHeroCard, OpicGradeBadge } from '../notes/OpicAssessmentCard';
 
 type ScreenView = 'home' | 'briefing' | 'runner' | 'difficulty_adjust' | 'report';
-type RunnerStage = 'listening' | 'replay_wait' | 'recording' | 'ready_fallback';
+type RunnerStage = 'listening' | 'replay_wait' | 'recording' | 'ready_fallback' | 'submitting';
 type CheckStatus = 'idle' | 'active' | 'ok' | 'error';
+
+let cachedMockExamEntitlements: { userId: string; halfCredits: number; fullCredits: number } | null = null;
+
+export function resetMockExamEntitlementCacheForTest(): void {
+  cachedMockExamEntitlements = null;
+}
 
 function formatTimer(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
@@ -160,16 +168,37 @@ export function MockExamScreen({
   );
 
   const billingState = accountExperience?.state;
-  const entitlements = billingState?.creditBilling?.status?.entitlements;
-  const billingLoading = !!(
+  const liveEntitlements = billingState?.creditBilling?.status?.entitlements ?? billingState?.entitlements ?? null;
+  if (liveEntitlements) {
+    cachedMockExamEntitlements = {
+      userId,
+      halfCredits: liveEntitlements.halfExamCredits,
+      fullCredits: liveEntitlements.fullExamCredits,
+    };
+  }
+  const effectiveEntitlements = liveEntitlements
+    ?? (cachedMockExamEntitlements?.userId === userId
+      ? {
+        halfExamCredits: cachedMockExamEntitlements.halfCredits,
+        fullExamCredits: cachedMockExamEntitlements.fullCredits,
+      }
+      : null);
+  const [entitlementsPending, setEntitlementsPending] = useState(false);
+  const entitlementsLoading = !!(
     accountExperience &&
+    !effectiveEntitlements &&
     (billingState?.phase === 'idle' ||
       billingState?.phase === 'connecting' ||
-      (billingState?.phase === 'ready' && !billingState?.creditBilling && !billingState?.billingError))
+      (billingState?.phase === 'ready' && !billingState?.billingError && entitlementsPending))
+  );
+  const allowanceLoading = !!(
+    accountExperience &&
+    !billingState?.allowance &&
+    (billingState?.phase === 'idle' || billingState?.phase === 'connecting')
   );
   const hasServerBilling = !!accountExperience;
-  const halfCredits = entitlements?.halfExamCredits ?? 0;
-  const fullCredits = entitlements?.fullExamCredits ?? 0;
+  const halfCredits = effectiveEntitlements?.halfExamCredits ?? 0;
+  const fullCredits = effectiveEntitlements?.fullExamCredits ?? 0;
   const selectedModeCredits = mode === 'half' ? halfCredits : fullCredits;
   const aiRemaining = billingState?.allowance?.remaining ?? 0;
   const completedFreeTrial = history.find(entry => entry.session.isFreeTrial && entry.session.status === 'completed') ?? null;
@@ -301,20 +330,26 @@ export function MockExamScreen({
     }
   };
 
-  // Ensure entitlements are loaded when user enters Mock Exam tab
+  // Ensure entitlements are loaded quickly without waiting on Play Billing SKU queries
   useEffect(() => {
     if (!active || !accountExperience) return;
     if (billingState?.phase === 'idle' && !billingState.busy) {
       void accountExperience.controller.connect().catch(() => {});
-    } else if (
-      billingState?.phase === 'ready' &&
-      !billingState.creditBilling &&
-      !billingState.busy &&
-      !billingState.billingError
-    ) {
-      void accountExperience.controller.loadBilling().catch(() => {});
+      return;
     }
-  }, [active, accountExperience, billingState?.phase, billingState?.busy, billingState?.creditBilling, billingState?.billingError]);
+    if (billingState?.phase === 'ready' && !liveEntitlements && !billingState.billingError) {
+      let alive = true;
+      setEntitlementsPending(true);
+      const ctrl = accountExperience.controller;
+      const task = typeof ctrl.loadEntitlements === 'function'
+        ? ctrl.loadEntitlements()
+        : !billingState.busy ? ctrl.loadBilling() : Promise.resolve(null);
+      void Promise.resolve(task)
+        .catch(() => {})
+        .finally(() => { if (alive && mounted.current) setEntitlementsPending(false); });
+      return () => { alive = false; };
+    }
+  }, [active, accountExperience, billingState?.phase, billingState?.busy, liveEntitlements, billingState?.billingError]);
 
   const loadOverview = async () => {
     try {
@@ -584,8 +619,12 @@ export function MockExamScreen({
         }
         await refreshReportIfViewing(sessionId);
         if (mounted.current) onDataChanged();
-      } catch {
-        await updateMockExamItem(db, userId, sessionId, orderIndex, { status: 'retry_pending' }).catch(() => {});
+      } catch (err) {
+        const silentAsr = isMockExamSilentAsrFailure(err);
+        await updateMockExamItem(db, userId, sessionId, orderIndex, {
+          status: 'retry_pending',
+          coachingSummary: silentAsr ? MOCK_EXAM_SILENT_ASR_REASON : null,
+        }).catch(() => {});
         await refreshReportIfViewing(sessionId);
       }
     });
@@ -753,7 +792,10 @@ export function MockExamScreen({
     setRetryingAi(true);
     try {
       const targets = reportExam.items.filter(
-        i => (i.status === 'retry_pending' || i.status === 'recorded') && i.learningRecordId,
+        i =>
+          (i.status === 'recorded' ||
+            (i.status === 'retry_pending' && i.coachingSummary !== MOCK_EXAM_SILENT_ASR_REASON)) &&
+          i.learningRecordId,
       );
       for (const item of targets) {
         enqueueItemAnalysis(reportExam.session.id, item.orderIndex, item.learningRecordId!);
@@ -771,9 +813,16 @@ export function MockExamScreen({
     const inProgressCount = reportExam.items.filter(
       i => (i.status === 'recorded' || i.status === 'analyzing') && i.learningRecordId,
     ).length;
-    const failedCount = reportExam.items.filter(
-      i => i.status === 'retry_pending' && i.learningRecordId,
-    ).length;
+    const silentItems = reportExam.items.filter(
+      i => i.status === 'retry_pending' && i.coachingSummary === MOCK_EXAM_SILENT_ASR_REASON,
+    );
+    const retryableFailedItems = reportExam.items.filter(
+      i =>
+        i.status === 'retry_pending' &&
+        i.learningRecordId &&
+        i.coachingSummary !== MOCK_EXAM_SILENT_ASR_REASON,
+    );
+    const failedCount = retryableFailedItems.length;
     const analyzedItems = reportExam.items.filter(
       i => i.status === 'analyzed' && i.coachingSummary,
     );
@@ -845,6 +894,13 @@ export function MockExamScreen({
                   : '아직 생성된 AI 코칭 피드백이 없어요.'}
               </Text>
             )}
+            {inProgressCount === 0 && !retryingAi && silentItems.length > 0 ? (
+              <View testID="mock-exam-silent-notice" style={styles.silentNoticeBox}>
+                <Text style={styles.silentNoticeText}>
+                  말한 음성이 너무 짧거나 감지되지 않은 {silentItems.length}문항은 AI 분석을 진행하지 않았어요. (AI 코칭 횟수 미차감)
+                </Text>
+              </View>
+            ) : null}
             {inProgressCount === 0 && !retryingAi && failedCount > 0 ? (
               <View style={{ marginTop: space.xs, gap: space.xs }}>
                 <ActionButton
@@ -896,14 +952,20 @@ export function MockExamScreen({
                         : item.status === 'skipped'
                           ? '건너뜀'
                           : item.status === 'retry_pending'
-                            ? '코칭 실패'
+                            ? item.coachingSummary === MOCK_EXAM_SILENT_ASR_REASON
+                              ? '음성 미감지'
+                              : '코칭 실패'
                             : '분석 대기'}
                   </Text>
                 </View>
               </View>
               <Text style={styles.promptSmall}>{item.promptEn}</Text>
               {item.durationMs ? <Text style={ui.muted}>녹음 시간 {formatTimer(Math.round(item.durationMs / 1000))}</Text> : null}
-              {item.coachingSummary ? <Text style={styles.coachingNote}>{item.coachingSummary}</Text> : null}
+              {item.coachingSummary ? (
+                <Text style={item.coachingSummary === MOCK_EXAM_SILENT_ASR_REASON ? styles.silentItemNote : styles.coachingNote}>
+                  {item.coachingSummary}
+                </Text>
+              ) : null}
               {item.status === 'analyzed' && item.noteId && item.learningRecordId ? (
                 <View style={styles.reportActionsRow}>
                   <ActionButton
@@ -1250,10 +1312,11 @@ export function MockExamScreen({
     };
 
     const handleNext = async () => {
-      if (busy || savingAnswer.current || runnerStage === 'listening' || runnerStage === 'replay_wait') return;
+      if (busy || savingAnswer.current || runnerStage === 'listening' || runnerStage === 'replay_wait' || runnerStage === 'submitting') return;
       savingAnswer.current = true;
       setBusy(true);
       setError(null);
+      setRunnerStage('submitting');
       try {
         intentionalStop.current = true;
         clearRunnerTimers();
@@ -1306,7 +1369,10 @@ export function MockExamScreen({
           await advanceAfterItem(nextItems);
         }
       } catch {
-        if (mounted.current) setError('답변을 저장하지 못했어요. 다시 Next를 눌러 주세요.');
+        if (mounted.current) {
+          setRunnerStage('ready_fallback');
+          setError('답변을 저장하지 못했어요. 다시 Next를 눌러 주세요.');
+        }
       } finally {
         savingAnswer.current = false;
         if (mounted.current) setBusy(false);
@@ -1351,30 +1417,42 @@ export function MockExamScreen({
             </View>
 
             <View style={styles.stageCenter}>
-              <View style={[styles.audioOrb, (runnerStage === 'listening' || runnerStage === 'replay_wait') && styles.audioOrbListening, state.phase === 'recording' && styles.audioOrbRecording]}>
-              <Icon
-                name={runnerStage === 'listening' ? 'volume-2' : runnerStage === 'replay_wait' ? 'clock' : state.phase === 'recording' ? 'mic' : 'circle'}
-                size={34}
-                color={runnerStage === 'listening' || runnerStage === 'replay_wait' ? colors.primary : state.phase === 'recording' ? colors.danger : colors.muted}
-              />
+              <View style={[styles.audioOrb, (runnerStage === 'listening' || runnerStage === 'replay_wait') && styles.audioOrbListening, runnerStage !== 'submitting' && state.phase === 'recording' && styles.audioOrbRecording]}>
+              {runnerStage === 'submitting' ? (
+                <ActivityIndicator size="large" color={colors.primary} />
+              ) : (
+                <Icon
+                  name={runnerStage === 'listening' ? 'volume-2' : runnerStage === 'replay_wait' ? 'clock' : runnerStage === 'ready_fallback' ? 'circle' : 'mic'}
+                  size={34}
+                  color={runnerStage === 'listening' || runnerStage === 'replay_wait' ? colors.primary : runnerStage === 'ready_fallback' ? colors.muted : colors.danger}
+                />
+              )}
             </View>
             <Text testID="mock-exam-audio-status" style={styles.stageTitle}>
-              {runnerStage === 'listening'
-                ? '질문을 들려드리고 있어요'
-                : runnerStage === 'replay_wait'
-                  ? `다시 듣기 / 답변 준비 · ${replayWindowSec}초`
-                  : state.phase === 'recording'
-                    ? `답변 녹음 중 · ${recTimeText}`
-                    : '녹음 준비 중'}
+              {runnerStage === 'submitting'
+                ? (isLast ? '답변을 저장하고 결과를 준비하고 있어요' : '답변을 저장하고 다음 문항으로 이동해요')
+                : runnerStage === 'listening'
+                  ? '질문을 들려드리고 있어요'
+                  : runnerStage === 'replay_wait'
+                    ? `다시 듣기 / 답변 준비 · ${replayWindowSec}초`
+                    : state.phase === 'recording'
+                      ? `답변 녹음 중 · ${recTimeText}`
+                      : runnerStage === 'recording'
+                        ? '녹음을 시작하고 있어요'
+                        : '녹음 준비 중'}
             </Text>
             <Text style={[ui.muted, { textAlign: 'center' }]}>
-              {runnerStage === 'listening'
-                ? '실전과 동일하게 질문 텍스트는 표시되지 않습니다.'
-                : runnerStage === 'replay_wait'
-                  ? `다시 듣거나 바로 답변을 시작할 수 있어요. ${replayWindowSec}초 후 녹음이 자동으로 시작됩니다.`
-                  : state.phase === 'recording'
-                    ? `답변을 마친 뒤 아래 ${isLast ? 'Finish' : 'Next'} 버튼을 눌러 다음 문항으로 이동하세요.`
-                    : '자동 녹음을 시작하지 못했습니다. 아래 버튼으로 녹음을 시작해 주세요.'}
+              {runnerStage === 'submitting'
+                ? '잠시만 기다려 주세요.'
+                : runnerStage === 'listening'
+                  ? '실전과 동일하게 질문 텍스트는 표시되지 않습니다.'
+                  : runnerStage === 'replay_wait'
+                    ? `다시 듣거나 바로 답변을 시작할 수 있어요. ${replayWindowSec}초 후 녹음이 자동으로 시작됩니다.`
+                    : state.phase === 'recording'
+                      ? `답변을 마친 뒤 아래 ${isLast ? 'Finish' : 'Next'} 버튼을 눌러 다음 문항으로 이동하세요.`
+                      : runnerStage === 'recording'
+                        ? '잠시만 기다려 주세요.'
+                        : '자동 녹음을 시작하지 못했습니다. 아래 버튼으로 녹음을 시작해 주세요.'}
             </Text>
             {runnerStage === 'listening' ? (
               <ActionButton
@@ -1411,7 +1489,7 @@ export function MockExamScreen({
                 </TouchableOpacity>
               </View>
             ) : null}
-            {state.phase === 'recording' ? (
+            {state.phase === 'recording' && runnerStage !== 'submitting' ? (
               <RecordingFeedbackBar
                 seconds={recSeconds}
                 metering={recMeter}
@@ -1472,7 +1550,7 @@ export function MockExamScreen({
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={styles.ticketTitle}>내 모의시험 응시권</Text>
               <Text testID="mock-exam-ticket-counts" style={styles.ticketMeta}>
-                {billingLoading
+                {entitlementsLoading
                   ? '응시권 확인 중...'
                   : `하프 모의시험 ${halfCredits}회 · 실전 모의시험 ${fullCredits}회`}
               </Text>
@@ -1529,6 +1607,9 @@ export function MockExamScreen({
               <Text style={ui.body}>
                 실제 시험과 같은 음성 출제·녹음 흐름으로 2문항(자기소개 + 주제 1문항)을 체험하고 예상 OPIc 등급과 4대 역량 진단을 받아 보세요.
               </Text>
+              <Text testID="mock-exam-free-trial-cost-note" style={styles.trialCostNote}>
+                모의시험권 무료 · AI 코칭 2회 사용
+              </Text>
               {hasServerBilling && aiRemaining < FREE_TRIAL_QUESTION_COUNT ? (
                 <View style={{ gap: space.xs }}>
                   <Text testID="mock-exam-free-trial-insufficient" style={styles.errorText}>
@@ -1548,7 +1629,7 @@ export function MockExamScreen({
                   label="무료 2문항 체험하기"
                   variant="accent"
                   busy={busy}
-                  disabled={busy || billingLoading || !goalContext.ready}
+                  disabled={busy || allowanceLoading || !goalContext.ready}
                   onPress={prepareFreeTrialBriefing}
                 />
               )}
@@ -1692,7 +1773,7 @@ export function MockExamScreen({
                 label={`${mockExamQuestionCount(mode, difficulty)}문항 모의시험 준비하기`}
                 variant="accent"
                 busy={busy}
-                disabled={busy || billingLoading || !goalContext.ready}
+                disabled={busy || entitlementsLoading || !goalContext.ready}
                 onPress={prepareBriefing}
               />
             )}
@@ -1794,6 +1875,40 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: radius.full,
+  },
+  trialCostNote: {
+    fontSize: 12,
+    lineHeight: 17,
+    fontWeight: '700',
+    color: colors.inkSubtle,
+    backgroundColor: colors.canvas,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.sm,
+    paddingHorizontal: space.sm,
+    paddingVertical: 6,
+    alignSelf: 'flex-start',
+  },
+  silentNoticeBox: {
+    backgroundColor: colors.surfaceSubtle,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.line,
+    paddingHorizontal: space.sm,
+    paddingVertical: space.xs,
+    marginTop: space.xs,
+  },
+  silentNoticeText: {
+    fontSize: 12,
+    lineHeight: 18,
+    fontWeight: '600',
+    color: colors.inkSubtle,
+  },
+  silentItemNote: {
+    fontSize: 13,
+    lineHeight: 19,
+    color: colors.muted,
+    fontWeight: '500',
   },
   trialUpgradeCard: {
     backgroundColor: colors.accentSoft,

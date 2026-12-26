@@ -1,20 +1,29 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FlatList, Keyboard, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { AppState, FlatList, Keyboard, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { collectVocabulary, getAnswerItems, topicLabel, VocabularyItem, VocabularySource } from '../../data/answerLearning';
 import { getSavedGuideVocabularyItems } from '../../data/guideVocabulary';
 import { IDatabase } from '../../data/databaseInterface';
+import { createEphemeralShadowingRecorder, EphemeralShadowingController, ShadowingState } from '../../services/ephemeralShadowingRecorder';
+import { QuestionSpeechService } from '../../services/questionSpeechService';
 import { ActionButton, Icon, SafeWindow, Screen, ui } from '../../ui/primitives';
 import { getVocabularyProgress, newVocabularyExposureId, pickVocabularyCard, saveVocabularyRating, shuffleVocabulary, VocabularyProgressMap, VocabularyRating } from '../../data/vocabularyStudy';
 import { VocabularyCard, VocabularyCounts, VocabularyDirection } from './VocabularyCard';
 import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 
-export function VocabularyRow({ item, topic, expanded = false, onToggle, onOpenSource, progressNode, footerAction }: {
+const IDLE_SHADOW_STATE: ShadowingState = { phase: 'idle', elapsedSec: 0, hasRecording: false, error: null };
+
+export function VocabularyRow({ item, topic, expanded = false, onToggle, onOpenSource, progressNode, footerAction, speaking = false, shadowState = null, onSpeak, onShadowRecord, onShadowPlay }: {
   item: VocabularyItem; topic: string; expanded?: boolean; onToggle?: () => void;
   onOpenSource?: (source: VocabularySource) => void;
   progressNode?: React.ReactNode; footerAction?: React.ReactNode;
+  speaking?: boolean; shadowState?: ShadowingState | null;
+  onSpeak?: () => void; onShadowRecord?: () => void; onShadowPlay?: () => void;
 }) {
   const sources = item.sources.filter(s => topic === 'all' || s.topic === topic);
   const example = sources.find(s => s.example)?.example;
+  const isRecording = shadowState?.phase === 'recording';
+  const isPlaying = shadowState?.phase === 'playing';
+  const hasRecording = Boolean(shadowState?.hasRecording && !isRecording);
   return <View style={styles.vocabCard}>
     <Pressable accessibilityRole="button" accessibilityLabel={item.expression + (expanded ? ' 접기' : ' 자세히 보기')}
       accessibilityState={{ expanded }} onPress={onToggle} testID="vocabulary-expand"
@@ -27,6 +36,60 @@ export function VocabularyRow({ item, topic, expanded = false, onToggle, onOpenS
       </View>
       <Icon name={expanded?'chevron-up':'chevron-down'} size={18} color={colors.muted}/>
     </Pressable>
+    {onSpeak || onShadowRecord ? (
+      <View style={styles.rowAudioBar}>
+        {onSpeak ? (
+          <TouchableOpacity
+            testID={`vocabulary-row-speak-${item.key}`}
+            accessibilityRole="button"
+            accessibilityLabel={speaking ? `${item.expression} 듣기 중지` : `${item.expression} 듣기`}
+            hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+            onPress={onSpeak}
+            style={[styles.rowAudioChip, speaking && styles.rowAudioChipSpeaking]}
+          >
+            <Icon name={speaking ? 'volume-x' : 'volume-2'} size={14} color={speaking ? colors.surface : colors.ink} />
+            <Text numberOfLines={1} style={[styles.rowAudioChipText, speaking && styles.rowAudioChipTextActive]}>
+              {speaking ? '중지' : '듣기'}
+            </Text>
+          </TouchableOpacity>
+        ) : null}
+        {onShadowRecord ? (
+          <TouchableOpacity
+            testID={`vocabulary-row-shadow-${item.key}`}
+            accessibilityRole="button"
+            accessibilityLabel={isRecording ? `${item.expression} 따라 말하기 정지` : hasRecording ? `${item.expression} 다시 따라 말하기` : `${item.expression} 따라 말하기`}
+            hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+            onPress={onShadowRecord}
+            style={[styles.rowAudioChip, isRecording && styles.rowAudioChipRecording]}
+          >
+            <Icon name={isRecording ? 'square' : 'mic'} size={13} color={isRecording ? colors.accentButton : colors.ink} />
+            <Text numberOfLines={1} style={[styles.rowAudioChipText, isRecording && styles.rowAudioChipTextRecording]}>
+              {isRecording
+                ? `0:${(shadowState?.elapsedSec ?? 0).toString().padStart(2, '0')}`
+                : hasRecording
+                  ? '다시'
+                  : '따라 말하기'}
+            </Text>
+          </TouchableOpacity>
+        ) : null}
+        {hasRecording && onShadowPlay ? (
+          <TouchableOpacity
+            testID={`vocabulary-row-shadow-play-${item.key}`}
+            accessibilityRole="button"
+            accessibilityLabel={isPlaying ? '내 발음 중지' : '내 발음 듣기'}
+            hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+            onPress={onShadowPlay}
+            style={[styles.rowAudioChip, isPlaying && styles.rowAudioChipSpeaking]}
+          >
+            <Icon name={isPlaying ? 'pause' : 'play'} size={13} color={isPlaying ? colors.surface : colors.ink} />
+            <Text numberOfLines={1} style={[styles.rowAudioChipText, isPlaying && styles.rowAudioChipTextActive]}>
+              {isPlaying ? '재생 중' : '내 발음'}
+            </Text>
+          </TouchableOpacity>
+        ) : null}
+        {shadowState?.error ? <Text testID={`vocabulary-row-shadow-error-${item.key}`} numberOfLines={1} style={styles.rowShadowError}>{shadowState.error}</Text> : null}
+      </View>
+    ) : null}
     {expanded ? <View style={styles.expandedBody}>
       {sources.map((source, index) => <View key={source.recordId + ':' + source.source_group + ':' + index} style={styles.expandedSource}>
         {source.example ? <Text style={styles.expandedExample}>"{source.example}"</Text> : <Text style={styles.exampleText}>저장된 예문이 없어요.</Text>}
@@ -57,6 +120,14 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
   const [mastered, setMastered] = useState(false), [cardKey, setCardKey] = useState<string | null>(null), [deal, setDeal] = useState(0);
   const [flippedCount, setFlippedCount] = useState(0);
   const [restoring, setRestoring] = useState<string | null>(null);
+  const [speakingKey, setSpeakingKey] = useState<string | null>(null);
+  const [activeShadowKey, setActiveShadowKey] = useState<string | null>(null);
+  const [listShadowState, setListShadowState] = useState<ShadowingState>(IDLE_SHADOW_STATE);
+  const listShadowRef = useRef<EphemeralShadowingController | null>(null);
+  if (!listShadowRef.current) listShadowRef.current = createEphemeralShadowingRecorder();
+  const listShadow = listShadowRef.current;
+  const activeShadowKeyRef = useRef<string | null>(null);
+  const alive = useRef(true);
   const requests = useRef(0), scope = useRef({ db, userId, active });
   const owner = useRef<{ db: IDatabase; userId: string } | null>({ db, userId });
   const exposure = useRef({ signature: '', id: '' });
@@ -99,10 +170,56 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
     if (active) void load();
     return () => { requests.current++; };
   }, [db, userId, active, refresh]);
+  const stopListAudio = () => {
+    setSpeakingKey(null);
+    activeShadowKeyRef.current = null;
+    setActiveShadowKey(null);
+    void QuestionSpeechService?.stopQuestionSpeech?.();
+    void listShadow.clear();
+  };
+
+  useEffect(() => {
+    alive.current = true;
+    const speechSub = QuestionSpeechService?.addStateListener?.(event => {
+      if (alive.current && event.state !== 'speaking') setSpeakingKey(null);
+    });
+    const shadowSub = listShadow.subscribe(() => {
+      if (alive.current) setListShadowState(listShadow.snapshot());
+    });
+    const appStateSub = AppState?.addEventListener?.('change', nextState => {
+      if (nextState !== 'active') {
+        if (alive.current) {
+          setSpeakingKey(null);
+          setActiveShadowKey(null);
+        }
+        activeShadowKeyRef.current = null;
+        void QuestionSpeechService?.stopQuestionSpeech?.();
+        void listShadow.handleBackground();
+      }
+    });
+    return () => {
+      alive.current = false;
+      speechSub?.remove?.();
+      shadowSub();
+      appStateSub?.remove?.();
+      activeShadowKeyRef.current = null;
+      void QuestionSpeechService?.stopQuestionSpeech?.();
+      listShadow.dispose();
+    };
+  }, [listShadow]);
+
+  useEffect(() => {
+    if (!active || mode !== 'list') stopListAudio();
+  }, [active, mode, listShadow]);
+
   useEffect(() => {
     setSearch(''); setTopic('all'); setExpandedKey(null); setMastered(false); setCardKey(null);
     setRestoring(null); pendingRestore.current = null;
+    stopListAudio();
   }, [db, userId]);
+  useEffect(() => {
+    stopListAudio();
+  }, [mastered]);
   useEffect(() => { if (!active) setCardKey(null); }, [active]);
 
   const query = search.trim().toLocaleLowerCase();
@@ -113,6 +230,56 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
   });
   const learning = matching.filter(item => !progress[item.key]?.mastered);
   const filtered = mastered ? matching.filter(item => progress[item.key]?.mastered) : learning;
+  const activeShadowVisible = !activeShadowKey || filtered.some(item => item.key === activeShadowKey);
+  useEffect(() => {
+    if (!activeShadowVisible) {
+      activeShadowKeyRef.current = null;
+      setActiveShadowKey(null);
+      void listShadow.clear();
+    }
+  }, [activeShadowVisible, listShadow]);
+
+  const handleListSpeak = (item: VocabularyItem) => {
+    if (speakingKey === item.key) {
+      setSpeakingKey(null);
+      void QuestionSpeechService?.stopQuestionSpeech?.();
+      return;
+    }
+    const phase = listShadow.snapshot().phase;
+    if (phase === 'recording') void listShadow.cancelRecording();
+    else if (phase === 'playing') listShadow.stopPlaybackOnly();
+    setSpeakingKey(item.key);
+    void QuestionSpeechService?.speakQuestion?.(item.expression)?.catch?.(() => {
+      if (alive.current) setSpeakingKey(null);
+    });
+  };
+
+  const handleListShadowRecord = (item: VocabularyItem) => {
+    setSpeakingKey(null);
+    void QuestionSpeechService?.stopQuestionSpeech?.();
+    if (activeShadowKeyRef.current === item.key) {
+      if (listShadow.snapshot().phase === 'recording') {
+        void listShadow.stopRecordingAndPlay();
+        return;
+      }
+      void listShadow.startRecording();
+      return;
+    }
+    activeShadowKeyRef.current = item.key;
+    setActiveShadowKey(item.key);
+    void (async () => {
+      await listShadow.clear();
+      if (!alive.current || activeShadowKeyRef.current !== item.key) return;
+      await listShadow.startRecording();
+    })();
+  };
+
+  const handleListShadowPlay = (item: VocabularyItem) => {
+    if (activeShadowKeyRef.current !== item.key) return;
+    setSpeakingKey(null);
+    void QuestionSpeechService?.stopQuestionSpeech?.();
+    void listShadow.togglePlay();
+  };
   const current = matching.find(item => item.key === cardKey) ?? learning[0] ?? null;
   const signature = JSON.stringify([userId, topic, query, direction, mode, current?.key, deal, active]);
   if (exposure.current.signature !== signature) exposure.current = { signature, id: newVocabularyExposureId() };
@@ -269,10 +436,11 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
-        extraData={[expandedKey, progress, mastered]}
+        extraData={[expandedKey, progress, mastered, speakingKey, activeShadowKey, listShadowState]}
         renderItem={({ item }) => {
           const itemProgress = progress[item.key];
           const hasProgress = Boolean(itemProgress && (itemProgress.easy > 0 || itemProgress.hard > 0));
+          const isShadowItem = activeShadowKey === item.key;
           return <VocabularyRow
             item={item}
             topic={topic}
@@ -280,6 +448,11 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
             onToggle={() => setExpandedKey(previous => previous === item.key ? null : item.key)}
             onOpenSource={onOpenSource}
             progressNode={hasProgress ? <VocabularyCounts progress={itemProgress} /> : undefined}
+            speaking={speakingKey === item.key}
+            shadowState={isShadowItem ? listShadowState : null}
+            onSpeak={() => handleListSpeak(item)}
+            onShadowRecord={() => handleListShadowRecord(item)}
+            onShadowPlay={() => handleListShadowPlay(item)}
             footerAction={mastered ? <ActionButton label="다시 공부하기" testID="vocabulary-restart" variant="quiet" busy={restoring === item.key}
               disabled={restoring !== null} onPress={() => void restore(item)} /> : undefined}
           />;
@@ -392,6 +565,54 @@ const styles = StyleSheet.create({
   },
   itemToggle: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
   itemPressed: { backgroundColor: colors.surfaceSubtle },
+  rowAudioBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+    paddingHorizontal: space.md,
+    paddingBottom: space.sm,
+  },
+  rowAudioChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    minHeight: 30,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surfaceSubtle,
+    flexShrink: 0,
+  },
+  rowAudioChipSpeaking: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primary,
+  },
+  rowAudioChipRecording: {
+    borderColor: colors.accent,
+    backgroundColor: colors.accentSoft,
+  },
+  rowAudioChipText: {
+    fontSize: 11,
+    lineHeight: 15,
+    fontWeight: '700',
+    color: colors.ink,
+    fontVariant: ['tabular-nums'],
+  },
+  rowAudioChipTextActive: {
+    color: colors.surface,
+  },
+  rowAudioChipTextRecording: {
+    color: colors.accentButton,
+  },
+  rowShadowError: {
+    flexShrink: 1,
+    fontSize: 11,
+    lineHeight: 15,
+    color: colors.danger,
+  },
   expandedBody: {
     borderTopWidth: 1,
     borderTopColor: colors.lineSubtle,

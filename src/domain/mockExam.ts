@@ -4,6 +4,7 @@ import { surveyFamilyIds, SurveyAnswers } from './opicSurvey';
 import { estimateSpokenSentences, PracticeGoal } from './practiceGoal';
 import { UNEXPECTED_PREP_TOPICS } from '../data/questionPresentation';
 import type { MockExamAssessmentSummary, OpicAssessment } from './opicAssessment';
+import { findGatewayError } from '../ai/contracts/gatewayError';
 
 export type MockExamMode = 'half' | 'full';
 export type MockExamDifficulty = 1 | 2 | 3 | 4 | 5 | 6;
@@ -93,6 +94,18 @@ export interface MockExamFlowSummary {
 
 export const FREE_TRIAL_QUESTION_COUNT = 2;
 export const FREE_TRIAL_DURATION_SECONDS = 300;
+export const MOCK_EXAM_SILENT_ASR_REASON =
+  '말한 음성이 너무 짧거나 감지되지 않았어요. (AI 코칭 횟수 미차감)';
+
+export function isMockExamSilentAsrFailure(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const stage = (error as { stage?: unknown }).stage;
+  if (stage !== 'asr_error') return false;
+  const gw = findGatewayError(error);
+  if (gw?.code === 'INVALID_UPSTREAM_OUTPUT') return true;
+  const msg = String((error as { message?: unknown }).message ?? '');
+  return msg.includes('transcript_raw must be a non-empty string');
+}
 
 export function mockExamSessionLabel(session: Pick<MockExamSession, 'mode' | 'isFreeTrial'>): string {
   if (session.isFreeTrial) return '무료 2문항 체험';
