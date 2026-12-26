@@ -15,6 +15,7 @@ export interface GuideExpression {
 
 export interface GuideStep {
   readonly label: string;
+  readonly shortLabel: string;
   readonly tip: string;
   readonly expressions: readonly GuideExpression[];
 }
@@ -39,6 +40,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
     steps: [
       {
         label: '1. 언제·어디·누구',
+        shortLabel: '도입',
         tip: '언제, 누구랑 어디에 있었는지 한 문장으로 바로 시작하세요.',
         expressions: [
           {
@@ -61,6 +63,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '2. 무슨 일이 있었는지',
+        shortLabel: '사건',
         tip: '어려운 단어 없이 “거기서 무엇을 했는지” 2문장만 이어 말해요.',
         expressions: [
           {
@@ -83,6 +86,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '3. 이유와 내 감정 풍부하게',
+        shortLabel: '감정',
         tip: 'good 한 마디로 끝내지 말고 기쁨·놀람·안도·아쉬움·여운 중 내 감정을 1~2개 얹어 주세요.',
         expressions: [
           {
@@ -129,6 +133,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '4. 지금 남는 여운으로 마무리',
+        shortLabel: '마무리',
         tip: '그 경험 덕분에 다시 가고 싶거나 지금도 생각난다고 닫으세요.',
         expressions: [
           {
@@ -161,6 +166,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
     steps: [
       {
         label: '1. 첫인상 한 줄',
+        shortLabel: '첫인상',
         tip: '무엇을 설명하는지 크기·분위기 한 마디로 먼저 던져 주세요.',
         expressions: [
           {
@@ -183,6 +189,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '2. 눈에 보이는 모습',
+        shortLabel: '모습',
         tip: '방이나 공원에 들어갔을 때 바로 보이는 2가지만 짚으세요.',
         expressions: [
           {
@@ -205,6 +212,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '3. 내가 거기서 하는 일 & 느낌',
+        shortLabel: '느낌',
         tip: '단순 사물 나열 대신 내가 느끼는 편한 기분을 붙여 주세요.',
         expressions: [
           {
@@ -227,6 +235,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '4. 한 줄 정리',
+        shortLabel: '정리',
         tip: '그래서 내가 자주 가는 소중한 곳(사람)이라고 닫으세요.',
         expressions: [
           {
@@ -259,6 +268,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
     steps: [
       {
         label: '1. 언제·얼마나 자주',
+        shortLabel: '빈도',
         tip: '주 몇 회, 무슨 요일, 몇 시쯤 하는지 현재 시제로 먼저 열어요.',
         expressions: [
           {
@@ -281,6 +291,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '2. 시작 → 중간 순서',
+        shortLabel: '순서',
         tip: 'First → Next → After that 세 덩어리만 이어 주면 뼈대가 삽니다.',
         expressions: [
           {
@@ -303,6 +314,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '3. 기분 전환 포인트',
+        shortLabel: '포인트',
         tip: '이 일상을 하면 머리가 맑아지거나 스트레스가 풀린다고 말해요.',
         expressions: [
           {
@@ -325,6 +337,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '4. 마무리 습관',
+        shortLabel: '마무리',
         tip: '활동 끝에 늘 하는 행동 하나로 자연스럽게 닫으세요.',
         expressions: [
           {
@@ -357,6 +370,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
     steps: [
       {
         label: '1. 둘의 가장 큰 차이 한 줄',
+        shortLabel: '핵심차이',
         tip: 'A와 B가 크게 무엇이 다른지 첫 문장에 바로 말해 주세요.',
         expressions: [
           {
@@ -379,6 +393,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '2. 첫 번째 대상 장점·특징',
+        shortLabel: '대상 A',
         tip: 'A의 좋은 점이나 특징을 2문장으로 짚어요.',
         expressions: [
           {
@@ -401,6 +416,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '3. 반대쪽 대상과 대조',
+        shortLabel: '대상 B',
         tip: 'On the other hand / Compared to 로 두 번째 대상을 가져오세요.',
         expressions: [
           {
@@ -423,6 +439,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '4. 내 선택과 결론',
+        shortLabel: '결론',
         tip: '그래서 나는 상황에 따라 무엇을 고르는지 깔끔히 닫으세요.',
         expressions: [
           {
@@ -455,6 +472,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
     steps: [
       {
         label: '1. 원래 하려던 일',
+        shortLabel: '상황',
         tip: '평범하게 시작했던 상황을 한 문장으로 깔아 주세요.',
         expressions: [
           {
@@ -477,6 +495,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '2. 갑자기 생긴 문제 & 당황한 감정',
+        shortLabel: '문제',
         tip: '무엇이 고장·지연됐는지, 그때 얼마나 놀라고 당황했는지 말해요.',
         expressions: [
           {
@@ -499,6 +518,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '3. 내가 취한 해결 행동',
+        shortLabel: '해결',
         tip: '누구에게 물어봤는지, 어떤 차선책을 썼는지 순서대로 2문장 말해요.',
         expressions: [
           {
@@ -521,6 +541,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '4. 안도감과 교훈',
+        shortLabel: '교훈',
         tip: '풀렸을 때의 안도감과 그 뒤로 생긴 좋은 습관으로 닫으세요.',
         expressions: [
           {
@@ -553,6 +574,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
     steps: [
       {
         label: '1. 옛날에는 어땠는지',
+        shortLabel: '과거',
         tip: '`used to` 한 패턴만 써서 과거 습관이나 풍경을 열어 주세요.',
         expressions: [
           {
@@ -575,6 +597,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '2. 요즘은 어떻게 바뀌었는지',
+        shortLabel: '현재',
         tip: '`These days / Now`로 확실히 넘어오면서 현재 시제로 바꿉니다.',
         expressions: [
           {
@@ -597,6 +620,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '3. 왜 바뀌었는지 이유',
+        shortLabel: '이유',
         tip: '기술·생활 패턴이 달라져서 편해졌다고 이유를 1문장 붙이세요.',
         expressions: [
           {
@@ -619,6 +643,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '4. 변화에 대한 내 느낌',
+        shortLabel: '느낌',
         tip: '편해져서 좋지만 가끔 옛날이 그리울 때도 있다는 식으로 자연스럽게 닫아요.',
         expressions: [
           {
@@ -651,6 +676,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
     steps: [
       {
         label: '1. 내가 제일 좋아하는 것 바로 말하기',
+        shortLabel: '최애',
         tip: '뜸 들이지 말고 첫 문장에서 최애 1가지를 시원하게 고르세요.',
         expressions: [
           {
@@ -673,6 +699,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '2. 좋아하는 이유 2가지',
+        shortLabel: '이유',
         tip: 'First of all / Also 로 이유를 2개만 나누어 말하면 분량이 쉽게 찹니다.',
         expressions: [
           {
@@ -695,6 +722,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '3. 평소 즐기는 모습 한 장면',
+        shortLabel: '장면',
         tip: '언제 주로 찾는지 내 생활 속 장면을 한 문장 덧붙이세요.',
         expressions: [
           {
@@ -717,6 +745,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '4. 내 취향 한 줄 정리',
+        shortLabel: '정리',
         tip: '내 성격이나 기분과 잘 맞는다고 닫아 주세요.',
         expressions: [
           {
@@ -749,6 +778,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
     steps: [
       {
         label: '1. 인사하고 용건 바로 꺼내기',
+        shortLabel: '인사',
         tip: '설명하지 말고 상대방에게 바로 말 걸듯 인사하고 시작하세요.',
         expressions: [
           {
@@ -771,6 +801,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '2. 궁금한 점 2~3개 직접 묻기',
+        shortLabel: '질문',
         tip: '시간·가격·위치·조건 등 쉬운 의문문 3개만 똑똑하게 물어보세요.',
         expressions: [
           {
@@ -793,6 +824,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '3. 문제 알리고 대안 제안하기',
+        shortLabel: '대안',
         tip: '상황 해결 롤플레이라면 “대신 다른 방법 있을까요?”를 꼭 물어요.',
         expressions: [
           {
@@ -815,6 +847,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '4. 감사 인사로 통화 마무리',
+        shortLabel: '마무리',
         tip: '고맙다는 말 + 다시 연락 달라는 인사로 자연스럽게 끊으세요.',
         expressions: [
           {
@@ -847,6 +880,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
     steps: [
       {
         label: '1. 내 생각 먼저 밝히기',
+        shortLabel: '내 생각',
         tip: '좋다/중요하다/걱정된다 중 내 입장을 쉬운 말로 먼저 던지세요.',
         expressions: [
           {
@@ -869,6 +903,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '2. 이유와 쉬운 예시 하나',
+        shortLabel: '이유',
         tip: '거창한 뉴스보다 “내 주변에서 흔히 보는 예” 하나가 훨씬 쉬워요.',
         expressions: [
           {
@@ -891,6 +926,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '3. 현실적인 걱정 한 마디',
+        shortLabel: '우려',
         tip: '비용이나 불편함이 있을 수 있다고 살짝 짚어 주면 설득력이 올라가요.',
         expressions: [
           {
@@ -913,6 +949,7 @@ export const CRAM_BOOST_GUIDES: readonly CramBoostGuide[] = [
       },
       {
         label: '4. 작은 바람으로 마무리',
+        shortLabel: '바람',
         tip: '우리가 작은 것부터 같이 해보면 좋겠다고 부드럽게 닫으세요.',
         expressions: [
           {

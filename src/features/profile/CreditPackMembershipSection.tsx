@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Linking,Modal,ScrollView,Text,TouchableOpacity,useWindowDimensions,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import type {AccountExperienceHandle} from '../../accounts/accountExperience';
-import {buildStoreCatalogPresentation,CREDIT_PACK_TERMS,CreditPackOffer,sameCreditOffer,StoreCategoryId,StoreTierItem} from '../../commerce/billing/creditPacks';
+import {buildStoreCatalogPresentation,CREDIT_PACK_TERMS,CreditPackOffer,sameCreditOffer,StoreCategoryId,storeProduct,StoreTierItem} from '../../commerce/billing/creditPacks';
 import {PLAY_ORDERS_URL,PLAY_REFUND_URL,SUBSCRIPTION_TERMS,subscriptionSupportMailto} from '../../config/subscriptionTerms';
 import {ActionButton,Icon,ui} from '../../ui/primitives';
 import {colors,radius,space} from '../../ui/theme';
@@ -14,8 +14,10 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
   const panelOpen=useRef(false),checkoutRunning=useRef(false),handled=useRef(0),alive=useRef(true);
   const state=experience?.state,balance=state?.allowance?.model==='credit-packs'?state.allowance:null,offers=state?.creditBilling?.offers??[];
   const entitlements=state?.creditBilling?.status?.entitlements??state?.entitlements??null;
+  const hasCramBoostGuide=!!entitlements?.cramBoostUnlocked;
+  const isCramBoostBundle=(productId:string)=>productId!=='verory_cram_boost_pack'&&Boolean(storeProduct(productId)?.grants.cramBoost);
   const canBuy=!!(open&&active&&authenticated&&experience&&state?.phase==='ready'&&!state.busy&&state.purchaseReady&&state.service?.ageDeclaration?.band==='19_plus'&&!state.creditBilling?.pending);
-  const live=useRef({canBuy,offers,experience});live.current={canBuy,offers,experience};
+  const live=useRef({canBuy,offers,experience,hasCramBoostGuide});live.current={canBuy,offers,experience,hasCramBoostGuide};
   const close=()=>{panelOpen.current=false;live.current.canBuy=false;experience?.controller.cancelPurchaseReview();setOpen(false);onDismiss?.();};
   const run=async(action:()=>Promise<unknown>)=>{setError(false);try{await action();}catch{if(alive.current&&live.current.experience===experience)setError(true);}};
   const show=(_cat:StoreCategoryId='single')=>{
@@ -39,6 +41,7 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
   const buy=(offer:CreditPackOffer)=>{
     const current=live.current;
     if(!panelOpen.current||!current.canBuy||checkoutRunning.current||!current.experience||!current.offers.some(o=>sameCreditOffer(o,offer)))return;
+    if(current.hasCramBoostGuide&&storeProduct(offer.productId)?.grants.cramBoost)return;
     // The tapped card claims one account/price review before publishing busy.
     checkoutRunning.current=true;
     void run(async()=>{try{const ticket=current.experience!.controller.reviewCreditPurchase(offer);await current.experience!.controller.purchaseCreditPack(offer,ticket);}finally{checkoutRunning.current=false;}});
@@ -47,13 +50,14 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
   const checking=!!(state?.busy&&['refresh','connect','resume'].includes(state.operation??''));
   const balanceLabel=balance?`AI 코칭 ${balance.remaining}회 남음`:checking?'AI 코칭 횟수 확인 중':'AI 코칭 횟수를 불러오지 못했어요';
   const issue=state?.message??(error||state?.phase==='error'?'횟수를 불러오지 못했어요. 새로고침 아이콘으로 다시 확인해 주세요.':null);
-  const catalog=buildStoreCatalogPresentation(!!entitlements?.cramBoostUnlocked);
+  const catalog=buildStoreCatalogPresentation(hasCramBoostGuide);
   const renderTierCard=(item:StoreTierItem)=>{
     const offer=offers.find(o=>o.productId===item.productId);
-    const owned=item.productId==='verory_cram_boost_pack'&&!!entitlements?.cramBoostUnlocked;
-    const disabled=!canBuy||!offer||owned;
+    const owned=item.productId==='verory_cram_boost_pack'&&hasCramBoostGuide;
+    const blockedByOwnedGuide=hasCramBoostGuide&&Boolean(storeProduct(item.productId)?.grants.cramBoost);
+    const disabled=!canBuy||!offer||owned||blockedByOwnedGuide;
     const isAccent=item.emphasis==='accent',isPrimary=item.emphasis==='primary';
-    return <TouchableOpacity key={item.productId} testID={item.testID} accessibilityRole="button" accessibilityLabel={`${item.tierTitle} ${offer?.formattedPrice??item.priceKrw.toLocaleString('ko-KR')+'원'} 구매하기`} accessibilityState={{disabled}} disabled={disabled} onPress={()=>{if(offer&&!owned)buy(offer);}} style={[styles.packCard,isAccent&&styles.packCardAccent,isPrimary&&styles.packCardPrimary,disabled&&styles.packDisabled]}>
+    return <TouchableOpacity key={item.productId} testID={item.testID} accessibilityRole="button" accessibilityLabel={`${item.tierTitle} ${offer?.formattedPrice??item.priceKrw.toLocaleString('ko-KR')+'원'} 구매하기`} accessibilityState={{disabled}} disabled={disabled} onPress={()=>{if(offer&&!owned&&!blockedByOwnedGuide)buy(offer);}} style={[styles.packCard,isAccent&&styles.packCardAccent,isPrimary&&styles.packCardPrimary,disabled&&styles.packDisabled]}>
       {item.credits!==undefined?(
         <View style={styles.packIdentity}><Text style={styles.packCount}>{item.credits}<Text style={styles.packUnit}>회</Text></Text><View style={{flex:1,gap:2}}><Text style={styles.plannedTitle}>{item.tierTitle}</Text><Text style={styles.unitPrice}>{item.subtitle}</Text></View></View>
       ):(
@@ -93,12 +97,16 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
                   <Icon name={moreOpen?'chevron-up':'chevron-down'} size={18} color={colors.ink}/>
                 </TouchableOpacity>
                 {moreOpen?<View testID="store-more-options" style={{gap:space.md,paddingTop:space.sm}}>
-                  {catalog.accordionGroups.map(group=>(
-                    <View key={group.id} testID={'store-group-'+group.id} style={{gap:space.sm}}>
-                      <Text style={styles.groupHeader}>{group.title}</Text>
-                      {group.items.map(renderTierCard)}
-                    </View>
-                  ))}
+                  {catalog.accordionGroups.map(group=>{
+                    const visibleItems=hasCramBoostGuide?group.items.filter(item=>!isCramBoostBundle(item.productId)):group.items;
+                    if(!visibleItems.length)return null;
+                    return (
+                      <View key={group.id} testID={'store-group-'+group.id} style={{gap:space.sm}}>
+                        <Text style={styles.groupHeader}>{group.title}</Text>
+                        {visibleItems.map(renderTierCard)}
+                      </View>
+                    );
+                  })}
                 </View>:null}
               </View>
             </>

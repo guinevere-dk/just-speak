@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import {
   allGuideExpressions,
   CRAM_BOOST_GUIDES,
@@ -103,4 +105,17 @@ test('cram boost question examples group active families by topic without duplic
       }
     }
   }
+});
+
+test('cram boost steps have concise shortLabels and screen prevents horizontal chipBar vertical clipping', () => {
+  for (const guide of CRAM_BOOST_GUIDES) {
+    for (const step of guide.steps) {
+      expect(step.shortLabel.trim().length).toBeGreaterThan(0);
+      expect(step.shortLabel.trim().length).toBeLessThanOrEqual(5);
+    }
+  }
+  const screenSrc = readFileSync(join(__dirname, '../src/features/guide/CramBoostGuideScreen.tsx'), 'utf8');
+  expect(screenSrc).toContain('flexGrow: 0, flexShrink: 0, minHeight: 48');
+  expect(screenSrc).toContain('bodyScroll: { flex: 1, minHeight: 0 }');
+  expect(screenSrc).toContain('step.shortLabel');
 });

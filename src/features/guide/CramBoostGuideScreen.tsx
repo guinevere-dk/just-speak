@@ -259,7 +259,7 @@ export function CramBoostGuideScreen({
           {selected.steps.map((step, idx) => {
             const isStepActive = activeStepIdx === idx;
             const stepLocked = !canViewAll && idx > 0;
-            const shortTitle = step.label.replace(/^\d+\.\s*/, '');
+            const shortTitle = step.shortLabel || step.label.replace(/^\d+\.\s*/, '');
             return (
               <TouchableOpacity
                 key={step.label}
@@ -318,7 +318,7 @@ export function CramBoostGuideScreen({
         </View>
       </View>
 
-      <ScrollView ref={bodyScrollRef} contentContainerStyle={[styles.body, { paddingHorizontal: gutter }]}>
+      <ScrollView ref={bodyScrollRef} style={styles.bodyScroll} contentContainerStyle={[styles.body, { paddingHorizontal: gutter }]}>
         {speechError ? <Text accessibilityRole="alert" style={styles.errorText}>{speechError}</Text> : null}
 
         {canViewAll ? (
@@ -534,24 +534,27 @@ export function CramBoostGuideScreen({
 }
 
 const styles = StyleSheet.create({
-  chipBar: { flexGrow: 0, borderBottomWidth: 1, borderBottomColor: colors.lineSubtle },
-  chipBarContent: { gap: space.xs, paddingVertical: space.xs, alignItems: 'center' },
+  chipBar: { flexGrow: 0, flexShrink: 0, minHeight: 48, borderBottomWidth: 1, borderBottomColor: colors.lineSubtle },
+  chipBarContent: { gap: space.xs, paddingVertical: space.sm, alignItems: 'center' },
   typeChip: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    minHeight: 34,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
     borderRadius: radius.full,
     backgroundColor: colors.soft,
     borderWidth: 1,
     borderColor: colors.line,
   },
   typeChipActive: { backgroundColor: colors.ink, borderColor: colors.ink },
-  typeChipText: { fontSize: 13, lineHeight: 18, fontWeight: '600', color: colors.ink },
+  typeChipText: { fontSize: 13, lineHeight: 18, fontWeight: '600', color: colors.ink, includeFontPadding: false, textAlignVertical: 'center' },
   typeChipTextActive: { color: colors.surface },
   stickyOverview: {
     flexGrow: 0,
+    flexShrink: 0,
     backgroundColor: colors.canvas,
     borderBottomWidth: 1,
     borderBottomColor: colors.lineSubtle,
@@ -614,6 +617,7 @@ const styles = StyleSheet.create({
     color: colors.surface,
     fontWeight: '700',
   },
+  bodyScroll: { flex: 1, minHeight: 0 },
   body: { paddingTop: space.md, paddingBottom: space.xxxl, gap: space.md },
   heroCard: {
     backgroundColor: colors.surface,

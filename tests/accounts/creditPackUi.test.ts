@@ -1,6 +1,6 @@
 import React from 'react';
 import {CreditPackMembershipSection} from '../../src/features/profile/CreditPackMembershipSection';
-import {CREDIT_PACKS} from '../../src/commerce/billing/creditPacks';
+import {CREDIT_PACKS, ALL_STORE_PRODUCTS} from '../../src/commerce/billing/creditPacks';
 let mockSlots:any[]=[],mockCursor=0,mockEffects:(()=>void)[]=[];
 jest.mock('react',()=>({...jest.requireActual('react'),useState:(v:any)=>{const i=mockCursor++;if(!(i in mockSlots))mockSlots[i]=v;return [mockSlots[i],(n:any)=>{mockSlots[i]=typeof n==='function'?n(mockSlots[i]):n;}];},useRef:(v:any)=>{const i=mockCursor++;return mockSlots[i]??(mockSlots[i]={current:v});},useEffect:(fn:()=>any,deps?:any[])=>{const i=mockCursor++,old=mockSlots[i];if(!old||!deps||deps.some((v,j)=>!Object.is(v,old[j]))){mockSlots[i]=deps??[];mockEffects.push(fn);}}}));
 jest.mock('react-native',()=>({Text:'Text',View:'View',Modal:'Modal',ScrollView:'ScrollView',TouchableOpacity:'TouchableOpacity',ActivityIndicator:'ActivityIndicator',useWindowDimensions:()=>({height:780}),Linking:{openURL:jest.fn(async()=>{})}}));
@@ -45,4 +45,26 @@ test('reopening with already-loaded offers avoids redundant loadBilling and disa
 test('initial loading with empty offers shows a clean loading indicator instead of flashing disabled cards',()=>{
  experience.state.busy=true;experience.state.creditBilling=null;open();
  expect(find('credit-pack-loading')).toBeDefined();expect(find('credit-pack-options')).toBeUndefined();
+});
+test('hides 3 cram-boost bundles in accordion and blocks purchase when cramBoostUnlocked is true, while showing all when false',()=>{
+ const bundleIds=['verory_beginner_starter','verory_beginner_focus','verory_exam_all_in_one'];
+ experience.state.creditBilling.offers=ALL_STORE_PRODUCTS.map(p=>({...p,purchaseOptionId:'buy',offerToken:'tok-'+p.productId,formattedPrice:p.priceKrw.toLocaleString('ko-KR')+'원'}));
+ experience.state.creditBilling.status={available:true,entitlements:{cramBoostUnlocked:false,halfExamCredits:0,fullExamCredits:0}};
+ open();openMore();
+ expect(find('store-pack-verory_beginner_starter')).toBeDefined();
+ expect(find('store-pack-verory_beginner_focus')).toBeDefined();
+ expect(find('store-pack-verory_exam_all_in_one')).toBeDefined();
+ expect(find('store-pack-verory_cram_boost_pack')).toBeDefined();
+
+ button('닫기').props.onPress();draw();
+ experience.state.creditBilling.status={available:true,entitlements:{cramBoostUnlocked:true,halfExamCredits:1,fullExamCredits:0}};
+ open();openMore();
+ for(const id of bundleIds){expect(find('store-pack-'+id)).toBeUndefined();}
+ const ownedGuide=find('store-pack-verory_cram_boost_pack');
+ expect(ownedGuide).toBeDefined();
+ expect(ownedGuide.props.disabled).toBe(true);
+ expect(text(ownedGuide)).toContain('보유 중');
+ expect(text(ownedGuide)).toContain('평생 소장');
+ ownedGuide.props.onPress();
+ expect(experience.controller.reviewCreditPurchase).not.toHaveBeenCalled();
 });

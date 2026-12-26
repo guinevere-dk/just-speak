@@ -206,6 +206,9 @@ describe('P0-2: free 2-question mock exam trial, store simplification, and admin
     expect(mockExamSrc).toContain('모의시험권 무료 · AI 코칭 2회 사용');
     expect(mockExamSrc).toContain("setRunnerStage('submitting')");
     expect(mockExamSrc).toContain('loadEntitlements');
+    const membershipSrc = readFileSync('src/features/profile/CreditPackMembershipSection.tsx', 'utf8');
+    expect(membershipSrc).toContain('hasCramBoostGuide');
+    expect(membershipSrc).toContain('isCramBoostBundle');
     expect(appMainSrc).toContain('vault?.snapshot.ownerKey');
   });
 
