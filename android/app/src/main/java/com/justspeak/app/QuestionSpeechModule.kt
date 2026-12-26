@@ -152,6 +152,45 @@ class QuestionSpeechModule(private val context: ReactApplicationContext) : React
   @ReactMethod fun addListener(eventName: String) = Unit
   @ReactMethod fun removeListeners(count: Int) = Unit
 
+  @ReactMethod
+  fun speakWithRate(text: String, locale: String, rate: Double, promise: Promise) {
+    if (text.isBlank()) {
+      promise.reject("EMPTY_QUESTION", "Question text is empty")
+      return
+    }
+    mainHandler.post {
+      val generation = speechGeneration
+      withReadyEngine { available ->
+        if (generation != speechGeneration) {
+          promise.resolve(null)
+          return@withReadyEngine
+        }
+        val engine = tts
+        if (!available || engine == null) {
+          promise.reject("LOCAL_ENGLISH_VOICE_UNAVAILABLE", "No installed offline English TTS voice")
+          return@withReadyEngine
+        }
+        val requested = Locale.forLanguageTag(locale)
+        val preferred = engine.voices.orEmpty().firstOrNull {
+          it.locale.toLanguageTag().equals(requested.toLanguageTag(), ignoreCase = true) && !it.isNetworkConnectionRequired
+        }
+        if (preferred != null) engine.voice = preferred
+        val safeRate = if (rate.isFinite()) rate.toFloat().coerceIn(0.5f, 1.5f) else 0.86f
+        engine.setSpeechRate(safeRate)
+        engine.stop()
+        utteranceSequence += 1
+        Log.i("QuestionSpeech", "speakWithRate utterance=question-$utteranceSequence rate=$safeRate locale=${engine.voice?.locale?.toLanguageTag()}")
+        activeUtteranceId = "question-$utteranceSequence"
+        val result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, activeUtteranceId)
+        if (result == TextToSpeech.SUCCESS) promise.resolve(null)
+        else {
+          activeUtteranceId = null
+          promise.reject("TTS_PLAYBACK_FAILED", "Android TTS rejected the utterance")
+        }
+      }
+    }
+  }
+
   override fun invalidate() {
     mainHandler.post {
       speechGeneration += 1

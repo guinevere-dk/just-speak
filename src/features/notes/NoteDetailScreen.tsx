@@ -27,6 +27,7 @@ import { getReadingMilestoneCopy } from '../../domain/dailyStudy';
 import { FeedbackSignal } from './FeedbackSignal';
 import { PracticeHistory } from './PracticeHistory';
 import {AudioPlayback} from '../../ui/AudioPlayback';
+import { SpeechRateControl } from '../../ui/SpeechRateControl';
 import { AnswerPractice } from '../practice/AnswerPractice';
 import { LevelUpSuggestionBanner, PracticeGoalLabel, RecordingFacts } from '../goals/PracticeGoalLabel';
 
@@ -366,6 +367,17 @@ export function NoteDetailScreen({ surveyPrompt,feedbackBlocked=false,accountExp
                     <Icon name={isSpeakingScript ? 'volume-x' : 'volume-2'} size={18} color={colors.ink} />
                     <Text style={styles.iconActionLabel}>대본 듣기</Text>
                   </TouchableOpacity>
+
+                  <SpeechRateControl
+                    compact
+                    testIDPrefix="note-speech-rate"
+                    onChange={() => {
+                      if (isSpeakingScript && script?.content) {
+                        playback.current?.cancel();
+                        void playback.current?.toggle('script', script.content);
+                      }
+                    }}
+                  />
 
                   {audio ? (
                     <TouchableOpacity

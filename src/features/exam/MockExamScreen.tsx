@@ -40,6 +40,7 @@ import { resumeQueuedSubmission } from '../../services/submissionRecoveryService
 import { ActionButton, Icon, Screen, ui } from '../../ui/primitives';
 import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 import { useRecordingDraft } from '../../ui/useRecordingDraft';
+import { RecordingFeedbackBar } from '../../ui/RecordingFeedbackBar';
 import { PracticeClassPicker } from '../goals/PracticeClassPicker';
 import { usePracticeGoal } from '../goals/PracticeGoalContext';
 import { SpeakingFeedbackRevealModal } from '../story/SpeakingFeedbackRevealModal';
@@ -162,7 +163,8 @@ export function MockExamScreen({
   const entitlements = billingState?.creditBilling?.status?.entitlements;
   const billingLoading = !!(
     accountExperience &&
-    (billingState?.phase === 'connecting' ||
+    (billingState?.phase === 'idle' ||
+      billingState?.phase === 'connecting' ||
       (billingState?.phase === 'ready' && !billingState?.creditBilling && !billingState?.billingError))
   );
   const hasServerBilling = !!accountExperience;
@@ -218,7 +220,7 @@ export function MockExamScreen({
       }
     });
     try {
-      await QuestionSpeechService.speakQuestion("Hello. Let's check your speaker volume before starting the mock test.");
+      await QuestionSpeechService.speakQuestion("Hello. Let's check your speaker volume before starting the mock test.", { rate: 1.0 });
       speakerTimerRef.current = setTimeout(() => {
         if (!mounted.current || precheckGenRef.current !== gen) return;
         speakerSubRef.current?.remove(); speakerSubRef.current = null;
@@ -520,7 +522,7 @@ export function MockExamScreen({
               handlePlaybackCompleted((latestItem?.replayCount ?? 1) < 2);
             }
           }, fallbackMs);
-          await QuestionSpeechService.speakQuestion(currentRunnerItem.promptEn);
+          await QuestionSpeechService.speakQuestion(currentRunnerItem.promptEn, { rate: 1.0 });
         } catch {
           if (!mounted.current || runnerGeneration.current !== gen) return;
           speechSawStart.current = false;
@@ -1180,7 +1182,7 @@ export function MockExamScreen({
             handlePlaybackCompleted((latestItem?.replayCount ?? 1) < 2);
           }
         }, fallbackMs);
-        await QuestionSpeechService.speakQuestion(currentItem.promptEn);
+        await QuestionSpeechService.speakQuestion(currentItem.promptEn, { rate: 1.0 });
       } catch {
         if (mounted.current && runnerGeneration.current === gen) {
           handlePlaybackCompleted(false);
@@ -1214,7 +1216,7 @@ export function MockExamScreen({
             handlePlaybackCompleted(false);
           }
         }, fallbackMs);
-        await QuestionSpeechService.speakQuestion(currentItem.promptEn);
+        await QuestionSpeechService.speakQuestion(currentItem.promptEn, { rate: 1.0 });
       } catch {
         if (mounted.current && runnerGeneration.current === gen) {
           handlePlaybackCompleted(false);
@@ -1410,9 +1412,14 @@ export function MockExamScreen({
               </View>
             ) : null}
             {state.phase === 'recording' ? (
-              <View style={styles.meterTrack}>
-                <View style={[styles.meterFill, { width: `${Math.max(8, Math.round(meterLevel * 100))}%` }]} />
-              </View>
+              <RecordingFeedbackBar
+                seconds={recSeconds}
+                metering={recMeter}
+                recording
+                compact
+                showTimer={false}
+                testIDPrefix="mock-exam-feedback"
+              />
             ) : null}
             {runnerStage === 'ready_fallback' && state.phase !== 'recording' ? (
               <ActionButton

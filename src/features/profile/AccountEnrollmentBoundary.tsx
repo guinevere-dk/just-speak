@@ -26,16 +26,17 @@ export function AccountEnrollmentBoundary({controller,accountState,experience,ch
  };
  useEffect(()=>{if(state.phase==='consent'&&!state.busy&&!busy&&record?.draft&&!record.draft.attempted&&!attempted.current.has(record.draft.id))void deliver(record.draft);},[state.phase,state.busy,record?.draft?.id,busy]);
  useEffect(()=>{
-  if(record===undefined||state.phase!=='ready'||!state.service?.accepted||!state.service.ageDeclaration)return;
+  if(record===undefined||state.phase!=='ready'||!state.service?.accepted||!state.service.ageDeclaration||!state.allowance)return;
   const receipt=state.service.ageDeclaration,key=JSON.stringify([state.service.version,receipt]);if(remembered.current===key)return;remembered.current=key;
   void controller.rememberOnboarding(state.service).then(()=>{if(current())setRecord({draft:null,confirmed:{...receipt}});}).catch(()=>{remembered.current='';});
- },[record===undefined,state.phase,state.service]);
+ },[record===undefined,state.phase,state.service,Boolean(state.allowance)]);
  const retryConnection=async()=>{if(!current()||busy||state.busy)return;setError(false);try{await service.connect();const now=service.snapshot();if(now.phase==='consent'&&record?.draft)await deliver(record.draft);}catch{if(current())setError(true);}};
- // One gate for this account generation's first connection. A remembered
- // consent receipt is not a completed allowance read. Once admitted, later
- // foreground refreshes/errors must not remount the learner's active screen.
+ // One gate for this account generation's first connection. Returning users
+ // with a confirmed local receipt enter immediately while connect() refreshes
+ // in the background; server re-consent still revokes entry immediately.
  if(state.phase==='consent')entered.current=false;
- if(state.phase==='ready'&&state.service?.accepted&&state.allowance&&!state.busy&&!busy)entered.current=true;
+ const returningConfirmed=Boolean(record?.confirmed&&!record.draft&&state.phase!=='consent');
+ if(returningConfirmed||(state.phase==='ready'&&state.service?.accepted&&state.allowance&&!state.busy&&!busy))entered.current=true;
  if(entered.current)return <>{children}</>;
  if(!record&&!error)return <EnrollmentLoading/>;
  const waiting=busy||state.busy||state.phase==='idle'||state.phase==='connecting';

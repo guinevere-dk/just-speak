@@ -4,6 +4,7 @@ import { AudioService } from '../services/audioService';
 import { DraftState, RecordingDraft } from '../services/recordingDraft';
 import { ActionButton } from './primitives';
 import { AudioPlayback } from './AudioPlayback';
+import { RecordingFeedbackBar } from './RecordingFeedbackBar';
 import { colors, radius, space, type } from './theme';
 import { RECORDING_AUTO_STOP_SECONDS } from '../config/recordingLimits';
 
@@ -144,19 +145,17 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
         </View>
       ) : recording || paused ? (
         <View style={[styles.activePanel, inline && styles.inlinePanel]}>
-          <View style={styles.infoRow} testID="recorder-info-row">
-            <Text style={styles.timer} accessibilityLabel={`녹음 시간 ${time}`}>{time}</Text>
-            <View accessibilityLabel={paused ? '녹음 일시정지' : '실제 마이크 입력 크기'} style={styles.meterRow}>
-              {Array.from({ length: 16 }, (_, i) => {
-                const barHeight = 6 + Math.sin((i / 15) * Math.PI) * 16;
-                const isLit = !paused && i / 16 < level;
-                return <View key={i} style={[styles.meterBar, {
-                  height: barHeight, backgroundColor: isLit ? colors.accent : colors.line,
-                }]} />;
-              })}
-            </View>
-            {statusText ? <Text style={styles.inlineStatus} numberOfLines={1}>{statusText}</Text> : null}
-          </View>
+          <RecordingFeedbackBar
+            seconds={seconds}
+            metering={meter}
+            recording={recording}
+            paused={paused}
+            goalSeconds={goalSeconds}
+            compact={compact}
+            statusText={statusText}
+            infoRowTestID="recorder-info-row"
+            testIDPrefix="recorder-feedback"
+          />
           {/* Simultaneous Pause / Resume and Stop buttons */}
           <Text testID="recording-auto-stop-notice" style={styles.inlineStatus}>녹음은 3분에 자동으로 마쳐요.</Text>
           {goalSeconds&&seconds>=goalSeconds?<Text testID="recording-goal-time" accessibilityLiveRegion="polite" style={styles.inlineStatus}>목표 시간이에요. 이야기를 마무리해 보세요.</Text>:null}

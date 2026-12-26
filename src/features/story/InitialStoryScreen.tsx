@@ -31,6 +31,7 @@ import { PracticeGoalLabel } from '../goals/PracticeGoalLabel';
 import { PracticeClassPicker } from '../goals/PracticeClassPicker';
 import type { PracticeGoal } from '../../domain/practiceGoal';
 import { DailyRetentionStrip } from '../home/DailyRetentionStrip';
+import { SpeechRateControl } from '../../ui/SpeechRateControl';
 
 interface InitialStoryScreenProps {
   showAccountHeader?:boolean; accountIdentity?:Pick<AuthenticatedAccount,'email'|'displayName'>|null; accountExperience?:AccountExperienceHandle; localOnly?: boolean; onOpenNotes?:()=>void; onOpenSubscription?:()=>void; onRequestLogin?:()=>void; onOpenSurvey?:()=>void;
@@ -205,6 +206,16 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
                   setSpeechError('이 기기에서는 질문 음성을 재생할 수 없습니다.');
                 }
               })()}
+            />
+            <SpeechRateControl
+              compact
+              disabled={!editable}
+              testIDPrefix="home-speech-rate"
+              onChange={rate => {
+                if (listening) {
+                  void QuestionSpeechService.speakQuestion(variant.prompt_en, { rate }).catch(() => {});
+                }
+              }}
             />
             <ActionButton
               label={meaning ? '뜻 숨기기' : '뜻'}
@@ -391,6 +402,7 @@ const styles = StyleSheet.create({
   questionActions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    alignItems: 'center',
     gap: space.sm,
   },
   errorText: {

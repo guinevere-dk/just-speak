@@ -181,7 +181,7 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
     val user = sdk.currentUser
     if (user == null) { promise.resolve(null); return@onMain }
     val captured = generation
-    user.getIdToken(true).addOnCompleteListener(executor) { task ->
+    user.getIdToken(false).addOnCompleteListener(executor) { task ->
       if (captured != generation || sdk.currentUser?.uid != user.uid || pendingSignIn || invalidated) reject(promise, "AUTH_SESSION_STALE")
       else if (task.isSuccessful && allowed(user) && (!user.isEmailVerified || task.result?.claims?.get("email_verified")==true)) promise.resolve(identity(user))
       else {

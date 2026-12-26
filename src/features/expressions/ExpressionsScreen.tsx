@@ -259,7 +259,7 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
     {mode === 'cards' ? <View style={[styles.cardScreen, { paddingHorizontal: gutter }]} testID="vocabulary-card-screen">
       {compactCards ? compactHeader : header}
       {hasCard ? <VocabularyCard key={JSON.stringify([userId,topic,query,direction,active])} item={current} progress={current ? progress[current.key] : undefined}
-        topic={topic} direction={direction} compact={compactCards} progressText={cardProgressText} showFlipHint={flippedCount < 3} onFlipped={() => setFlippedCount(n => n + 1)} exposureId={exposureId} onRate={rate} onNext={next} onShowMastered={showMastered} /> : empty}
+        topic={topic} direction={direction} active={active} compact={compactCards} progressText={cardProgressText} showFlipHint={flippedCount < 3} onFlipped={() => setFlippedCount(n => n + 1)} exposureId={exposureId} onRate={rate} onNext={next} onShowMastered={showMastered} /> : empty}
     </View> : <FlatList
         data={filtered}
         keyExtractor={item => item.key}

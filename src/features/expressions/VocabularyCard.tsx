@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, PanResponder, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, Animated, AppState, Easing, PanResponder, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { VocabularyItem } from '../../data/answerLearning';
 import { emptyVocabularyProgress, VocabularyProgress, VocabularyRating } from '../../data/vocabularyStudy';
+import { createEphemeralShadowingRecorder, EphemeralShadowingController, ShadowingState } from '../../services/ephemeralShadowingRecorder';
 import { QuestionSpeechService } from '../../services/questionSpeechService';
 import { ActionButton, Icon } from '../../ui/primitives';
 import { colors, radius, space, type } from '../../ui/theme';
@@ -27,13 +28,17 @@ export function VocabularyCounts({ progress = emptyVocabularyProgress() }: { pro
 }
 
 /** Independent cards lift upwards inside their viewport, without a binding or pivot. */
-export function VocabularyCard({ item, progress, topic, direction, compact = false, progressText, showFlipHint = false, onFlipped, exposureId, onRate, onNext, onShowMastered }: {
-  item: VocabularyItem | null; progress?: VocabularyProgress; topic: string; direction: VocabularyDirection;
+export function VocabularyCard({ item, progress, topic, direction, active = true, compact = false, progressText, showFlipHint = false, onFlipped, exposureId, onRate, onNext, onShowMastered }: {
+  item: VocabularyItem | null; progress?: VocabularyProgress; topic: string; direction: VocabularyDirection; active?: boolean;
   compact?: boolean; progressText?: string; showFlipHint?: boolean; onFlipped?: () => void;
   exposureId: string; onRate: (rating: VocabularyRating) => Promise<void>; onNext: () => void; onShowMastered: () => void;
 }) {
   const [answer, setAnswer] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const shadowingRef = useRef<EphemeralShadowingController | null>(null);
+  if (!shadowingRef.current) shadowingRef.current = createEphemeralShadowingRecorder();
+  const shadowing = shadowingRef.current;
+  const [shadowState, setShadowState] = useState<ShadowingState>(() => shadowing.snapshot());
   const [reduced, setReduced] = useState(true), [outgoing, setOutgoing] = useState<React.ReactNode>(null);
   const [pageHeight, setPageHeight] = useState(300), [wordsHeight, setWordsHeight] = useState(0);
   const [fitStep, setFitStep] = useState(0);
@@ -69,19 +74,39 @@ export function VocabularyCard({ item, progress, topic, direction, compact = fal
     const speechSub = QuestionSpeechService?.addStateListener?.(event => {
       if (alive.current && event.state !== 'speaking') setSpeaking(false);
     });
+    const shadowSub = shadowing.subscribe(() => {
+      if (alive.current) setShadowState(shadowing.snapshot());
+    });
+    const appStateSub = AppState?.addEventListener?.('change', nextState => {
+      if (nextState !== 'active') {
+        void QuestionSpeechService?.stopQuestionSpeech?.();
+        if (alive.current) setSpeaking(false);
+        void shadowing.handleBackground();
+      }
+    });
     return () => {
       alive.current = false; generation.current++;
-      subscription.remove(); speechSub?.remove();
+      subscription.remove(); speechSub?.remove(); shadowSub(); appStateSub?.remove?.();
       hint?.stop(); turnAnimation.current?.stop(); curl.stopAnimation();
       void QuestionSpeechService?.stopQuestionSpeech?.();
+      shadowing.dispose();
     };
-  }, [curl]);
+  }, [curl, shadowing]);
 
   useEffect(() => {
     generation.current++;
     setAnswer(false); setError(false); setSpeaking(false); pendingRating.current = null;
     void QuestionSpeechService?.stopQuestionSpeech?.();
-  }, [exposureId, direction, topic]);
+    void shadowing.clear();
+  }, [exposureId, item?.key, direction, topic, shadowing]);
+
+  useEffect(() => {
+    if (!active) {
+      setSpeaking(false);
+      void QuestionSpeechService?.stopQuestionSpeech?.();
+      void shadowing.clear();
+    }
+  }, [active, shadowing]);
 
   const face = item ? vocabularyFace(item, topic, direction, answer) : null;
   useEffect(() => {
@@ -102,17 +127,38 @@ export function VocabularyCard({ item, progress, topic, direction, compact = fal
     setMeasured(previous => previous.key === measureKey && previous[part] === size ? previous
       : { ...(previous.key === measureKey ? previous : { key: measureKey }), [part]: size });
   };
-  const toggleSpeak = () => {
+  const toggleSpeak = (event?: { stopPropagation?: () => void }) => {
+    event?.stopPropagation?.();
     if (!item) return;
     if (speaking) {
       setSpeaking(false);
       void QuestionSpeechService?.stopQuestionSpeech?.();
       return;
     }
+    if (shadowState.phase === 'recording') void shadowing.cancelRecording();
+    else if (shadowState.phase === 'playing') shadowing.stopPlaybackOnly();
     setSpeaking(true);
     void QuestionSpeechService?.speakQuestion?.(item.expression)?.catch?.(() => {
       if (alive.current) setSpeaking(false);
     });
+  };
+  const onPressShadowRecord = (event?: { stopPropagation?: () => void }) => {
+    event?.stopPropagation?.();
+    if (!item) return;
+    setSpeaking(false);
+    void QuestionSpeechService?.stopQuestionSpeech?.();
+    if (shadowState.phase === 'recording') {
+      void shadowing.stopRecordingAndPlay();
+      return;
+    }
+    void shadowing.startRecording();
+  };
+  const onPressShadowPlay = (event?: { stopPropagation?: () => void }) => {
+    event?.stopPropagation?.();
+    if (!item) return;
+    setSpeaking(false);
+    void QuestionSpeechService?.stopQuestionSpeech?.();
+    void shadowing.togglePlay();
   };
   // Preserve system font scaling; exceptionally long content can scroll at the readable minimum.
   const scrollNeeded = overflow && fitStep === 4;
@@ -123,18 +169,60 @@ export function VocabularyCard({ item, progress, topic, direction, compact = fal
         {item ? <VocabularyCounts progress={progress} /> : null}
       </View>
       {item ? (
-        <TouchableOpacity
-          testID={live ? 'vocabulary-card-speak' : undefined}
-          accessibilityRole="button"
-          accessibilityLabel={speaking ? '발음 듣기 중지' : '발음 듣기'}
-          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-          onPress={toggleSpeak}
-          style={styles.speakBtn}
-        >
-          <Icon name={speaking ? 'volume-x' : 'volume-2'} size={18} color={colors.ink} />
-        </TouchableOpacity>
+        <View style={styles.cardTopActions}>
+          {shadowState.hasRecording && shadowState.phase !== 'recording' ? (
+            <TouchableOpacity
+              testID={live ? 'vocabulary-card-shadow-play' : undefined}
+              accessibilityRole="button"
+              accessibilityLabel={shadowState.phase === 'playing' ? '내 발음 중지' : '내 발음 듣기'}
+              hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+              onPress={onPressShadowPlay}
+              style={[styles.shadowChip, shadowState.phase === 'playing' && styles.shadowChipPlaying]}
+            >
+              <Icon name={shadowState.phase === 'playing' ? 'pause' : 'play'} size={13} color={shadowState.phase === 'playing' ? colors.surface : colors.ink} />
+              <Text numberOfLines={1} style={[styles.shadowChipText, shadowState.phase === 'playing' && styles.shadowChipTextActive]}>
+                {shadowState.phase === 'playing' ? '재생 중' : '내 발음'}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+          <TouchableOpacity
+            testID={live ? 'vocabulary-card-shadow' : undefined}
+            accessibilityRole="button"
+            accessibilityLabel={shadowState.phase === 'recording' ? '따라 말하기 녹음 정지' : shadowState.hasRecording ? '다시 따라 말하기' : '따라 말하기'}
+            hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+            onPress={onPressShadowRecord}
+            style={[styles.shadowChip, shadowState.phase === 'recording' && styles.shadowChipRecording]}
+          >
+            <Icon
+              name={shadowState.phase === 'recording' ? 'square' : 'mic'}
+              size={13}
+              color={shadowState.phase === 'recording' ? colors.accentButton : colors.ink}
+            />
+            <Text
+              numberOfLines={1}
+              style={[styles.shadowChipText, shadowState.phase === 'recording' && styles.shadowChipTextRecording]}
+            >
+              {shadowState.phase === 'recording'
+                ? `0:${shadowState.elapsedSec.toString().padStart(2, '0')}`
+                : shadowState.hasRecording
+                  ? '다시'
+                  : '따라 말하기'}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            testID={live ? 'vocabulary-card-speak' : undefined}
+            accessibilityRole="button"
+            accessibilityLabel={speaking ? '발음 듣기 중지' : '발음 듣기'}
+            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+            onPress={toggleSpeak}
+            style={styles.speakBtn}
+          >
+            <Icon name={speaking ? 'volume-x' : 'volume-2'} size={18} color={colors.ink} />
+          </TouchableOpacity>
+        </View>
       ) : null}
     </View>
+    {live && shadowState.error ? <Text testID="vocabulary-shadow-error" style={styles.shadowError}>{shadowState.error}</Text> : null}
     <View testID={live ? 'vocabulary-word-area' : undefined} style={styles.wordArea} onLayout={live ? event => setWordsHeight(Math.round(event.nativeEvent.layout.height)) : undefined}>
       <ScrollView ref={live ? wordScroll : undefined} testID={live ? 'vocabulary-card-content' : undefined} scrollEnabled={live && scrollNeeded} showsVerticalScrollIndicator={live && scrollNeeded}
         contentContainerStyle={[styles.words, scrollNeeded && styles.overflowWords]} keyboardShouldPersistTaps="handled">
@@ -163,12 +251,16 @@ export function VocabularyCard({ item, progress, topic, direction, compact = fal
 
   const flip = () => {
     if (!item || locked.current || pendingRating.current) return;
+    if (shadowState.phase === 'recording') void shadowing.cancelRecording();
+    else if (shadowState.phase === 'playing') shadowing.stopPlaybackOnly();
     if (!answer) onFlipped?.();
     locked.current = true; setBusy(true);
     animatePage(() => setAnswer(value => !value));
   };
   const rate = async (rating: VocabularyRating) => {
     if (!item || !answer || locked.current || (pendingRating.current && pendingRating.current !== rating)) return;
+    if (shadowState.phase === 'recording') void shadowing.cancelRecording();
+    else if (shadowState.phase === 'playing') shadowing.stopPlaybackOnly();
     locked.current = true; setBusy(true); setError(false); pendingRating.current = rating;
     const token = generation.current;
     try {
@@ -249,8 +341,50 @@ const styles = StyleSheet.create({
   cardTouch: { flex: 1, minHeight: 0, borderRadius: radius.lg, overflow: 'hidden' },
   pageContent: { flex: 1, minHeight: 0, padding: 12, paddingBottom: 14, gap: 6 },
   compactPage: { padding: 8, paddingBottom: 12, gap: 6 },
-  cardTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, minHeight: 36 },
-  cardTopMeta: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.sm },
+  cardTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.xs, minHeight: 36 },
+  cardTopMeta: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.xs },
+  cardTopActions: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 0 },
+  shadowChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    minHeight: 30,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surfaceSubtle,
+    flexShrink: 0,
+  },
+  shadowChipRecording: {
+    borderColor: colors.accent,
+    backgroundColor: colors.accentSoft,
+  },
+  shadowChipPlaying: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primary,
+  },
+  shadowChipText: {
+    fontSize: 11,
+    lineHeight: 15,
+    fontWeight: '700',
+    color: colors.ink,
+    fontVariant: ['tabular-nums'],
+  },
+  shadowChipTextRecording: {
+    color: colors.accentButton,
+  },
+  shadowChipTextActive: {
+    color: colors.surface,
+  },
+  shadowError: {
+    ...type.caption,
+    fontSize: 11,
+    lineHeight: 15,
+    color: colors.danger,
+    textAlign: 'right',
+  },
   progressText: { ...type.caption, fontWeight: '700', color: colors.inkSubtle, fontVariant: ['tabular-nums'] },
   speakBtn: { minWidth: 36, minHeight: 36, alignItems: 'center', justifyContent: 'center' },
   counts: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md, rowGap: 2 },

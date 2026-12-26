@@ -13,6 +13,7 @@ import { getGuideQuestionTopics } from '../../data/cramBoostQuestions';
 import { IDatabase } from '../../data/databaseInterface';
 import { getSavedGuideExpressionIds, toggleSavedGuideExpression } from '../../data/guideVocabulary';
 import { QuestionSpeechService } from '../../services/questionSpeechService';
+import { SpeechRateControl } from '../../ui/SpeechRateControl';
 import { ActionButton, Icon, ui } from '../../ui/primitives';
 import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 
@@ -224,6 +225,10 @@ export function CramBoostGuideScreen({
             </Text>
           </View>
           <Text style={styles.heroSubtitle}>{selected.subtitleKo}</Text>
+          <View style={styles.speedRow}>
+            <Text style={styles.speedLabel}>듣기 배속</Text>
+            <SpeechRateControl testIDPrefix="cram-speech-rate" />
+          </View>
           <View style={styles.flowDivider} />
           <Text style={styles.flowHint}>답변 4단계 흐름 · 아래로 내리며 모두 외울 수 있어요</Text>
           <View style={styles.flowGrid}>
@@ -523,6 +528,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   heroSubtitle: { ...type.small, color: colors.muted },
+  speedRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, flexWrap: 'wrap' },
+  speedLabel: { fontSize: 12, lineHeight: 16, fontWeight: '600', color: colors.inkSubtle },
   flowDivider: { height: 1, backgroundColor: colors.lineSubtle, marginVertical: space.xs },
   flowHint: { fontSize: 12, lineHeight: 17, fontWeight: '600', color: colors.muted },
   flowGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, marginTop: 2 },

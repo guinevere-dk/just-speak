@@ -1,4 +1,5 @@
 import { NativeEventEmitter, NativeModules } from 'react-native';
+import { getSpeechRate, SpeechRatePreset, toNativeTtsSpeechRate } from './speechRatePreference';
 
 type SpeechState = 'idle' | 'speaking' | 'error';
 type SpeechStateEvent = { state: SpeechState; message?: string };
@@ -6,12 +7,13 @@ type SpeechStateEvent = { state: SpeechState; message?: string };
 interface NativeQuestionSpeech {
   isAvailable(): Promise<boolean>;
   speak(text: string, locale: string): Promise<void>;
+  speakWithRate?(text: string, locale: string, rate: number): Promise<void>;
   stop(): Promise<void>;
 }
 
 export interface QuestionSpeechController {
   isAvailable(): Promise<boolean>;
-  speakQuestion(text: string): Promise<void>;
+  speakQuestion(text: string, options?: { rate?: SpeechRatePreset }): Promise<void>;
   stopQuestionSpeech(): Promise<void>;
   addStateListener(listener: (event: SpeechStateEvent) => void): { remove(): void };
 }
@@ -29,12 +31,18 @@ class NativeQuestionSpeechService implements QuestionSpeechController {
     }
   }
 
-  async speakQuestion(text: string): Promise<void> {
+  async speakQuestion(text: string, options?: { rate?: SpeechRatePreset }): Promise<void> {
     if (!nativeQuestionSpeech) throw new Error('LOCAL_ENGLISH_VOICE_UNAVAILABLE');
     const generation = ++this.generation;
     await nativeQuestionSpeech.stop();
     if (generation !== this.generation) return;
     // Native stop invalidates requests waiting for engine readiness; it must do so before recording starts.
+    if (typeof nativeQuestionSpeech.speakWithRate === 'function') {
+      const preset = options?.rate ?? getSpeechRate();
+      const nativeRate = toNativeTtsSpeechRate(preset);
+      await nativeQuestionSpeech.speakWithRate(text, 'en-US', nativeRate);
+      return;
+    }
     await nativeQuestionSpeech.speak(text, 'en-US');
   }
 

@@ -37,6 +37,7 @@ import { ALL_TOPIC_PREFERENCES, TopicPreferences } from './src/domain/topicPrefe
 import { DiscoverySelection } from './src/domain/questionDiscovery';
 import { QuestionDiscoverySession } from './src/services/questionDiscoveryState';
 import { QuestionSpeechService } from './src/services/questionSpeechService';
+import { hydrateSpeechRate } from './src/services/speechRatePreference';
 import { AudioService } from './src/services/audioService';
 import { LeaveGuard } from './src/services/recordingDraft';
 import { InitialStoryScreen } from './src/features/story/InitialStoryScreen';
@@ -69,6 +70,7 @@ export default function App() {
 }
 export function AppContent({appUpdates,vault,accountSection,settingsSection,accountExperience,accountIdentity,localOnly=false,onExit,onOpenTransfer,initialTab,onTabChange,onRequestLogin}:{appUpdates?:AppUpdates;vault?:VaultSession;accountSection?:React.ReactNode;settingsSection?:React.ReactNode|((openBilling:()=>void)=>React.ReactNode);accountExperience?:AccountExperienceHandle;accountIdentity?:Pick<AuthenticatedAccount,'email'|'displayName'>|null;localOnly?:boolean;onExit?:()=>void;onOpenTransfer?:()=>void;initialTab?:Tab;onTabChange?:(tab:Tab)=>void;onRequestLogin?:()=>void}={}) {
   const betaNotice = useBetaActivation(!localOnly);
+  useEffect(() => { void hydrateSpeechRate(); }, []);
   const [iconsLoaded, iconError] = useFonts(Feather.font);
   const [db, setDb] = useState<IDatabase | null>(null), [profile, setProfile] = useState<LocalProfile | null>(null);
   const [initError, setInitError] = useState(false);

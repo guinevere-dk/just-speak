@@ -2,7 +2,7 @@ import React,{useEffect,useState} from 'react';
 import {AppUpdateNotice,AppUpdates,useAppUpdates} from './AppUpdateSection';
 import {StartupCover} from '../profile/StartupCover';
 
-export const UPDATE_STARTUP_WAIT_MS=3000;
+export const UPDATE_STARTUP_WAIT_MS=1500;
 /** One launch check before account/vault/allowance effects mount. The same
  * service survives login, account screens and settings for this app launch. */
 export function AppUpdateBoundary({children}:{children:(updates:AppUpdates)=>React.ReactNode}){

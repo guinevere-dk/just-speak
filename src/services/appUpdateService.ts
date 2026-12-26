@@ -15,7 +15,7 @@ export function updateOffer(info:PlayUpdateInfo,installed:number,policy:AppUpdat
  return {available,important,notify:info.inProgress||info.downloaded||(available&&(important||policy.notifyAll))};
 }
 export async function fetchUpdatePolicy():Promise<AppUpdatePolicy>{
- const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),4000);
+ const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),1500);
  try{const response=await fetch(ACCOUNT_VERIFICATION_ORIGIN+APP_UPDATE_POLICY_PATH,{method:'GET',signal:abort.signal,redirect:'error',headers:{Accept:'application/json'}});
   if(!response.ok)throw Error('UPDATE_POLICY_UNAVAILABLE');const raw=await response.text();if(raw.length>1024)throw Error('UPDATE_POLICY_INVALID');return parseUpdatePolicy(JSON.parse(raw));
  }finally{clearTimeout(timer);}
@@ -46,8 +46,13 @@ export class AppUpdateService{
   this.lastCheck=this.now();const generation=this.generation;
   if(manual)this.set({phase:'checking',message:null});
   const work=(async()=>{try{
-   const [raw,policy]=await Promise.all([this.port!.check(),this.policy().then(parseUpdatePolicy).catch(()=>this.lastPolicy)]);
-   if(this.closed||generation!==this.generation)return;const info=parsePlayUpdateInfo(raw),offer=updateOffer(info,this.installed,policy);this.lastPolicy=policy;
+   const raw=await this.port!.check();
+   if(this.closed||generation!==this.generation)return;
+   const info=parsePlayUpdateInfo(raw);
+   const hasCandidate=(info.available||info.inProgress||info.downloaded)&&info.versionCode>this.installed;
+   const policy=hasCandidate?await this.policy().then(parseUpdatePolicy).catch(()=>this.lastPolicy):this.lastPolicy;
+   if(this.closed||generation!==this.generation)return;
+   const offer=updateOffer(info,this.installed,policy);this.lastPolicy=policy;
    this.set({phase:'ready',info,important:offer.important,notify:offer.notify,presentation:this.presentation(offer,atLaunch),message:manual&&!offer.available&&!info.inProgress&&!info.downloaded?'현재 이용 가능한 최신 버전이에요.':null});
   }catch{if(generation===this.generation)this.set(this.state.important?{phase:'error',message:'업데이트를 확인하지 못했어요. 다시 시도해 주세요.'}:{phase:'error',info:null,important:false,notify:false,presentation:null,message:manual?'업데이트를 확인하지 못했어요.':null});}})();
   this.checkFlight=work;try{await work;}finally{if(this.checkFlight===work)this.checkFlight=null;}

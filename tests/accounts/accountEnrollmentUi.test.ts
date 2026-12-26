@@ -21,8 +21,15 @@ test('first Google or legacy account gets one enrollment screen and only server 
  draw(render);expect(JSON.stringify(tree)).not.toContain('synthetic-learning');await settle(render);expect(form()).toBeDefined();expect(service.accept).not.toHaveBeenCalled();
  await form().props.onSubmit(adult);await settle(render);expect(service.accept).toHaveBeenCalledWith(2,adult);expect(JSON.stringify(tree)).toContain('synthetic-learning');expect(controller.rememberOnboarding).toHaveBeenCalledTimes(1);
 });
-test('an offline remembered receipt offers explicit local records without silently opening unknown allowance',async()=>{
- record={draft:null,confirmed:receipt};view={phase:'error',busy:false,service:null,error:true};draw(render);await settle(render);expect(form()).toBeUndefined();expect(JSON.stringify(tree)).not.toContain('synthetic-learning');expect(tree.type).toBe(StartupCover);expect(tree.props.failed).toBe(true);tree.props.onLocalRecords();draw(render);expect(JSON.stringify(tree)).toContain('synthetic-learning');expect(service.accept).not.toHaveBeenCalled();expect(service.connect).not.toHaveBeenCalled();
+test('a returning confirmed user enters learning immediately during connecting/refresh/error, while re-consent revokes entry',async()=>{
+ record={draft:null,confirmed:receipt};view={phase:'connecting',busy:true,service:null,allowance:null};draw(render);await settle(render);
+ expect(JSON.stringify(tree)).toContain('synthetic-learning');expect(service.connect).not.toHaveBeenCalled();expect(service.accept).not.toHaveBeenCalled();
+ view={...view,phase:'ready',busy:true,service:{version:2,accepted:true,ageDeclaration:receipt},allowance:null};draw(render);
+ expect(JSON.stringify(tree)).toContain('synthetic-learning');
+ view={...view,phase:'error',busy:false,error:true};draw(render);
+ expect(JSON.stringify(tree)).toContain('synthetic-learning');
+ view={...view,phase:'consent',busy:false,error:false,service:{version:2,accepted:false},allowance:null};draw(render);
+ expect(JSON.stringify(tree)).not.toContain('synthetic-learning');expect(form()).toBeDefined();
 });
 test('email signup delivers only its saved explicit age/terms once after verification; no second age form',async()=>{
  record={draft:{id:'signup-a',version:2,age:adult,attempted:false},confirmed:null};draw(render);await settle(render);expect(controller.beginOnboarding).toHaveBeenCalledTimes(1);expect(service.accept).toHaveBeenCalledTimes(1);expect(service.accept).toHaveBeenCalledWith(2,adult);expect(form()).toBeUndefined();expect(JSON.stringify(tree)).toContain('synthetic-learning');
@@ -38,10 +45,10 @@ test('settings changes age explicitly and records only the verified updated rece
  const row=nodes(tree).find(n=>n.type===SettingsMenuRow);row.props.onPress();draw(settings);await form().props.onSubmit({band:'16_18',guardianPermission:true});draw(settings);expect(service.updateAge).toHaveBeenCalledWith({band:'16_18',guardianPermission:true});expect(service.accept).not.toHaveBeenCalled();expect(controller.rememberOnboarding).toHaveBeenCalledTimes(1);expect(find('settings-age-dialog').props.visible).toBe(false);
 });
 
-test('a cached consent never flashes learning before initial allowance, and later foreground reads keep it mounted',async()=>{
+test('a confirmed returning user stays mounted across background reads and errors without waiting for initial allowance',async()=>{
  record={draft:null,confirmed:receipt};view={phase:'connecting',busy:true,service:null,allowance:null};draw(render);await settle(render);
- expect(JSON.stringify(tree)).not.toContain('synthetic-learning');expect(service.connect).not.toHaveBeenCalled();expect(service.accept).not.toHaveBeenCalled();
- view={phase:'ready',busy:true,service:{version:2,accepted:true,ageDeclaration:receipt},allowance:{remaining:0,total:3,exhausted:true}};draw(render);expect(JSON.stringify(tree)).not.toContain('synthetic-learning');
+ expect(JSON.stringify(tree)).toContain('synthetic-learning');expect(service.connect).not.toHaveBeenCalled();expect(service.accept).not.toHaveBeenCalled();
+ view={phase:'ready',busy:true,service:{version:2,accepted:true,ageDeclaration:receipt},allowance:{remaining:0,total:3,exhausted:true}};draw(render);expect(JSON.stringify(tree)).toContain('synthetic-learning');
  view={...view,busy:false};draw(render);expect(JSON.stringify(tree)).toContain('synthetic-learning');
  view={...view,phase:'connecting',busy:true,allowance:null};draw(render);expect(JSON.stringify(tree)).toContain('synthetic-learning');
  view={...view,phase:'error',busy:false,error:true};draw(render);expect(JSON.stringify(tree)).toContain('synthetic-learning');
@@ -53,13 +60,13 @@ test('initial status failure offers retry without a local bypass for a newly enr
  tree.props.onRetry();await settle(render);expect(service.connect).toHaveBeenCalledTimes(1);expect(form()).toBeDefined();expect(JSON.stringify(tree)).not.toContain('synthetic-learning');
 });
 
-test('a late retry or offline-records action cannot open a different account generation',async()=>{
- record={draft:null,confirmed:receipt};view={phase:'error',busy:false,service:null,error:true};draw(render);await settle(render);const local=tree.props.onLocalRecords,retry=tree.props.onRetry;
- auth={...auth,generation:2,session:{}};local();retry();expect(service.connect).not.toHaveBeenCalled();expect(JSON.stringify(tree)).not.toContain('synthetic-learning');
+test('a late retry cannot open an unconfirmed different account generation',async()=>{
+ record={draft:null,confirmed:null};view={phase:'error',busy:false,service:null,error:true};draw(render);await settle(render);const retry=tree.props.onRetry;
+ auth={...auth,generation:2,session:{}};retry();expect(service.connect).not.toHaveBeenCalled();expect(JSON.stringify(tree)).not.toContain('synthetic-learning');
 });
 
-test('a ready state without verified allowance remains a retry gate rather than an empty learner screen',async()=>{
- record={draft:null,confirmed:receipt};view={phase:'ready',busy:false,service:{version:2,accepted:true,ageDeclaration:receipt},allowance:null};draw(render);await settle(render);
+test('an unconfirmed ready state without verified allowance remains a retry gate rather than an empty learner screen',async()=>{
+ record={draft:null,confirmed:null};view={phase:'ready',busy:false,service:{version:2,accepted:true,ageDeclaration:receipt},allowance:null};draw(render);await settle(render);
  expect(tree.type).toBe(StartupCover);expect(tree.props.failed).toBe(true);expect(JSON.stringify(tree)).not.toContain('synthetic-learning');
 });
 
