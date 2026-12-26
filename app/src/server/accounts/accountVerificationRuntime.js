@@ -192,6 +192,7 @@ function openAccountVerificationRuntime(env) {
                         projectId: operationsConfig.costs.projectId, adminKey: operationsConfig.costs.key, inferenceKey: env.OPENAI_API_KEY, ownerIdentitySha256: operationsConfig.ownerIdentitySha256,
                         fetchImpl: fetch, infrastructure, gmailToken: (0, managedBudgetRuntime_1.gmailSendToken)(env.VERORY_BUDGET_GMAIL_OAUTH_JSON),
                         autoPilot: true,
+                        dailyDigestHourKst: 6,
                         capacity: () => ({
                             freeDailyUsed: store.freeDailyUsage(),
                             freeDailyLimit: adaptiveAiLimits_1.ADAPTIVE_AI_LIMITS.freeDailyAttempts,

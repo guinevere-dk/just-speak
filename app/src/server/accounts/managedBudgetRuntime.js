@@ -5,6 +5,7 @@ exports.managedBaselinePrepareDigest = managedBaselinePrepareDigest;
 exports.gmailSendToken = gmailSendToken;
 exports.openManagedBudgetRuntime = openManagedBudgetRuntime;
 const path_1 = require("path");
+const fs_1 = require("fs");
 const crypto_1 = require("crypto");
 const google_auth_library_1 = require("google-auth-library");
 const managedAiBudget_1 = require("./managedAiBudget");
@@ -116,6 +117,88 @@ function openManagedBudgetRuntime(options) {
             if (observed)
                 costs = observed;
         } });
+    const dailyDigestHourKst = typeof options.dailyDigestHourKst === 'number' && Number.isSafeInteger(options.dailyDigestHourKst) && options.dailyDigestHourKst >= 0 && options.dailyDigestHourKst <= 23 ? options.dailyDigestHourKst : undefined;
+    const dailyAlerts = dailyDigestHourKst !== undefined ? new budgetConnections_1.GmailBudgetAlerts({ token: options.gmailToken, fetch: options.fetchImpl }) : undefined;
+    const digestPath = (0, path_1.join)(options.root, 'daily-status-mail.json'), digestTmpPath = (0, path_1.join)(options.root, 'daily-status-mail.json.tmp');
+    let digestStateLoaded = false, lastDigestDate = null, lastDigestFailAtMs = null, digestInFlight = false;
+    const readLastDigestDate = () => {
+        try {
+            const parsed = JSON.parse((0, fs_1.readFileSync)(digestPath, 'utf8'));
+            return typeof parsed?.lastSentKstDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.lastSentKstDate) ? parsed.lastSentKstDate : null;
+        }
+        catch {
+            return null;
+        }
+    };
+    const writeLastDigestDate = (kstDate, atMs) => {
+        try {
+            (0, fs_1.writeFileSync)(digestTmpPath, JSON.stringify({ lastSentKstDate: kstDate, lastSentAtMs: atMs }), { encoding: 'utf8', mode: 0o600 });
+            (0, fs_1.renameSync)(digestTmpPath, digestPath);
+        }
+        catch { }
+    };
+    const formatKstDateTime = (atMs) => {
+        const kst = new Date(atMs + 9 * 60 * 60 * 1000);
+        return kst.toISOString().slice(0, 10) + ' ' + kst.toISOString().slice(11, 16) + ' KST';
+    };
+    const buildDailyDigestBody = (atMs, kstDate) => {
+        const snap = budget.snapshot(), summary = budget.alertSummary();
+        const stateLabel = snap.control.state === 'running' ? '정상 운영 (running)' : snap.control.state === 'stopped' ? '수동 중단 (stopped)' : snap.control.state === 'held' ? `보호를 위해 대기 (held: ${snap.control.reason})` : `${snap.control.state} (${snap.control.reason})`;
+        const openAiTotal = costs?.total != null ? '$' + costs.total.toFixed(6) : '확인 불가';
+        const infraText = snap.infrastructure.monthlyEstimateMicros != null ? `$${(snap.infrastructure.monthlyEstimateMicros / 1e6).toFixed(2)} (${snap.infrastructure.status})` : `확인 불가 (${snap.infrastructure.status})`;
+        const recentAlerts = snap.alerts.filter(a => atMs - a.occurredAtMs <= 86400000);
+        const alertsText = recentAlerts.length ? recentAlerts.slice(0, 5).map(a => `- ${a.code} (${a.delivery}, ${formatKstDateTime(a.occurredAtMs)})`).join('\n') : '없음';
+        return [
+            `매일 오픽 일일 운영 현황 (${kstDate})`,
+            `기준 시각: ${formatKstDateTime(atMs)}`,
+            `AI 운영 상태: ${stateLabel}`,
+            `OpenAI 월 청구액: ${openAiTotal}`,
+            `서버 월 예상: ${infraText}`,
+            '',
+            summary || '(예산 요약 없음)',
+            '',
+            '최근 24시간 알림:',
+            alertsText,
+            '',
+            '앱의 운영 현황에서 상세 내역을 확인할 수 있습니다.',
+        ].join('\n');
+    };
+    const maybeSendDailyDigest = async () => {
+        if (closed || !dailyAlerts || dailyDigestHourKst === undefined || digestInFlight)
+            return;
+        const atMs = now(), kst = new Date(atMs + 9 * 60 * 60 * 1000), kstDate = kst.toISOString().slice(0, 10), kstHour = kst.getUTCHours();
+        if (kstHour < dailyDigestHourKst)
+            return;
+        if (!digestStateLoaded) {
+            lastDigestDate = readLastDigestDate();
+            digestStateLoaded = true;
+        }
+        if (lastDigestDate === kstDate)
+            return;
+        if (lastDigestFailAtMs !== null && atMs - lastDigestFailAtMs < 15 * 60 * 1000)
+            return;
+        digestInFlight = true;
+        try {
+            await dailyAlerts.sendDailyDigest({ kstDate, subject: `[매일 오픽] 일일 운영 현황 (${kstDate})`, body: buildDailyDigestBody(atMs, kstDate) });
+            lastDigestDate = kstDate;
+            lastDigestFailAtMs = null;
+            writeLastDigestDate(kstDate, atMs);
+            try {
+                options.onDiagnostic?.({ event: 'daily_status_mail_sent', kstDate });
+            }
+            catch { }
+        }
+        catch {
+            lastDigestFailAtMs = atMs;
+            try {
+                options.onDiagnostic?.({ event: 'daily_status_mail_failed', kstDate });
+            }
+            catch { }
+        }
+        finally {
+            digestInFlight = false;
+        }
+    };
     const gate = { authority: budget, asrParser: parser,
         context: (accountId, jobId, operation) => { const r = options.ledger.reservationForCost(accountId, jobId) ?? options.entitlements?.reservationForCost(accountId, jobId); if (!r?.reserved)
             throw Error('COST_RESERVATION_REQUIRED'); return { accountId, jobId, operation, pool: r.pool, ...(r.origin ? { origin: r.origin } : {}) }; },
@@ -141,7 +224,7 @@ function openManagedBudgetRuntime(options) {
             schedule();
             return;
         }
-        inFlight = work.catch(() => { }).finally(() => { inFlight = undefined; schedule(); });
+        inFlight = work.catch(() => { }).then(() => maybeSendDailyDigest()).finally(() => { inFlight = undefined; schedule(); });
     };
     /** Trusted local read/prepare only. The exact request is authorized before
      * Costs is read and after the await. One immutable observation is retained in
