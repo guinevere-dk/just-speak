@@ -1,4 +1,5 @@
 import {join} from 'path';
+import {readFileSync,writeFileSync,renameSync} from 'fs';
 import {createHash,randomUUID} from 'crypto';
 import {OAuth2Client} from 'google-auth-library';
 import {ManagedAiBudget,managedBaselineApprovalDigest,managedProviderCostsDigest} from './managedAiBudget';
@@ -44,7 +45,7 @@ export function openManagedBudgetRuntime(options:{root:string;config:ManagedBudg
  projectId:string;adminKey:string;inferenceKey:string;ownerIdentitySha256:string;fetchImpl:typeof fetch;
  infrastructure:{read():InfrastructureReceipt|null;refresh():Promise<unknown>};gmailToken:()=>Promise<string>;
  providerCosts?:()=>Promise<ProviderCosts>;now?:()=>number;quiescence?:LocalMaintenanceQuiescence;
- onDiagnostic?:(entry:Record<string,string|number|boolean|null>)=>void;autoPilot?:boolean;capacity?:()=>AdminCapacitySnapshot}){
+ onDiagnostic?:(entry:Record<string,string|number|boolean|null>)=>void;autoPilot?:boolean;capacity?:()=>AdminCapacitySnapshot;dailyDigestHourKst?:number}){
  if(!/^[a-f0-9]{64}$/.test(options.ownerIdentitySha256))throw Error('MANAGED_BUDGET_OWNER_REQUIRED');
  const now=options.now??Date.now,project=new OpenAiProjectSpendCap({key:options.adminKey,projectId:options.projectId,fetch:options.fetchImpl,now,capLinkedAlertId:options.config.capLinkedAlertId,timeoutMs:15000,onDiagnostic:options.onDiagnostic});
  const counter=new VerifiedInputTokenCounter({credential:options.inferenceKey,projectId:options.projectId,fetchImpl:options.fetchImpl});
@@ -85,6 +86,63 @@ export function openManagedBudgetRuntime(options:{root:string;config:ManagedBudg
   if(epoch!==costsEpoch)throw unavailable();
   if(observed)costs=observed;
  }});
+ const dailyDigestHourKst=typeof options.dailyDigestHourKst==='number'&&Number.isSafeInteger(options.dailyDigestHourKst)&&options.dailyDigestHourKst>=0&&options.dailyDigestHourKst<=23?options.dailyDigestHourKst:undefined;
+ const dailyAlerts=dailyDigestHourKst!==undefined?new GmailBudgetAlerts({token:options.gmailToken,fetch:options.fetchImpl}):undefined;
+ const digestPath=join(options.root,'daily-status-mail.json'),digestTmpPath=join(options.root,'daily-status-mail.json.tmp');
+ let digestStateLoaded=false,lastDigestDate:string|null=null,lastDigestFailAtMs:number|null=null,digestInFlight=false;
+ const readLastDigestDate=():string|null=>{
+  try{
+   const parsed=JSON.parse(readFileSync(digestPath,'utf8')) as {lastSentKstDate?:unknown};
+   return typeof parsed?.lastSentKstDate==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(parsed.lastSentKstDate)?parsed.lastSentKstDate:null;
+  }catch{return null;}
+ };
+ const writeLastDigestDate=(kstDate:string,atMs:number)=>{
+  try{writeFileSync(digestTmpPath,JSON.stringify({lastSentKstDate:kstDate,lastSentAtMs:atMs}),{encoding:'utf8',mode:0o600});renameSync(digestTmpPath,digestPath);}catch{}
+ };
+ const formatKstDateTime=(atMs:number)=>{
+  const kst=new Date(atMs+9*60*60*1000);
+  return kst.toISOString().slice(0,10)+' '+kst.toISOString().slice(11,16)+' KST';
+ };
+ const buildDailyDigestBody=(atMs:number,kstDate:string)=>{
+  const snap=budget.snapshot(),summary=budget.alertSummary();
+  const stateLabel=snap.control.state==='running'?'정상 운영 (running)':snap.control.state==='stopped'?'수동 중단 (stopped)':snap.control.state==='held'?`보호를 위해 대기 (held: ${snap.control.reason})`:`${snap.control.state} (${snap.control.reason})`;
+  const openAiTotal=costs?.total!=null?'$'+costs.total.toFixed(6):'확인 불가';
+  const infraText=snap.infrastructure.monthlyEstimateMicros!=null?`$${(snap.infrastructure.monthlyEstimateMicros/1e6).toFixed(2)} (${snap.infrastructure.status})`:`확인 불가 (${snap.infrastructure.status})`;
+  const recentAlerts=snap.alerts.filter(a=>atMs-a.occurredAtMs<=86400000);
+  const alertsText=recentAlerts.length?recentAlerts.slice(0,5).map(a=>`- ${a.code} (${a.delivery}, ${formatKstDateTime(a.occurredAtMs)})`).join('\n'):'없음';
+  return [
+   `매일 오픽 일일 운영 현황 (${kstDate})`,
+   `기준 시각: ${formatKstDateTime(atMs)}`,
+   `AI 운영 상태: ${stateLabel}`,
+   `OpenAI 월 청구액: ${openAiTotal}`,
+   `서버 월 예상: ${infraText}`,
+   '',
+   summary||'(예산 요약 없음)',
+   '',
+   '최근 24시간 알림:',
+   alertsText,
+   '',
+   '앱의 운영 현황에서 상세 내역을 확인할 수 있습니다.',
+  ].join('\n');
+ };
+ const maybeSendDailyDigest=async()=>{
+  if(closed||!dailyAlerts||dailyDigestHourKst===undefined||digestInFlight)return;
+  const atMs=now(),kst=new Date(atMs+9*60*60*1000),kstDate=kst.toISOString().slice(0,10),kstHour=kst.getUTCHours();
+  if(kstHour<dailyDigestHourKst)return;
+  if(!digestStateLoaded){lastDigestDate=readLastDigestDate();digestStateLoaded=true;}
+  if(lastDigestDate===kstDate)return;
+  if(lastDigestFailAtMs!==null&&atMs-lastDigestFailAtMs<15*60*1000)return;
+  digestInFlight=true;
+  try{
+   await dailyAlerts.sendDailyDigest({kstDate,subject:`[매일 오픽] 일일 운영 현황 (${kstDate})`,body:buildDailyDigestBody(atMs,kstDate)});
+   lastDigestDate=kstDate;lastDigestFailAtMs=null;
+   writeLastDigestDate(kstDate,atMs);
+   try{options.onDiagnostic?.({event:'daily_status_mail_sent',kstDate});}catch{}
+  }catch{
+   lastDigestFailAtMs=atMs;
+   try{options.onDiagnostic?.({event:'daily_status_mail_failed',kstDate});}catch{}
+  }finally{digestInFlight=false;}
+ };
  const gate:AccountCostGate<ManagedAiBudget>={authority:budget,asrParser:parser,
   context:(accountId,jobId,operation)=>{const r=options.ledger.reservationForCost(accountId,jobId)??options.entitlements?.reservationForCost(accountId,jobId);if(!r?.reserved)throw Error('COST_RESERVATION_REQUIRED');return {accountId,jobId,operation,pool:r.pool,...(r.origin?{origin:r.origin}:{})};},
   measure:(operation,input,signal)=>operation==='answer_generation'?counter.measure(input,signal):undefined};
@@ -96,7 +154,7 @@ export function openManagedBudgetRuntime(options:{root:string;config:ManagedBudg
   let work:Promise<void>;
   try{work=options.quiescence?runMaintenanceAsync(options.quiescence,'managed-budget-sync',()=>controller.sync()):controller.sync();}
   catch{schedule();return;}
-  inFlight=work.catch(()=>{/* Sanitized state/alert retained by controller; no secret logging. */}).finally(()=>{inFlight=undefined;schedule();});
+  inFlight=work.catch(()=>{/* Sanitized state/alert retained by controller; no secret logging. */}).then(()=>maybeSendDailyDigest()).finally(()=>{inFlight=undefined;schedule();});
  };
  /** Trusted local read/prepare only. The exact request is authorized before
   * Costs is read and after the await. One immutable observation is retained in

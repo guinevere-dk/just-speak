@@ -112,6 +112,7 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
       projectId:operationsConfig!.costs!.projectId,adminKey:operationsConfig!.costs!.key,inferenceKey:env.OPENAI_API_KEY!,ownerIdentitySha256:operationsConfig!.ownerIdentitySha256!,
       fetchImpl:fetch,infrastructure,gmailToken:gmailSendToken(env.VERORY_BUDGET_GMAIL_OAUTH_JSON!),
       autoPilot:true,
+      dailyDigestHourKst:6,
       capacity:()=>({
        freeDailyUsed:store.freeDailyUsage(),
        freeDailyLimit:ADAPTIVE_AI_LIMITS.freeDailyAttempts,

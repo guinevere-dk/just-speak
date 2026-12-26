@@ -257,6 +257,18 @@ export class GmailBudgetAlerts{
   if(!result||typeof result.id!=='string'||!result.id||result.id.length>256)throw unavailable();
   },signal);
  }
+ async sendDailyDigest(digest:{kstDate:string;subject:string;body:string},signal?:AbortSignal):Promise<void>{
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(digest.kstDate)||!digest.subject||digest.subject.length>256||!digest.body||digest.body.length>16384||signal?.aborted)throw unavailable();
+  return this.transport.run(async boundedSignal=>{
+   let token:string;try{token=await this.config.token();}catch{throw unavailable();}
+   assertLive(boundedSignal);if(typeof token!=='string'||token.length<8||token.length>16384||/[\s\x00-\x1f\x7f]/.test(token))throw unavailable();
+   const subject=Buffer.from(digest.subject).toString('base64');
+   const body=Buffer.from(digest.body).toString('base64');
+   const mime=['To: support.dksoft@gmail.com','Subject: =?UTF-8?B?'+subject+'?=','Message-ID: <daily-status-'+digest.kstDate+'@dksoft.invalid>','MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',body].join('\r\n');
+   const result=await boundedJson(this.config.fetch,'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({raw:Buffer.from(mime).toString('base64url')})},boundedSignal);
+   if(!result||typeof result.id!=='string'||!result.id||result.id.length>256)throw unavailable();
+  },signal);
+ }
 }
 type BudgetStore=Pick<ManagedAiBudget,'snapshot'|'changeApplied'|'setPolicy'|'setRunning'|'setTrial'|'plan'|'beginProviderSync'|'failProviderSync'|'applyProjectReceipt'|'failProvider'|'diagnose'|'pendingAlerts'|'finishAlert'>&Partial<Pick<ManagedAiBudget,'abortReadOnlySync'|'clearUncertainSyncForOwner'|'checkCapacityAlerts'>>;
 /** Runtime schedules sync explicitly. Construction and snapshots never invoke a provider. */
