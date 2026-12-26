@@ -20,6 +20,12 @@ const EMPTY_SUMMARY: DailyStudySummary = {
   activeDateKeys: [],
 };
 
+let cachedStrip: { userId: string; summary: DailyStudySummary } | null = null;
+
+export function resetDailyRetentionCacheForTest(): void {
+  cachedStrip = null;
+}
+
 export function DailyRetentionStrip({
   db,
   userId,
@@ -31,7 +37,9 @@ export function DailyRetentionStrip({
   active: boolean;
   refreshKey: number;
 }) {
-  const [summary, setSummary] = useState<DailyStudySummary>(EMPTY_SUMMARY);
+  const [summary, setSummary] = useState<DailyStudySummary>(() =>
+    cachedStrip && cachedStrip.userId === userId ? cachedStrip.summary : EMPTY_SUMMARY,
+  );
   const [modalOpen, setModalOpen] = useState(false);
   const [draftDate, setDraftDate] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -48,11 +56,20 @@ export function DailyRetentionStrip({
   const reload = async () => {
     try {
       const next = await getDailyStudySummary(db, userId);
+      cachedStrip = { userId, summary: next };
       if (mounted.current) setSummary(next);
     } catch {
       // Keep previous summary safe without blocking recording UI.
     }
   };
+
+  useEffect(() => {
+    if (!cachedStrip || cachedStrip.userId !== userId) {
+      setSummary(EMPTY_SUMMARY);
+    } else {
+      setSummary(cachedStrip.summary);
+    }
+  }, [userId]);
 
   useEffect(() => {
     if (!active) return;

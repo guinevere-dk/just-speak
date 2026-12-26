@@ -314,8 +314,19 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     });
   };
   const returnToCramFromPinned = () => {
-    setPinnedQuestion(null);
-    openCramGuide();
+    if (feedbackBlocking || updates.state.phase === 'updating') return;
+    void navigate(() => {
+      setPinnedQuestion(null);
+      setWordbookReturn(false);
+      setSettingsOpen(false);
+      setSurveyOpen(false);
+      setNote(null);
+      setShowSubmissionArchive(false);
+      setSelectedSubmission(null);
+      setCramOpenRequest(n => n + 1);
+      setTab('notes');
+      onTabChange?.('notes');
+    });
   };
   if (initError) return <View style={ui.section}><Text style={ui.heading}>앱을 열지 못했어요</Text><Text style={ui.body}>앱을 다시 열어 주세요.</Text>{onExit?<ActionButton label="자료 준비 화면으로 돌아가기" onPress={onExit}/>:null}</View>;
   if (!db || !profile || (!iconsLoaded && !iconError)) return <View style={[ui.fill, { justifyContent: 'center' }]}><ActivityIndicator color={colors.primary} /></View>;

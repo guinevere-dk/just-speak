@@ -1,6 +1,6 @@
 import type {SubmissionSummary} from '../../services/submissionJournal';
 import { getVaultLearning } from '../../accounts/learningAccess';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import type {RegisterLeaveGuard} from '../../services/recordingDraft';
 import { IDatabase } from '../../data/databaseInterface';
@@ -34,7 +34,12 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
   const [topic, setTopic] = useState<string | null>(null);
   const [legacy, setLegacy] = useState<LegacyFamilyNote[]>([]);
   const [unreadIds, setUnreadIds] = useState<Set<string>>(() => new Set());
-  const [section, setSection] = useState<'answers' | 'cram'>('answers');
+  const [section, setSection] = useState<'answers' | 'cram'>(openCramRequest > 0 ? 'cram' : 'answers');
+  const lastCramReq = useRef(openCramRequest);
+  if (openCramRequest > 0 && openCramRequest !== lastCramReq.current) {
+    lastCramReq.current = openCramRequest;
+    if (section !== 'cram') setSection('cram');
+  }
   const {width,fontScale}=useWindowDimensions();
   const layout=layoutForWindow(width,fontScale);
   const gutter=layout.gutter;
@@ -53,7 +58,6 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
   };
 
   useEffect(() => { if (active) void load(); }, [db, userId, active, refresh]);
-  useEffect(() => { if (openCramRequest > 0) setSection('cram'); }, [openCramRequest]);
 
   const currentSortConfig = SORT_OPTIONS.find(o => o.id === sort) || SORT_OPTIONS[0];
 
