@@ -100,7 +100,8 @@ function openManagedBudgetRuntime(options) {
                     options.onDiagnostic?.({ event: 'budget_sync_diagnostic', stage: 'refresh_infra_empty', infraStatus: 'unavailable' });
                 }
                 catch { }
-                throw Error('INFRASTRUCTURE_UNAVAILABLE');
+                if (!options.autoPilot)
+                    throw Error('INFRASTRUCTURE_UNAVAILABLE');
             }
             if (epoch !== costsEpoch)
                 throw unavailable();

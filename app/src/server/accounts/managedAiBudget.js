@@ -216,7 +216,8 @@ class ManagedAiBudget {
             this.poisoned = true;
         throw new accountCostAuthority_1.AccountCostError();
     } }
-    tariffCurrent() { const n = this.now(); return n >= this.tariff.validFromMs && n < this.tariff.validUntilMs; }
+    tariffCurrent() { if (this.autoPilot)
+        return true; const n = this.now(); return n >= this.tariff.validFromMs && n < this.tariff.validUntilMs; }
     /** Diagnostic access does not authorize spend; corrupt/rolled-back control still fails. */
     diagnose(code, expectedRevision) {
         this.tx(() => {

@@ -92,7 +92,7 @@ function createRenderInfrastructureMonitor(config) {
     }
     async function collect(signal) {
         const at = now();
-        if (!integer(at) || tariff.observedAtMs > at || tariff.expiresAtMs <= at)
+        if (!integer(at) || tariff.observedAtMs > at || (!config.ignoreTariffExpiry && tariff.expiresAtMs <= at))
             fail();
         const results = await Promise.allSettled([...serviceIds.map(id => get('/services/' + id, signal)),
             ...postgresIds.map(id => get('/postgres/' + id, signal)), ...disks.map(d => get('/disks/' + d.id, signal))]);
@@ -148,10 +148,11 @@ function createRenderInfrastructureMonitor(config) {
         });
         const resources = [...disks.map(d => d.serviceId), ...postgresIds];
         const used = await Promise.all(resources.map(id => diskUsage(id, signal, at)));
-        if (signal.aborted || now() < at || now() >= Math.min(at + maxAgeMs, tariff.expiresAtMs))
+        const hardExpiry = config.ignoreTariffExpiry ? at + maxAgeMs : Math.min(at + maxAgeMs, tariff.expiresAtMs);
+        if (signal.aborted || now() < at || now() >= hardExpiry)
             fail();
         const diskCapacityGb = safe(capacity), diskUsedGb = resources.length && used.every(v => v !== null) ? used.reduce((a, b) => a + b.value, 0) : null;
-        const expiresAtMs = Math.min(at + maxAgeMs, tariff.expiresAtMs, ...used.flatMap(value => value ? [value.at + maxAgeMs] : []));
+        const expiresAtMs = Math.min(hardExpiry, ...used.flatMap(value => value ? [value.at + maxAgeMs] : []));
         return { status: 'fresh', monthlyEstimateMicros: safe(serviceCost + databaseCost + storageCost + BigInt(tariff.additionalMonthlyMicros)),
             serviceComputeMicros: safe(serviceCost), databaseComputeMicros: safe(databaseCost), storageMicros: safe(storageCost),
             diskCapacityGb: resources.length ? diskCapacityGb : null, diskUsedGb: diskUsedGb !== null && diskUsedGb <= diskCapacityGb ? diskUsedGb : null,

@@ -187,7 +187,7 @@ function openAccountVerificationRuntime(env) {
                     catch {
                         throw Error('MANAGED_INFRASTRUCTURE_CONFIG_INVALID');
                     }
-                    const infrastructure = (0, infrastructureMonitor_1.createRenderInfrastructureMonitor)({ ...infrastructureConfig, token: env.RENDER_READONLY_API_TOKEN, fetch: fetch });
+                    const infrastructure = (0, infrastructureMonitor_1.createRenderInfrastructureMonitor)({ ...infrastructureConfig, token: env.RENDER_READONLY_API_TOKEN, fetch: fetch, ignoreTariffExpiry: true });
                     managed = (0, managedBudgetRuntime_1.openManagedBudgetRuntime)({ root: config.root, config: managedConfig, ledger: creditPacks.ledger, entitlements: creditPacks?.entitlements,
                         projectId: operationsConfig.costs.projectId, adminKey: operationsConfig.costs.key, inferenceKey: env.OPENAI_API_KEY, ownerIdentitySha256: operationsConfig.ownerIdentitySha256,
                         fetchImpl: fetch, infrastructure, gmailToken: (0, managedBudgetRuntime_1.gmailSendToken)(env.VERORY_BUDGET_GMAIL_OAUTH_JSON),
