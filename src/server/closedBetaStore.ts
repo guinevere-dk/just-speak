@@ -68,7 +68,8 @@ export class ClosedBetaStore {
   private identity(request: AnswerGenerationRequest) {
     const goal=request.practiceGoal?{version:request.practiceGoal.version,classId:request.practiceGoal.classId,seconds:request.practiceGoal.seconds,sentences:request.practiceGoal.sentences}:null;
     return { topic: request.topicId, family: request.questionFamilyId, variant: request.variantId, question: request.promptEn,
-      transcript: request.originalStoryText, style: request.requestedStyle,...(goal?{practice_goal:goal}:{}) };
+      transcript: request.originalStoryText, style: request.requestedStyle,...(goal?{practice_goal:goal}:{}),
+      ...(request.includeAssessment===true?{include_assessment:true}:{}) };
   }
   cachedTranscript(tokenId:string,submissionId?:string): string | undefined {
     if(!submissionId)return;
@@ -109,11 +110,25 @@ export class ClosedBetaStore {
       if (output.schema_version !== '1.1' || !validateAnswerGenerationOutput(output,request).valid) throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
       const id = 'eval_'+randomUUID();
       // Explicit projection: no request headers, audio URI, token, or arbitrary provider fields.
+      const cleanAssessment = output.assessment ? {
+        estimatedGrade: output.assessment.estimatedGrade,
+        gradeSummary: output.assessment.gradeSummary,
+        nextGradeTarget: output.assessment.nextGradeTarget,
+        nextStepAction: output.assessment.nextStepAction,
+        isMixedKorean: output.assessment.isMixedKorean,
+        metrics: {
+          volumeDetail: { score: output.assessment.metrics.volumeDetail.score, comment: output.assessment.metrics.volumeDetail.comment },
+          fluency: { score: output.assessment.metrics.fluency.score, comment: output.assessment.metrics.fluency.comment },
+          accuracy: { score: output.assessment.metrics.accuracy.score, comment: output.assessment.metrics.accuracy.comment },
+          taskCompletion: { score: output.assessment.metrics.taskCompletion.score, comment: output.assessment.metrics.taskCompletion.comment },
+        },
+      } : undefined;
       const clean: AnswerGenerationOutput = { schema_version:'1.1', status:'ready', answer:output.answer,
         feedback_cards:output.feedback_cards!.map(card=>card.type==='corrections'
           ? {type:card.type,title_ko:card.title_ko,corrections:card.corrections.map(c=>({original:c.original,improved:c.improved,reason_ko:c.reason_ko}))}
           : {type:card.type,title_ko:card.title_ko,message_ko:card.message_ko}), question_alignment:output.question_alignment,
         expressions:output.expressions!.map(e=>({english_expression:e.english_expression,meaning_ko:e.meaning_ko,usage_example:e.usage_example,source_type:e.source_type})),
+        ...(cleanAssessment ? { assessment: cleanAssessment } : {}),
         provider_metadata:{provider:metadata.provider, model:metadata.model, style:request.requestedStyle} };
       const clientOutput = {...clean, beta_evaluation:{id,submission_id:request.submissionId!,quality_metadata:{
         prompt_hash:metadata.prompt_hash,prompt_version:metadata.prompt_revision,generation_latency_ms:metadata.latency_ms,
