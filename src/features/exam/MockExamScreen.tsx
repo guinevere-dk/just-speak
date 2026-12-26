@@ -1638,18 +1638,22 @@ export function MockExamScreen({
             {mode === 'full' ? (
               <View testID="mock-exam-difficulty" style={styles.diffBox}>
                 <Text style={styles.diffLabel}>자가 난이도 선택 (1~2단계 12문항 · 3~6단계 15문항)</Text>
-                <View style={styles.diffRow}>
-                  {([1, 2, 3, 4, 5, 6] as const).map(lv => (
-                    <TouchableOpacity
-                      key={lv}
-                      testID={`mock-exam-diff-${lv}`}
-                      accessibilityRole="radio"
-                      accessibilityState={{ checked: difficulty === lv }}
-                      onPress={() => setDifficulty(lv)}
-                      style={[styles.diffPill, difficulty === lv && styles.diffPillActive]}
-                    >
-                      <Text style={[styles.diffPillText, difficulty === lv && styles.diffPillTextActive]}>{lv}단계</Text>
-                    </TouchableOpacity>
+                <View style={styles.diffGrid}>
+                  {([[1, 2, 3], [4, 5, 6]] as const).map((row, rowIdx) => (
+                    <View key={rowIdx} style={styles.diffRow}>
+                      {row.map(lv => (
+                        <TouchableOpacity
+                          key={lv}
+                          testID={`mock-exam-diff-${lv}`}
+                          accessibilityRole="radio"
+                          accessibilityState={{ checked: difficulty === lv }}
+                          onPress={() => setDifficulty(lv)}
+                          style={[styles.diffPill, difficulty === lv && styles.diffPillActive]}
+                        >
+                          <Text style={[styles.diffPillText, difficulty === lv && styles.diffPillTextActive]}>{lv}단계</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
                   ))}
                 </View>
               </View>
@@ -1835,10 +1839,14 @@ const styles = StyleSheet.create({
   modeCredit: { fontSize: 12, lineHeight: 18, fontWeight: '700', color: colors.primary, marginTop: 2 },
   diffBox: { gap: space.xs },
   diffLabel: { fontSize: 12, lineHeight: 18, color: colors.muted },
-  diffRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  diffGrid: { gap: 8 },
+  diffRow: { flexDirection: 'row', gap: 8 },
   diffPill: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 8,
     borderRadius: radius.full,
     borderWidth: 1,
     borderColor: colors.line,
