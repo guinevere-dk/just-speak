@@ -7,7 +7,7 @@ import type {TranscriptionRequest} from '../../ai/contracts';
 import {upstreamDeadline} from '../upstreamDeadline';
 import {trackMaintenanceWork} from './maintenanceWork';
 import {MAX_DECODED_RECORDING_SECONDS} from '../../config/recordingLimits';
-import {isVerifiedFfmpegDecoder} from './verifiedFfmpegDecoder';
+import {getServerFailureStage,isVerifiedFfmpegDecoder,tagServerFailureStage} from './verifiedFfmpegDecoder';
 import type {VerifiedFfmpegDecoder,DecodedAudioEvidence} from './verifiedFfmpegDecoder';
 
 export const MAX_ACCOUNT_ASR_SECONDS = MAX_DECODED_RECORDING_SECONDS;
@@ -80,8 +80,9 @@ function containerSeconds(inspection: M4aContainerInspection) {
   return inspection.seconds;
 }
 
-function invalidMedia(): never {
-  throw new GatewayError('UNSUPPORTED_MEDIA');
+function invalidMedia(stage?: string): never {
+  const err = new GatewayError('UNSUPPORTED_MEDIA');
+  throw stage ? tagServerFailureStage(err, stage) : err;
 }
 
 function positiveInteger(value: number) {
@@ -156,14 +157,14 @@ export function assertAccountAsrBinding(input: AccountAsrInput, measured: Accoun
 export async function measureAccountAsr(input: AccountAsrInput, parser: AccountM4aParser | undefined, signal: AbortSignal): Promise<AccountAsrMeasurement> {
   const verified = isVerifiedFfmpegDecoder(parser);
   if ((!verified && process.env.NODE_ENV !== 'test') || typeof parser?.inspect !== 'function'
-    || ('kind' in parser && parser.kind === 'VERIFIED_FFMPEG_DECODE' && !verified)) throw new GatewayError('SERVICE_NOT_READY');
+    || ('kind' in parser && parser.kind === 'VERIFIED_FFMPEG_DECODE' && !verified)) throw tagServerFailureStage(new GatewayError('SERVICE_NOT_READY'), 'asr_parser_unverified');
   const timeoutMs = parser.timeoutMs ?? 2000;
-  if (!positiveInteger(timeoutMs) || timeoutMs > (verified ? 30_000 : 5000)) throw new GatewayError('SERVICE_NOT_READY');
+  if (!positiveInteger(timeoutMs) || timeoutMs > (verified ? 30_000 : 5000)) throw tagServerFailureStage(new GatewayError('SERVICE_NOT_READY'), 'asr_parser_timeout_config');
   // Whole, positive, safely represented milliseconds are required as telemetry.
   // No comparison to the file timeline: priming/padding can exceed the UI clock.
   // Even 1 or MAX_SAFE_INTEGER cannot alter the decoder cap or the 185s reserve.
-  if (!positiveInteger(input.audioAsset?.duration_ms)) throw new GatewayError('INVALID_REQUEST');
-  if (!Buffer.isBuffer(input.audioBuffer) || !input.audioBuffer.length || input.audioBuffer.length > 16*1024*1024) invalidMedia();
+  if (!positiveInteger(input.audioAsset?.duration_ms)) throw tagServerFailureStage(new GatewayError('INVALID_REQUEST'), 'asr_duration_invalid');
+  if (!Buffer.isBuffer(input.audioBuffer) || !input.audioBuffer.length || input.audioBuffer.length > 16*1024*1024) invalidMedia('asr_buffer_invalid');
   const media = isContainer(parser) || verified ? undefined : mediaRange(input.audioBuffer);
   const digest = sha256(input.audioBuffer);
   const reportedMs = input.audioAsset.duration_ms;
@@ -211,12 +212,18 @@ export async function measureAccountAsr(input: AccountAsrInput, parser: AccountM
     assertAccountAsrBinding(input, measured);
     return measured;
   } catch (error) {
-    if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
+    const stage = getServerFailureStage(error);
+    if (deadline.signal.aborted) {
+      const err = new GatewayError('UPSTREAM_TIMEOUT');
+      throw stage ? tagServerFailureStage(err, stage) : err;
+    }
     // Only relay the allowlisted local gate codes, never parser details.
     if (error instanceof GatewayError && ['UNSUPPORTED_MEDIA', 'INVALID_REQUEST'].includes(error.code)) {
-      throw new GatewayError(error.code);
+      const err = new GatewayError(error.code);
+      throw stage ? tagServerFailureStage(err, stage) : err;
     }
-    throw new GatewayError('SERVICE_NOT_READY');
+    const err = new GatewayError('SERVICE_NOT_READY');
+    throw stage ? tagServerFailureStage(err, stage) : err;
   } finally {
     if (abort) deadline.signal.removeEventListener('abort', abort);
     deadline.dispose();

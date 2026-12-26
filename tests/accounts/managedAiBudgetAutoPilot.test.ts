@@ -120,3 +120,48 @@ test('autoPilot stays running even when tariff validUntilMs and infra are expire
   w.setRunning(changeId(),w.snapshot().policy.revision,false,()=>{});
   expect(w.snapshot().control).toMatchObject({state:'stopped',reason:'manual_stop'});
 });
+
+test('autoPilot ignores historical unknown attempts for maxConcurrent while blocking active pending attempts and preserving unknown cost',()=>{
+  policy={totalMonthlyBudgetKrw:500,freeMonthlyBudgetKrw:250,safetyBufferBps:2500,dailyLimitMicros:100000000,maxConcurrent:1};
+  const w=open();
+  const ref1=w.reference('owner','job-unknown-1','answer_generation');
+  w.reserve(ref1,fingerprint,200000,{accountId:'owner',jobId:'job-unknown-1',pool:'paid',operation:'answer_generation'});
+  w.finish(ref1,'unknown');
+  expect(w.lastReserveRejectStage()).toBeNull();
+  expect(w.snapshot().control).toMatchObject({state:'running',reason:'none'});
+
+  // Historical unknown row must NOT permanently block the single concurrency slot in autoPilot.
+  const ref2=w.reference('owner','job-after-unknown','answer_generation');
+  expect(()=>w.reserve(ref2,fingerprint,200000,{accountId:'owner',jobId:'job-after-unknown',pool:'paid',operation:'answer_generation'})).not.toThrow();
+  expect(w.snapshot().costs.estimatedMicros).toBe(400000);
+
+  // An actively pending row MUST still block a concurrent attempt with safe stage 'budget_concurrency'.
+  const ref3=w.reference('owner','job-concurrent','answer_generation');
+  expect(()=>w.reserve(ref3,fingerprint,10000,{accountId:'owner',jobId:'job-concurrent',pool:'paid',operation:'answer_generation'})).toThrow();
+  expect(w.lastReserveRejectStage()).toBe('budget_concurrency');
+
+  // After finishing ref2, the unknown cost from ref1 (200_000) still counts toward the 500_000 ceiling.
+  w.finish(ref2,'success');
+  const refOver=w.reference('owner','job-over-ceiling','answer_generation');
+  expect(()=>w.reserve(refOver,fingerprint,150000,{accountId:'owner',jobId:'job-over-ceiling',pool:'paid',operation:'answer_generation'})).toThrow();
+  expect(w.lastReserveRejectStage()).toBe('budget_monthly_cap');
+});
+
+test('non-autoPilot keeps blocking maxConcurrent on historical unknown attempts',()=>{
+  policy={totalMonthlyBudgetKrw:500,freeMonthlyBudgetKrw:250,safetyBufferBps:2500,dailyLimitMicros:100000000,maxConcurrent:1};
+  const strictRoot=mkdtempSync(join(tmpdir(),'managed-strict-'));
+  const strict=new ManagedAiBudget(join(strictRoot,'budget.sqlite'),strictRoot,tariff,policy,liability,
+    ()=>({monthlyEstimateMicros:10000,observedAtMs:now,expiresAtMs:now+60000}),
+    ()=>now,undefined,funding,()=>liability(),costs,undefined,{autoPilot:false});
+  try{
+    const plan=strict.plan();strict.beginProviderSync(plan);strict.applyProjectReceipt(plan,plan.thresholdMicros,()=>{});
+    strict.setRunning(changeId(),strict.snapshot().policy.revision,true,()=>{});
+    const ref1=strict.reference('owner','strict-1','answer_generation');
+    strict.reserve(ref1,fingerprint,100,{accountId:'owner',jobId:'strict-1',pool:'paid',operation:'answer_generation'});
+    strict.finish(ref1,'unknown');
+    expect(strict.snapshot().control.state).toBe('held');
+    const ref2=strict.reference('owner','strict-2','answer_generation');
+    expect(()=>strict.reserve(ref2,fingerprint,100,{accountId:'owner',jobId:'strict-2',pool:'paid',operation:'answer_generation'})).toThrow();
+    expect(strict.lastReserveRejectStage()).toBe('budget_not_ready');
+  }finally{strict.close();rmSync(strictRoot,{recursive:true,force:true});}
+});

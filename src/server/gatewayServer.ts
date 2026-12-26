@@ -126,7 +126,9 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
   const handle = async (req: http.IncomingMessage,res: http.ServerResponse) => {
     const requestId='gw_'+randomUUID(), started=Date.now();
     let tokenId: string | undefined, operation: BetaOperation | undefined, acquired=false, acquiredAccount=false, dispatched=false, bytes=0;
-    let outcome='INTERNAL_ERROR'; const controller=new AbortController();
+    let outcome='INTERNAL_ERROR';
+    let accountError:{status:number;errorCode:string;stage:string}|undefined;
+    const controller=new AbortController();
     const logPlay=(stage:string,details:Record<string,unknown>={})=>{try{(options.onLog||console.log)(JSON.stringify({event:'play_integrity_bootstrap',requestId,stage,...details}));}catch{/* Diagnostics cannot affect authorization. */}};
     const send = (status: number,data: unknown) => {
       if (res.destroyed || res.writableEnded) return;
@@ -244,6 +246,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
           operation=accountOperation;
           await options.accountAi!(req,res,{synthetic:options.upstreamMode==='mock',assertDispatchReady:()=>{if(!ready())throw new GatewayError('SERVICE_NOT_READY');},
             reportMockAsrUsage:statistic=>options.onLog?.(JSON.stringify({event:'account_mock_asr_usage',...statistic})),
+            reportError:info=>{accountError=info;},
             operation:operation!,safety:config!,execute:async(input,signal,beforeDispatch,assertParticipation,identity)=>{
             input.requestId=requestId;
             const admit=()=>{if(signal.aborted)throw new GatewayError('REQUEST_TIMEOUT');beforeDispatch(()=>{if(options.accountAttemptBudget&&!identity)throw new GatewayError('SERVICE_NOT_READY');
@@ -264,7 +267,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
               new ServerOpenAiTerraAnswerGenerationProvider(adapter).generateAnswer(input):new ServerOpenAiLunaPracticeAnalysisProvider(adapter).analyzePractice(input);
           }});
         }else await (handler as (req:http.IncomingMessage,res:http.ServerResponse)=>Promise<void>)(req,res);
-        outcome=res.statusCode<400?'success':'INTERNAL_ERROR';return;
+        outcome=res.statusCode<400?'success':(accountError?.errorCode??'INTERNAL_ERROR');return;
       }
       if (req.method === 'POST' && path === '/api/v1/activate') {
         if (!ready()) throw new GatewayError('SERVICE_NOT_READY');
@@ -403,7 +406,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
       if (acquired) { globalActive--; if(tokenId){const remaining=(active.get(tokenId)||1)-1; if (remaining) active.set(tokenId,remaining); else active.delete(tokenId);} }
       if (dispatched) { try { store!.finish(requestId,(['success','UPSTREAM_TIMEOUT','UPSTREAM_ERROR','INVALID_UPSTREAM_OUTPUT'].includes(outcome)?outcome:'INTERNAL_ERROR') as any); } catch { /* Never refund an uncertain dispatch. */ } }
       if (operation || tokenId) {
-        try { (options.onLog||console.log)(JSON.stringify({requestId,operation,tokenId,outcome,latencyMs:Date.now()-started,bytes})); } catch { /* Logs cannot crash handling. */ }
+        try { (options.onLog||console.log)(JSON.stringify({requestId,operation,tokenId,outcome,latencyMs:Date.now()-started,bytes,...(accountError?{httpStatus:accountError.status,failureStage:accountError.stage}:{})})); } catch { /* Logs cannot crash handling. */ }
       }
     }
   };

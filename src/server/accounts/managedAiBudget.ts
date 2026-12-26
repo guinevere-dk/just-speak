@@ -90,6 +90,7 @@ export class ManagedAiBudget {
  private readonly funding:Readonly<ManagedFunding>;
  private readonly baselineBinding:Readonly<ManagedBaselineBinding>|undefined;
  private poisoned=false;
+ private lastRejectStage:string|null=null;
  private readonly autoPilot:boolean;
  private readonly capacity?:()=>AdminCapacitySnapshot;
  constructor(private readonly path:string,root:string,tariff:ManagedTariff,initial:ManagedPolicy,
@@ -187,7 +188,7 @@ export class ManagedAiBudget {
  private usage(){const n=this.now(),period=this.period(n),iso=new Date(n).toISOString();
   const sum=(where:string,...args:any[])=>{const n=Number((this.db.prepare('SELECT COALESCE(SUM(amount),0) n FROM attempts WHERE '+where).get(...args) as {n:number}).n);if(!integer(n))fail();return n;};
   const both=(where:string,...args:(string|number)[])=>safe(BigInt(sum(where,...args))+BigInt(this.settledSum('amount',where,...args)));
-  return {period,month:iso.slice(0,7),day:iso.slice(0,10),monthly:both('utc_month=?',iso.slice(0,7)),carry:sum("utc_month!=? AND state!='success'",iso.slice(0,7)),daily:both('utc_day=?',iso.slice(0,10)),free:both("kst_period=? AND pool='free'",period.key),trial:both("utc_month=? AND funding='test'",iso.slice(0,7)),pending:sum("state='pending'"),unsettled:Number((this.db.prepare("SELECT COUNT(*) n FROM attempts WHERE state!='success'").get() as {n:number}).n)};
+  return {period,month:iso.slice(0,7),day:iso.slice(0,10),monthly:both('utc_month=?',iso.slice(0,7)),carry:sum("utc_month!=? AND state!='success'",iso.slice(0,7)),daily:both('utc_day=?',iso.slice(0,10)),free:both("kst_period=? AND pool='free'",period.key),trial:both("utc_month=? AND funding='test'",iso.slice(0,7)),pending:sum("state='pending'"),pendingCount:Number((this.db.prepare("SELECT COUNT(*) n FROM attempts WHERE state='pending'").get() as {n:number}).n),unsettled:Number((this.db.prepare("SELECT COUNT(*) n FROM attempts WHERE state!='success'").get() as {n:number}).n)};
  }
  private validateInputs(l:BudgetLiability){const n=this.now();if(!l||!integer(l.asOfMs)||l.asOfMs>n||n-l.asOfMs>5000||[l.accounts,l.freeAvailable,l.freeReserved,l.paidAvailable,l.paidReserved,l.refundDebt].some(v=>!integer(v))||l.nextRenewalAtMs!==null&&(!integer(l.nextRenewalAtMs)||l.nextRenewalAtMs<=l.asOfMs))fail();
   if(hasFunding(l)&&(FUNDING_FIELDS.some(key=>!integer(l[key]))
@@ -412,43 +413,63 @@ export class ManagedAiBudget {
   else return fail();return amount;});
  }
  reference(account:string,job:string,operation:BetaOperation){if(!boundedId(account)||!boundedId(job)||!['transcription','answer_generation'].includes(operation))fail();return hash([account,job,operation]);}
- reserve(ref:string,fingerprint:string,amount:number,context?:CostContext){const accepted=this.activeTariff(()=>this.tx(()=>{const c=this.readControl(),v=this.ready(c),n=this.now();
-  if(!context)fail();
-  const captured={accountId:context.accountId,jobId:context.jobId,pool:context.pool,operation:context.operation,origin:context.origin};
-  if(!boundedId(captured.accountId)||!boundedId(captured.jobId)||!['free','paid'].includes(captured.pool)||!['transcription','answer_generation'].includes(captured.operation)||this.reference(captured.accountId,captured.jobId,captured.operation)!==ref||!SHA.test(ref)||!SHA.test(fingerprint)||!integer(amount)||amount<1||amount>v.unit)fail();
-  context=captured;
-  let funding:'free'|'real'|'test'=context.pool==='free'?'free':'real';
-  const reservation=this.reservationForCost?.(context.accountId,context.jobId);
-  if(context.pool==='free'){
-   if(context.origin!==undefined||hasFunding(v.l)&&this.reservationForCost&&(!reservation||reservation.pool!=='free'||reservation.reserved!==true)){
-    this.alert('reconciliation_required');return false;
-   }
-  }else{
-   if(hasFunding(v.l)||context.origin!==undefined||reservation?.origin!==undefined){
-    if(!reservation||reservation.pool!=='paid'||reservation.reserved!==true||!['real','test'].includes(reservation.origin??'')
-      ||hasFunding(v.l)&&context.origin!==reservation.origin||context.origin!==undefined&&context.origin!==reservation.origin){this.alert('reconciliation_required');return false;}
-    funding=reservation.origin as 'real'|'test';
-   }
+ lastReserveRejectStage():string|null{return this.lastRejectStage;}
+ reserve(ref:string,fingerprint:string,amount:number,context?:CostContext){
+  this.lastRejectStage=null;
+  const reject=(stage:string):never=>{this.lastRejectStage=stage;fail();};
+  let accepted:boolean;
+  try{
+   accepted=this.activeTariff(()=>this.tx(()=>{
+    const c=this.readControl();
+    let v:ReturnType<ManagedAiBudget['calculate']>;
+    try{v=this.ready(c);}catch(error){this.lastRejectStage=this.tariffCurrent()?'budget_not_ready':'budget_tariff_expired';throw error;}
+    const n=this.now();
+    if(!context)reject('budget_invalid_context');
+    const captured={accountId:context!.accountId,jobId:context!.jobId,pool:context!.pool,operation:context!.operation,origin:context!.origin};
+    if(!boundedId(captured.accountId)||!boundedId(captured.jobId)||!['free','paid'].includes(captured.pool)||!['transcription','answer_generation'].includes(captured.operation)||this.reference(captured.accountId,captured.jobId,captured.operation)!==ref||!SHA.test(ref)||!SHA.test(fingerprint)||!integer(amount)||amount<1||amount>v.unit)reject('budget_invalid_context');
+    context=captured;
+    let funding:'free'|'real'|'test'=context.pool==='free'?'free':'real';
+    const reservation=this.reservationForCost?.(context.accountId,context.jobId);
+    if(context.pool==='free'){
+     if(context.origin!==undefined||hasFunding(v.l)&&this.reservationForCost&&(!reservation||reservation.pool!=='free'||reservation.reserved!==true)){
+      this.lastRejectStage='budget_free_origin_mismatch';this.alert('reconciliation_required');return false;
+     }
+    }else{
+     if(hasFunding(v.l)||context.origin!==undefined||reservation?.origin!==undefined){
+      if(!reservation||reservation.pool!=='paid'||reservation.reserved!==true||!['real','test'].includes(reservation.origin??'')
+        ||hasFunding(v.l)&&context.origin!==reservation.origin||context.origin!==undefined&&context.origin!==reservation.origin){this.lastRejectStage=reservation?.origin==='unknown'?'budget_paid_origin_unknown':'budget_paid_origin_mismatch';this.alert('reconciliation_required');return false;}
+      funding=reservation.origin as 'real'|'test';
+     }
+    }
+    if(this.db.prepare('SELECT 1 FROM attempts WHERE ref=?').get(ref))reject('budget_duplicate_ref');
+    const activeConcurrency=this.autoPilot?v.u.pendingCount:v.u.unsettled;
+    if(activeConcurrency>=v.p.maxConcurrent)reject('budget_concurrency');
+    const realProtection=Math.min(v.paidLiability,Math.max(0,v.ceiling-v.floor));
+    const capLimit=this.autoPilot?(c.project_limit!==null?Math.min(c.project_limit,v.ceiling):v.ceiling):Math.min(c.project_limit!,v.ceiling);
+    if(v.u.daily+amount>v.p.dailyLimitMicros){this.lastRejectStage='budget_daily_cap';this.alert('budget_100_percent');return false;}
+    if(v.floor+amount>capLimit){this.lastRejectStage='budget_monthly_cap';this.alert('budget_100_percent');return false;}
+    if(funding!=='real'&&v.floor+amount+realProtection>capLimit){this.lastRejectStage='budget_real_protection';this.alert('budget_100_percent');return false;}
+    if(funding==='free'&&v.u.free+amount>v.freeBase){this.lastRejectStage='budget_free_cap';this.alert('budget_100_percent');return false;}
+    if(funding==='test'&&(!v.t.active||v.t.row?.account_id!==context.accountId||v.trialSpent+amount>v.trialBase||v.u.trial+amount>v.trialMonthlyBase)){this.lastRejectStage='budget_test_trial';this.alert('budget_100_percent');return false;}
+    if(context.pool==='free'&&!this.db.prepare("SELECT 1 FROM attempts WHERE account_id=? AND pool='free' LIMIT 1").get(context.accountId)){
+     const live=(this.db.prepare("SELECT COUNT(*) n FROM (SELECT account_id,MIN(at_ms) first_ms FROM attempts WHERE pool='free' GROUP BY account_id HAVING first_ms>? AND first_ms<=?)").get(n-3600000,n) as {n:number}).n;
+     const erased=(this.db.prepare('SELECT COALESCE(SUM(account_count),0) n FROM signup_windows WHERE expires_ms>?').get(n) as {n:number}).n;
+     if(!integer(live)||!integer(erased))reject('budget_free_signup_rate');const newAccounts=safe(BigInt(live)+BigInt(erased));
+     if(!integer(newAccounts)||newAccounts>=20)reject('budget_free_signup_rate');
+    }
+    this.db.prepare("INSERT INTO attempts VALUES(?,?,?,?,?,?,?,'pending',?,?,?,?,?)").run(ref,fingerprint,amount,n,v.u.period.key,v.u.month,v.u.day,context.accountId,context.jobId,context.pool,context.operation,funding);
+    this.db.prepare('UPDATE control SET last_ms=? WHERE id=1').run(n);
+    if(context.pool==='free'&&(v.u.free+amount)*100>=v.freeBase*80)this.alert((v.u.free+amount)>=v.freeBase?'budget_100_percent':'budget_80_percent');
+    if((v.floor+amount)*100>=v.ceiling*80)this.alert('budget_80_percent','monthly-cap-80');
+    this.recordPreWarnings(v);
+    return true;
+   }));
+  }catch(error){
+   this.lastRejectStage??=this.tariffCurrent()?'budget_not_ready':'budget_tariff_expired';
+   throw error;
   }
-  if(this.db.prepare('SELECT 1 FROM attempts WHERE ref=?').get(ref)||v.u.unsettled>=v.p.maxConcurrent)fail();
-  const realProtection=Math.min(v.paidLiability,Math.max(0,v.ceiling-v.floor));
-  const capLimit=this.autoPilot?(c.project_limit!==null?Math.min(c.project_limit,v.ceiling):v.ceiling):Math.min(c.project_limit!,v.ceiling);
-  if(v.u.daily+amount>v.p.dailyLimitMicros||v.floor+amount>capLimit
-   ||funding!=='real'&&v.floor+amount+realProtection>capLimit
-   ||funding==='free'&&v.u.free+amount>v.freeBase||funding==='test'&&(!v.t.active||v.t.row?.account_id!==context.accountId||v.trialSpent+amount>v.trialBase||v.u.trial+amount>v.trialMonthlyBase)){this.alert('budget_100_percent');return false;}
-  if(context.pool==='free'&&!this.db.prepare("SELECT 1 FROM attempts WHERE account_id=? AND pool='free' LIMIT 1").get(context.accountId)){
-   const live=(this.db.prepare("SELECT COUNT(*) n FROM (SELECT account_id,MIN(at_ms) first_ms FROM attempts WHERE pool='free' GROUP BY account_id HAVING first_ms>? AND first_ms<=?)").get(n-3600000,n) as {n:number}).n;
-   const erased=(this.db.prepare('SELECT COALESCE(SUM(account_count),0) n FROM signup_windows WHERE expires_ms>?').get(n) as {n:number}).n;
-   if(!integer(live)||!integer(erased))fail();const newAccounts=safe(BigInt(live)+BigInt(erased));
-   if(!integer(newAccounts)||newAccounts>=20)fail();
-  }
-  this.db.prepare("INSERT INTO attempts VALUES(?,?,?,?,?,?,?,'pending',?,?,?,?,?)").run(ref,fingerprint,amount,n,v.u.period.key,v.u.month,v.u.day,context.accountId,context.jobId,context.pool,context.operation,funding);
-  this.db.prepare('UPDATE control SET last_ms=? WHERE id=1').run(n);
-  if(context.pool==='free'&&(v.u.free+amount)*100>=v.freeBase*80)this.alert((v.u.free+amount)>=v.freeBase?'budget_100_percent':'budget_80_percent');
-  if((v.floor+amount)*100>=v.ceiling*80)this.alert('budget_80_percent','monthly-cap-80');
-  this.recordPreWarnings(v);
-  return true;
- }));if(!accepted)fail();}
+  if(!accepted){this.lastRejectStage??='budget_reserve_denied';fail();}
+ }
  private recordPreWarnings(v:ReturnType<ManagedAiBudget['calculate']>){
   if(v.required*100>=v.ceiling*80)this.alert('budget_80_percent','required-cap-80');
   if(this.capacity){

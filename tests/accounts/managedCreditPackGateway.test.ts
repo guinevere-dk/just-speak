@@ -1,4 +1,4 @@
-import {mkdtempSync,rmSync} from 'fs';
+import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'fs';
 import {tmpdir} from 'os';
 import {join,resolve} from 'path';
 import {randomBytes,randomUUID} from 'crypto';
@@ -23,6 +23,7 @@ import {ACCOUNT_SERVICE_VERSION} from '../../src/config/accountService';
 import {CREDIT_PACKS} from '../../src/commerce/billing/creditPacks';
 import type {IssuedServerAccountSession} from '../../src/server/accounts/contracts';
 import {betaGenerationInput} from '../helpers/closedBeta';
+import {realM4a} from '../helpers/realM4a';
 import {listenLocalHttp} from '../helpers/localHttp';
 import {GatewayError} from '../../src/ai/contracts/gatewayError';
 import {syntheticProviderCosts} from '../helpers/providerCosts';
@@ -145,4 +146,106 @@ test.each(['free','paid'] as const)('definitive provider cap rejection releases 
  expect((await generate('different-while-held')).status).toBe(503);
  expect(upstream).toHaveBeenCalledTimes(calls+1);expect(credits.status(issued.principal)).toEqual(before);
  expect(()=>resume()).toThrow();
+});
+
+test('POST /api/v1/generate-answer with includeAssessment=true validates, encrypts, and replays assessment on production route',async()=>{
+ const assessment={
+  estimatedGrade:'IM2',
+  gradeSummary:'핵심 질문에 잘 답했고, 연결어를 더 쓰면 IM3를 노릴 수 있어요.',
+  nextGradeTarget:'IM3',
+  nextStepAction:'문장 끝에 이유나 느낌을 한 문장 더 붙여 보세요.',
+  isMixedKorean:false,
+  metrics:{
+   volumeDetail:{score:70,comment:'기본 내용을 잘 전달했어요.'},
+   fluency:{score:68,comment:'자연스럽게 이어졌어요.'},
+   accuracy:{score:72,comment:'시제와 어순이 안정적이에요.'},
+   taskCompletion:{score:74,comment:'질문 요구를 잘 충족했어요.'},
+  },
+ };
+ upstream.mockImplementationOnce(async(operation,input,signal)=>{
+  const baseOutput=await (mockBetaUpstream as any)(operation,input,signal);
+  return {...baseOutput,assessment};
+ });
+ const body={...betaGenerationInput(),submissionId:'managed-assessment-1',includeAssessment:true};
+ const firstRes=await fetch(base+'/api/v1/generate-answer',{method:'POST',headers,body:JSON.stringify(body)});
+ expect(firstRes.status).toBe(200);
+ const firstJson=await firstRes.json();
+ expect(firstJson.assessment).toEqual(assessment);
+ const rawBytes=Buffer.concat([readFileSync(join(root,'account-ai.sqlite')),readFileSync(join(root,'account-ai.sqlite-wal'))]);
+ expect(rawBytes.includes(Buffer.from(assessment.gradeSummary))).toBe(false);
+ const replayRes=await fetch(base+'/api/v1/generate-answer',{method:'POST',headers,body:JSON.stringify(body)});
+ expect(replayRes.status).toBe(200);
+ expect(await replayRes.json()).toEqual(firstJson);
+ expect(transport).toHaveBeenCalledTimes(1);
+ expect(upstream).toHaveBeenCalledTimes(1);
+});
+
+test('POST /api/v1/transcribe with mismatched ffmpeg sha logs safe failureStage asr_ffmpeg_sha_mismatch without leaking paths or charging credit',async()=>{
+ const s=server!;server=undefined;s.closeAllConnections();await new Promise<void>(done=>s.close(()=>done()));
+ const fakeFfmpeg=join(root,'fake-ffmpeg');
+ writeFileSync(fakeFfmpeg,Buffer.from('synthetic-ffmpeg-binary'));
+ const wrongSha='b'.repeat(64);
+ const logs:string[]=[];
+ const before=credits.status(issued.principal);
+ const pinnedCost:AccountCostGate<ManagedAiBudget>={...cost,asrParser:createVerifiedFfmpegDecoder({executablePath:fakeFfmpeg,executableSha256:wrongSha})};
+ const original=process.env.NODE_ENV;let parts:ReturnType<typeof createAccountGatewayComposition>;
+ try{process.env.NODE_ENV='production';parts=createAccountGatewayComposition({cost:pinnedCost,accounts:service,allowances,participation,results,candidatePolicyId:CREDIT_PACK_ACCOUNT_POLICY_ID,creditPacks:{ledger:credits,publisher:{getProductPurchase:jest.fn(),consumeProduct:jest.fn(),listVoidedPurchases:jest.fn()} as any,salesEnabled:true,allowTestPurchases:false,now:()=>now},now:()=>now});}
+ finally{process.env.NODE_ENV=original;}
+ const safety=mockSafetyConfig(beta.path);safety.requestsPerMinute=200;safety.perTokenConcurrency=3;safety.globalConcurrency=5;
+ server=createGatewayServer({upstreamMode:'mock',store:beta,safety,...parts,onLog:entry=>logs.push(entry),mockUpstream:(...args)=>upstream(...args)});
+ base=await listenLocalHttp(server);
+ const form=new FormData();
+ form.append('requestId','req_ffmpeg_mismatch');
+ form.append('submissionId','learning_ffmpeg_mismatch');
+ form.append('duration_ms','1000');
+ form.append('file',new Blob([new Uint8Array(realM4a())],{type:'audio/m4a'}),'recording.m4a');
+ const uploadHeaders={...headers};delete (uploadHeaders as any)['Content-Type'];
+ const res=await fetch(base+'/api/v1/transcribe',{method:'POST',headers:uploadHeaders,body:form});
+ expect(res.status).toBe(503);
+ expect(await res.json()).toMatchObject({error_code:'SERVICE_NOT_READY',retryable:false});
+ expect(credits.status(issued.principal)).toEqual(before);
+ expect(upstream).not.toHaveBeenCalled();
+ const parsed=logs.map(line=>JSON.parse(line)).find(entry=>entry.operation==='transcription');
+ expect(parsed).toMatchObject({operation:'transcription',outcome:'SERVICE_NOT_READY',httpStatus:503,failureStage:'asr_ffmpeg_sha_mismatch'});
+ expect(logs.join('\n')).not.toContain(fakeFfmpeg);
+ expect(logs.join('\n')).not.toContain(wrongSha);
+});
+
+test('autoPilot accountAi route logs budget_concurrency when pending slot is full and unblocks after row becomes unknown',async()=>{
+ const s=server!;server=undefined;s.closeAllConnections();await new Promise<void>(done=>s.close(()=>done()));
+ const apBudget=new ManagedAiBudget(join(root,'budget-autopilot.sqlite'),root,
+  {validFromMs:now-1000,validUntilMs:now+86400000,fxKrwPerUsdMicros:1000000000,inputMicrosPerMillion:1000000,outputMicrosPerMillion:1000000,asrMicrosPerMinute:60000},
+  {freeMonthlyBudgetKrw:200000,totalMonthlyBudgetKrw:400000,safetyBufferBps:2500,dailyLimitMicros:100000000,maxConcurrent:1},
+  ()=>credits.fundingSnapshot(),()=>({monthlyEstimateMicros:10000,observedAtMs:now,expiresAtMs:now+60000}),()=>now,
+  (account,job)=>credits.reservationForCost(account,job),undefined,undefined,()=>syntheticProviderCosts(now),undefined,{autoPilot:true});
+ const logs:string[]=[];
+ try{
+  const apCost:AccountCostGate<ManagedAiBudget>={...cost,authority:apBudget};
+  const original=process.env.NODE_ENV;let parts:ReturnType<typeof createAccountGatewayComposition>;
+  try{process.env.NODE_ENV='production';parts=createAccountGatewayComposition({cost:apCost,accounts:service,allowances,participation,results,candidatePolicyId:CREDIT_PACK_ACCOUNT_POLICY_ID,creditPacks:{ledger:credits,publisher:{getProductPurchase:jest.fn(),consumeProduct:jest.fn(),listVoidedPurchases:jest.fn()} as any,salesEnabled:true,allowTestPurchases:false,now:()=>now},now:()=>now});}
+  finally{process.env.NODE_ENV=original;}
+  const safety=mockSafetyConfig(beta.path);safety.requestsPerMinute=200;safety.perTokenConcurrency=3;safety.globalConcurrency=5;
+  server=createGatewayServer({upstreamMode:'mock',store:beta,safety,...parts,onLog:entry=>logs.push(entry),mockUpstream:(...args)=>upstream(...args)});
+  base=await listenLocalHttp(server);
+  const account=issued.principal.account.identity.accountId;
+  // Seed one active pending attempt owned by another job occupying the single maxConcurrent slot.
+  const holdRef=apBudget.reference(account,'seed-pending-job','answer_generation');
+  credits.reserve(issued.principal,'seed-pending-job','a'.repeat(64));
+  apBudget.reserve(holdRef,'a'.repeat(64),1202,{accountId:account,jobId:'seed-pending-job',pool:'free',operation:'answer_generation'});
+  const before=credits.status(issued.principal);
+  const blockedRes=await generate('ap-blocked-by-pending');
+  expect(blockedRes.status).toBe(503);
+  expect(credits.status(issued.principal)).toEqual(before);
+  expect(upstream).not.toHaveBeenCalled();
+  const parsed=logs.map(line=>JSON.parse(line)).find(entry=>entry.operation==='answer_generation');
+  expect(parsed).toMatchObject({operation:'answer_generation',outcome:'SERVICE_NOT_READY',httpStatus:503,failureStage:'budget_concurrency'});
+  // Transition the pending attempt to historical unknown; autoPilot must NOT stay deadlocked.
+  apBudget.finish(holdRef,'unknown');
+  const unblockedRes=await generate('ap-after-unknown');
+  expect(unblockedRes.status).toBe(200);
+  expect(upstream).toHaveBeenCalledTimes(1);
+ }finally{
+  const s2=server;server=undefined;if(s2){s2.closeAllConnections();await new Promise<void>(done=>s2.close(()=>done()));}
+  apBudget.close();
+ }
 });
