@@ -1,6 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.OPIC_METRIC_ORDER = exports.OPIC_METRIC_LABELS = exports.OPIC_GRADES = void 0;
+exports.hasKoreanBatchim = hasKoreanBatchim;
+exports.withKoreanParticle = withKoreanParticle;
+exports.fixGradeParticlesInText = fixGradeParticlesInText;
 exports.isOpicGrade = isOpicGrade;
 exports.opicGradeIndex = opicGradeIndex;
 exports.nextOpicGrade = nextOpicGrade;
@@ -23,6 +26,40 @@ exports.OPIC_METRIC_ORDER = [
     'accuracy',
     'taskCompletion',
 ];
+function hasKoreanBatchim(term) {
+    const cleaned = term.trim().replace(/[)\]"'”’.,!?~\s]+$/g, '');
+    if (!cleaned)
+        return false;
+    const upper = cleaned.toUpperCase();
+    if (upper === 'IL' || upper === 'IM1' || upper === 'AL')
+        return true;
+    if (upper === 'NH' || upper === 'IM2' || upper === 'IM3' || upper === 'IH')
+        return false;
+    for (let i = cleaned.length - 1; i >= 0; i--) {
+        const code = cleaned.charCodeAt(i);
+        if (code >= 0xac00 && code <= 0xd7a3) {
+            return (code - 0xac00) % 28 !== 0;
+        }
+        if (/[0-9]/.test(cleaned[i])) {
+            return '013678'.includes(cleaned[i]);
+        }
+    }
+    return false;
+}
+function withKoreanParticle(term, pair) {
+    const batchim = hasKoreanBatchim(term);
+    const [withBatchim, withoutBatchim] = pair.split('/');
+    return `${term}${batchim ? withBatchim : withoutBatchim}`;
+}
+function fixGradeParticlesInText(text) {
+    return text.replace(/\b(NH|IL|IM1|IM2|IM3|IH|AL)(을|를|이|가|은|는)(?=[\s.,!?'"”’)\]]|$)/g, (_match, grade, particle) => {
+        if (particle === '을' || particle === '를')
+            return withKoreanParticle(grade, '을/를');
+        if (particle === '이' || particle === '가')
+            return withKoreanParticle(grade, '이/가');
+        return withKoreanParticle(grade, '은/는');
+    });
+}
 function isOpicGrade(value) {
     return typeof value === 'string' && exports.OPIC_GRADES.includes(value);
 }
@@ -60,8 +97,10 @@ function parseOpicAssessment(raw) {
     const obj = raw;
     if (!isOpicGrade(obj.estimatedGrade))
         return null;
-    const gradeSummary = typeof obj.gradeSummary === 'string' ? obj.gradeSummary.trim() : '';
-    const nextStepAction = typeof obj.nextStepAction === 'string' ? obj.nextStepAction.trim() : '';
+    const rawSummary = typeof obj.gradeSummary === 'string' ? obj.gradeSummary.trim() : '';
+    const rawAction = typeof obj.nextStepAction === 'string' ? obj.nextStepAction.trim() : '';
+    const gradeSummary = fixGradeParticlesInText(rawSummary);
+    const nextStepAction = fixGradeParticlesInText(rawAction);
     if (!gradeSummary || !nextStepAction)
         return null;
     if (typeof obj.isMixedKorean !== 'boolean')
@@ -189,13 +228,13 @@ function enforceKoreanMixGuardrail(assessment, originalStoryText) {
     let gradeSummary = assessment.gradeSummary;
     if (isMixedKorean && (wasCapped || !gradeSummary.includes('한국어'))) {
         const targetLabel = nextGradeTarget ?? '상위 등급';
-        gradeSummary = `한국어 표현이 섞여 있어 현재 실전 기준은 ${estimatedGrade} 수준이지만, 아래 추천 답변을 익히면 ${targetLabel}을 노릴 수 있어요.`;
+        gradeSummary = `한국어 표현이 섞여 있어 현재 실전 기준은 ${estimatedGrade} 수준이지만, 아래 추천 답변을 익히면 ${withKoreanParticle(targetLabel, '을/를')} 노릴 수 있어요.`;
     }
     else if (isUltraShort && wasCapped) {
-        gradeSummary = `영어 발화량이 매우 짧아 현재 실전 기준은 ${estimatedGrade} 수준이지만, 아래 추천 답변으로 문장을 늘리면 ${nextGradeTarget ?? 'IL'}을 노릴 수 있어요.`;
+        gradeSummary = `영어 발화량이 매우 짧아 현재 실전 기준은 ${estimatedGrade} 수준이지만, 아래 추천 답변으로 문장을 늘리면 ${withKoreanParticle(nextGradeTarget ?? 'IL', '을/를')} 노릴 수 있어요.`;
     }
     else if (isShortEnglish && wasCapped) {
-        gradeSummary = `영어 발화량이 짧아 현재 실전 기준은 ${estimatedGrade} 수준이에요. 아래 추천 답변처럼 이유와 예시를 덧붙이면 ${nextGradeTarget ?? 'IM3'}을 노릴 수 있어요.`;
+        gradeSummary = `영어 발화량이 짧아 현재 실전 기준은 ${estimatedGrade} 수준이에요. 아래 추천 답변처럼 이유와 예시를 덧붙이면 ${withKoreanParticle(nextGradeTarget ?? 'IM3', '을/를')} 노릴 수 있어요.`;
     }
     const metrics = {
         volumeDetail: {
@@ -296,13 +335,13 @@ function aggregateMockExamAssessment(items) {
     const weakestLabel = exports.OPIC_METRIC_LABELS[weakest].title;
     let gradeSummary;
     if (isMixedKorean) {
-        gradeSummary = `일부 문항에 한국어 표현이 섞여 현재 종합 기준은 ${estimatedGrade} 수준이지만, 추천 답변을 익히면 ${nextGradeTarget ?? '상위 등급'}을 노릴 수 있어요.`;
+        gradeSummary = `일부 문항에 한국어 표현이 섞여 현재 종합 기준은 ${estimatedGrade} 수준이지만, 추천 답변을 익히면 ${withKoreanParticle(nextGradeTarget ?? '상위 등급', '을/를')} 노릴 수 있어요.`;
     }
     else if (estimatedGrade === 'AL') {
-        gradeSummary = `분석된 ${valid.length}문항 전반에서 ${strongestLabel}이 뛰어나 최고 등급(AL) 수준을 유지하고 있어요.`;
+        gradeSummary = `분석된 ${valid.length}문항 전반에서 ${withKoreanParticle(strongestLabel, '이/가')} 뛰어나 최고 등급(AL) 수준을 유지하고 있어요.`;
     }
     else {
-        gradeSummary = `분석된 ${valid.length}문항 기준 ${strongestLabel}은 안정적이며, ${weakestLabel}을 보강하면 ${nextGradeTarget} 달성에 가까워져요.`;
+        gradeSummary = `분석된 ${valid.length}문항 기준 ${withKoreanParticle(strongestLabel, '은/는')} 안정적이며, ${withKoreanParticle(weakestLabel, '을/를')} 보강하면 ${nextGradeTarget} 달성에 가까워져요.`;
     }
     const nextStepAction = estimatedGrade === 'AL'
         ? '돌발·롤플레이 문항에서도 지금처럼 구체적 예시와 자연스러운 연결어를 꾸준히 유지해 보세요.'
