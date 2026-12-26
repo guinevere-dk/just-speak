@@ -103,15 +103,37 @@ export function openManagedBudgetRuntime(options:{root:string;config:ManagedBudg
   const kst=new Date(atMs+9*60*60*1000);
   return kst.toISOString().slice(0,10)+' '+kst.toISOString().slice(11,16)+' KST';
  };
- const buildDailyDigestBody=(atMs:number,kstDate:string)=>{
+ const buildDailyDigest=(atMs:number,kstDate:string)=>{
   const snap=budget.snapshot(),summary=budget.alertSummary();
+  const needsAction=snap.control.state!=='running';
   const stateLabel=snap.control.state==='running'?'정상 운영 (running)':snap.control.state==='stopped'?'수동 중단 (stopped)':snap.control.state==='held'?`보호를 위해 대기 (held: ${snap.control.reason})`:`${snap.control.state} (${snap.control.reason})`;
   const openAiTotal=costs?.total!=null?'$'+costs.total.toFixed(6):'확인 불가';
   const infraText=snap.infrastructure.monthlyEstimateMicros!=null?`$${(snap.infrastructure.monthlyEstimateMicros/1e6).toFixed(2)} (${snap.infrastructure.status})`:`확인 불가 (${snap.infrastructure.status})`;
   const recentAlerts=snap.alerts.filter(a=>atMs-a.occurredAtMs<=86400000);
   const alertsText=recentAlerts.length?recentAlerts.slice(0,5).map(a=>`- ${a.code} (${a.delivery}, ${formatKstDateTime(a.occurredAtMs)})`).join('\n'):'없음';
-  return [
-   `매일 오픽 일일 운영 현황 (${kstDate})`,
+  const reasonGuide:Record<string,string>={
+   manual_stop:'관리자가 수동으로 AI 운영을 중단했습니다. 운영 현황에서 AI 재개를 눌러야 복구됩니다.',
+   budget_exhausted:'월 예산 한도가 소진되어 AI 요청이 대기 중입니다. 예산 정책을 확인해 주세요.',
+   provider_unavailable:'OpenAI 프로젝트 한도 연결이 실패해 대기 중입니다. API 키 및 OpenAI 상태를 확인해 주세요.',
+   infrastructure_stale:'서버 비용 정보가 만료되어 대기 중입니다. Render 설정을 확인해 주세요.',
+   reconciliation_required:'사용량·예산 대조가 필요해 대기 중입니다. 운영 현황에서 원인을 확인한 뒤 AI 재개를 눌러 주세요.',
+   not_configured:'예산 설정이 완료되지 않았습니다.',
+   policy_pending:'예산 정책 변경이 아직 OpenAI 한도에 반영되지 않았습니다.',
+  };
+  const subject=needsAction
+   ?`[매일 오픽][조치 필요] 일일 운영 현황 (${kstDate}) - ${snap.control.state==='stopped'?'AI 중단':'운영 대기'}`
+   :`[매일 오픽][정기 리포트] 일일 운영 현황 (${kstDate}) - 정상`;
+  const headerLines=needsAction
+   ?[
+     `구분: 조치 필요 (현재 AI가 ${stateLabel} 상태입니다)`,
+     `원인·조치: ${reasonGuide[snap.control.reason]??'앱의 운영 현황에서 상태를 확인해 주세요.'}`,
+    ]
+   :[
+     '구분: 단순 정기 리포트 (별도 조치 불필요)',
+    ];
+  const body=[
+   ...headerLines,
+   '',
    `기준 시각: ${formatKstDateTime(atMs)}`,
    `AI 운영 상태: ${stateLabel}`,
    `OpenAI 월 청구액: ${openAiTotal}`,
@@ -124,6 +146,7 @@ export function openManagedBudgetRuntime(options:{root:string;config:ManagedBudg
    '',
    '앱의 운영 현황에서 상세 내역을 확인할 수 있습니다.',
   ].join('\n');
+  return {subject,body};
  };
  const maybeSendDailyDigest=async()=>{
   if(closed||!dailyAlerts||dailyDigestHourKst===undefined||digestInFlight)return;
@@ -134,7 +157,8 @@ export function openManagedBudgetRuntime(options:{root:string;config:ManagedBudg
   if(lastDigestFailAtMs!==null&&atMs-lastDigestFailAtMs<15*60*1000)return;
   digestInFlight=true;
   try{
-   await dailyAlerts.sendDailyDigest({kstDate,subject:`[매일 오픽] 일일 운영 현황 (${kstDate})`,body:buildDailyDigestBody(atMs,kstDate)});
+   const digest=buildDailyDigest(atMs,kstDate);
+   await dailyAlerts.sendDailyDigest({kstDate,subject:digest.subject,body:digest.body});
    lastDigestDate=kstDate;lastDigestFailAtMs=null;
    writeLastDigestDate(kstDate,atMs);
    try{options.onDiagnostic?.({event:'daily_status_mail_sent',kstDate});}catch{}

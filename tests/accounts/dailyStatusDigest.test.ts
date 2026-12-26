@@ -2,6 +2,7 @@ import {mkdtempSync,readFileSync,rmSync} from 'fs';
 import {tmpdir} from 'os';
 import {join} from 'path';
 import {openManagedBudgetRuntime} from '../../src/server/accounts/managedBudgetRuntime';
+import {GmailBudgetAlerts} from '../../src/server/admin/budgetConnections';
 import {SqliteCreditPackLedger} from '../../src/server/billing/creditPackLedger';
 import {nextKstMonthStart} from '../../src/commerce/billing/kstFreeAllowancePolicy';
 
@@ -105,7 +106,8 @@ describe('daily 06:00 KST status digest',()=>{
    await jest.advanceTimersByTimeAsync(60000);
    expect(h.dailyEmails()).toHaveLength(1);
    expect(h.dailyEmails()[0].to).toBe('support.dksoft@gmail.com');
-   expect(h.dailyEmails()[0].subject).toBe('[매일 오픽] 일일 운영 현황 (2026-12-27)');
+   expect(h.dailyEmails()[0].subject).toBe('[매일 오픽][정기 리포트] 일일 운영 현황 (2026-12-27) - 정상');
+   expect(h.dailyEmails()[0].body).toContain('구분: 단순 정기 리포트 (별도 조치 불필요)');
    expect(h.dailyEmails()[0].body).toContain('AI 운영 상태: 정상 운영 (running)');
    expect(h.dailyEmails()[0].body).toContain('OpenAI 월 청구액: $0.033009');
    expect(h.dailyEmails()[0].body).toContain('서버 월 예상: $19.00 (fresh)');
@@ -128,7 +130,7 @@ describe('daily 06:00 KST status digest',()=>{
    h.advance(24*60*60*1000);
    await jest.advanceTimersByTimeAsync(60000);
    expect(h.dailyEmails()).toHaveLength(2);
-   expect(h.dailyEmails()[1].subject).toBe('[매일 오픽] 일일 운영 현황 (2026-12-28)');
+   expect(h.dailyEmails()[1].subject).toBe('[매일 오픽][정기 리포트] 일일 운영 현황 (2026-12-28) - 정상');
   }finally{
    h.cleanup();
   }
@@ -158,5 +160,38 @@ describe('daily 06:00 KST status digest',()=>{
   }finally{
    h.cleanup();
   }
+ });
+
+ test('alert emails distinguish action_required vs info and include cause, impact, action, and KST time',async()=>{
+  const sent:Array<{subject:string;body:string}>=[];
+  const fetcher=(async(input:RequestInfo|URL,init?:RequestInit)=>{
+   const url=String(input);
+   const parsed=JSON.parse(String(init?.body??'{}')) as {raw?:string};
+   const mime=Buffer.from(parsed.raw??'','base64url').toString('utf8');
+   const [headerBlock,bodyB64]=mime.split('\r\n\r\n');
+   const subjectLine=headerBlock.split('\r\n').find(l=>l.startsWith('Subject: '))??'';
+   const subjectB64=subjectLine.replace('Subject: =?UTF-8?B?','').replace('?=','');
+   sent.push({
+    subject:Buffer.from(subjectB64,'base64').toString('utf8'),
+    body:Buffer.from(bodyB64??'','base64').toString('utf8'),
+   });
+   const res=new Response(JSON.stringify({id:'msg-1'}),{status:200,headers:{'Content-Type':'application/json'}});
+   Object.defineProperty(res,'url',{value:url});
+   return res;
+  }) as typeof fetch;
+
+  const alerts=new GmailBudgetAlerts({token:async()=>'ya29.valid-token',fetch:fetcher});
+  await alerts.send({id:'a'.repeat(64),code:'reconciliation_required',at_ms:Date.parse('2026-12-17T00:00:20.260Z')});
+  await alerts.send({id:'b'.repeat(64),code:'policy_changed',at_ms:Date.parse('2026-12-17T01:00:00.000Z')});
+
+  expect(sent[0].subject).toBe('[매일 오픽][조치 필요] 사용량·예산 대조 필요');
+  expect(sent[0].body).toContain('구분: 조치 필요 (운영 대기 가능)');
+  expect(sent[0].body).toContain('원인: 요금 단가표 기간 만료');
+  expect(sent[0].body).toContain('영향: 보호를 위해 AI 운영이');
+  expect(sent[0].body).toContain('필요 조치: 앱의 운영 현황에서');
+  expect(sent[0].body).toContain('발생 시각: 2026-12-17 09:00 KST');
+
+  expect(sent[1].subject).toBe('[매일 오픽][안내] 예산 정책 변경됨');
+  expect(sent[1].body).toContain('구분: 단순 안내 (변경 기록)');
  });
 });
