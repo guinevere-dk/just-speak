@@ -1,7 +1,7 @@
 {
   "format": 1,
   "deploymentProfile": "account-verification",
-  "sourceRevision": "c66e4f8fc6e9600a1bda90b466f9c539ca308421",
+  "sourceRevision": "8a8ae537fd6e8c25dd27a0f0182ed62fbcfdd9e6",
   "compiler": "6.0.3",
   "sources": {
     "deploy/account-verification/.env.example": "902360731240c0f55c1a19fda440021e3bab274d87981e2b3d91671c2cdfdf3b",
@@ -167,7 +167,7 @@
     "src/server/billing/subscriptionSales.ts": "8801cd572cad89f42d55b13feffa86878e49e3f432f7735bfe8c86418f03c912",
     "src/server/billing/subscriptionService.ts": "2742814df8329233b51ea669f2f78166ef0adcb2b289f2979e9c2bf59a50b154",
     "src/server/billing/subscriptionStore.ts": "cb421a77c8e8bf2f3e72e3b529944c1d88623c5e47da6cc0d133abe9ca446b84",
-    "src/server/closedBetaStore.ts": "057240975c789b242789dfdccc51467f3694869aff4c6e086b552c368d67ed97",
+    "src/server/closedBetaStore.ts": "fc012d8066814a3a1300b25d19623c7b4a3c064a5b4c4ee868ef0a69eb3e0007",
     "src/server/costMonitor.ts": "2da25d0ac84d5bf06ba16d915a27f7a784a7535be059e4d36c510f3720c47fa5",
     "src/server/costMonitorReport.ts": "6efef9abfdfc090e177ab11b1a5ca5415b0f1dbd3f7ae779047f9759c7565180",
     "src/server/costPricing.ts": "b434b6fa5107c7fda1737f4fbd81a211e648a4eab310f79c93327991d3e81a51",
@@ -346,7 +346,7 @@
     "app/src/server/billing/subscriptionSales.js": "5613be6e3693b72173d598b29b1fb56d8bf5840ac3d44cbe6861b03f9039e982",
     "app/src/server/billing/subscriptionService.js": "f3105d00728659b481c4c2b7dde5cddfef9923bce263cd4dde521ec6321cef7e",
     "app/src/server/billing/subscriptionStore.js": "83a666ac191ba9e7bda252f88f2a1b7fffc77036c32d3d18c2ca3e3ddfcb1024",
-    "app/src/server/closedBetaStore.js": "5af75cf5cf4157a806c29b424c97052f55b3faaf5d3d4976135c48a923ab40cb",
+    "app/src/server/closedBetaStore.js": "5b3e8933f2b9988fab3f450f676ba94095085b25cdec1e03d4dd8d8df2427690",
     "app/src/server/costMonitor.js": "886d9c8d87c8890a05fa06214392f19ee486317d31de71bfb0933adc7cf628d0",
     "app/src/server/costMonitorReport.js": "96b7e26000d7584b56c924d3df79fd602ea38d29929f78c4260d420d93cc325d",
     "app/src/server/costPricing.js": "5ebaaf32f529cb0fde83ae73d73fa6a17a2a5a0a6c96da799de32940dce4fc54",
