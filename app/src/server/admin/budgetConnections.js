@@ -401,7 +401,68 @@ class OpenAiProjectSpendCap {
     }
 }
 exports.OpenAiProjectSpendCap = OpenAiProjectSpendCap;
-const labels = { budget_80_percent: '예산 80% 사용', budget_100_percent: '예산 한도 도달', ai_stopped: 'AI 요청 중단', provider_sync_failed: '공급자 예산 연결 확인 필요', infrastructure_stale: '서버 비용 갱신 필요', policy_changed: '예산 정책 변경', reconciliation_required: '사용량 대조 필요' };
+const alertMailMeta = {
+    budget_80_percent: {
+        tag: '[주의]',
+        category: '주의 (모니터링 권장)',
+        title: '월 예산 또는 일일 무료 한도 80% 도달',
+        cause: '이번 달 AI 예산 또는 오늘 무료 일일 사용량(200회)이 80%를 넘었습니다.',
+        impact: '현재 AI 요청은 정상 처리되지만, 100% 도달 시 요청이 제한될 수 있습니다.',
+        action: '앱의 운영 현황에서 오늘 사용량과 월 예산 추이를 확인해 주세요.',
+    },
+    budget_100_percent: {
+        tag: '[조치 필요]',
+        category: '조치 필요 (한도 도달)',
+        title: '월 예산 또는 일일 무료 한도 100% 도달',
+        cause: '설정한 월 예산 상한 또는 오늘 무료 일일 한도에 도달했습니다.',
+        impact: '무료 AI 코칭 또는 전체 AI 요청이 차단될 수 있습니다.',
+        action: '필요 시 앱의 운영 현황에서 예산 정책을 상향하거나 다음 날/다음 달 초기화를 기다려 주세요.',
+    },
+    ai_stopped: {
+        tag: '[조치 필요]',
+        category: '조치 필요 (서비스 중단)',
+        title: 'AI 요청 중단됨',
+        cause: '관리자 수동 중단 또는 예산/보호 조건으로 AI 운영이 중단되었습니다.',
+        impact: '사용자의 AI 코칭 및 채점 요청이 처리되지 않습니다.',
+        action: '앱의 운영 현황에서 중단 사유를 확인한 뒤 이상이 없으면 AI 재개를 눌러 주세요.',
+    },
+    provider_sync_failed: {
+        tag: '[조치 필요]',
+        category: '조치 필요 (외부 연동 오류)',
+        title: 'OpenAI 예산 한도 동기화 실패',
+        cause: 'OpenAI Project Spend Limit API 조회 또는 한도 반영 요청이 실패했습니다.',
+        impact: 'OpenAI 적용 한도가 최신 정책과 다를 수 있습니다.',
+        action: 'OpenAI Admin API 키와 프로젝트 한도 설정 상태를 확인하고 운영 현황에서 새로고침해 주세요.',
+    },
+    infrastructure_stale: {
+        tag: '[조치 필요]',
+        category: '조치 필요 (서버 비용 갱신)',
+        title: '서버 비용 정보 만료 또는 조회 실패',
+        cause: 'Render 서버 비용 추정치(VERORY_MANAGED_INFRASTRUCTURE_JSON)가 만료되었거나 Render API 조회에 실패했습니다.',
+        impact: '운영 현황의 서버 월 예상이 "확인 불가"로 표시됩니다.',
+        action: 'Render 읽기 전용 토큰(RENDER_READONLY_API_TOKEN)과 서버 비용 설정 상태를 확인해 주세요.',
+    },
+    policy_changed: {
+        tag: '[안내]',
+        category: '단순 안내 (변경 기록)',
+        title: '예산 정책 변경됨',
+        cause: '관리자가 무료/전체 월 예산 또는 안전 버퍼 정책을 변경했습니다.',
+        impact: '변경된 한도가 OpenAI 프로젝트 한도에 반영됩니다.',
+        action: '본인이 직접 변경한 내역이라면 별도 조치가 필요하지 않습니다.',
+    },
+    reconciliation_required: {
+        tag: '[조치 필요]',
+        category: '조치 필요 (운영 대기 가능)',
+        title: '사용량·예산 대조 필요',
+        cause: '요금 단가표 기간 만료, 미정산 AI 요청 존재, 또는 서버 재시작으로 사용량과 예산 대조가 필요합니다.',
+        impact: '보호를 위해 AI 운영이 "보호를 위해 대기" 상태로 전환될 수 있습니다.',
+        action: '앱의 운영 현황에서 AI 상태를 확인하고, 대기 중이면 원인 해결 후 AI 재개를 눌러 주세요.',
+    },
+};
+const formatKst = (atMs) => {
+    const kst = new Date(atMs + 9 * 60 * 60 * 1000);
+    return kst.toISOString().slice(0, 10) + ' ' + kst.toISOString().slice(11, 16) + ' KST';
+};
 class GmailBudgetAlerts {
     config;
     transport = new DeadlineTransport();
@@ -424,9 +485,19 @@ class GmailBudgetAlerts {
             assertLive(boundedSignal);
             if (typeof token !== 'string' || token.length < 8 || token.length > 16384 || /[\s\x00-\x1f\x7f]/.test(token))
                 throw unavailable();
+            const meta = alertMailMeta[alert.code];
             const extra = this.config.summary ? this.config.summary() : '';
-            const subject = Buffer.from('[매일 오픽] ' + labels[alert.code]).toString('base64');
-            const body = Buffer.from(labels[alert.code] + '\n발생 시각: ' + new Date(alert.at_ms).toISOString() + (extra ? '\n\n' + extra : '') + '\n\n앱의 운영 현황에서 예산과 AI 상태를 확인해 주세요.').toString('base64');
+            const subject = Buffer.from(`[매일 오픽]${meta.tag} ${meta.title}`).toString('base64');
+            const lines = [
+                `구분: ${meta.category}`,
+                `문제: ${meta.title}`,
+                `원인: ${meta.cause}`,
+                `영향: ${meta.impact}`,
+                `필요 조치: ${meta.action}`,
+                `발생 시각: ${formatKst(alert.at_ms)}`,
+                ...(extra ? ['', extra] : []),
+            ];
+            const body = Buffer.from(lines.join('\n')).toString('base64');
             const mime = ['To: support.dksoft@gmail.com', 'Subject: =?UTF-8?B?' + subject + '?=', 'Message-ID: <budget-' + alert.id + '@dksoft.invalid>', 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', body].join('\r\n');
             const result = await boundedJson(this.config.fetch, 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ raw: Buffer.from(mime).toString('base64url') }) }, boundedSignal);
             if (!result || typeof result.id !== 'string' || !result.id || result.id.length > 256)
