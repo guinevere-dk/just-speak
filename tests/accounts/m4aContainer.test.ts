@@ -256,3 +256,66 @@ test('iOS CoreAudio AAC M4A boxes (edts/elst priming offset, mp4a chan, udta.met
   const covrUdta=box('meta',Buffer.concat([u32s(0),box('hdlr',metaHdlr),box('ilst',box('covr',box('data',u32s(1,0))))]));
   expect(()=>inspect(rewrite(base,'udta',()=>covrUdta))).toThrow();
 });
+test('iOS AVAudioRecorder CoreAudio quirks (8-byte wide, tkhd 0x0f, mhlr, prol sgpd/sbgp, priming mdhd, udta.meta without ilst) pass while invalid variants report granular stages',()=>{
+  const base=realM4a();
+  const elstV0=Buffer.alloc(20);
+  elstV0.writeUInt32BE(0,0);
+  elstV0.writeUInt32BE(1,4);
+  elstV0.writeUInt32BE(13024,8);
+  elstV0.writeInt32BE(2112,12);
+  elstV0.writeInt16BE(1,16);
+  elstV0.writeInt16BE(0,18);
+  const edts=box('edts',box('elst',elstV0));
+
+  // Add top-level 8-byte wide box immediately before mdat (does not shift offsets? adjust stco by +8!)
+  const mdatStart=locate(base,'mdat')-8;
+  const wideBox=box('wide');
+  let b: Buffer = Buffer.concat([base.subarray(0,mdatStart),wideBox,base.subarray(mdatStart)]);
+  b=rewrite(b,'stco',p=>{const next=Buffer.from(p);next.writeUInt32BE(p.readUInt32BE(8)+8,8);return next;});
+  b=rewrite(b,'tkhd',p=>{const next=Buffer.from(p);next.writeUInt32BE(0x0000000f,0);return next;});
+  b=rewrite(b,'mdia',p=>rewrite(p,'hdlr',h=>{const next=Buffer.from(h);next.write('mhlr',4,'latin1');return next;}));
+  b=rewrite(b,'trak',p=>Buffer.concat([p,edts]));
+  // Shift mdhd declared duration by priming offset (2112 samples)
+  b=rewrite(b,'mdhd',p=>{const next=Buffer.from(p);next.writeUInt32BE(13024+2112,16);return next;});
+  // CoreAudio prol sample group (v1, default_length=0, entry_count=1, desc_length=2, roll=-1)
+  const sgpdProlVar=Buffer.alloc(22);
+  sgpdProlVar.writeUInt32BE(0x01000000,0);
+  sgpdProlVar.write('prol',4,'latin1');
+  sgpdProlVar.writeUInt32BE(0,8);
+  sgpdProlVar.writeUInt32BE(1,12);
+  sgpdProlVar.writeUInt32BE(2,16);
+  sgpdProlVar.writeInt16BE(-1,20);
+  b=rewrite(b,'sgpd',()=>sgpdProlVar);
+  b=rewrite(b,'sbgp',()=>u32s(0,0x70726f6c,1,13,1));
+  // udta.meta with hdlr only (no ilst)
+  const metaHdlr=Buffer.concat([u32s(0,0),Buffer.from('mdir','latin1'),u32s(0,0,0),Buffer.from([0])]);
+  b=rewrite(b,'udta',()=>box('meta',Buffer.concat([u32s(0),box('hdlr',metaHdlr)])));
+  expect(inspect(b)).toEqual({evidence:'M4A_CONTAINER_TIMELINE',seconds:13024/48000,ticks:13024,timescale:48000,sampleCount:13,mediaBytes:2353});
+
+  // Also accept fixed default_length=2 prol sgpd
+  const sgpdProlFixed=Buffer.alloc(18);
+  sgpdProlFixed.writeUInt32BE(0x01000000,0);
+  sgpdProlFixed.write('prol',4,'latin1');
+  sgpdProlFixed.writeUInt32BE(2,8);
+  sgpdProlFixed.writeUInt32BE(1,12);
+  sgpdProlFixed.writeInt16BE(-1,16);
+  expect(inspect(rewrite(b,'sgpd',()=>sgpdProlFixed)).sampleCount).toBe(13);
+
+  // Adversarial: non-empty wide box (>8 bytes) fails with asr_m4a_wide
+  let stage='';
+  const badWide=Buffer.concat([base.subarray(0,mdatStart),box('wide',Buffer.alloc(4)),base.subarray(mdatStart)]);
+  expect(()=>inspectM4aContainer(badWide,signal,s=>{stage=s;})).toThrow();
+  expect(stage).toBe('asr_m4a_wide');
+
+  // Adversarial: tkhd flag bit 4 (0x10) fails with asr_m4a_tkhd
+  stage='';
+  const badTkhd=rewrite(base,'tkhd',p=>{const next=Buffer.from(p);next.writeUInt32BE(0x00000010,0);return next;});
+  expect(()=>inspectM4aContainer(badTkhd,signal,s=>{stage=s;})).toThrow();
+  expect(stage).toBe('asr_m4a_tkhd');
+
+  // Adversarial: sgpd/sbgp grouping mismatch ('prol' vs 'roll') fails with asr_m4a_sbgp
+  stage='';
+  const mismatch=rewrite(b,'sbgp',()=>u32s(0,0x726f6c6c,1,13,1));
+  expect(()=>inspectM4aContainer(mismatch,signal,s=>{stage=s;})).toThrow();
+  expect(stage).toBe('asr_m4a_sbgp');
+});

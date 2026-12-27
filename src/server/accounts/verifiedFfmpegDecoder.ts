@@ -127,10 +127,11 @@ export function createVerifiedFfmpegDecoder(config: {
         if (!Buffer.isBuffer(bytes) || !bytes.length || bytes.length > MAX_INPUT) unsupported('asr_buffer_invalid');
         if (signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
         let structure: ReturnType<typeof inspectM4aContainer>;
-        try { structure = inspectM4aContainer(bytes,signal); }
+        let m4aStage: string | undefined;
+        try { structure = inspectM4aContainer(bytes,signal,stage => { m4aStage = stage; }); }
         catch (error) {
           if (error instanceof GatewayError && error.code === 'UNSUPPORTED_MEDIA' && !getServerFailureStage(error)) {
-            tagServerFailureStage(error, 'asr_m4a_container');
+            tagServerFailureStage(error, m4aStage ?? 'asr_m4a_container');
           }
           throw error;
         }
