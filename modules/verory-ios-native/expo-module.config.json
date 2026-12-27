@@ -6,7 +6,8 @@
       "VeroryAuthModule",
       "VeroryAppAttestModule",
       "VeroryVaultModule",
-      "VerorySpeechModule"
+      "VerorySpeechModule",
+      "VeroryStoreKitModule"
     ],
     "appDelegateSubscribers": [
       "VeroryAppDelegateSubscriber"

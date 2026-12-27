@@ -24,6 +24,7 @@ import {SqliteSubscriptionStore} from '../billing/subscriptionStore';
 import {SqliteAccountAiResults} from './accountAiResults';
 import {PlayPublisher} from '../billing/playPublisher';
 import {BillingLifecycleProcessor,createBillingNotificationHandler,VoidedPurchaseReader} from '../billing/billingLifecycle';
+import {createAppleNotificationHandler} from '../billing/appleAppStore';
 import {createAccountGatewayComposition,CANDIDATE_ACCOUNT_POLICY_ID,CREDIT_PACK_ACCOUNT_POLICY_ID} from './accountGatewayComposition';
 import {APPROVED_MONTHLY_SUBSCRIPTION} from '../../commerce/billing/approvedProduct';
 import type {PlayIntegrityVerifier} from '../playIntegrity';
@@ -37,7 +38,7 @@ const hash=(value:string)=>createHash('sha256').update(value).digest('hex');
 import type {SqliteAccountDeletionRequests} from './accountDeletionRequests';
 const publicRoutes:Readonly<Record<string,string>>={[APP_UPDATE_POLICY_PATH]:'GET','/privacy-policy':'GET','/account-deletion':'GET','/health':'GET','/readiness':'GET','/api/v1/play-bootstrap/challenge':'POST','/api/v1/play-bootstrap/verify':'POST','/api/v1/apple-bootstrap/challenge':'POST','/api/v1/apple-bootstrap/verify':'POST'};
 const accountRoutes:Readonly<Record<string,string>>={'/api/v1/account/ai-report':'POST','/api/v1/account/challenge':'POST','/api/v1/account/session':'POST','/api/v1/account/status':'POST','/api/v1/account/logout':'POST',
- '/api/v1/account/deletion/request':'POST','/api/v1/account/deletion/status':'GET','/api/v1/account/service/status':'GET','/api/v1/account/service/consent':'POST','/api/v1/account/service/age':'POST','/api/v1/billing/receipts':'GET','/api/v1/billing/status':'GET','/api/v1/billing/allowance':'GET','/api/v1/billing/verify':'POST','/api/v1/billing/rtdn':'POST','/api/v1/mock-exam/ticket/start':'POST','/api/v1/mock-exam/ticket/cancel':'POST'};
+ '/api/v1/account/deletion/request':'POST','/api/v1/account/deletion/status':'GET','/api/v1/account/service/status':'GET','/api/v1/account/service/consent':'POST','/api/v1/account/service/age':'POST','/api/v1/billing/receipts':'GET','/api/v1/billing/status':'GET','/api/v1/billing/allowance':'GET','/api/v1/billing/verify':'POST','/api/v1/billing/rtdn':'POST','/api/v1/billing/apple-notifications':'POST','/api/v1/mock-exam/ticket/start':'POST','/api/v1/mock-exam/ticket/cancel':'POST'};
 export type VerificationDependencies={serviceCost?:AccountCostGate;serviceAdmission?:AccountAdmissionGate;quiescence?:LocalMaintenanceQuiescence;appUpdatePolicy?:AppUpdatePolicy;phase:VerificationPhase;adaptiveAiLimits?:boolean;admissionPolicy?:'allowlist'|'play-licensed';aiExecutionUntilMs?:number;store:BetaStore;safety:BetaSafetyConfig;playIntegrityVerifier:PlayIntegrityVerifier;appleAppAttestVerifier?:AppleAppAttestVerifier;appleTokenRevoker?:AppleTokenRevoker;isReady:()=>boolean;onLog?:(entry:string)=>void;acknowledgementRetries?:boolean;now?:()=>number;
  /** Internal constructor hook only; no route, credentials, or authority DTO. */
  captureLocalBudgetAuthenticator?:(authenticate:AccountSessionService['authenticate'])=>void;
@@ -76,6 +77,7 @@ export function createAccountVerificationServer(deps:VerificationDependencies){
     ...(deps.phase==='ai-approved'?{results:deps.ai!.results}:{}),...(a.deletions?{deletions:a.deletions}:{}),...(a.reports?{reports:a.reports}:{}),now:deps.now}),
     ...(a.operations?{accountOperations:a.operations}:{}),
     billingNotifications:createBillingNotificationHandler({...a.notification,processor:processor!,now:deps.now}),
+    ...(a.creditPacks?{appleBillingNotifications:createAppleNotificationHandler({ledger:a.creditPacks.ledger,entitlements:a.creditPacks.entitlements,allowTestPurchases:a.creditPacks.allowTestPurchases,rootCaPem:a.creditPacks.appleAppStore?.rootCaPem,now:deps.now})}:{}),
     ...(deps.adaptiveAiLimits?{accountAttemptBudget:identity=>{
       const paid=a.creditPacks?a.creditPacks.ledger.activePaidAccountCount():a.subscriptions.activePaidAccountCount((deps.now??Date.now)(),APPROVED_MONTHLY_SUBSCRIPTION.productId,APPROVED_MONTHLY_SUBSCRIPTION.basePlanId);
       const value=accountAttemptBudget(identity,paid);

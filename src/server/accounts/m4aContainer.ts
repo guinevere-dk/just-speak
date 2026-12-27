@@ -66,10 +66,40 @@ export function inspectM4aContainer(bytes: Buffer, signal: AbortSignal): M4aCont
   check(media.end > media.body);
   const movie = boxes(moov.body, moov.end, ['mvhd','trak','udta','meta','free']);
   const mvhd = one(movie, 'mvhd'); full(mvhd); length(mvhd, 100);
-  check(u32(mvhd, 12) > 0);
+  const movieTimescale = u32(mvhd, 12);
+  check(movieTimescale > 0);
   const track = one(movie, 'trak'); // Reject any second/hidden track.
-  const tr = boxes(track.body, track.end, ['tkhd','mdia','free']);
+  const tr = boxes(track.body, track.end, ['tkhd','edts','mdia','free']);
   const tkhd = one(tr, 'tkhd'); length(tkhd, 84); check((u32(tkhd, 0) & 0xfffffff8) === 0 && u32(tkhd, 12) > 0);
+  const edts = optional(tr, 'edts');
+  if (edts) {
+    const elst = one(boxes(edts.body, edts.end, ['elst']), 'elst');
+    const ver = bytes[elst.body];
+    check((ver === 0 || ver === 1) && elst.end - elst.body >= 8 && bytes[elst.body + 1] === 0 && bytes[elst.body + 2] === 0 && bytes[elst.body + 3] === 0);
+    const entryCount = u32(elst, 4);
+    check(entryCount === 1);
+    let segmentDuration: bigint;
+    let mediaTime: bigint;
+    let mediaRateInt: number;
+    let mediaRateFrac: number;
+    if (ver === 0) {
+      length(elst, 20);
+      segmentDuration = BigInt(u32(elst, 8));
+      mediaTime = BigInt(bytes.readInt32BE(elst.body + 12));
+      mediaRateInt = bytes.readInt16BE(elst.body + 16);
+      mediaRateFrac = bytes.readInt16BE(elst.body + 18);
+    } else {
+      length(elst, 28);
+      segmentDuration = bytes.readBigUInt64BE(elst.body + 8);
+      mediaTime = bytes.readBigInt64BE(elst.body + 16);
+      mediaRateInt = bytes.readInt16BE(elst.body + 24);
+      mediaRateFrac = bytes.readInt16BE(elst.body + 26);
+    }
+    const maxSegDuration = BigInt(MAX_DECODED_RECORDING_SECONDS) * BigInt(movieTimescale) + BigInt(movieTimescale);
+    check(segmentDuration > 0n && segmentDuration <= maxSegDuration);
+    check(mediaTime >= 0n && mediaTime <= 4096n);
+    check(mediaRateInt === 1 && mediaRateFrac === 0);
+  }
   const mdia = one(tr, 'mdia');
   const md = boxes(mdia.body, mdia.end, ['mdhd','hdlr','minf','free']);
   const header = one(md, 'mdhd'); full(header); length(header, 24);
@@ -95,9 +125,16 @@ export function inspectM4aContainer(bytes: Buffer, signal: AbortSignal): M4aCont
   const channels = bytes.readUInt16BE(entry.body + 16);
   check((channels === 1 || channels === 2) && bytes.readUInt16BE(entry.body + 18) === 16);
   check(u32(entry, 20) === 0 && u32(entry, 24) === timescale * 65_536);
-  const mp4aChildren = boxes(entry.body + 28, entry.end, ['esds','btrt']);
+  const mp4aChildren = boxes(entry.body + 28, entry.end, ['esds','btrt','chan']);
   const esds = one(mp4aChildren, 'esds'); full(esds);
   const btrt = optional(mp4aChildren, 'btrt'); if (btrt) length(btrt, 12);
+  const chan = optional(mp4aChildren, 'chan');
+  if (chan) {
+    full(chan);
+    check(chan.end - chan.body >= 16 && chan.end - chan.body <= 128);
+    const numDescs = u32(chan, 12);
+    check(numDescs <= 5 && chan.end - chan.body === 16 + 20 * numDescs);
+  }
   // MPEG-4 descriptors, bounded varint (including the conventional four-byte length).
   function descriptor(start: number, end: number, tag: number) {
     check(start < end && bytes[start++] === tag);
@@ -167,11 +204,35 @@ export function inspectM4aContainer(bytes: Buffer, signal: AbortSignal): M4aCont
   const sgpd = optional(tables, 'sgpd'), sbgp = optional(tables, 'sbgp');
   check(Boolean(sgpd) === Boolean(sbgp));
   if (sgpd && sbgp) {
-    length(sgpd, 18); full(sgpd, 0x01000000);
-    check(bytes.toString('latin1',sgpd.body + 4,sgpd.body + 8) === 'roll' && u32(sgpd,8) === 2 && u32(sgpd,12) === 1);
-    check(bytes.readInt16BE(sgpd.body + 16) === -1);
-    length(sbgp,20); full(sbgp);
-    check(bytes.toString('latin1',sbgp.body + 4,sbgp.body + 8) === 'roll' && u32(sbgp,8) === 1 && u32(sbgp,12) === samples && u32(sbgp,16) === 1);
+    const sgpdHeader = u32(sgpd, 0);
+    let sgpdEntryCount = 0;
+    if (sgpdHeader === 0x01000000) {
+      length(sgpd, 18);
+      check(bytes.toString('latin1', sgpd.body + 4, sgpd.body + 8) === 'roll' && u32(sgpd, 8) === 2 && u32(sgpd, 12) === 1);
+      const rollDist = bytes.readInt16BE(sgpd.body + 16);
+      check(rollDist === -1 || rollDist === -2);
+      sgpdEntryCount = 1;
+    } else if (sgpdHeader === 0) {
+      length(sgpd, 14);
+      check(bytes.toString('latin1', sgpd.body + 4, sgpd.body + 8) === 'roll' && u32(sgpd, 8) === 1);
+      const rollDist = bytes.readInt16BE(sgpd.body + 12);
+      check(rollDist === -1 || rollDist === -2);
+      sgpdEntryCount = 1;
+    } else {
+      invalid();
+    }
+    full(sbgp);
+    check(bytes.toString('latin1', sbgp.body + 4, sbgp.body + 8) === 'roll');
+    const sbgpCount = u32(sbgp, 8);
+    check(sbgpCount >= 1 && sbgpCount <= 4 && sbgp.end - sbgp.body === 12 + 8 * sbgpCount);
+    let mappedSamples = 0;
+    for (let i = 0; i < sbgpCount; i++) {
+      const sampleCount = u32(sbgp, 12 + i * 8);
+      const groupDescIndex = u32(sbgp, 16 + i * 8);
+      check(sampleCount > 0 && groupDescIndex <= sgpdEntryCount);
+      mappedSamples += sampleCount;
+    }
+    check(mappedSamples === samples);
   }
   // Only bounded iTunes encoder text or device OEM metadata, not artwork/URLs/arbitrary nested tracks.
   const udta = optional(movie, 'udta');
@@ -181,15 +242,22 @@ export function inspectM4aContainer(bytes: Buffer, signal: AbortSignal): M4aCont
     check(udtaChildren.length > 0);
     const meta = optional(udtaChildren, 'meta');
     if (meta) {
-      check(udtaChildren.length === 1);
+      check(udtaChildren.every(child => child.kind === 'meta' || child.kind === 'free'));
       full(meta);
-      const children = boxes(meta.body + 4, meta.end, ['hdlr','ilst']);
+      const children = boxes(meta.body + 4, meta.end, ['hdlr','ilst','free']);
       const mh = one(children,'hdlr'); full(mh); check(mh.end - mh.body >= 24 && mh.end - mh.body <= 128);
       check(bytes.toString('latin1',mh.body + 8,mh.body + 12) === 'mdir');
       const ilst = one(children,'ilst');
-      const encoder = one(boxes(ilst.body, ilst.end, ['©too']), '©too');
-      const data = one(boxes(encoder.body,encoder.end,['data']),'data');
-      check(data.end - data.body >= 8 && data.end - data.body <= 256 && u32(data,0) === 1 && u32(data,4) === 0);
+      const items = boxes(ilst.body, ilst.end, ['©too','©day','©nam','©enc','----']);
+      check(items.length >= 1 && items.length <= 8);
+      for (const item of items) {
+        check(item.end - item.start <= 256);
+      }
+      const encoder = optional(items, '©too');
+      if (encoder) {
+        const data = one(boxes(encoder.body,encoder.end,['data']),'data');
+        check(data.end - data.body >= 8 && data.end - data.body <= 256 && u32(data,0) === 1 && u32(data,4) === 0);
+      }
     } else {
       for (const child of udtaChildren) {
         check(child.end - child.start <= 256);

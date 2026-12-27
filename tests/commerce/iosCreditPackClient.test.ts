@@ -1,0 +1,134 @@
+import { CreditPackClient, CreditPackStoreClient } from '../../src/commerce/billing/creditPackClient';
+import { approvedCreditOffer, CreditPackOffer, CreditPackStatus } from '../../src/commerce/billing/creditPacks';
+import type { BillingAccountClient } from '../../src/commerce/billing/subscriptionClient';
+
+const APPLE_JWS =
+  'eyJhbGciOiJFUzI1NiIsIng1YyI6WyJhIl19.eyJ0cmFuc2FjdGlvbklkIjoiMTIzNCIsImJ1bmRsZUlkIjoiY29tLmp1c3RzcGVhay5hcHAifQ.c2lnbmF0dXJlLWJ5dGVzLWhlcmUtMTIzNDU2Nzg5MDEyMzQ1Njc4OTA';
+const APPLE_UUID = '550e8400-e29b-41d4-a716-446655440000';
+const APPLE_REF = 'apple_' + 'a'.repeat(64);
+
+const usdOffer: CreditPackOffer = {
+  productId: 'verory_coaching_5',
+  offerToken: 'storekit2',
+  formattedPrice: '$1.99',
+  priceAmountMicros: '1990000',
+  currencyCode: 'USD',
+  purchaseOptionId: 'buy',
+};
+
+function makeStatus(cramBoostUnlocked = false): CreditPackStatus {
+  return {
+    model: 'credit-packs',
+    available: true,
+    obfuscatedAccountId: 'binding_0123456789abcdef',
+    appleAccountToken: APPLE_UUID,
+    products: [{ productId: 'verory_coaching_5' }],
+    storeProducts: [{ productId: 'verory_cram_boost_pack' }],
+    purchases: [],
+    storePurchases: [],
+    entitlements: { cramBoostUnlocked, halfExamCredits: 0, fullExamCredits: 0 },
+  };
+}
+
+describe('iOS StoreKit 2 CreditPackClient adapter', () => {
+  test('approvedCreditOffer allows multi-currency USD on iOS while keeping Android strict KRW', () => {
+    expect(approvedCreditOffer(usdOffer, { multiCurrency: true })).toBe(true);
+    expect(approvedCreditOffer(usdOffer)).toBe(false);
+    expect(approvedCreditOffer({ ...usdOffer, priceAmountMicros: '0' }, { multiCurrency: true })).toBe(false);
+    expect(approvedCreditOffer({ ...usdOffer, currencyCode: 'us' }, { multiCurrency: true })).toBe(false);
+  });
+
+  test('calls finishPurchase ONLY after server 200 verification and sends platform=ios + X-Verory-Platform header', async () => {
+    const finishPurchase = jest.fn(async () => {});
+    let listener: (() => void) | undefined;
+    const store: CreditPackStoreClient = {
+      platform: 'ios',
+      getCreditPackOffers: jest.fn(async () => [usdOffer]),
+      queryCreditPacks: jest.fn(async () => [
+        { purchaseToken: APPLE_JWS, productIds: ['verory_coaching_5'], transactionId: 'tx_1', state: 'purchased' as const },
+      ]),
+      purchaseCreditPack: jest.fn(async () => [
+        { purchaseToken: APPLE_JWS, productIds: ['verory_coaching_5'], transactionId: 'tx_1', state: 'purchased' as const },
+      ]),
+      finishPurchase,
+      cancelPendingPurchase: jest.fn(),
+      subscribe: fn => {
+        listener = fn;
+        return { remove: jest.fn() };
+      },
+    };
+    let shouldFailVerify = true;
+    const requestCalls: Array<{ path: string; body?: unknown; headers?: Record<string, string> }> = [];
+    const account: BillingAccountClient = {
+      sessionKey: () => 'sess-ios-1',
+      request: async <T>(
+        path: '/api/v1/billing/status' | '/api/v1/billing/verify',
+        body?: { purchaseToken: string; platform?: 'ios' },
+        headers?: Record<string, string>
+      ): Promise<T> => {
+        requestCalls.push({ path, body, headers });
+        if (path === '/api/v1/billing/status') return makeStatus(true) as T;
+        if (shouldFailVerify) throw Error('SERVER_500');
+        return { purchaseRef: APPLE_REF, productId: 'verory_coaching_5', state: 'purchased', consumptionPending: false } as T;
+      },
+    };
+
+    const client = new CreditPackClient(account, store);
+    await client.load();
+    expect(requestCalls[0].headers).toEqual({ 'X-Verory-Platform': 'ios' });
+
+    // Server failure MUST NOT call finishPurchase.
+    await expect(client.purchase(usdOffer)).rejects.toThrow('SERVER_500');
+    expect(store.purchaseCreditPack).toHaveBeenCalledWith(usdOffer, APPLE_UUID);
+    expect(finishPurchase).not.toHaveBeenCalled();
+
+    // Server 200 succeeds -> finishPurchase called with exact txId.
+    shouldFailVerify = false;
+    await client.load();
+    await client.purchase(usdOffer);
+    expect(requestCalls.some(c => c.path === '/api/v1/billing/verify' && (c.body as { platform?: string })?.platform === 'ios')).toBe(true);
+    expect(finishPurchase).toHaveBeenCalledTimes(1);
+    expect(finishPurchase).toHaveBeenCalledWith(APPLE_JWS, 'tx_1');
+
+    // Explicit restore calls queryCreditPacks(true) and refreshes entitlements.
+    await client.load(true);
+    expect(store.queryCreditPacks).toHaveBeenLastCalledWith(true);
+    expect(client.view().status?.entitlements?.cramBoostUnlocked).toBe(true);
+
+    // Background StoreKitTransactionsChanged event calls queryCreditPacks(false) without AppStore.sync().
+    const sub = client.subscribe(jest.fn(), jest.fn());
+    listener?.();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(store.queryCreditPacks).toHaveBeenLastCalledWith(false);
+    sub.remove();
+  });
+
+  test('Ask to Buy pending StoreKit 2 purchase sets pending without throwing', async () => {
+    const finishPurchase = jest.fn(async () => {});
+    const store: CreditPackStoreClient = {
+      platform: 'ios',
+      getCreditPackOffers: jest.fn(async () => [usdOffer]),
+      queryCreditPacks: jest.fn(async () => []),
+      purchaseCreditPack: jest.fn(async () => [
+        { purchaseToken: '', productIds: ['verory_coaching_5'], transactionId: '', state: 'pending' as const },
+      ]),
+      finishPurchase,
+      cancelPendingPurchase: jest.fn(),
+      subscribe: () => ({ remove: jest.fn() }),
+    };
+    const account: BillingAccountClient = {
+      sessionKey: () => 'sess-ios-2',
+      request: async <T>(path: '/api/v1/billing/status' | '/api/v1/billing/verify'): Promise<T> => {
+        if (path === '/api/v1/billing/status') return makeStatus(false) as T;
+        throw Error('MUST_NOT_VERIFY_PENDING');
+      },
+    };
+    const client = new CreditPackClient(account, store);
+    await client.load();
+    const view = await client.purchase(usdOffer);
+    expect(view.pending).toBe(true);
+    expect(finishPurchase).not.toHaveBeenCalled();
+  });
+});

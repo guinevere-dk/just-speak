@@ -1,6 +1,7 @@
 import {CREDIT_PACKS,CREDIT_PACK_TERMS,CREDIT_PACK_TERMS_VERSION,CreditPackPurchase,CreditPackStatus,PLANNED_STORE_PRODUCTS,storeProduct} from '../../commerce/billing/creditPacks';
 import {isAccountBinding,isPurchaseToken} from '../../commerce/billing/contracts';
 import {purchaseReference} from './playPublisher';
+import {appleAccountTokenFromBinding,AppleAppStoreApiClient,verifyAppleTransactionJws} from './appleAppStore';
 import {SqliteCreditPackLedger} from './creditPackLedger';
 import type {SqliteStoreEntitlements} from './storeEntitlementsLedger';
 import type {AccountRequestAuthority} from '../accounts/accountSessionService';
@@ -21,6 +22,7 @@ export interface CreditPackDependencies {
   now?:()=>number;
   accountForBillingBinding?:(binding:string)=>string|null;
   bindingForAccount?:(accountId:string)=>string|null;
+  appleAppStore?:{rootCaPem?:string;apiClient?:AppleAppStoreApiClient};
 }
 
 /** Only Google Publisher responses are accepted. Quantity one, ordinary buy
@@ -65,17 +67,19 @@ function purchaseContract(s:ReturnType<typeof verifyCreditPackResponse>,now:numb
 
 export class CreditPackService {
   constructor(private readonly deps:CreditPackDependencies){}
-  status(authority:AccountRequestAuthority):CreditPackStatus{
+  status(authority:AccountRequestAuthority,options?:{ios?:boolean}):CreditPackStatus{
     authority.assertCurrent();
     this.deps.ledger.enroll(authority.principal);
     const allCreditPurchases=this.deps.ledger.purchases(authority.principal);
     const legacyPurchases=allCreditPurchases.filter(p=>CREDIT_PACKS.some(c=>c.productId===p.productId));
     const entitlements=this.deps.entitlements;
     const accountId=authority.principal.account.kind==='signed_in'?authority.principal.account.identity.accountId:'';
+    const includeAppleToken=options?.ios===true&&this.deps.salesEnabled;
     return {
       model:'credit-packs',
       available:this.deps.salesEnabled,
       obfuscatedAccountId:this.deps.salesEnabled?authority.principal.obfuscatedAccountId:null,
+      ...(includeAppleToken?{appleAccountToken:appleAccountTokenFromBinding(authority.principal.obfuscatedAccountId)}:{}),
       products:this.deps.salesEnabled?CREDIT_PACKS.map(p=>({productId:p.productId})):[],
       purchases:legacyPurchases,
       ...(entitlements?{
@@ -84,6 +88,51 @@ export class CreditPackService {
         entitlements:entitlements.entitlements(accountId),
       }:{}),
     };
+  }
+  async verifyApple(authority:AccountRequestAuthority,jws:string):Promise<CreditPackPurchase>{
+    authority.assertCurrent();const p=authority.principal;
+    if(!this.deps.deferEnrollmentUntilVerified)this.deps.ledger.enroll(p);
+    const accountId=p.account.kind==='signed_in'?p.account.identity.accountId:'';
+    const expectedToken=appleAccountTokenFromBinding(p.obfuscatedAccountId);
+    const opts={allowTestPurchases:this.deps.allowTestPurchases,rootCaPem:this.deps.appleAppStore?.rootCaPem,now:this.deps.now};
+    let s=verifyAppleTransactionJws(jws,expectedToken,opts);
+    if(this.deps.appleAppStore?.apiClient){
+      const remote=await this.deps.appleAppStore.apiClient.getTransactionInfo(s.transactionId,s.environment);
+      if(!await authority.revalidate())throw Error('ACCOUNT_REQUIRED');authority.assertCurrent();
+      const confirmed=verifyAppleTransactionJws(remote.signedTransactionInfo,expectedToken,opts);
+      if(confirmed.transactionId!==s.transactionId||confirmed.productId!==s.productId)throw Error('APPLE_RESPONSE_INVALID');
+      s=confirmed;
+    }else{
+      if(!await authority.revalidate())throw Error('ACCOUNT_REQUIRED');authority.assertCurrent();
+    }
+    const owner=this.deps.ledger.boundOwnerByRef(s.purchaseRef)??this.deps.entitlements?.boundOwnerByRef(s.purchaseRef)??null;
+    if(owner&&accountId&&owner!==accountId)throw Error('PURCHASE_ACCOUNT_MISMATCH');
+    if(this.deps.ledger.purchaseBlocked(s.purchaseRef)||this.deps.entitlements?.purchaseBlocked(s.purchaseRef))throw Error('PURCHASE_REVOKED');
+    const pack=storeProduct(s.productId)!;
+    const entitlements=this.deps.entitlements;
+    if(!pack.isLegacyCreditPack&&!entitlements)throw Error('PURCHASE_PRODUCT_MISMATCH');
+    const alreadyRecorded=pack.isLegacyCreditPack?this.deps.ledger.hasPurchase(s.purchaseRef):entitlements!.hasPurchase(s.purchaseRef);
+    if(!alreadyRecorded&&!this.deps.salesEnabled)throw Error('PURCHASE_RESTORE_REVIEW_REQUIRED');
+    const contract=JSON.stringify({
+      version:CREDIT_PACK_TERMS_VERSION,
+      terms:CREDIT_PACK_TERMS,
+      productId:pack.productId,
+      credits:pack.grants.aiCredits,
+      catalogPriceKrw:pack.priceKrw,
+      orderId:'APPLE.'+s.transactionId,
+      purchaseCompletionTime:new Date(s.purchaseDate).toISOString(),
+      recordedAtMs:Math.max((this.deps.now??Date.now)(),s.purchaseDate),
+      purchaseOrigin:s.purchaseOrigin,
+    });
+    this.deps.ledger.enroll(p);
+    if(!pack.isLegacyCreditPack&&entitlements){
+      entitlements.grantAppleForAccount(accountId,s.purchaseRef,s.transactionId,s.productId,contract);
+    }
+    if(pack.grants.aiCredits>0){
+      this.deps.ledger.grantAppleForAccount(accountId,s.purchaseRef,s.transactionId,s.productId,contract);
+    }
+    if(this.deps.ledger.purchaseBlocked(s.purchaseRef)||entitlements?.purchaseBlocked(s.purchaseRef))throw Error('PURCHASE_REVOKED');
+    return {purchaseRef:s.purchaseRef,productId:s.productId,state:'purchased',consumptionPending:false};
   }
   async verify(authority:AccountRequestAuthority,token:string):Promise<CreditPackPurchase>{
     if(!isPurchaseToken(token))throw Error('INVALID_PURCHASE_TOKEN');

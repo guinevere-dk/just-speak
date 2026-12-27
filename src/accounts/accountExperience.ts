@@ -194,14 +194,14 @@ export class AccountExperience {
   cancelPurchaseReview(){this.#review=null;this.#creditReview=null;}
   reviewCreditPurchase(offer:CreditPackOffer):CreditPurchaseReview{
     this.#assert();this.cancelPurchaseReview();
-    if(this.#pending||!this.#purchase||!this.#credit||this.connection.snapshot().phase!=='ready'||!approvedCreditOffer(offer)||!this.#creditView?.status?.available)throw Error('BILLING_UNAVAILABLE');
+    if(this.#pending||!this.#purchase||!this.#credit||this.connection.snapshot().phase!=='ready'||!approvedCreditOffer(offer,{multiCurrency:this.#credit.isMultiCurrency})||!this.#creditView?.status?.available)throw Error('BILLING_UNAVAILABLE');
     if(this.connection.snapshot().service?.ageDeclaration?.band!=='19_plus')throw new PurchasePreflightError('GUARDIAN_PURCHASE_APPROVAL_REQUIRED');
     if(!this.#seller)throw new PurchasePreflightError('SUBSCRIPTION_SALE_NOT_READY');
     const session=this.connection.client.sessionKey();if(!session||!this.#creditView.offers.some(o=>sameCreditOffer(o,offer)))throw Error('OFFER_UNAVAILABLE');
     const ticket=Object.freeze({kind:'credit_pack_purchase_review' as const});this.#creditReview={ticket,offer:{...offer},session,version:CREDIT_PACK_TERMS_VERSION};return ticket;
   }
   purchaseCreditPack(offer:CreditPackOffer,ticket:CreditPurchaseReview){const selected={...offer},review=this.#creditReview;if(!this.#pending)this.cancelPurchaseReview();return this.#run('purchase',async()=>{
-    if(this.config.billingModel!=='credit-packs'||!this.#purchase||!this.#credit||this.connection.snapshot().phase!=='ready'||!approvedCreditOffer(selected))throw Error('BILLING_UNAVAILABLE');
+    if(this.config.billingModel!=='credit-packs'||!this.#purchase||!this.#credit||this.connection.snapshot().phase!=='ready'||!approvedCreditOffer(selected,{multiCurrency:this.#credit.isMultiCurrency}))throw Error('BILLING_UNAVAILABLE');
     if(this.connection.snapshot().service?.ageDeclaration?.band!=='19_plus')throw new PurchasePreflightError('GUARDIAN_PURCHASE_APPROVAL_REQUIRED');
     if(!this.#seller)throw new PurchasePreflightError('SUBSCRIPTION_SALE_NOT_READY');
     if(!review||review.ticket!==ticket||review.session!==this.connection.client.sessionKey()||review.version!==CREDIT_PACK_TERMS_VERSION||!sameCreditOffer(review.offer,selected))throw new PurchasePreflightError('PURCHASE_TERMS_REQUIRED');

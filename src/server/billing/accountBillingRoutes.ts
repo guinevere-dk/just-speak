@@ -72,11 +72,13 @@ export function createAccountBillingRoutes(deps:AccountAllowanceDependencies) {
         const service=new CreditPackService({...deps.creditPacks,deferEnrollmentUntilVerified:!!deps.admission}),path=req.url;let output:unknown;
         if(path==='/api/v1/billing/verify'&&req.method==='POST'){
           if(req.headers['content-encoding']||!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']??''))throw Error('INVALID_REQUEST');
-          const body=JSON.parse((await readBoundedBody(req,8192,10000)).toString('utf8'));
-          if(!body||Object.keys(body).join(',')!=='purchaseToken')throw Error('INVALID_REQUEST');
+          const body=JSON.parse((await readBoundedBody(req,16384,10000)).toString('utf8'));
+          const keys=body&&typeof body==='object'&&!Array.isArray(body)?Object.keys(body).sort().join(','):'';
+          const isIos=keys==='platform,purchaseToken'&&body.platform==='ios';
+          if(keys!=='purchaseToken'&&!isIos)throw Error('INVALID_REQUEST');
           // Existing guardian purchase protection is separate from free AI access.
           if(deps.participation.status(captured.principal).ageDeclaration?.band!=='19_plus')throw Error('GUARDIAN_PURCHASE_APPROVAL_REQUIRED');
-          output=await Promise.race([trackMaintenanceWork(()=>service.verify(captured,body.purchaseToken)),timeout]);
+          output=await Promise.race([trackMaintenanceWork(()=>isIos?service.verifyApple(captured,body.purchaseToken):service.verify(captured,body.purchaseToken)),timeout]);
         }else if(path==='/api/v1/mock-exam/ticket/start'&&req.method==='POST'){
           if(!deps.creditPacks.entitlements)throw Error('BILLING_UNAVAILABLE');
           if(req.headers['content-encoding']||!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']??''))throw Error('INVALID_REQUEST');
@@ -97,7 +99,7 @@ export function createAccountBillingRoutes(deps:AccountAllowanceDependencies) {
           const body=JSON.parse((await readBoundedBody(req,4096,10000)).toString('utf8'));
           if(!body||typeof body.sessionId!=='string')throw Error('INVALID_REQUEST');
           output={ok:true,...deps.creditPacks.entitlements.cancelExamTicket(account,body.sessionId)};
-        }else if(req.method==='GET'&&path==='/api/v1/billing/status')output=service.status(captured);
+        }else if(req.method==='GET'&&path==='/api/v1/billing/status')output=service.status(captured,{ios:String(req.headers['x-verory-platform']??'').toLowerCase()==='ios'});
         else if(req.method==='GET'&&path==='/api/v1/billing/allowance')output=deps.creditPacks.ledger.status(captured.principal);
         else if(req.method==='GET'&&path==='/api/v1/billing/receipts')output={model:'credit-packs',receipts:deps.creditPacks.ledger.receipts(captured.principal)};
         else {res.writeHead(405,{'Cache-Control':'no-store'});res.end();return;}

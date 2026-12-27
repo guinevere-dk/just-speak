@@ -3,7 +3,8 @@ import {AppState} from 'react-native';
 import {AccountExperience,AccountExperienceConfiguration,AccountExperienceHandle} from '../../accounts/accountExperience';
 import type {VaultAccountController,AccountViewState} from '../../accounts/vaultAccountController';
 import {androidBillingStore} from '../../commerce/billing/subscriptionClient';
-import {androidCreditPackStore} from '../../commerce/billing/creditPackClient';
+import {androidCreditPackStore,iosCreditPackStore} from '../../commerce/billing/creditPackClient';
+import {isIosPlatform} from '../../config/storePlatformCopy';
 import {AccountEnrollmentBoundary,EnrollmentLoading} from './AccountEnrollmentBoundary';
 
 /** Connect one verified account session on login/restoration. No automatic consent, AI or checkout. */
@@ -11,7 +12,7 @@ export function ProfileServices({controller,state,configuration,children}:{contr
   const [experience,setExperience]=useState<AccountExperience|undefined>(undefined);
   useEffect(()=>{
     if(!configuration||state.phase!=='ready'||!state.session||!state.account||!state.account.emailVerified){setExperience(undefined);return;}
-    const active=new AccountExperience(state.session,state.account,()=>controller.getIdToken(),{...configuration,deferBillingUntilRequested:true,createCreditStore:configuration.createCreditStore??androidCreditPackStore,createStore:configuration.createStore??androidBillingStore});
+    const active=new AccountExperience(state.session,state.account,()=>controller.getIdToken(),{...configuration,deferBillingUntilRequested:true,createCreditStore:configuration.createCreditStore??(isIosPlatform()?iosCreditPackStore:androidCreditPackStore),createStore:configuration.createStore??androidBillingStore});
     setExperience(active);
     let current=true;
     // Defer so a superseded session or StrictMode cleanup cannot start work.

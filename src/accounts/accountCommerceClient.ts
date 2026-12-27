@@ -41,7 +41,7 @@ export class AccountCommerceClient implements BillingAccountClient {
   sessionKey(){try{this.vault.assertActive();return this.ready&&this.expiresAtMs>(this.deps.now??Date.now)()?this.sessionId:null;}catch{return null;}}
   gatewayOrigin(){return this.origin;}
   async gatewayHeaders(){if(!this.sessionKey())throw Error('ACCOUNT_REQUIRED');return this.auth.headers();}
-  async request<T>(path:'/api/v1/billing/status'|'/api/v1/billing/verify',body?:{purchaseToken:string}):Promise<T>{return this.json(path,body);}
+  async request<T>(path:'/api/v1/billing/status'|'/api/v1/billing/verify',body?:{purchaseToken:string;platform?:'ios'},extraHeaders?:Record<string,string>):Promise<T>{return this.json(path,body,undefined,extraHeaders);}
   async startMockExamTicket(sessionId:string,mode:'half'|'full'){return this.json<{ok:boolean;reason?:string;sessionId?:string;mode?:'half'|'full';entitlements?:import('../commerce/billing/creditPacks').StoreEntitlements}>('/api/v1/mock-exam/ticket/start',{sessionId,mode});}
   async cancelMockExamTicket(sessionId:string){return this.json<{ok:boolean;refunded:boolean;entitlements?:import('../commerce/billing/creditPacks').StoreEntitlements}>('/api/v1/mock-exam/ticket/cancel',{sessionId});}
   private serviceView(raw:AccountServiceView):AccountServiceView{
@@ -90,18 +90,18 @@ export class AccountCommerceClient implements BillingAccountClient {
       ||!Number.isSafeInteger(raw.renewsAtMs)||raw.renewsAtMs<=(this.deps.now??Date.now)()||raw.exhausted!==(raw.remaining===0))throw Error('BILLING_UNAVAILABLE');
     return {plan:raw.plan,total:raw.total,remaining:raw.remaining,renewsAtMs:raw.renewsAtMs,exhausted:raw.exhausted};
   }
-  private json<T>(path:string,body?:unknown,method?:'PATCH'|'POST'):Promise<T>{
+  private json<T>(path:string,body?:unknown,method?:'PATCH'|'POST',extraHeaders?:Record<string,string>):Promise<T>{
     return this.serial(async()=>{
       // Only a read can renew/retry automatically. Mutations retain their
       // original explicit admission and are never silently replayed.
       if(body===undefined&&!this.sessionKey())await this.connectNow();
-      try{return await this.jsonNow<T>(path,body,method);}catch(error){
+      try{return await this.jsonNow<T>(path,body,method,extraHeaders);}catch(error){
         if(body!==undefined||!(error instanceof GatewayError)||!['AUTH_INVALID','AUTH_EXPIRED'].includes(error.code))throw error;
-        await this.connectNow();return this.jsonNow<T>(path);
+        await this.connectNow();return this.jsonNow<T>(path,undefined,undefined,extraHeaders);
       }
     });
   }
-  private async jsonNow<T>(path:string,body?:unknown,method?:'PATCH'|'POST'):Promise<T>{
+  private async jsonNow<T>(path:string,body?:unknown,method?:'PATCH'|'POST',extraHeaders?:Record<string,string>):Promise<T>{
     const session=this.sessionKey();if(!session)throw Error('ACCOUNT_REQUIRED');
     return this.vault.request(async signal=>{
       const controller=new AbortController(),cancel=()=>controller.abort();signal.addEventListener('abort',cancel,{once:true});
@@ -111,7 +111,7 @@ export class AccountCommerceClient implements BillingAccountClient {
         const headers=await this.auth.headers();this.vault.assertActive();if(session!==this.sessionKey())throw Error('ACCOUNT_CHANGED');
         if(controller.signal.aborted)throw Error('BILLING_UNAVAILABLE');
         const response=await this.fetcher(this.origin+path,{method:method??(body?'POST':'GET'),signal:controller.signal,redirect:'error',
-          headers:{...headers,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
+          headers:{...headers,...extraHeaders,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
         const text=await response.text();this.assert();if(session!==this.sessionKey()||text.length>(path==='/api/v1/billing/receipts'?131072:path==='/api/v1/billing/status'?65536:16384))throw Error('BILLING_UNAVAILABLE');
         let data:any;try{data=JSON.parse(text);}catch{throw Error('BILLING_UNAVAILABLE');}
         if(!response.ok){

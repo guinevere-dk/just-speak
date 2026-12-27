@@ -20,7 +20,7 @@ Pod::Spec.new do |s|
   s.dependency 'FirebaseAuth'
   s.dependency 'GoogleSignIn'
 
-  s.frameworks = 'AuthenticationServices', 'AVFAudio', 'DeviceCheck', 'Security', 'CryptoKit'
+  s.frameworks = 'AuthenticationServices', 'AVFAudio', 'DeviceCheck', 'Security', 'CryptoKit', 'StoreKit'
 
   s.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES'

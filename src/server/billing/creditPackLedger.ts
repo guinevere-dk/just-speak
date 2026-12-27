@@ -206,6 +206,16 @@ export class SqliteCreditPackLedger {
     }).immediate();
   }
   boundOwner(token:string){return (this.db.prepare('SELECT account_id FROM credit_purchases WHERE purchase_ref=?').get(purchaseReference(token)) as {account_id:string}|undefined)?.account_id??null;}
+  boundOwnerByRef(ref:string){return (this.db.prepare('SELECT account_id FROM credit_purchases WHERE purchase_ref=?').get(ref) as {account_id:string}|undefined)?.account_id??null;}
+  grantAppleForAccount(account:string,ref:string,transactionId:string,productId:string,contract:string){
+    if(!validId(account)||!/^apple_[a-f0-9]{64}$/.test(ref)||typeof transactionId!=='string'||!transactionId.length||transactionId.length>128)throw Error('ACCOUNT_REQUIRED');
+    const prod=storeProduct(productId),grantCredits=creditPack(productId)?.credits??prod?.grants.aiCredits??0;
+    if(!prod||!grantCredits||typeof contract!=='string'||contract.length>16384)throw Error('PURCHASE_PRODUCT_MISMATCH');
+    return this.db.transaction(()=>{this.owner(account);if(this.purchaseBlocked(ref))throw Error('PURCHASE_REVOKED');const old=this.db.prepare('SELECT * FROM credit_purchases WHERE purchase_ref=?').get(ref) as Purchase|undefined;
+      if(old){if(old.account_id!==account)throw Error('PURCHASE_ACCOUNT_MISMATCH');if(old.product_id!==productId)throw Error('PURCHASE_PRODUCT_MISMATCH');return false;}
+      this.db.prepare('INSERT INTO credit_purchases VALUES(?,?,?,?,?,?,1,?)').run(ref,account,productId,grantCredits,this.time(),this.crypt(transactionId,ref,account),contract);return true;
+    }).immediate();
+  }
   isEnrolled(account:string){this.assertFreePolicy();return !!this.db.prepare('SELECT 1 FROM credit_accounts WHERE account_id=?').get(account);}
   discoverPurchase(token:string){if(!isPurchaseToken(token))throw Error('INVALID_PURCHASE_TOKEN');const ref=purchaseReference(token);
     this.db.transaction(()=>{
@@ -219,17 +229,17 @@ export class SqliteCreditPackLedger {
     // Monotonic queue position prevents unresolved entries starving later purchases.
     this.db.prepare('UPDATE credit_recoveries SET state=?,reason=?,last_attempt=(SELECT COALESCE(MAX(last_attempt),0)+1 FROM credit_recoveries) WHERE purchase_ref=?').run(state,reason,ref);
   }
-  pendingRecoveries(){return (this.db.prepare("SELECT purchase_ref,encrypted_token FROM credit_recoveries WHERE state IN('retry','pending','blocked') ORDER BY last_attempt,purchase_ref LIMIT 100").all() as Pick<Purchase,'purchase_ref'|'encrypted_token'>[]).map(r=>({purchaseRef:r.purchase_ref,token:this.decrypt({...r,account_id:'recovery-inbox'} as Purchase)}));}
+  pendingRecoveries(){return (this.db.prepare("SELECT purchase_ref,encrypted_token FROM credit_recoveries WHERE purchase_ref LIKE 'play_%' AND state IN('retry','pending','blocked') ORDER BY last_attempt,purchase_ref LIMIT 100").all() as Pick<Purchase,'purchase_ref'|'encrypted_token'>[]).map(r=>({purchaseRef:r.purchase_ref,token:this.decrypt({...r,account_id:'recovery-inbox'} as Purchase)}));}
   recoveryDiagnostics(){return this.db.prepare('SELECT purchase_ref AS purchaseRef,state,reason FROM credit_recoveries ORDER BY last_attempt,purchase_ref').all() as {purchaseRef:string;state:RecoveryState;reason:string}[];}
   hasPurchase(ref:string){return !!this.db.prepare('SELECT 1 FROM credit_purchases WHERE purchase_ref=?').get(ref);}
   isConsumed(ref:string){return (this.db.prepare('SELECT consumed FROM credit_purchases WHERE purchase_ref=?').get(ref) as {consumed:number}|undefined)?.consumed===1;}
   activePaidAccountCount(){return this.count("SELECT COUNT(*) n FROM credit_accounts a WHERE (SELECT COALESCE(SUM(credits),0) FROM credit_purchases p WHERE p.account_id=a.account_id AND p.purchase_ref NOT IN(SELECT purchase_ref FROM credit_revocations))>(SELECT COUNT(*) FROM credit_jobs j WHERE j.account_id=a.account_id AND j.purchase_ref IS NOT NULL AND j.state='committed')");}
   purchaseBlocked(ref:string,_period?:string){this.assertFreePolicy();return !!this.db.prepare('SELECT 1 FROM credit_revocations WHERE purchase_ref=?').get(ref);}
   consumed(ref:string){this.assertFreePolicy();this.db.prepare('UPDATE credit_purchases SET consumed=1 WHERE purchase_ref=?').run(ref);}
-  pendingConsumptions(undiscoveredOnly=false){return (this.db.prepare(`SELECT * FROM credit_purchases WHERE consumed=0 AND purchase_ref NOT IN(SELECT purchase_ref FROM credit_revocations) ${undiscoveredOnly?'AND purchase_ref NOT IN(SELECT purchase_ref FROM credit_recoveries)':''} ORDER BY created_at,purchase_ref LIMIT 100`).all() as Purchase[]).map(r=>({purchaseRef:r.purchase_ref,accountId:r.account_id,productId:r.product_id,token:this.decrypt(r)}));}
+  pendingConsumptions(undiscoveredOnly=false){return (this.db.prepare(`SELECT * FROM credit_purchases WHERE purchase_ref LIKE 'play_%' AND consumed=0 AND purchase_ref NOT IN(SELECT purchase_ref FROM credit_revocations) ${undiscoveredOnly?'AND purchase_ref NOT IN(SELECT purchase_ref FROM credit_recoveries)':''} ORDER BY created_at,purchase_ref LIMIT 100`).all() as Purchase[]).map(r=>({purchaseRef:r.purchase_ref,accountId:r.account_id,productId:r.product_id,token:this.decrypt(r)}));}
   purchases(p:BillingPrincipal):CreditPackPurchase[]{return (this.db.prepare('SELECT * FROM credit_purchases WHERE account_id=? ORDER BY created_at DESC LIMIT 100').all(this.account(p)) as Purchase[]).map(r=>({purchaseRef:r.purchase_ref,productId:r.product_id,state:this.purchaseBlocked(r.purchase_ref)?'canceled':'purchased',consumptionPending:r.consumed===0&&!this.purchaseBlocked(r.purchase_ref)}));}
   receipts(p:BillingPrincipal){return this.db.prepare('SELECT purchase_ref AS purchaseRef,product_id AS productId,credits,created_at AS purchasedAtMs,contract FROM credit_purchases WHERE account_id=? ORDER BY created_at DESC LIMIT 100').all(this.account(p));}
-  revokePurchase(ref:string,_period?:string){if(!/^play_[a-f0-9]{64}$/.test(ref))throw Error('ALLOWANCE_EVIDENCE_INVALID');this.db.transaction(()=>{this.db.prepare('INSERT OR IGNORE INTO credit_revocations VALUES(?,?)').run(ref,this.time());this.db.prepare("UPDATE credit_jobs SET state='released' WHERE purchase_ref=? AND state='reserved'").run(ref);this.recordRecovery(ref,'canceled','PURCHASE_REVOKED');}).immediate();}
+  revokePurchase(ref:string,_period?:string){if(!/^(?:play|apple)_[a-f0-9]{64}$/.test(ref))throw Error('ALLOWANCE_EVIDENCE_INVALID');this.db.transaction(()=>{this.db.prepare('INSERT OR IGNORE INTO credit_revocations VALUES(?,?)').run(ref,this.time());this.db.prepare("UPDATE credit_jobs SET state='released' WHERE purchase_ref=? AND state='reserved'").run(ref);this.recordRecovery(ref,'canceled','PURCHASE_REVOKED');}).immediate();}
   reserve(p:BillingPrincipal,jobId:string,fingerprint:string){if(!validId(jobId)||!/^[a-f0-9]{64}$/.test(fingerprint))throw Error('INVALID_ALLOWANCE_JOB');return this.db.transaction(()=>{
     const account=this.account(p),old=this.job(account,jobId);if(old){if(old.fingerprint!==fingerprint)throw Error('IDEMPOTENCY_CONFLICT');return {kind:'replay' as const,state:old.state,resultId:old.result_id};}
     const b=this.balances(account);let ref:string|null=null,period=b.windows.find(w=>w.available>0)?.periodId??b.period.periodId;
@@ -309,7 +319,7 @@ export class SqliteCreditPackLedger {
         if(!contractShape(contract)
           ||contract.version!==CREDIT_PACK_TERMS_VERSION||JSON.stringify(contract.terms)!==JSON.stringify(CREDIT_PACK_TERMS)
           ||contract.productId!==p.product_id||contract.credits!==p.credits||!Number.isSafeInteger(contract.catalogPriceKrw)||(contract.catalogPriceKrw as number)<=0
-          ||typeof contract.orderId!=='string'||!/^GPA\.\d{4}-\d{4}-\d{4}-\d{5}(?:\.\.\d+)?$/.test(contract.orderId)
+          ||typeof contract.orderId!=='string'||!(p.purchase_ref.startsWith('apple_')?/^APPLE\.[A-Za-z0-9_-]{1,64}$/.test(contract.orderId):/^GPA\.\d{4}-\d{4}-\d{4}-\d{5}(?:\.\.\d+)?$/.test(contract.orderId))
           ||typeof contract.purchaseCompletionTime!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?(?:Z|[+-]\d\d:\d\d)$/.test(contract.purchaseCompletionTime)
           ||!Number.isSafeInteger(Date.parse(contract.purchaseCompletionTime))||Date.parse(contract.purchaseCompletionTime)<0
           ||!Number.isSafeInteger(contract.recordedAtMs)||(contract.recordedAtMs as number)<Date.parse(contract.purchaseCompletionTime)

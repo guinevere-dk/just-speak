@@ -90,6 +90,34 @@ export interface VerorySpeechNative {
   ): { remove(): void };
 }
 
+export interface VeroryStoreKitOffer {
+  productId: string;
+  formattedPrice: string;
+  displayPrice: string;
+  priceAmountMicros: string;
+  currencyCode: string;
+  purchaseOptionId: string;
+  offerToken: string;
+}
+
+export interface VeroryStoreKitPurchase {
+  productIds: string[];
+  purchaseToken: string;
+  transactionId: string;
+  state: 'purchased' | 'pending' | 'unknown';
+}
+
+export interface VeroryStoreKitNative {
+  getCreditPackOffers(productIds: string[]): Promise<VeroryStoreKitOffer[]>;
+  purchaseCreditPack(productId: string, appAccountToken: string): Promise<VeroryStoreKitPurchase[]>;
+  finishTransaction(transactionId: string): Promise<void>;
+  queryCreditPacks(sync: boolean): Promise<VeroryStoreKitPurchase[]>;
+  addListener(
+    eventName: 'StoreKitTransactionsChanged',
+    listener: (payload: { transactionId: string; productId: string }) => void
+  ): { remove(): void };
+}
+
 function loadIosModule<T>(name: string): T | null {
   try {
     const rn = require('react-native') as { Platform?: { OS?: string } };
@@ -122,6 +150,10 @@ export function getVeroryVault(): VeroryVaultNative | null {
 
 export function getVerorySpeech(): VerorySpeechNative | null {
   return loadIosModule<VerorySpeechNative>('VerorySpeech');
+}
+
+export function getVeroryStoreKit(): VeroryStoreKitNative | null {
+  return loadIosModule<VeroryStoreKitNative>('VeroryStoreKit');
 }
 
 /** Normalizes Swift event payloads (`{ hasAccount: false }` -> `null`). */

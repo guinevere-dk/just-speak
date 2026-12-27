@@ -201,3 +201,58 @@ test('Samsung Galaxy MediaRecorder M4A boxes (64-bit mdat largesize, QuickTime m
   const badQtMeta=rewrite(base,'moov',p=>Buffer.concat([p,box('meta',box('hdlr',Buffer.concat([u32s(0,0),Buffer.from('soun','latin1'),u32s(0,0,0),Buffer.from([0])])))]));
   expect(()=>inspect(badQtMeta)).toThrow();
 });
+test('iOS CoreAudio AAC M4A boxes (edts/elst priming offset, mp4a chan, udta.meta with free & Apple atoms, 2-entry sbgp roll) pass while malicious bounds fail closed',()=>{
+  const base=realM4a();
+  // Build single-entry elst v0: version/flags=0, count=1, segDur=13024, mediaTime=2112, rateInt=1, rateFrac=0
+  const elstV0=Buffer.alloc(20);
+  elstV0.writeUInt32BE(0,0);
+  elstV0.writeUInt32BE(1,4);
+  elstV0.writeUInt32BE(13024,8);
+  elstV0.writeInt32BE(2112,12);
+  elstV0.writeInt16BE(1,16);
+  elstV0.writeInt16BE(0,18);
+  const edts=box('edts',box('elst',elstV0));
+
+  // Build valid chan box (version/flags=0, tag=0, bitmap=0, numDescs=0 -> 16 bytes)
+  const chan=box('chan',u32s(0,0x00640001,0,0));
+
+  // Build udta with meta containing free padding + ©too + ©day + ----
+  const metaHdlr=Buffer.concat([u32s(0,0),Buffer.from('mdir','latin1'),u32s(0,0,0),Buffer.from([0])]);
+  const tooAtom=box('©too',box('data',Buffer.concat([u32s(1,0),Buffer.from('CoreAudio AAC','utf8')])));
+  const dayAtom=box('©day',box('data',Buffer.concat([u32s(1,0),Buffer.from('2026-12-27','utf8')])));
+  const customAtom=box('----',Buffer.concat([box('mean',u32s(0)),box('name',u32s(0)),box('data',Buffer.concat([u32s(1,0),Buffer.from('ok','utf8')]))]));
+  const iosUdta=Buffer.concat([
+    box('meta',Buffer.concat([u32s(0),box('hdlr',metaHdlr),box('ilst',Buffer.concat([tooAtom,dayAtom,customAtom])),box('free',Buffer.alloc(16))])),
+    box('free',Buffer.alloc(12)),
+  ]);
+
+  const rewriteMp4a=(buf:Buffer,fn:(payload:Buffer)=>Buffer)=>rewrite(buf,'stsd',stsdPayload=>{
+    const head=stsdPayload.subarray(0,8);
+    const mp4aSize=stsdPayload.readUInt32BE(8);
+    const mp4aKind=stsdPayload.toString('latin1',12,16);
+    expect(mp4aKind).toBe('mp4a');
+    const mp4aPayload=stsdPayload.subarray(16,8+mp4aSize);
+    return Buffer.concat([head,box('mp4a',fn(mp4aPayload)),stsdPayload.subarray(8+mp4aSize)]);
+  });
+
+  let b=rewrite(base,'trak',p=>Buffer.concat([p,edts]));
+  b=rewriteMp4a(b,p=>Buffer.concat([p,chan]));
+  b=rewrite(b,'udta',()=>iosUdta);
+  b=rewrite(b,'sbgp',()=>u32s(0,0x726f6c6c,2,1,0,12,1));
+  expect(inspect(b)).toEqual({evidence:'M4A_CONTAINER_TIMELINE',seconds:13024/48000,ticks:13024,timescale:48000,sampleCount:13,mediaBytes:2353});
+
+  // Malicious elst: mediaTime > 4096 must fail closed
+  const badPriming=Buffer.from(elstV0);badPriming.writeInt32BE(4097,12);
+  expect(()=>inspect(rewrite(base,'trak',p=>Buffer.concat([p,box('edts',box('elst',badPriming))])))).toThrow();
+  // Malicious elst: entry_count > 1 must fail closed
+  const multiElst=Buffer.concat([u32s(0,2),elstV0.subarray(8),elstV0.subarray(8)]);
+  expect(()=>inspect(rewrite(base,'trak',p=>Buffer.concat([p,box('edts',box('elst',multiElst))])))).toThrow();
+  // Malicious elst: mediaRate != 1 must fail closed
+  const badRate=Buffer.from(elstV0);badRate.writeInt16BE(2,16);
+  expect(()=>inspect(rewrite(base,'trak',p=>Buffer.concat([p,box('edts',box('elst',badRate))])))).toThrow();
+  // Oversized chan (>128 bytes) must fail closed
+  expect(()=>inspect(rewriteMp4a(base,p=>Buffer.concat([p,box('chan',u32s(0,0,0,6,...Array(30).fill(0)))])))).toThrow();
+  // Artwork atom covr inside udta.meta.ilst must still fail closed
+  const covrUdta=box('meta',Buffer.concat([u32s(0),box('hdlr',metaHdlr),box('ilst',box('covr',box('data',u32s(1,0))))]));
+  expect(()=>inspect(rewrite(base,'udta',()=>covrUdta))).toThrow();
+});

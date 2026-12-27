@@ -7,7 +7,7 @@ export const CREDIT_PACKS = Object.freeze([
 export interface StoreEntitlements {cramBoostUnlocked:boolean;halfExamCredits:number;fullExamCredits:number;}
 export interface CreditPackOffer {productId:string;offerToken:string;formattedPrice:string;priceAmountMicros:string;currencyCode:string;purchaseOptionId:string;}
 export interface CreditPackPurchase {purchaseRef:string;productId:string;state:'purchased'|'pending'|'canceled';consumptionPending:boolean;}
-export interface CreditPackStatus {model:'credit-packs';available:boolean;obfuscatedAccountId:string|null;products:{productId:string}[];purchases:CreditPackPurchase[];storeProducts?:{productId:string}[];storePurchases?:CreditPackPurchase[];entitlements?:StoreEntitlements;}
+export interface CreditPackStatus {model:'credit-packs';available:boolean;obfuscatedAccountId:string|null;appleAccountToken?:string|null;products:{productId:string}[];purchases:CreditPackPurchase[];storeProducts?:{productId:string}[];storePurchases?:CreditPackPurchase[];entitlements?:StoreEntitlements;}
 export const creditPack=(id:string)=>CREDIT_PACKS.find(p=>p.productId===id);
 export function sameCreditOffer(a:CreditPackOffer,b:CreditPackOffer){return (['productId','offerToken','formattedPrice','priceAmountMicros','currencyCode','purchaseOptionId'] as const).every(k=>a[k]===b[k]);}
 export const CREDIT_PACK_TERMS_VERSION=1;
@@ -348,4 +348,11 @@ export function buildStoreCatalogPresentation(cramBoostUnlocked: boolean): Store
   return { recommended, accordionGroups };
 }
 
-export function approvedCreditOffer(o:CreditPackOffer){const p=storeProduct(o.productId);return !!p&&o.currencyCode===p.currencyCode&&o.priceAmountMicros===p.priceAmountMicros&&typeof o.offerToken==='string'&&o.offerToken.length>0&&o.offerToken.length<=4096&&!/[\x00-\x1f]/.test(o.offerToken)&&typeof o.purchaseOptionId==='string'&&/^[a-z0-9][a-z0-9-]{0,62}$/.test(o.purchaseOptionId)&&typeof o.formattedPrice==='string'&&o.formattedPrice.length>0&&o.formattedPrice.length<=128&&!/[\x00-\x1f]/.test(o.formattedPrice);}
+export function approvedCreditOffer(o:CreditPackOffer,options?:{multiCurrency?:boolean}){
+  const p=storeProduct(o.productId);
+  if(!p)return false;
+  const priceOk=options?.multiCurrency===true
+    ?(/^[A-Z]{3}$/.test(o.currencyCode)&&/^[1-9]\d{0,18}$/.test(o.priceAmountMicros))
+    :(o.currencyCode===p.currencyCode&&o.priceAmountMicros===p.priceAmountMicros);
+  return priceOk&&typeof o.offerToken==='string'&&o.offerToken.length>0&&o.offerToken.length<=4096&&!/[\x00-\x1f]/.test(o.offerToken)&&typeof o.purchaseOptionId==='string'&&/^[a-z0-9][a-z0-9-]{0,62}$/.test(o.purchaseOptionId)&&typeof o.formattedPrice==='string'&&o.formattedPrice.length>0&&o.formattedPrice.length<=128&&!/[\x00-\x1f]/.test(o.formattedPrice);
+}

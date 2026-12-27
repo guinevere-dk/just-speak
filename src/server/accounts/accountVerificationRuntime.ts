@@ -15,6 +15,7 @@ import {ADAPTIVE_AI_LIMITS} from '../adaptiveAiLimits';
 import {playIntegrityVerifierFromEnv} from '../playIntegrity';
 import {appleAppAttestVerifierFromEnv} from '../appleAppAttest';
 import {createAppleTokenRevokerFromEnv} from './appleTokenRevoker';
+import {createAppleAppStoreApiClientFromEnv} from '../billing/appleAppStore';
 import {firebaseTokenVerifierFromEnv} from './firebaseTokenVerifier';
 import {SqliteAccountStore} from './sqliteAccountStore';
 import {SqliteAccountServiceParticipation} from './accountServiceParticipation';
@@ -97,8 +98,10 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
    if(env.VERORY_BILLING_MODEL==='credit-packs'){
     const ledger=new SqliteCreditPackLedger(join(config.root,'credit-packs.sqlite'),config.root,subscriptionKey!,Date.now,allowances,env.VERORY_CREDIT_PACK_EXPIRED_LEGACY_MIGRATION==='1',managedConfig?{kind:'kst-calendar-v1',cutoverAtMs:managedConfig.cutoverAtMs}:undefined);opened.push(ledger);
     const entitlements=new SqliteStoreEntitlements(join(config.root,'store-entitlements.sqlite'),config.root,subscriptionKey!,Date.now);opened.push(entitlements);
+    const appleApiClient=createAppleAppStoreApiClientFromEnv(env);
     creditPacks={ledger,entitlements,publisher,salesEnabled:env.VERORY_CREDIT_PACK_SALES_ENABLED==='1',allowTestPurchases:true,
-      accountForBillingBinding:binding=>accounts.accountForBillingBinding(binding),bindingForAccount:id=>accounts.billingBinding(id)};
+      accountForBillingBinding:binding=>accounts.accountForBillingBinding(binding),bindingForAccount:id=>accounts.billingBinding(id),
+      ...(appleApiClient?{appleAppStore:{apiClient:appleApiClient}}:{})};
    }
    const sales=env.VERORY_SUBSCRIPTION_SALES_ENABLED==='1'?new SubscriptionSales(join(config.root,'subscription-sales.sqlite'),config.root,subscriptionKey!):undefined;if(sales)opened.push(sales);
    authority={creditPacks,sales,deletions,accounts,verifier,participation,allowances,subscriptions,publisher,identities:config.identities,installs:config.installs,

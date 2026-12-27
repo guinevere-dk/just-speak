@@ -29,6 +29,8 @@ export interface BillingStatus {
 export const isProductId = (value: unknown): value is string => typeof value === 'string' && /^[a-z0-9][a-z0-9._-]{0,149}$/.test(value);
 export const isAccountBinding = (value: unknown): value is string => typeof value === 'string' && /^[A-Za-z0-9_-]{16,64}$/.test(value);
 export const isPurchaseToken = (value: unknown): value is string => typeof value === 'string' && value.length >= 1 && value.length <= 4096 && !/[\s\x00-\x1f\x7f]/.test(value);
+export const isAppleJwsToken = (value: unknown): value is string => typeof value === 'string' && value.length >= 32 && value.length <= 16384 && /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(value);
+export const isAppleAccountToken = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 export function captureSubscriptionPolicy(raw: SubscriptionPolicy): SubscriptionPolicy {
   const value = { packageName: raw.packageName, products: raw.products.map(p => ({ productId: p.productId, basePlanId: p.basePlanId })),
     allowTestPurchases: raw.allowTestPurchases, maxVerificationAgeMs: raw.maxVerificationAgeMs };

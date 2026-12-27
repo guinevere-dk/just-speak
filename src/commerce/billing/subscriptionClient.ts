@@ -1,6 +1,6 @@
 import { BillingStatus, isAccountBinding, isProductId, isPurchaseToken, SubscriptionView } from './contracts';
 
-export interface StorePurchase { purchaseToken: string; productIds: string[]; state: 'purchased' | 'pending' | 'unknown' }
+export interface StorePurchase { purchaseToken: string; productIds: string[]; state: 'purchased' | 'pending' | 'unknown'; transactionId?: string }
 export interface SubscriptionOffer {
   productId: string; basePlanId: string; offerToken: string; formattedPrice: string;
   currencyCode: string; billingPeriod: string; priceAmountMicros: string;
@@ -17,7 +17,7 @@ export interface BillingAccountClient {
   /** Changes on login/logout/refresh/account switch. Fences responses and checkout captured under an old session. */
   sessionKey(): string | null;
   /** Parent account transport attaches real account auth AND the existing Play install credential. */
-  request<T>(path: '/api/v1/billing/status' | '/api/v1/billing/verify', body?: { purchaseToken: string }): Promise<T>;
+  request<T>(path: '/api/v1/billing/status' | '/api/v1/billing/verify', body?: { purchaseToken: string; platform?: 'ios' }, headers?: Record<string, string>): Promise<T>;
 }
 export interface SubscriptionClientState { status: BillingStatus | null; offers: SubscriptionOffer[]; pending: boolean }
 const denied: SubscriptionClientState = { status: null, offers: [], pending: false };

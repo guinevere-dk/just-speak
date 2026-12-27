@@ -199,6 +199,39 @@ export class SqliteStoreEntitlements {
     return (this.db.prepare('SELECT account_id FROM store_purchases WHERE purchase_ref=?').get(purchaseReference(token)) as { account_id: string } | undefined)?.account_id ?? null;
   }
 
+  boundOwnerByRef(ref: string): string | null {
+    return (this.db.prepare('SELECT account_id FROM store_purchases WHERE purchase_ref=?').get(ref) as { account_id: string } | undefined)?.account_id ?? null;
+  }
+
+  grantAppleForAccount(account: string, ref: string, transactionId: string, productId: string, contract: string): boolean {
+    if (!validId(account) || !/^apple_[a-f0-9]{64}$/.test(ref) || typeof transactionId !== 'string' || !transactionId.length || transactionId.length > 128) throw Error('ACCOUNT_REQUIRED');
+    const prod = storeProduct(productId);
+    if (!prod || prod.isLegacyCreditPack || typeof contract !== 'string' || contract.length > 16384) throw Error('PURCHASE_PRODUCT_MISMATCH');
+    return this.db.transaction(() => {
+      if (this.purchaseBlocked(ref)) throw Error('PURCHASE_REVOKED');
+      const existing = this.db.prepare('SELECT * FROM store_purchases WHERE purchase_ref=?').get(ref) as StorePurchaseRow | undefined;
+      if (existing) {
+        if (existing.account_id !== account) throw Error('PURCHASE_ACCOUNT_MISMATCH');
+        if (existing.product_id !== productId) throw Error('PURCHASE_PRODUCT_MISMATCH');
+        return false;
+      }
+      this.db.prepare('INSERT INTO store_purchases VALUES(?,?,?,?,?,?,?,?,1,?,?,?)').run(
+        ref,
+        account,
+        productId,
+        prod.grants.cramBoost ? 1 : 0,
+        prod.grants.halfExams,
+        prod.grants.fullExams,
+        prod.grants.aiCredits,
+        prod.consumable ? 1 : 0,
+        this.now(),
+        this.crypt(transactionId, ref, account),
+        contract,
+      );
+      return true;
+    }).immediate();
+  }
+
   purchaseBlocked(ref: string): boolean {
     return !!this.db.prepare('SELECT 1 FROM store_revocations WHERE purchase_ref=?').get(ref);
   }
@@ -212,13 +245,13 @@ export class SqliteStoreEntitlements {
   }
 
   revokePurchase(ref: string): void {
-    if (!/^play_[a-f0-9]{64}$/.test(ref)) throw Error('ALLOWANCE_EVIDENCE_INVALID');
+    if (!/^(?:play|apple)_[a-f0-9]{64}$/.test(ref)) throw Error('ALLOWANCE_EVIDENCE_INVALID');
     this.db.prepare('INSERT OR IGNORE INTO store_revocations VALUES(?,?)').run(ref, this.now());
   }
 
   pendingFinalizations(): { purchaseRef: string; accountId: string; productId: string; consumable: boolean; token: string }[] {
     const rows = this.db.prepare(
-      'SELECT * FROM store_purchases WHERE finalized=0 AND purchase_ref NOT IN (SELECT purchase_ref FROM store_revocations) ORDER BY created_at, purchase_ref LIMIT 100',
+      "SELECT * FROM store_purchases WHERE purchase_ref LIKE 'play_%' AND finalized=0 AND purchase_ref NOT IN (SELECT purchase_ref FROM store_revocations) ORDER BY created_at, purchase_ref LIMIT 100",
     ).all() as StorePurchaseRow[];
     return rows.map(r => ({
       purchaseRef: r.purchase_ref,

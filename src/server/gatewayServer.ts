@@ -70,6 +70,8 @@ export interface GatewayServerOptions {
   readinessCheck?:()=>boolean;
   /** Separately OIDC-authenticated Pub/Sub mount. Unset in runGateway; never accepts installation/Firebase auth. */
   billingNotifications?:(req:http.IncomingMessage,res:http.ServerResponse)=>Promise<void>;
+  /** Separately JWS-authenticated App Store Server Notifications V2 mount. */
+  appleBillingNotifications?:(req:http.IncomingMessage,res:http.ServerResponse)=>Promise<void>;
   /** MOCK mode only; tests must honor cancellation. Never accepted by live readiness. */
   mockUpstream?: (operation: BetaOperation, request: any, signal: AbortSignal) => Promise<any>;
 }
@@ -164,6 +166,13 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
         if(++notificationCount>30)throw new GatewayError('RATE_LIMITED');
         if(globalActive>=config!.globalConcurrency)throw new GatewayError('CONCURRENCY_LIMIT');
         globalActive++;acquired=true;await options.billingNotifications(req,res);outcome=res.statusCode<400?'success':'INTERNAL_ERROR';return;
+      }
+      if(path==='/api/v1/billing/apple-notifications'){
+        if(!ready()||!options.appleBillingNotifications)throw new GatewayError('SERVICE_NOT_READY');
+        const minute=Math.floor(Date.now()/60000);if(notificationMinute!==minute){notificationMinute=minute;notificationCount=0;}
+        if(++notificationCount>30)throw new GatewayError('RATE_LIMITED');
+        if(globalActive>=config!.globalConcurrency)throw new GatewayError('CONCURRENCY_LIMIT');
+        globalActive++;acquired=true;await options.appleBillingNotifications(req,res);outcome=res.statusCode<400?'success':'INTERNAL_ERROR';return;
       }
       if(req.method==='POST'&&(path==='/api/v1/play-bootstrap/challenge'||path==='/api/v1/play-bootstrap/verify')){
         if(!ready())throw new GatewayError('SERVICE_NOT_READY');
