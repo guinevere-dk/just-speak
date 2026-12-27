@@ -96,9 +96,14 @@ public class VeroryVaultModule: Module {
     throw VaultError(code: "VAULT_STORAGE_ROOT_UNSAFE")
   }
 
-  private func statPath(_ path: String) throws -> stat {
-    var info = stat()
-    if Darwin.stat(path, &info) == 0 {
+  private func statPath(_ path: String) throws -> Darwin.stat {
+    let fd = Darwin.open(path, O_RDONLY | O_CLOEXEC)
+    guard fd >= 0 else {
+      throw VaultError(code: "VAULT_STORAGE_PATH_UNSAFE")
+    }
+    defer { _ = Darwin.close(fd) }
+    var info = Darwin.stat()
+    if Darwin.fstat(fd, &info) == 0 {
       return info
     }
     throw VaultError(code: "VAULT_STORAGE_PATH_UNSAFE")
