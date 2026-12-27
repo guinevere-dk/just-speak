@@ -16,6 +16,9 @@ const google_auth_library_1 = require("google-auth-library");
 const betaStore_1 = require("../betaStore");
 const adaptiveAiLimits_1 = require("../adaptiveAiLimits");
 const playIntegrity_1 = require("../playIntegrity");
+const appleAppAttest_1 = require("../appleAppAttest");
+const appleTokenRevoker_1 = require("./appleTokenRevoker");
+const appleAppStore_1 = require("../billing/appleAppStore");
 const firebaseTokenVerifier_1 = require("./firebaseTokenVerifier");
 const sqliteAccountStore_1 = require("./sqliteAccountStore");
 const accountServiceParticipation_1 = require("./accountServiceParticipation");
@@ -99,6 +102,8 @@ function openAccountVerificationRuntime(env) {
         const integrity = (0, playIntegrity_1.playIntegrityVerifierFromEnv)({ ...env });
         if (!integrity)
             throw Error('VERIFICATION_INTEGRITY_REQUIRED');
+        const appleAppAttestVerifier = (0, appleAppAttest_1.appleAppAttestVerifierFromEnv)(env);
+        const appleTokenRevoker = (0, appleTokenRevoker_1.createAppleTokenRevokerFromEnv)(env);
         // Validate credential separation and secret metadata before creating data files.
         let subscriptionKey, resultKey, reportKey;
         if (config.phase !== 'bootstrap') {
@@ -157,8 +162,10 @@ function openAccountVerificationRuntime(env) {
                 opened.push(ledger);
                 const entitlements = new storeEntitlementsLedger_1.SqliteStoreEntitlements((0, path_1.join)(config.root, 'store-entitlements.sqlite'), config.root, subscriptionKey, Date.now);
                 opened.push(entitlements);
+                const appleApiClient = (0, appleAppStore_1.createAppleAppStoreApiClientFromEnv)(env);
                 creditPacks = { ledger, entitlements, publisher, salesEnabled: env.VERORY_CREDIT_PACK_SALES_ENABLED === '1', allowTestPurchases: true,
-                    accountForBillingBinding: binding => accounts.accountForBillingBinding(binding), bindingForAccount: id => accounts.billingBinding(id) };
+                    accountForBillingBinding: binding => accounts.accountForBillingBinding(binding), bindingForAccount: id => accounts.billingBinding(id),
+                    ...(appleApiClient ? { appleAppStore: { apiClient: appleApiClient } } : {}) };
             }
             const sales = env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1' ? new subscriptionSales_1.SubscriptionSales((0, path_1.join)(config.root, 'subscription-sales.sqlite'), config.root, subscriptionKey) : undefined;
             if (sales)
@@ -222,7 +229,7 @@ function openAccountVerificationRuntime(env) {
         }
         const onLog = operations ? (line) => { operations.observe(line); console.log(line); } : undefined;
         let localAuthenticate;
-        const server = (0, accountVerificationServer_1.createAccountVerificationServer)({ serviceCost: managed?.gate, appUpdatePolicy: updatePolicy, onLog, phase: config.phase, admissionPolicy: config.admissionPolicy, adaptiveAiLimits: config.adaptiveAiLimits, aiExecutionUntilMs: config.aiExecutionUntilMs, store, safety: config.safety, playIntegrityVerifier: integrity, isReady: () => !closed && store.ready(), authority, ai, acknowledgementRetries: true,
+        const server = (0, accountVerificationServer_1.createAccountVerificationServer)({ serviceCost: managed?.gate, appUpdatePolicy: updatePolicy, onLog, phase: config.phase, admissionPolicy: config.admissionPolicy, adaptiveAiLimits: config.adaptiveAiLimits, aiExecutionUntilMs: config.aiExecutionUntilMs, store, safety: config.safety, playIntegrityVerifier: integrity, appleAppAttestVerifier, appleTokenRevoker, isReady: () => !closed && store.ready(), authority, ai, acknowledgementRetries: true,
             ...(managed ? { captureLocalBudgetAuthenticator: (authenticate) => { if (localAuthenticate)
                     throw Error('MANAGED_LOCAL_OPERATOR_UNAVAILABLE'); localAuthenticate = authenticate; } } : {}) });
         if (managed) {

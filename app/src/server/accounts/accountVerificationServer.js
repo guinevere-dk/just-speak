@@ -12,14 +12,15 @@ const accountSessionService_1 = require("./accountSessionService");
 const creditPackService_1 = require("../billing/creditPackService");
 const accountAiSettlement_1 = require("./accountAiSettlement");
 const billingLifecycle_1 = require("../billing/billingLifecycle");
+const appleAppStore_1 = require("../billing/appleAppStore");
 const accountGatewayComposition_1 = require("./accountGatewayComposition");
 const approvedProduct_1 = require("../../commerce/billing/approvedProduct");
 const gatewayError_1 = require("../../ai/contracts/gatewayError");
 const maintenanceWork_1 = require("./maintenanceWork");
 const hash = (value) => (0, crypto_1.createHash)('sha256').update(value).digest('hex');
-const publicRoutes = { [appUpdate_1.APP_UPDATE_POLICY_PATH]: 'GET', '/privacy-policy': 'GET', '/account-deletion': 'GET', '/health': 'GET', '/readiness': 'GET', '/api/v1/play-bootstrap/challenge': 'POST', '/api/v1/play-bootstrap/verify': 'POST' };
+const publicRoutes = { [appUpdate_1.APP_UPDATE_POLICY_PATH]: 'GET', '/privacy-policy': 'GET', '/account-deletion': 'GET', '/health': 'GET', '/readiness': 'GET', '/api/v1/play-bootstrap/challenge': 'POST', '/api/v1/play-bootstrap/verify': 'POST', '/api/v1/apple-bootstrap/challenge': 'POST', '/api/v1/apple-bootstrap/verify': 'POST' };
 const accountRoutes = { '/api/v1/account/ai-report': 'POST', '/api/v1/account/challenge': 'POST', '/api/v1/account/session': 'POST', '/api/v1/account/status': 'POST', '/api/v1/account/logout': 'POST',
-    '/api/v1/account/deletion/request': 'POST', '/api/v1/account/deletion/status': 'GET', '/api/v1/account/service/status': 'GET', '/api/v1/account/service/consent': 'POST', '/api/v1/account/service/age': 'POST', '/api/v1/billing/receipts': 'GET', '/api/v1/billing/status': 'GET', '/api/v1/billing/allowance': 'GET', '/api/v1/billing/verify': 'POST', '/api/v1/billing/rtdn': 'POST', '/api/v1/mock-exam/ticket/start': 'POST', '/api/v1/mock-exam/ticket/cancel': 'POST' };
+    '/api/v1/account/deletion/request': 'POST', '/api/v1/account/deletion/status': 'GET', '/api/v1/account/service/status': 'GET', '/api/v1/account/service/consent': 'POST', '/api/v1/account/service/age': 'POST', '/api/v1/billing/receipts': 'GET', '/api/v1/billing/status': 'GET', '/api/v1/billing/allowance': 'GET', '/api/v1/billing/verify': 'POST', '/api/v1/billing/rtdn': 'POST', '/api/v1/billing/apple-notifications': 'POST', '/api/v1/mock-exam/ticket/start': 'POST', '/api/v1/mock-exam/ticket/cancel': 'POST' };
 /** Explicit synthetic dependencies are supported by offline tests. The real
  * entrypoint never serves mocked AI for a user's arbitrary recording. */
 function createAccountVerificationServer(deps) {
@@ -65,6 +66,7 @@ function createAccountVerificationServer(deps) {
                 ...(deps.phase === 'ai-approved' ? { results: deps.ai.results } : {}), ...(a.deletions ? { deletions: a.deletions } : {}), ...(a.reports ? { reports: a.reports } : {}), now: deps.now }),
             ...(a.operations ? { accountOperations: a.operations } : {}),
             billingNotifications: (0, billingLifecycle_1.createBillingNotificationHandler)({ ...a.notification, processor: processor, now: deps.now }),
+            ...(a.creditPacks ? { appleBillingNotifications: (0, appleAppStore_1.createAppleNotificationHandler)({ ledger: a.creditPacks.ledger, entitlements: a.creditPacks.entitlements, allowTestPurchases: a.creditPacks.allowTestPurchases, rootCaPem: a.creditPacks.appleAppStore?.rootCaPem, now: deps.now }) } : {}),
             ...(deps.adaptiveAiLimits ? { accountAttemptBudget: identity => {
                     const paid = a.creditPacks ? a.creditPacks.ledger.activePaidAccountCount() : a.subscriptions.activePaidAccountCount((deps.now ?? Date.now)(), approvedProduct_1.APPROVED_MONTHLY_SUBSCRIPTION.productId, approvedProduct_1.APPROVED_MONTHLY_SUBSCRIPTION.basePlanId);
                     const value = (0, adaptiveAiLimits_1.accountAttemptBudget)(identity, paid);
@@ -111,7 +113,7 @@ function createAccountVerificationServer(deps) {
     };
     const server = (0, gatewayServer_1.createGatewayServer)({ upstreamMode: 'mock', ...(deps.phase === 'ai-approved' ? deps.ai.upstream : {}), store: deps.store, safety: deps.safety,
         ...(closedBeta ? { accountReadRequestsPerMinute: 60 } : {}),
-        appUpdatePolicy: deps.appUpdatePolicy, playIntegrityVerifier: deps.playIntegrityVerifier, onLog: deps.onLog, readinessCheck: deps.isReady, ...composition, quiescence: deps.quiescence });
+        appUpdatePolicy: deps.appUpdatePolicy, playIntegrityVerifier: deps.playIntegrityVerifier, appleAppAttestVerifier: deps.appleAppAttestVerifier, appleTokenRevoker: deps.appleTokenRevoker, onLog: deps.onLog, readinessCheck: deps.isReady, ...composition, quiescence: deps.quiescence });
     // Coverage is a local inventory, never an assertion about the supplied stores,
     // their constructors, pre-existing timers, other processes or provider SDKs.
     // A separate, explicit synthetic closed-world attestation is required to drain.

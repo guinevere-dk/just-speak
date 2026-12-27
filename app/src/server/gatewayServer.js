@@ -118,7 +118,7 @@ function createGatewayServer(options) {
     let bootstrapMinute = -1, bootstrapCount = 0, bootstrapActive = 0;
     let notificationMinute = -1, notificationCount = 0;
     let accountActive = 0, accountMinute = -1, accountCount = 0;
-    const accountHandler = options.accountSessions && (0, accountRoutes_1.createAccountRouteHandler)(options.accountSessions, options.accountParticipation, options.accountDeletions, options.accountReports, options.accountOperations);
+    const accountHandler = options.accountSessions && (0, accountRoutes_1.createAccountRouteHandler)(options.accountSessions, options.accountParticipation, options.accountDeletions, options.accountReports, options.accountOperations, options.appleTokenRevoker);
     const handle = async (req, res) => {
         const requestId = 'gw_' + (0, crypto_1.randomUUID)(), started = Date.now();
         let tokenId, operation, acquired = false, acquiredAccount = false, dispatched = false, bytes = 0;
@@ -199,6 +199,24 @@ function createGatewayServer(options) {
                 outcome = res.statusCode < 400 ? 'success' : 'INTERNAL_ERROR';
                 return;
             }
+            if (path === '/api/v1/billing/apple-notifications') {
+                if (!ready() || !options.appleBillingNotifications)
+                    throw new gatewayError_1.GatewayError('SERVICE_NOT_READY');
+                const minute = Math.floor(Date.now() / 60000);
+                if (notificationMinute !== minute) {
+                    notificationMinute = minute;
+                    notificationCount = 0;
+                }
+                if (++notificationCount > 30)
+                    throw new gatewayError_1.GatewayError('RATE_LIMITED');
+                if (globalActive >= config.globalConcurrency)
+                    throw new gatewayError_1.GatewayError('CONCURRENCY_LIMIT');
+                globalActive++;
+                acquired = true;
+                await options.appleBillingNotifications(req, res);
+                outcome = res.statusCode < 400 ? 'success' : 'INTERNAL_ERROR';
+                return;
+            }
             if (req.method === 'POST' && (path === '/api/v1/play-bootstrap/challenge' || path === '/api/v1/play-bootstrap/verify')) {
                 if (!ready())
                     throw new gatewayError_1.GatewayError('SERVICE_NOT_READY');
@@ -275,6 +293,65 @@ function createGatewayServer(options) {
                         throw error;
                     }
                     logPlay('credential_issued', { internalFailureCode: null });
+                    send(200, session);
+                    outcome = 'success';
+                    return;
+                }
+                finally {
+                    bootstrapActive--;
+                }
+            }
+            if (req.method === 'POST' && (path === '/api/v1/apple-bootstrap/challenge' || path === '/api/v1/apple-bootstrap/verify')) {
+                if (!ready())
+                    throw new gatewayError_1.GatewayError('SERVICE_NOT_READY');
+                if (!options.appleAppAttestVerifier)
+                    throw new gatewayError_1.GatewayError('PLAY_BOOTSTRAP_UNAVAILABLE');
+                const minute = Math.floor(Date.now() / 60000);
+                if (bootstrapMinute !== minute) {
+                    bootstrapMinute = minute;
+                    bootstrapCount = 0;
+                }
+                if (++bootstrapCount > 30)
+                    throw new gatewayError_1.GatewayError('RATE_LIMITED');
+                if (bootstrapActive >= 3)
+                    throw new gatewayError_1.GatewayError('CONCURRENCY_LIMIT');
+                if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type'] || '') || req.headers['content-encoding'])
+                    throw new gatewayError_1.GatewayError('INVALID_REQUEST');
+                if (req.headers['content-length'] && Number(req.headers['content-length']) > 32 * 1024)
+                    throw new gatewayError_1.GatewayError('REQUEST_TOO_LARGE');
+                bootstrapActive++;
+                try {
+                    if (req.headers.expect?.toLowerCase() === '100-continue')
+                        res.writeContinue();
+                    const raw = await (0, betaRequest_1.readBoundedBody)(req, 32 * 1024, config.bodyTimeoutMs);
+                    let input;
+                    try {
+                        input = JSON.parse(raw.toString('utf8'));
+                    }
+                    catch {
+                        throw new gatewayError_1.GatewayError('PLAY_VERIFICATION_FAILED');
+                    }
+                    if (!input || typeof input !== 'object' || Array.isArray(input))
+                        throw new gatewayError_1.GatewayError('PLAY_VERIFICATION_FAILED');
+                    if (path.endsWith('/challenge')) {
+                        if (Object.keys(input).some(k => k !== 'install_id') || typeof input.install_id !== 'string')
+                            throw new gatewayError_1.GatewayError('PLAY_VERIFICATION_FAILED');
+                        const challenge = store.createAppleChallenge(input.install_id);
+                        send(200, challenge);
+                        outcome = 'success';
+                        return;
+                    }
+                    if (Object.keys(input).some(k => !['challenge_id', 'install_id', 'nonce', 'key_id', 'attestation'].includes(k)) ||
+                        !['challenge_id', 'install_id', 'nonce', 'key_id', 'attestation'].every(k => typeof input[k] === 'string'))
+                        throw new gatewayError_1.GatewayError('PLAY_VERIFICATION_FAILED');
+                    const challengeDiagnostic = store.diagnoseAppleChallenge(input.challenge_id, input.install_id, input.nonce);
+                    if (!challengeDiagnostic.valid)
+                        throw new gatewayError_1.GatewayError('PLAY_VERIFICATION_FAILED');
+                    const verdict = options.appleAppAttestVerifier.verifyAttestation({ keyId: input.key_id, attestation: input.attestation, nonce: input.nonce });
+                    if (!verdict.valid || !verdict.environment)
+                        throw new gatewayError_1.GatewayError('PLAY_VERIFICATION_FAILED');
+                    const session = store.completeAppleBootstrap({ challengeId: input.challenge_id, installId: input.install_id, nonce: input.nonce,
+                        bundleId: 'com.maeilopic.app', keyId: input.key_id, environment: verdict.environment });
                     send(200, session);
                     outcome = 'success';
                     return;

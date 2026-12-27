@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.isPurchaseToken = exports.isAccountBinding = exports.isProductId = void 0;
+exports.isAppleAccountToken = exports.isAppleJwsToken = exports.isPurchaseToken = exports.isAccountBinding = exports.isProductId = void 0;
 exports.captureSubscriptionPolicy = captureSubscriptionPolicy;
 exports.subscriptionPolicyFromEnv = subscriptionPolicyFromEnv;
 const isProductId = (value) => typeof value === 'string' && /^[a-z0-9][a-z0-9._-]{0,149}$/.test(value);
@@ -9,6 +9,10 @@ const isAccountBinding = (value) => typeof value === 'string' && /^[A-Za-z0-9_-]
 exports.isAccountBinding = isAccountBinding;
 const isPurchaseToken = (value) => typeof value === 'string' && value.length >= 1 && value.length <= 4096 && !/[\s\x00-\x1f\x7f]/.test(value);
 exports.isPurchaseToken = isPurchaseToken;
+const isAppleJwsToken = (value) => typeof value === 'string' && value.length >= 32 && value.length <= 16384 && /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(value);
+exports.isAppleJwsToken = isAppleJwsToken;
+const isAppleAccountToken = (value) => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+exports.isAppleAccountToken = isAppleAccountToken;
 function captureSubscriptionPolicy(raw) {
     const value = { packageName: raw.packageName, products: raw.products.map(p => ({ productId: p.productId, basePlanId: p.basePlanId })),
         allowTestPurchases: raw.allowTestPurchases, maxVerificationAgeMs: raw.maxVerificationAgeMs };

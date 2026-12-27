@@ -28,7 +28,7 @@ class BetaStore {
         this.db = new better_sqlite3_1.default(this.path);
         const applicationId = this.db.pragma('application_id', { simple: true });
         const tables = this.db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all();
-        if ((applicationId !== 0 && applicationId !== 0x4a4d4247) || tables.some(t => !['beta_tokens', 'usage_windows', 'upstream_attempts', 'beta_activations', 'beta_install_sessions', 'play_integrity_challenges', 'beta_play_install_sessions', ...closedBetaStore_1.CLOSED_BETA_TABLES, ...qualityStore_1.QUALITY_TABLES].includes(t.name))) {
+        if ((applicationId !== 0 && applicationId !== 0x4a4d4247) || tables.some(t => !['beta_tokens', 'usage_windows', 'upstream_attempts', 'beta_activations', 'beta_install_sessions', 'play_integrity_challenges', 'beta_play_install_sessions', 'apple_attest_challenges', 'apple_install_sessions', ...closedBetaStore_1.CLOSED_BETA_TABLES, ...qualityStore_1.QUALITY_TABLES].includes(t.name))) {
             this.db.close();
             throw new Error('Not a beta operational database');
         }
@@ -61,7 +61,15 @@ class BetaStore {
         install_hash TEXT PRIMARY KEY, token_id TEXT NOT NULL UNIQUE REFERENCES beta_tokens(id),
         session_id TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL, verified_at TEXT NOT NULL,
         expires_at TEXT NOT NULL, package_name TEXT NOT NULL, certificate_sha256 TEXT NOT NULL,
-        version_code INTEGER NOT NULL);`);
+        version_code INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS apple_attest_challenges (
+        id TEXT PRIMARY KEY, nonce_hash TEXT NOT NULL UNIQUE, install_hash TEXT NOT NULL,
+        created_at TEXT NOT NULL, expires_at TEXT NOT NULL, consumed_at TEXT);
+      CREATE TABLE IF NOT EXISTS apple_install_sessions (
+        install_hash TEXT PRIMARY KEY, token_id TEXT NOT NULL UNIQUE REFERENCES beta_tokens(id),
+        session_id TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL, verified_at TEXT NOT NULL,
+        expires_at TEXT NOT NULL, bundle_id TEXT NOT NULL, key_id_hash TEXT NOT NULL,
+        environment TEXT NOT NULL);`);
         this.participation = new closedBetaStore_1.ClosedBetaStore(this.db, now, retentionDays);
         this.quality = new qualityStore_1.QualityStore(this.db, now, retentionDays);
     }
@@ -109,18 +117,26 @@ class BetaStore {
             this.assertSessionActive(row.id);
         return row;
     }
-    /** Account exchange requires an actual verified Play installation, rather
+    /** Account exchange requires an actual verified Play or Apple installation, rather
      * than a manual beta/invitation token. Read-only; no operating DB migration. */
     accountInstallProof(header) {
         const token = this.authenticate(header);
-        const row = this.db.prepare('SELECT session_id,expires_at,package_name FROM beta_play_install_sessions WHERE token_id=?')
+        const playRow = this.db.prepare('SELECT session_id,expires_at,package_name FROM beta_play_install_sessions WHERE token_id=?')
             .get(token.id);
-        if (!row || row.package_name !== 'com.justspeak.app')
+        if (playRow && playRow.package_name === 'com.justspeak.app') {
+            const expiresAtMs = Date.parse(playRow.expires_at);
+            if (!Number.isSafeInteger(expiresAtMs) || expiresAtMs <= this.now().getTime())
+                throw new gatewayError_1.GatewayError('AUTH_EXPIRED');
+            return Object.freeze({ tokenId: token.id, sessionId: playRow.session_id, expiresAtMs });
+        }
+        const appleRow = this.db.prepare('SELECT session_id,expires_at,bundle_id FROM apple_install_sessions WHERE token_id=?')
+            .get(token.id);
+        if (!appleRow || appleRow.bundle_id !== 'com.maeilopic.app')
             throw new gatewayError_1.GatewayError('PLAY_VERIFICATION_FAILED');
-        const expiresAtMs = Date.parse(row.expires_at);
+        const expiresAtMs = Date.parse(appleRow.expires_at);
         if (!Number.isSafeInteger(expiresAtMs) || expiresAtMs <= this.now().getTime())
             throw new gatewayError_1.GatewayError('AUTH_EXPIRED');
-        return Object.freeze({ tokenId: token.id, sessionId: row.session_id, expiresAtMs });
+        return Object.freeze({ tokenId: token.id, sessionId: appleRow.session_id, expiresAtMs });
     }
     assertSessionActive(id) {
         const session = this.db.prepare('SELECT expires_at FROM beta_install_sessions WHERE token_id=?').get(id);
@@ -128,6 +144,9 @@ class BetaStore {
             throw new gatewayError_1.GatewayError('AUTH_EXPIRED');
         const playSession = this.db.prepare('SELECT expires_at FROM beta_play_install_sessions WHERE token_id=?').get(id);
         if (playSession && playSession.expires_at <= this.now().toISOString())
+            throw new gatewayError_1.GatewayError('AUTH_EXPIRED');
+        const appleSession = this.db.prepare('SELECT expires_at FROM apple_install_sessions WHERE token_id=?').get(id);
+        if (appleSession && appleSession.expires_at <= this.now().toISOString())
             throw new gatewayError_1.GatewayError('AUTH_EXPIRED');
     }
     /** Local operator only. The invitation is a short-lived capability, stored as a hash. */
@@ -207,6 +226,53 @@ class BetaStore {
             }
             const issued = this.create('play-install-' + (0, crypto_1.randomBytes)(6).toString('hex')), sessionId = 'install_' + (0, crypto_1.randomUUID)();
             this.db.prepare('INSERT INTO beta_play_install_sessions VALUES (?,?,?,?,?,?,?,?,?)').run(installHash, issued.record.id, sessionId, nowIso, nowIso, expiresAt, input.packageName, input.certificateSha256, input.versionCode);
+            return { credential: issued.token, session_id: sessionId, expires_at: expiresAt };
+        }).immediate();
+    }
+    createAppleChallenge(installId, lifetimeMs = 5 * 60_000) {
+        if (!/^jmi_[A-Za-z0-9_-]{43}$/.test(installId) || !Number.isSafeInteger(lifetimeMs) || lifetimeMs < 30_000 || lifetimeMs > 10 * 60_000)
+            throw new gatewayError_1.GatewayError('PLAY_VERIFICATION_FAILED');
+        const now = this.now(), id = 'aac_' + (0, crypto_1.randomUUID)(), nonce = (0, crypto_1.randomBytes)(32).toString('base64url'), expiresAt = new Date(now.getTime() + lifetimeMs).toISOString();
+        this.db.prepare('INSERT INTO apple_attest_challenges VALUES (?,?,?,?,?,NULL)').run(id, digest(nonce), digest(installId), now.toISOString(), expiresAt);
+        this.db.prepare('DELETE FROM apple_attest_challenges WHERE expires_at<?').run(new Date(now.getTime() - 86400_000).toISOString());
+        return { challenge_id: id, nonce, expires_at: expiresAt };
+    }
+    diagnoseAppleChallenge(challengeId, installId, nonce) {
+        if (!/^aac_[a-f0-9-]{36}$/.test(challengeId) || !/^jmi_[A-Za-z0-9_-]{43}$/.test(installId) || !/^[A-Za-z0-9_-]{43}$/.test(nonce))
+            return { valid: false, code: 'CHALLENGE_FORMAT_INVALID', nonceMatch: false, bindingMatch: false };
+        const row = this.db.prepare('SELECT expires_at,consumed_at,nonce_hash,install_hash FROM apple_attest_challenges WHERE id=?').get(challengeId);
+        if (!row)
+            return { valid: false, code: 'CHALLENGE_NOT_FOUND', nonceMatch: false, bindingMatch: false };
+        const nonceMatch = row.nonce_hash === digest(nonce), bindingMatch = row.install_hash === digest(installId);
+        if (row.consumed_at)
+            return { valid: false, code: 'CHALLENGE_REPLAYED', nonceMatch, bindingMatch };
+        if (row.expires_at <= this.now().toISOString())
+            return { valid: false, code: 'CHALLENGE_EXPIRED', nonceMatch, bindingMatch };
+        if (!nonceMatch)
+            return { valid: false, code: 'NONCE_MISMATCH', nonceMatch, bindingMatch };
+        if (!bindingMatch)
+            return { valid: false, code: 'INSTALL_BINDING_MISMATCH', nonceMatch, bindingMatch };
+        return { valid: true, code: 'CHALLENGE_VALID', nonceMatch, bindingMatch };
+    }
+    completeAppleBootstrap(input) {
+        return this.db.transaction(() => {
+            if (!this.diagnoseAppleChallenge(input.challengeId, input.installId, input.nonce).valid)
+                throw new gatewayError_1.GatewayError('PLAY_VERIFICATION_FAILED');
+            const now = this.now(), nowIso = now.toISOString(), installHash = digest(input.installId), keyIdHash = digest(input.keyId);
+            if (this.db.prepare('UPDATE apple_attest_challenges SET consumed_at=? WHERE id=? AND consumed_at IS NULL').run(nowIso, input.challengeId).changes !== 1)
+                throw new gatewayError_1.GatewayError('PLAY_VERIFICATION_FAILED');
+            const existing = this.db.prepare(`SELECT s.*,t.revoked_at FROM apple_install_sessions s JOIN beta_tokens t ON t.id=s.token_id WHERE s.install_hash=?`).get(installHash);
+            const lifetime = input.sessionLifetimeMs ?? 30 * 86400_000, expiresAt = new Date(now.getTime() + lifetime).toISOString();
+            if (existing?.revoked_at)
+                throw new gatewayError_1.GatewayError('AUTH_REVOKED');
+            if (existing) {
+                const credential = this.rotateCredential(existing.token_id);
+                this.db.prepare('UPDATE apple_install_sessions SET verified_at=?,expires_at=?,bundle_id=?,key_id_hash=?,environment=? WHERE install_hash=?')
+                    .run(nowIso, expiresAt, input.bundleId, keyIdHash, input.environment, installHash);
+                return { credential, session_id: existing.session_id, expires_at: expiresAt };
+            }
+            const issued = this.create('apple-install-' + (0, crypto_1.randomBytes)(6).toString('hex')), sessionId = 'install_' + (0, crypto_1.randomUUID)();
+            this.db.prepare('INSERT INTO apple_install_sessions VALUES (?,?,?,?,?,?,?,?,?)').run(installHash, issued.record.id, sessionId, nowIso, nowIso, expiresAt, input.bundleId, keyIdHash, input.environment);
             return { credential: issued.token, session_id: sessionId, expires_at: expiresAt };
         }).immediate();
     }

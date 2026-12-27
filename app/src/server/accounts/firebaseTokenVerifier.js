@@ -41,7 +41,11 @@ function firebaseTokenVerifierFromEnv(env, loadSdk = sdkLoader, now = Date.now) 
         env.FIREBASE_AUTH_EMULATOR_HOST !== undefined)
         return undefined;
     const issuer = `https://securetoken.google.com/${projectId}`;
-    const allowedProviders = env.VERORY_GOOGLE_ACCOUNT_AUTH_ENABLED === '1' ? ['password', 'google.com'] : ['password'];
+    const allowedProviders = Object.freeze([
+        'password',
+        ...(env.VERORY_GOOGLE_ACCOUNT_AUTH_ENABLED === '1' ? ['google.com'] : []),
+        ...(env.VERORY_APPLE_ACCOUNT_AUTH_ENABLED === '1' ? ['apple.com'] : []),
+    ]);
     const name = `verory-account-auth-${projectId}`;
     let auth;
     const getAuth = () => {

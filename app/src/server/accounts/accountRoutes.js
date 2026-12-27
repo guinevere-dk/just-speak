@@ -13,7 +13,7 @@ exports.ACCOUNT_ROUTE_PATHS = [adminMonitor_1.ADMIN_MONITOR_ACCESS, adminMonitor
 function isAccountRoute(path) { return exports.ACCOUNT_ROUTE_PATHS.includes(path); }
 /** Gateway enforces existing readiness, install authentication, rate and
  * concurrency admission before invoking this optional mounted handler. */
-function createAccountRouteHandler(service, participation, deletions, reports, monitor) {
+function createAccountRouteHandler(service, participation, deletions, reports, monitor, appleTokenRevoker) {
     return async (req, res) => {
         const send = (status, value) => {
             if (res.destroyed || res.writableEnded)
@@ -115,7 +115,7 @@ function createAccountRouteHandler(service, participation, deletions, reports, m
             if (report || deletion || req.url === '/api/v1/account/service/status' || req.url === '/api/v1/account/service/consent' || req.url === '/api/v1/account/service/age') {
                 if (report ? !reports : deletion ? !deletions : !participation)
                     throw new gatewayError_1.GatewayError('SERVICE_NOT_READY');
-                const status = req.url.endsWith('/status'), limit = report ? 12000 : 1024;
+                const status = req.url.endsWith('/status'), limit = report ? 12000 : deletion ? 4096 : 1024;
                 if (req.method !== (status ? 'GET' : 'POST') || req.headers['content-encoding'])
                     throw new gatewayError_1.GatewayError('INVALID_REQUEST');
                 if (!status && req.headers['content-length'] && Number(req.headers['content-length']) > limit)
@@ -161,8 +161,25 @@ function createAccountRouteHandler(service, participation, deletions, reports, m
                         return;
                     }
                     if (deletion) {
-                        if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).join(',') !== 'confirmed' || body.confirmed !== true)
+                        const keys = body && typeof body === 'object' && !Array.isArray(body) ? Object.keys(body).sort().join(',') : '';
+                        const hasAppleCode = keys === 'appleAuthorizationCode,confirmed';
+                        if ((keys !== 'confirmed' && !hasAppleCode) || body.confirmed !== true)
                             throw new gatewayError_1.GatewayError('INVALID_REQUEST');
+                        if (hasAppleCode) {
+                            if (typeof body.appleAuthorizationCode !== 'string' || !body.appleAuthorizationCode.trim() || body.appleAuthorizationCode.length > 2048)
+                                throw new gatewayError_1.GatewayError('INVALID_REQUEST');
+                            if (!appleTokenRevoker)
+                                throw new gatewayError_1.GatewayError('SERVICE_NOT_READY');
+                            authority.assertCurrent();
+                            if (controller.signal.aborted)
+                                throw new gatewayError_1.GatewayError('AUTH_INVALID');
+                            try {
+                                await Promise.race([appleTokenRevoker.revokeAuthorizationCode(body.appleAuthorizationCode.trim()), timeout]);
+                            }
+                            catch {
+                                throw new gatewayError_1.GatewayError('SERVICE_NOT_READY');
+                            }
+                        }
                         authority.assertCurrent();
                         if (controller.signal.aborted)
                             throw new gatewayError_1.GatewayError('AUTH_INVALID');

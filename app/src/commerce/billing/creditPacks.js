@@ -288,4 +288,12 @@ function buildStoreCatalogPresentation(cramBoostUnlocked) {
     ];
     return { recommended, accordionGroups };
 }
-function approvedCreditOffer(o) { const p = (0, exports.storeProduct)(o.productId); return !!p && o.currencyCode === p.currencyCode && o.priceAmountMicros === p.priceAmountMicros && typeof o.offerToken === 'string' && o.offerToken.length > 0 && o.offerToken.length <= 4096 && !/[\x00-\x1f]/.test(o.offerToken) && typeof o.purchaseOptionId === 'string' && /^[a-z0-9][a-z0-9-]{0,62}$/.test(o.purchaseOptionId) && typeof o.formattedPrice === 'string' && o.formattedPrice.length > 0 && o.formattedPrice.length <= 128 && !/[\x00-\x1f]/.test(o.formattedPrice); }
+function approvedCreditOffer(o, options) {
+    const p = (0, exports.storeProduct)(o.productId);
+    if (!p)
+        return false;
+    const priceOk = options?.multiCurrency === true
+        ? (/^[A-Z]{3}$/.test(o.currencyCode) && /^[1-9]\d{0,18}$/.test(o.priceAmountMicros))
+        : (o.currencyCode === p.currencyCode && o.priceAmountMicros === p.priceAmountMicros);
+    return priceOk && typeof o.offerToken === 'string' && o.offerToken.length > 0 && o.offerToken.length <= 4096 && !/[\x00-\x1f]/.test(o.offerToken) && typeof o.purchaseOptionId === 'string' && /^[a-z0-9][a-z0-9-]{0,62}$/.test(o.purchaseOptionId) && typeof o.formattedPrice === 'string' && o.formattedPrice.length > 0 && o.formattedPrice.length <= 128 && !/[\x00-\x1f]/.test(o.formattedPrice);
+}
