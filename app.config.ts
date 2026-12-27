@@ -7,6 +7,7 @@ const baseAppJson = require('./app.json') as { expo: ExpoConfig };
 export default ({ config }: ConfigContext): ExpoConfig => {
   const base = baseAppJson.expo;
   const androidVersionCode = base.android?.versionCode ?? 1;
+  const iosBuildNumber = String(Math.max(androidVersionCode, 127));
   const googleServicesPath =
     process.env.GOOGLE_SERVICE_INFO_PLIST ||
     path.resolve(__dirname, 'GoogleService-Info.plist');
@@ -26,7 +27,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ios: {
       ...base.ios,
       bundleIdentifier: 'com.maeilopic.app',
-      buildNumber: String(androidVersionCode),
+      buildNumber: iosBuildNumber,
       supportsTablet: false,
       usesAppleSignIn: true,
       icon: './assets/ios-icon.png',
