@@ -1,5 +1,7 @@
 import {AppUpdatePolicy,DEFAULT_UPDATE_POLICY,parseUpdatePolicy,APP_UPDATE_POLICY_PATH} from '../config/appUpdate';
 import {ACCOUNT_VERIFICATION_ORIGIN} from '../config/accountVerificationClient';
+import {getIosAppStoreUrl,getStorePlatformCopy,isIosPlatform} from '../config/storePlatformCopy';
+import {getNativeBuildInfo} from '../config/platformBuildInfo';
 export type PlayUpdateInfo={available:boolean;versionCode:number;priority:number;inProgress:boolean;downloaded:boolean;immediateAllowed:boolean};
 export type UpdateState={phase:'idle'|'checking'|'ready'|'unavailable'|'error'|'updating';info:PlayUpdateInfo|null;important:boolean;notify:boolean;message:string|null;presentation:'required'|'notice'|null};
 export interface PlayUpdatePort{check():Promise<unknown>;start():Promise<string>;complete():Promise<unknown>;openStore():Promise<unknown>}
@@ -41,7 +43,7 @@ export class AppUpdateService{
  async check(manual=false):Promise<void>{
   if(this.closed||this.actionFlight)return;if(this.checkFlight)return this.checkFlight;
   if(!manual&&!this.state.important&&this.now()-this.lastCheck<10*60*1000)return;
-  if(!this.port){this.set({phase:'unavailable',message:manual?'Play 스토어에서 확인해 주세요.':null});return;}
+  if(!this.port){this.set({phase:'unavailable',message:manual?getStorePlatformCopy().checkStoreLabel:null});return;}
   const atLaunch=!manual&&!this.launchCheckStarted;this.launchCheckStarted=true;
   this.lastCheck=this.now();const generation=this.generation;
   if(manual)this.set({phase:'checking',message:null});
@@ -72,15 +74,27 @@ export class AppUpdateService{
     const result=await this.port!.start();if(result==='cancelled')this.set({message:'업데이트를 취소했어요.'});
     else if(result!=='accepted')throw Error('PLAY_UPDATE_FAILED');
    }else await this.port!.openStore();
-  }catch{this.set({message:'업데이트를 시작하지 못했어요. Play 스토어에서 확인해 주세요.'});}
+  }catch{this.set({message:getStorePlatformCopy().updateStartFailedLabel});}
    finally{if(!this.closed)this.set({phase:'ready'});}})();
   this.actionFlight=work;try{await work;}finally{if(this.actionFlight===work)this.actionFlight=null;}
  }
- async openStore(){try{await this.port?.openStore();}catch{this.set({message:'Play 스토어를 열지 못했어요.'});}}
+ async openStore(){try{await this.port?.openStore();}catch{this.set({message:getStorePlatformCopy().openStoreFailedLabel});}}
  close(){this.closed=true;++this.generation;this.listeners.clear();}
 }
 export function nativeAppUpdatePort():PlayUpdatePort|null{
- try{const {Platform,NativeModules}=require('react-native'),port=NativeModules.PlayUpdates;
-  return Platform.OS==='android'&&port&&['check','start','complete','openStore'].every(k=>typeof port[k]==='function')?port:null;
+ try{
+  const {Platform,NativeModules,Linking}=require('react-native');
+  if(isIosPlatform()){
+   const ascAppId=typeof getNativeBuildInfo()?.ascAppId==='string'?String(getNativeBuildInfo()?.ascAppId):'';
+   const url=getIosAppStoreUrl(ascAppId);
+   return {
+    check:async()=>({available:false,versionCode:0,priority:0,inProgress:false,downloaded:false,immediateAllowed:false}),
+    start:async()=>'cancelled',
+    complete:async()=>{},
+    openStore:()=>Linking.openURL(url),
+   };
+  }
+  const port=NativeModules.PlayUpdates;
+  return Platform?.OS==='android'&&port&&['check','start','complete','openStore'].every(k=>typeof port[k]==='function')?port:null;
  }catch{return null;}
 }

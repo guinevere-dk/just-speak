@@ -1,4 +1,5 @@
-import { NativeEventEmitter, NativeModules } from 'react-native';
+import { NativeEventEmitter, NativeModules, Platform } from 'react-native';
+import { getVerorySpeech, VerorySpeechNative } from '../../modules/verory-ios-native/src';
 import { getSpeechRate, SpeechRatePreset, toNativeTtsSpeechRate } from './speechRatePreference';
 
 type SpeechState = 'idle' | 'speaking' | 'error';
@@ -18,11 +19,23 @@ export interface QuestionSpeechController {
   addStateListener(listener: (event: SpeechStateEvent) => void): { remove(): void };
 }
 
-const nativeQuestionSpeech = NativeModules?.QuestionSpeech as NativeQuestionSpeech | undefined;
+function resolveSpeechBridge(): { android?: NativeQuestionSpeech; ios?: VerorySpeechNative } {
+  if (Platform?.OS === 'ios') {
+    const ios = getVerorySpeech();
+    return ios ? { ios } : {};
+  }
+  return { android: NativeModules?.QuestionSpeech as NativeQuestionSpeech | undefined };
+}
 
 class NativeQuestionSpeechService implements QuestionSpeechController {
   private generation = 0;
+  private getBridge(): NativeQuestionSpeech | undefined {
+    const { ios, android } = resolveSpeechBridge();
+    return ios ?? android;
+  }
+
   async isAvailable(): Promise<boolean> {
+    const nativeQuestionSpeech = this.getBridge();
     if (!nativeQuestionSpeech) return false;
     try {
       return await nativeQuestionSpeech.isAvailable();
@@ -32,6 +45,7 @@ class NativeQuestionSpeechService implements QuestionSpeechController {
   }
 
   async speakQuestion(text: string, options?: { rate?: SpeechRatePreset }): Promise<void> {
+    const nativeQuestionSpeech = this.getBridge();
     if (!nativeQuestionSpeech) throw new Error('LOCAL_ENGLISH_VOICE_UNAVAILABLE');
     const generation = ++this.generation;
     await nativeQuestionSpeech.stop();
@@ -48,6 +62,7 @@ class NativeQuestionSpeechService implements QuestionSpeechController {
 
   async stopQuestionSpeech(): Promise<void> {
     this.generation++;
+    const nativeQuestionSpeech = this.getBridge();
     if (!nativeQuestionSpeech) return;
     try {
       await nativeQuestionSpeech.stop();
@@ -57,7 +72,11 @@ class NativeQuestionSpeechService implements QuestionSpeechController {
   }
 
   addStateListener(listener: (event: SpeechStateEvent) => void): { remove(): void } {
-    if (!nativeQuestionSpeech) return { remove: () => undefined };
+    const { ios, android } = resolveSpeechBridge();
+    if (ios) {
+      return ios.addListener('QuestionSpeechState', listener);
+    }
+    if (!android) return { remove: () => undefined };
     const emitter = new NativeEventEmitter(NativeModules.QuestionSpeech);
     return emitter.addListener('QuestionSpeechState', listener);
   }

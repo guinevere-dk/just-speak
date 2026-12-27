@@ -5,7 +5,7 @@ import { getSavedGuideVocabularyItems } from '../../data/guideVocabulary';
 import { IDatabase } from '../../data/databaseInterface';
 import { createEphemeralShadowingRecorder, EphemeralShadowingController, ShadowingState } from '../../services/ephemeralShadowingRecorder';
 import { QuestionSpeechService } from '../../services/questionSpeechService';
-import { ActionButton, Icon, SafeWindow, Screen, ui } from '../../ui/primitives';
+import { ActionButton, Icon, ModalSafeAreaProvider, SafeWindow, Screen, ui } from '../../ui/primitives';
 import { getVocabularyProgress, newVocabularyExposureId, pickVocabularyCard, saveVocabularyRating, shuffleVocabulary, VocabularyProgressMap, VocabularyRating } from '../../data/vocabularyStudy';
 import { VocabularyCard, VocabularyCounts, VocabularyDirection } from './VocabularyCard';
 import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
@@ -459,7 +459,7 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
         }}
       />}
     {compactCards && optionsOpen ? <Modal visible animationType="slide" onRequestClose={closeOptions}>
-      <SafeWindow>
+      <ModalSafeAreaProvider><SafeWindow>
         <View style={[styles.optionsScreen, { paddingHorizontal: gutter }]} testID="vocabulary-options">
           <View style={styles.optionsTitleRow}>
             <Text accessibilityRole="header" style={styles.optionsTitle}>카드 설정</Text>
@@ -477,7 +477,7 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
           </ScrollView>
           <ActionButton testID="vocabulary-options-done" label="공부 계속하기" onPress={closeOptions} />
         </View>
-      </SafeWindow>
+      </SafeWindow></ModalSafeAreaProvider>
     </Modal> : null}
     </Screen>;
 }

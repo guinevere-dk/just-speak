@@ -18,6 +18,8 @@ import { mockRecallAnalysis, MOCK_RECALL_TRANSCRIPT } from './mockRecallAnalysis
 import { validateTranscriptionOutput, validateAnswerGenerationOutput, validatePracticeAnalysisOutput } from '../ai/contracts';
 import { ANSWER_GENERATION_SYSTEM_PROMPT, ServerOpenAiGptTranscribeProvider, ServerOpenAiTerraAnswerGenerationProvider, ServerOpenAiLunaPracticeAnalysisProvider } from './serverOpenAiAdapters';
 import { defaultPlayIntegrityPolicy, evaluatePlayIntegrityVerdict, PlayIntegrityDecodeError, PlayIntegrityPolicy, PlayIntegrityVerifier } from './playIntegrity';
+import type { AppleAppAttestVerifier } from './appleAppAttest';
+import type { AppleTokenRevoker } from './accounts/appleTokenRevoker';
 import { costContext, costRequestKey, logCostEvent } from './costTelemetry';
 import {isAdmissionRoute} from './accounts/accountAdmissionRoutes';
 import { createAccountRouteHandler, isAccountRoute } from './accounts/accountRoutes';
@@ -46,6 +48,8 @@ export interface GatewayServerOptions {
   appLinkFingerprints?: string[];
   playIntegrityVerifier?: PlayIntegrityVerifier;
   playIntegrityPolicy?: PlayIntegrityPolicy;
+  appleAppAttestVerifier?: AppleAppAttestVerifier;
+  appleTokenRevoker?: AppleTokenRevoker;
   /** Optional, owner-configured Firebase account authority. Never replaces
    * install/Integrity/quota checks or grants AI/subscription entitlement. */
   accountSessions?: AccountSessionService;
@@ -122,7 +126,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
   let bootstrapMinute = -1, bootstrapCount = 0, bootstrapActive = 0;
   let notificationMinute=-1,notificationCount=0;
   let accountActive=0,accountMinute=-1,accountCount=0;
-  const accountHandler = options.accountSessions && createAccountRouteHandler(options.accountSessions,options.accountParticipation,options.accountDeletions,options.accountReports,options.accountOperations);
+  const accountHandler = options.accountSessions && createAccountRouteHandler(options.accountSessions,options.accountParticipation,options.accountDeletions,options.accountReports,options.accountOperations,options.appleTokenRevoker);
   const handle = async (req: http.IncomingMessage,res: http.ServerResponse) => {
     const requestId='gw_'+randomUUID(), started=Date.now();
     let tokenId: string | undefined, operation: BetaOperation | undefined, acquired=false, acquiredAccount=false, dispatched=false, bytes=0;
@@ -200,6 +204,36 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
             packageName:policy.packageName,certificateSha256:policy.certificateSha256,versionCode:Number(verdict.appIntegrity!.versionCode)});}
           catch(error){logPlay('credential_issue_failed',{internalFailureCode:error instanceof GatewayError?error.code:'SESSION_ISSUE_FAILED'});throw error;}
           logPlay('credential_issued',{internalFailureCode:null});
+          send(200,session);outcome='success';return;
+        }finally{bootstrapActive--;}
+      }
+      if(req.method==='POST'&&(path==='/api/v1/apple-bootstrap/challenge'||path==='/api/v1/apple-bootstrap/verify')){
+        if(!ready())throw new GatewayError('SERVICE_NOT_READY');
+        if(!options.appleAppAttestVerifier)throw new GatewayError('PLAY_BOOTSTRAP_UNAVAILABLE');
+        const minute=Math.floor(Date.now()/60000);if(bootstrapMinute!==minute){bootstrapMinute=minute;bootstrapCount=0;}
+        if(++bootstrapCount>30)throw new GatewayError('RATE_LIMITED');
+        if(bootstrapActive>=3)throw new GatewayError('CONCURRENCY_LIMIT');
+        if(!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']||'')||req.headers['content-encoding'])throw new GatewayError('INVALID_REQUEST');
+        if(req.headers['content-length']&&Number(req.headers['content-length'])>32*1024)throw new GatewayError('REQUEST_TOO_LARGE');
+        bootstrapActive++;
+        try{
+          if(req.headers.expect?.toLowerCase()==='100-continue')res.writeContinue();
+          const raw=await readBoundedBody(req,32*1024,config!.bodyTimeoutMs);let input:any;
+          try{input=JSON.parse(raw.toString('utf8'));}catch{throw new GatewayError('PLAY_VERIFICATION_FAILED');}
+          if(!input||typeof input!=='object'||Array.isArray(input))throw new GatewayError('PLAY_VERIFICATION_FAILED');
+          if(path.endsWith('/challenge')){
+            if(Object.keys(input).some(k=>k!=='install_id')||typeof input.install_id!=='string')throw new GatewayError('PLAY_VERIFICATION_FAILED');
+            const challenge=store!.createAppleChallenge(input.install_id);
+            send(200,challenge);outcome='success';return;
+          }
+          if(Object.keys(input).some(k=>!['challenge_id','install_id','nonce','key_id','attestation'].includes(k))||
+              !['challenge_id','install_id','nonce','key_id','attestation'].every(k=>typeof input[k]==='string'))throw new GatewayError('PLAY_VERIFICATION_FAILED');
+          const challengeDiagnostic=store!.diagnoseAppleChallenge(input.challenge_id,input.install_id,input.nonce);
+          if(!challengeDiagnostic.valid)throw new GatewayError('PLAY_VERIFICATION_FAILED');
+          const verdict=options.appleAppAttestVerifier.verifyAttestation({keyId:input.key_id,attestation:input.attestation,nonce:input.nonce});
+          if(!verdict.valid||!verdict.environment)throw new GatewayError('PLAY_VERIFICATION_FAILED');
+          const session=store!.completeAppleBootstrap({challengeId:input.challenge_id,installId:input.install_id,nonce:input.nonce,
+            bundleId:'com.justspeak.app',keyId:input.key_id,environment:verdict.environment});
           send(200,session);outcome='success';return;
         }finally{bootstrapActive--;}
       }

@@ -13,6 +13,8 @@ import {GoogleAuth} from 'google-auth-library';
 import {BetaStore} from '../betaStore';
 import {ADAPTIVE_AI_LIMITS} from '../adaptiveAiLimits';
 import {playIntegrityVerifierFromEnv} from '../playIntegrity';
+import {appleAppAttestVerifierFromEnv} from '../appleAppAttest';
+import {createAppleTokenRevokerFromEnv} from './appleTokenRevoker';
 import {firebaseTokenVerifierFromEnv} from './firebaseTokenVerifier';
 import {SqliteAccountStore} from './sqliteAccountStore';
 import {SqliteAccountServiceParticipation} from './accountServiceParticipation';
@@ -62,6 +64,8 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
  const close=()=>{if(closed)return;closed=true;localBudgetOperator?.close();void deploymentControl?.close();deploymentTracker?.close();finishClose();};
  try{
   const integrity=playIntegrityVerifierFromEnv({...env});if(!integrity)throw Error('VERIFICATION_INTEGRITY_REQUIRED');
+  const appleAppAttestVerifier=appleAppAttestVerifierFromEnv(env);
+  const appleTokenRevoker=createAppleTokenRevokerFromEnv(env);
   // Validate credential separation and secret metadata before creating data files.
   let subscriptionKey:Buffer|undefined,resultKey:Buffer|undefined,reportKey:Buffer|undefined;
   if(config.phase!=='bootstrap'){
@@ -137,7 +141,7 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
   }
   const onLog=operations?(line:string)=>{operations!.observe(line);console.log(line);}:undefined;
   let localAuthenticate:LocalBudgetAuthenticator|undefined;
-  const server=createAccountVerificationServer({serviceCost:managed?.gate,appUpdatePolicy:updatePolicy,onLog,phase:config.phase,admissionPolicy:config.admissionPolicy,adaptiveAiLimits:config.adaptiveAiLimits,aiExecutionUntilMs:config.aiExecutionUntilMs,store,safety:config.safety,playIntegrityVerifier:integrity,isReady:()=>!closed&&store.ready(),authority,ai,acknowledgementRetries:true,
+  const server=createAccountVerificationServer({serviceCost:managed?.gate,appUpdatePolicy:updatePolicy,onLog,phase:config.phase,admissionPolicy:config.admissionPolicy,adaptiveAiLimits:config.adaptiveAiLimits,aiExecutionUntilMs:config.aiExecutionUntilMs,store,safety:config.safety,playIntegrityVerifier:integrity,appleAppAttestVerifier,appleTokenRevoker,isReady:()=>!closed&&store.ready(),authority,ai,acknowledgementRetries:true,
    ...(managed?{captureLocalBudgetAuthenticator:(authenticate:LocalBudgetAuthenticator)=>{if(localAuthenticate)throw Error('MANAGED_LOCAL_OPERATOR_UNAVAILABLE');localAuthenticate=authenticate;}}:{})});
   if(managed){server.once('listening',()=>managed!.start());server.once('close',()=>managed!.close());server.once('error',()=>managed!.close());}
   for(const bytes of keys)bytes.fill(0);

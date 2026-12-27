@@ -6,7 +6,7 @@ import { IDatabase } from '../../data/databaseInterface';
 import { QUALITY_SIGNAL_REASONS, QualitySignalReason } from '../../config/qualitySignal';
 import { dismissQualityConsentPrompt, getQualityConsent, getQualitySignal, isRealAiResult, saveQualitySignal,
   setQualityConsent, uploadQualityCaseIfConsented } from '../../services/qualitySignalService';
-import { ActionButton, Icon, SafeWindow, ui } from '../../ui/primitives';
+import { ActionButton, Icon, ModalSafeAreaProvider, SafeWindow, ui } from '../../ui/primitives';
 import { colors, radius, space, type } from '../../ui/theme';
 
 function SavedSignalSummary({ helpful, reason, animateKey }: { helpful: boolean; reason: QualitySignalReason | null; animateKey: number }) {
@@ -106,7 +106,7 @@ export function FeedbackSignal({db,userId,recordId,answer}:{db:IDatabase;userId:
       <View style={styles.actions}><ActionButton label="나중에" variant="quiet" disabled={busy} onPress={()=>void later()} /><ActionButton label="허용" variant="primary" disabled={busy} onPress={()=>void allow()} /></View>
     </View>:null}
     <Modal visible={reasonPicker} transparent animationType="fade" onRequestClose={()=>setReasonPicker(false)}>
-      <SafeWindow><View style={styles.modalBackdrop}>
+      <ModalSafeAreaProvider><SafeWindow><View style={styles.modalBackdrop}>
         <View style={styles.reasonSheet} testID="quality-reason-picker">
           <View style={styles.reasonHeader}><Text style={styles.reasonTitle}>어떤 점이 아쉬웠나요?</Text>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="사유 선택 닫기" onPress={()=>setReasonPicker(false)} style={styles.closeButton}>
@@ -118,7 +118,7 @@ export function FeedbackSignal({db,userId,recordId,answer}:{db:IDatabase;userId:
               style={styles.reasonOption} testID={`quality-reason-${key}`}><Text style={styles.reasonOptionText}>{label}</Text></TouchableOpacity>)}
           </ScrollView>
         </View>
-      </View></SafeWindow>
+      </View></SafeWindow></ModalSafeAreaProvider>
     </Modal>
   </View>;
 }

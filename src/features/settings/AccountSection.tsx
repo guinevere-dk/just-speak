@@ -1,17 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, Modal, Text, TextInput, View } from 'react-native';
-import { ActionButton, PageScroll, SafeWindow, Screen, ui } from '../../ui/primitives';
+import { ActionButton, ModalSafeAreaProvider, PageScroll, SafeWindow, Screen, ui } from '../../ui/primitives';
 import { colors, radius, space } from '../../ui/theme';
 import type { AccountViewState, VaultAccountController } from '../../accounts/vaultAccountController';
 import { getAccountDevelopmentFlags } from '../../config/accountDevelopment';
+import { getStorePlatformCopy, isIosPlatform } from '../../config/storePlatformCopy';
 import {EMAIL_PASSWORD_GUIDANCE,emailPasswordIssue} from '../../accounts/emailPasswordPolicy';
 
 export const DEVICE_ONLY_ACCOUNT_COPY='프로젝트와 녹음은 이 기기에만 저장됩니다. 로그인해도 다른 기기로 동기화하거나 업로드하지 않습니다. 로그아웃하면 해당 계정 기록이 숨겨지며 같은 계정으로 다시 로그인하면 이 기기에서 복원됩니다.';
 export function authErrorCopy(error:unknown):string {
   const code=error&&typeof error==='object'&&'code' in error?String(error.code):error instanceof Error?error.message:'';
-  const copy:Record<string,string>={AUTH_NETWORK_ERROR:'인터넷 연결을 확인한 뒤 다시 시도해 주세요. 계정과 기기의 자료는 유지됩니다.',AUTH_CANCELLED:'Google 로그인을 취소했어요.',AUTH_ACCOUNT_CONFLICT:'다른 로그인 방법에 연결된 계정이에요. 기존 방법으로 로그인한 뒤 직접 연결해 주세요. 기록이나 구매 횟수를 이메일 주소로 합치지 않습니다.',
+  const copy:Record<string,string>={AUTH_NETWORK_ERROR:'인터넷 연결을 확인한 뒤 다시 시도해 주세요. 계정과 기기의 자료는 유지됩니다.',AUTH_CANCELLED:getStorePlatformCopy().authCancelledCopy,AUTH_ACCOUNT_CONFLICT:'다른 로그인 방법에 연결된 계정이에요. 기존 방법으로 로그인한 뒤 직접 연결해 주세요. 기록이나 구매 횟수를 이메일 주소로 합치지 않습니다.',
     AUTH_REAUTH_REQUIRED:'안전한 연결을 위해 기존 이메일 계정의 비밀번호를 다시 확인해 주세요.',AUTH_EMAIL_UNVERIFIED:'이메일의 인증 링크를 열고 인증 상태를 다시 확인해 주세요.',
-    AUTH_NOT_CONFIGURED:'이 빌드는 Firebase 로그인 설정 승인을 기다리고 있어요. 기존 게스트 기록은 그대로 사용할 수 있어요.',AUTH_GOOGLE_NOT_CONFIGURED:'Google 로그인 설정이 아직 완료되지 않았어요.',
+    AUTH_NOT_CONFIGURED:'이 빌드는 Firebase 로그인 설정 승인을 기다리고 있어요. 기존 게스트 기록은 그대로 사용할 수 있어요.',AUTH_GOOGLE_NOT_CONFIGURED:'Google 로그인 설정이 아직 완료되지 않았어요.',AUTH_APPLE_NOT_CONFIGURED:'Apple 로그인 설정이 아직 완료되지 않았어요.',
     AUTH_SESSION_STALE:'로그인 상태가 바뀌었어요. 다시 로그인해 주세요.',AUTH_WEAK_PASSWORD:'비밀번호는 8~128자로 입력해 주세요.',AUTH_RATE_LIMITED:'요청이 많아요. 잠시 뒤 다시 시도해 주세요.'};
   return copy[code]??'로그인을 확인하지 못했어요. 이메일·비밀번호와 인터넷 연결을 확인해 주세요.';
 }
@@ -24,7 +25,9 @@ export function AccountSection({controller,state}:{controller?:VaultAccountContr
   const alive=useRef(true),formEpoch=useRef(0),generation=useRef(state?.generation),passwordInput=useRef<TextInput>(null);
   generation.current=state?.generation;
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;formEpoch.current++;};},[]);
-  const googleConfigured=configured&&getAccountDevelopmentFlags().googleEnabled;
+  const flags=getAccountDevelopmentFlags();
+  const googleConfigured=configured&&flags.googleEnabled;
+  const appleConfigured=configured&&isIosPlatform()&&Boolean((flags as {appleEnabled?:boolean}).appleEnabled);
   const choose=(next:Mode|null)=>{if(next!==null&&locked.current)return;formEpoch.current++;Keyboard.dismiss();setEmail('');setSecret('');setMessage('');setMode(next);};
   const run=async(action:()=>Promise<void>,success?:string)=>{
     if(locked.current)return;const epoch=formEpoch.current,accountGeneration=generation.current;
@@ -62,13 +65,14 @@ export function AccountSection({controller,state}:{controller?:VaultAccountContr
       <ActionButton testID="account-email-open" label="이메일로 로그인" variant="secondary" disabled={busy} onPress={()=>choose('login')}/>
       <ActionButton testID="account-signup-open" label="이메일로 가입" variant="quiet" disabled={busy} onPress={()=>choose('signup')}/>
       <ActionButton testID="account-reset-open" label="비밀번호 재설정" variant="quiet" disabled={busy} onPress={()=>choose('reset')}/>
+      {appleConfigured?<ActionButton testID="account-apple-login" label="Apple로 로그인" style={{backgroundColor:'#000000'}} disabled={busy} onPress={()=>void run(()=>controller!.signInApple!())}/>:null}
       <ActionButton testID="account-google-login" label="Google로 로그인" variant="secondary" disabled={!googleConfigured||busy} onPress={()=>void run(()=>controller!.signInGoogle())}/>
     </>}
     {message&&!mode?<Text accessibilityRole="alert" style={ui.body}>{message}</Text>:null}
     {state?.authError&&!message?<Text accessibilityRole="alert" style={ui.body}>{authErrorCopy({code:state.authError})}</Text>:null}
     {state?.phase==='error'?<><Text accessibilityRole="alert" style={ui.body}>계정 기록을 안전하게 열지 못했어요. 기록은 삭제하지 않았어요. 로그인 상태와 저장 공간을 다시 확인해 주세요.</Text><ActionButton label="로그인 상태 다시 확인" variant="quiet" busy={busy} disabled={!controller} onPress={()=>void run(()=>controller!.restore())}/></>:null}
     <Modal visible={mode!==null} transparent={false} onRequestClose={()=>choose(null)}>
-      <SafeWindow><Screen focus><PageScroll testID="account-form-scroll"><View style={ui.section}>
+      <ModalSafeAreaProvider><SafeWindow><Screen focus><PageScroll testID="account-form-scroll"><View style={ui.section}>
         <Text accessibilityRole="header" style={ui.heading}>{title}</Text>
         {!configured?<Text accessibilityRole="alert" style={ui.body}>로그인 설정 대기 중 · 이 화면에서는 실제 가입이나 메일 발송을 실행할 수 없어요.</Text>:null}
         {mode==='signup'?<Text style={ui.body}>가입 후 이메일을 인증해 주세요. 인증 메일은 다음 화면에서 직접 요청합니다. 연구 참여는 별도의 선택 사항입니다.</Text>:null}
@@ -79,7 +83,7 @@ export function AccountSection({controller,state}:{controller?:VaultAccountContr
         {busy?<Text style={ui.muted} accessibilityLiveRegion="polite">계정을 확인하고 있어요. 창을 닫아도 진행 중인 요청은 완료될 수 있어요.</Text>:null}
         <ActionButton testID={`account-email-${mode??'login'}`} label={mode==='reset'?'재설정 안내 받기':mode==='signup'?'가입하고 이메일 인증하기':mode==='reauth'?'비밀번호 확인':'로그인'} busy={busy} disabled={!configured||(mode!=='reauth'&&!email.trim())||(mode!=='reset'&&(!secret||(mode==='signup'&&!!emailPasswordIssue(secret))))} onPress={submit}/>
         <ActionButton testID="account-form-cancel" label="닫기" variant="quiet" onPress={()=>choose(null)}/>
-      </View></PageScroll></Screen></SafeWindow>
+      </View></PageScroll></Screen></SafeWindow></ModalSafeAreaProvider>
     </Modal>
   </View>;
 }

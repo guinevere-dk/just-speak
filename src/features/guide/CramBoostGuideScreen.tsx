@@ -21,7 +21,8 @@ import {
   subscribeCramEntitlementCache,
 } from '../../services/cramEntitlementCache';
 import { SpeechRateControl } from '../../ui/SpeechRateControl';
-import { ActionButton, Icon, ui } from '../../ui/primitives';
+import { ActionButton, Icon, ModalSafeAreaProvider, ui } from '../../ui/primitives';
+import { getStorePlatformCopy } from '../../config/storePlatformCopy';
 import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 
 let lastCramViewState: { userId: string; guideId: string; stepIdx: number } | null = null;
@@ -548,7 +549,7 @@ export function CramBoostGuideScreen({
       </ScrollView>
 
       <Modal testID="cram-boost-buy-modal" visible={buyOpen} transparent animationType="slide" onRequestClose={() => setBuyOpen(false)}>
-        <View style={styles.scrim}>
+        <ModalSafeAreaProvider><View style={styles.scrim}>
           <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.sheet, { maxHeight: height * 0.85 }]}>
             <ScrollView contentContainerStyle={styles.sheetBody}>
               <Text accessibilityRole="header" style={styles.sheetTitle}>벼락치기 초보 가이드 부스트팩</Text>
@@ -562,7 +563,7 @@ export function CramBoostGuideScreen({
               {onOpenStore ? (
                 <ActionButton
                   testID="cram-boost-store-cta"
-                  label="Google Play에서 구매하기"
+                  label={getStorePlatformCopy().buyButtonLabel}
                   onPress={() => {
                     setBuyOpen(false);
                     onOpenStore();
@@ -587,7 +588,7 @@ export function CramBoostGuideScreen({
               <ActionButton testID="cram-boost-modal-close" label="닫기" variant="quiet" onPress={() => setBuyOpen(false)} />
             </ScrollView>
           </SafeAreaView>
-        </View>
+        </View></ModalSafeAreaProvider>
       </Modal>
     </View>
   );

@@ -22,10 +22,16 @@ export interface AccountVaultNativeBridge {
   cancelRecording(ownerId: string): Promise<void>;
 }
 
+import { getVeroryVault } from '../../modules/verory-ios-native/src';
+
 /** No fallback: native adapter availability is an activation gate. No auth decisions here. */
 export function getNativeAccountVault(): AccountVaultNativeBridge {
-  const native = NativeModules?.AccountVault as AccountVaultNativeBridge | undefined;
-  if (Platform.OS !== 'android' || !native || [
+  const native = Platform.OS === 'ios'
+    ? (getVeroryVault() as AccountVaultNativeBridge | null)
+    : Platform.OS === 'android'
+      ? (NativeModules?.AccountVault as AccountVaultNativeBridge | undefined)
+      : undefined;
+  if (!native || [
     'hasOwnershipMetadata', 'storagePaths', 'validateStorage', 'readMarker', 'writeMarkerOnce', 'audioIdentity',
     'allocateRecordingUri', 'startRecording', 'recordingStatus', 'pauseRecording',
     'resumeRecording', 'stopRecording', 'cancelRecording',

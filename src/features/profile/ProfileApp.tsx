@@ -4,7 +4,10 @@ import {AccountBackupScreen} from '../settings/AccountBackupScreen';
 
 import React,{useState} from 'react';
 
-import {NativeModules,Platform,Text} from 'react-native';
+import {Platform,Text} from 'react-native';
+
+import {getNativeBuildInfo,isSupportedAccountPlatform} from '../../config/platformBuildInfo';
+import {isIosPlatform} from '../../config/storePlatformCopy';
 
 import {transferWorkspaceAllowed} from '../../accounts/transferWorkspaceNative';
 
@@ -37,17 +40,19 @@ import {AccountAgeSettings} from './AccountAgeSettings';
 
 export function ProfileApp({services}:{services?:AccountExperienceConfiguration}={}){
 
-  const [configuration]=useState(()=>{const endpoint=getDevelopmentAccountCanaryEndpoint();return services??(endpoint?{endpoint,billingModel:'credit-packs' as const,billingEnabled:getAccountBillingEnabled()&&endpoint.baseUrl===ACCOUNT_VERIFICATION_ORIGIN,saleReadiness:getAccountBillingEnabled()?{seller:{...VERORY_REGISTERED_BUSINESS},contractDeliveryReady:true as const,statutoryRetentionReady:true as const}:undefined,aiEnabled:getAccountAiVerificationEnabled()&&endpoint.baseUrl===ACCOUNT_VERIFICATION_ORIGIN,aiReportsEnabled:getAccountVerificationClientEnabled()&&endpoint.baseUrl===ACCOUNT_VERIFICATION_ORIGIN}:undefined);});
+  const ios=isIosPlatform();
+
+  const [configuration]=useState(()=>{const endpoint=getDevelopmentAccountCanaryEndpoint();return services??(endpoint?{endpoint,billingModel:'credit-packs' as const,billingEnabled:getAccountBillingEnabled()&&endpoint.baseUrl===ACCOUNT_VERIFICATION_ORIGIN,saleReadiness:getAccountBillingEnabled()?{seller:{...VERORY_REGISTERED_BUSINESS},contractDeliveryReady:true as const,statutoryRetentionReady:true as const}:undefined,aiEnabled:getAccountAiVerificationEnabled()&&endpoint.baseUrl===ACCOUNT_VERIFICATION_ORIGIN,aiReportsEnabled:getAccountVerificationClientEnabled()&&endpoint.baseUrl===ACCOUNT_VERIFICATION_ORIGIN,...(ios?{deletionRequestsEnabled:true,allowCanaryDeletionRequests:true}:{})}:undefined);});
 
   const [transfer,setTransfer]=useState(false);
 
   const [tab,setTab]=useState<'speaking'|'notes'|'vocabulary'|'profile'>('speaking');
 
-  if(Platform.OS!=='android'||!transferWorkspaceAllowed(NativeModules?.AppBuildInfo))return <Text>이 빌드에서는 계정 자료를 열 수 없어요.</Text>;
+  if(!isSupportedAccountPlatform()||!transferWorkspaceAllowed(getNativeBuildInfo(),ios))return <Text>이 빌드에서는 계정 자료를 열 수 없어요.</Text>;
 
-  return <AppUpdateBoundary>{appUpdates=><AccountAppBoundary localProfile render={(session,accountSection,generation,settingsSection,access)=>access?(!access.state.account||session.snapshot.ownerKey==='guest'?<LoginStartScreen key={generation} accountSection={<ProfileAccountSection controller={access.controller} state={access.state} mode="welcome"/>}/>:<ProfileServices controller={access.controller} state={access.state} configuration={configuration}>{experience=>transfer?<AccountBackupScreen controller={access.controller} state={access.state} onBack={()=>setTransfer(false)}/>:<AppContent key={generation} appUpdates={appUpdates} vault={session} localOnly accountSection={accountSection} initialTab={experience?.state.phase==='error'?'notes':tab} onTabChange={setTab}
+  return <AppUpdateBoundary>{appUpdates=><AccountAppBoundary localProfile render={(session,accountSection,generation,settingsSection,access)=>access?(!access.state.account||session.snapshot.ownerKey==='guest'?<LoginStartScreen key={generation} accountSection={<ProfileAccountSection controller={access.controller} state={access.state} mode="welcome"/>}/>:<ProfileServices controller={access.controller} state={access.state} configuration={configuration}>{experience=>!ios&&transfer?<AccountBackupScreen controller={access.controller} state={access.state} onBack={()=>setTransfer(false)}/>:<AppContent key={generation} appUpdates={appUpdates} vault={session} localOnly accountSection={accountSection} initialTab={experience?.state.phase==='error'?'notes':tab} onTabChange={setTab}
 
-    accountExperience={experience} accountIdentity={access.state.account?{displayName:access.state.account.displayName,email:access.state.account.email}:null} onRequestLogin={access.requestLogin} settingsSection={openBilling=><>{settingsSection}<AccountDeletionSection key={generation} experience={experience} menuRow onOpenBilling={()=>{const now=access.controller.snapshot();if(now.phase!=='ready'||now.generation!==generation||now.session!==session)return;openBilling();}} onOpenBackup={()=>{const now=access.controller.snapshot();if(now.phase!=='ready'||now.generation!==generation||now.session!==session)return;setTab('profile');setTransfer(true);}}/><AdminMonitorSection experience={experience} accountAccess={access}/><AccountAgeSettings experience={experience} controller={access.controller} state={access.state}/></>} onOpenTransfer={()=>{setTab('profile');setTransfer(true);}}/>}</ProfileServices>):null}/>}</AppUpdateBoundary>;
+    accountExperience={experience} accountIdentity={access.state.account?{displayName:access.state.account.displayName,email:access.state.account.email}:null} onRequestLogin={access.requestLogin} settingsSection={openBilling=><>{settingsSection}<AccountDeletionSection key={generation} experience={experience} menuRow onOpenBilling={()=>{const now=access.controller.snapshot();if(now.phase!=='ready'||now.generation!==generation||now.session!==session)return;openBilling();}} onOpenBackup={ios?undefined:()=>{const now=access.controller.snapshot();if(now.phase!=='ready'||now.generation!==generation||now.session!==session)return;setTab('profile');setTransfer(true);}} onReauthenticateApple={ios&&access.state.account?.providers?.includes('apple.com')?()=>access.controller.reauthenticateApple():undefined}/><AdminMonitorSection experience={experience} accountAccess={access}/><AccountAgeSettings experience={experience} controller={access.controller} state={access.state}/></>} onOpenTransfer={ios?undefined:()=>{setTab('profile');setTransfer(true);}}/>}</ProfileServices>):null}/>}</AppUpdateBoundary>;
 
 }
 

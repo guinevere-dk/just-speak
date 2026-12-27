@@ -1,7 +1,8 @@
 import {createNativeFirebaseAuthProvider} from './firebaseAuthProvider';
 import {TransferWorkspaceController,TransferMode} from './transferWorkspaceController';
-export function transferWorkspaceAllowed(value:unknown){
+export function transferWorkspaceAllowed(value:unknown, ios:boolean=false){
   const n=value&&typeof value==='object'?value as Record<string,unknown>:{};
+  if(ios)return n.developmentAccountVaultEnabled===true;
   return n.transferWorkspaceEnabled===true&&(n.isDebugBuild===true||n.internalPlayAccountCanaryEnabled===true)&&n.developmentAccountVaultEnabled===true&&n.developmentGoogleAuthEnabled===true;
 }
 /** Factory itself does not initialize SDKs, open DB/registry, or subscribe. */

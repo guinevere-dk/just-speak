@@ -3,13 +3,22 @@ import {ActivityIndicator,Linking,Modal,ScrollView,Text,TouchableOpacity,useWind
 import {SafeAreaView} from 'react-native-safe-area-context';
 import type {AccountExperienceHandle} from '../../accounts/accountExperience';
 import {buildStoreCatalogPresentation,CREDIT_PACK_TERMS,CreditPackOffer,sameCreditOffer,StoreCategoryId,storeProduct,StoreTierItem} from '../../commerce/billing/creditPacks';
-import {PLAY_ORDERS_URL,PLAY_REFUND_URL,SUBSCRIPTION_TERMS,subscriptionSupportMailto} from '../../config/subscriptionTerms';
-import {ActionButton,Icon,ui} from '../../ui/primitives';
+import {SUBSCRIPTION_TERMS,subscriptionSupportMailto} from '../../config/subscriptionTerms';
+import {getStorePlatformCopy,isIosPlatform} from '../../config/storePlatformCopy';
+import {ActionButton,Icon,ModalSafeAreaProvider,ui} from '../../ui/primitives';
 import {colors,radius,space} from '../../ui/theme';
 
 export interface MembershipProps {planLabel?:string|null;experience?:AccountExperienceHandle;active?:boolean;authenticated?:boolean;onRequestLogin?:()=>void;subscriptionRequest?:number;initialStoreCategory?:StoreCategoryId;modalOnly?:boolean;onDismiss?:()=>void;}
 export function CreditPackMembershipSection({experience,active=false,authenticated=false,onRequestLogin,subscriptionRequest=0,initialStoreCategory='single',modalOnly=false,onDismiss}:MembershipProps){
   const {height}=useWindowDimensions();
+  const ios=isIosPlatform();
+  const storeCopy=getStorePlatformCopy(ios);
+  let topInset=0;
+  try{
+    const sac=require('react-native-safe-area-context') as {useSafeAreaInsets?:()=>{top?:number}};
+    if(typeof sac?.useSafeAreaInsets==='function')topInset=sac.useSafeAreaInsets()?.top??0;
+  }catch{/* minimal test mocks */}
+  const sheetMaxHeight=Math.min(height*0.92,Math.max(240,height-topInset-16));
   const [open,setOpen]=useState(false),[details,setDetails]=useState(false),[moreOpen,setMoreOpen]=useState(false),[error,setError]=useState(false);
   const panelOpen=useRef(false),checkoutRunning=useRef(false),handled=useRef(0),alive=useRef(true);
   const state=experience?.state,balance=state?.allowance?.model==='credit-packs'?state.allowance:null,offers=state?.creditBilling?.offers??[];
@@ -78,7 +87,7 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
   };
 
   const modalNode=<Modal testID={modalOnly?'overlay-credit-pack-sheet':'credit-pack-sheet'} visible={open&&active&&authenticated} transparent animationType="slide" onRequestClose={close}>
-      <View style={styles.scrim}><SafeAreaView edges={['bottom','left','right']} style={[styles.sheet,{maxHeight:height*0.92}]}>
+      <ModalSafeAreaProvider><View style={styles.scrim}><SafeAreaView edges={['bottom','left','right']} style={[styles.sheet,{maxHeight:sheetMaxHeight}]}>
         <ScrollView style={{flexShrink:1,minHeight:0}} contentContainerStyle={styles.content}>
           <View style={styles.titleBlock}><Text style={styles.brand}>매일 오픽</Text><Text accessibilityRole="header" style={styles.title}>이용권 · 패스 구매하기</Text></View>
           <View style={styles.sheetBalance}>
@@ -122,18 +131,21 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
               {CREDIT_PACK_TERMS.map(line=><Text key={line} style={ui.muted}>{line}</Text>)}
               {balance?<Text style={ui.muted}>다음 무료 횟수 갱신: {new Date(balance.renewsAtMs).toLocaleDateString('ko-KR')}</Text>:null}
               {balance?.refundDebt?<Text style={ui.muted}>환불된 구매의 사용분 {balance.refundDebt}회가 구매 잔액에 반영됐어요.</Text>:null}
-              <Text style={ui.muted}>{SUBSCRIPTION_TERMS.refund}</Text><Text style={ui.muted}>{SUBSCRIPTION_TERMS.withdrawal}</Text><Text style={ui.muted}>{SUBSCRIPTION_TERMS.rights}</Text><Text style={ui.muted}>{SUBSCRIPTION_TERMS.retention.replace(/구독/g,'구매')}</Text>
+              <Text style={ui.muted}>{ios?SUBSCRIPTION_TERMS.refund.replace(/Google Play/g,'App Store'):SUBSCRIPTION_TERMS.refund}</Text><Text style={ui.muted}>{SUBSCRIPTION_TERMS.withdrawal}</Text><Text style={ui.muted}>{SUBSCRIPTION_TERMS.rights}</Text><Text style={ui.muted}>{SUBSCRIPTION_TERMS.retention.replace(/구독/g,'구매')}</Text>
               {state?.seller?<Text style={ui.muted}>{state.seller.name} · 대표 {state.seller.representative}{'\n'}{state.seller.address}{'\n'}{state.seller.phone} · {state.seller.email}{'\n'}사업자등록 {state.seller.businessRegistration}{'\n'}통신판매업 {state.seller.mailOrderRegistration} · {state.seller.mailOrderAuthority}</Text>:null}
               <Text style={ui.muted}>남은 횟수는 구매한 앱 계정으로 로그인하면 자동으로 불러와요.</Text>
               <View style={styles.supportLinks}>
-                <ActionButton label="거래내역" variant="quiet" style={styles.supportLink} onPress={()=>link(PLAY_ORDERS_URL)}/><ActionButton label="환불 요청" variant="quiet" style={styles.supportLink} onPress={()=>link(PLAY_REFUND_URL)}/><ActionButton label="결제 문의" variant="quiet" style={styles.supportLink} onPress={()=>link(subscriptionSupportMailto())}/>
+                <ActionButton label="거래내역" variant="quiet" style={styles.supportLink} onPress={()=>link(storeCopy.ordersUrl)}/><ActionButton label="환불 요청" variant="quiet" style={styles.supportLink} onPress={()=>link(storeCopy.refundUrl)}/><ActionButton label="결제 문의" variant="quiet" style={styles.supportLink} onPress={()=>link(subscriptionSupportMailto())}/>
                 <ActionButton label="구매 복원" variant="quiet" style={styles.supportLink} disabled={!experience||state?.busy||state?.phase!=='ready'} onPress={()=>{if(experience)void run(()=>experience.controller.restore());}}/>
               </View>
             </View>:null}
           </View>
         </ScrollView>
-        <View style={styles.footer}><ActionButton label="닫기" variant="secondary" onPress={close}/></View>
-      </SafeAreaView></View>
+        <View style={styles.footer}>
+          {ios?<ActionButton testID="ios-restore-purchases" label="구매 복원" variant="quiet" disabled={!experience||state?.busy||state?.phase!=='ready'} onPress={()=>{if(experience)void run(()=>experience.controller.restore());}}/>:null}
+          <ActionButton label="닫기" variant="secondary" onPress={close}/>
+        </View>
+      </SafeAreaView></View></ModalSafeAreaProvider>
     </Modal>;
   if(modalOnly)return modalNode;
   return <View testID="profile-service-status" style={{gap:space.md}}>

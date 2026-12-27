@@ -21,7 +21,8 @@ const offerFields=['productId','basePlanId','offerToken','formattedPrice','curre
 export function sameReviewedOffer(a:SubscriptionOffer,b:SubscriptionOffer){return offerFields.every(k=>a[k]===b[k]);}
 export const approvedSubscriptionPrice=APPROVED_MONTHLY_SUBSCRIPTION.priceKrw;
 export {isApprovedMonthlyOffer};
+import {getStorePlatformCopy} from './storePlatformCopy';
 export function subscriptionSupportMailto(kind:'refund'|'guardian'|'records'='refund'){
  const subjects={refund:'매일 오픽 환불·청약철회 문의',guardian:'매일 오픽 미성년자 결제 문의',records:'매일 오픽 거래기록 열람 요청'};
- return 'mailto:'+VERORY_SUPPORT_CONTACT+'?subject='+encodeURIComponent(subjects[kind])+'&body='+encodeURIComponent('문의 내용을 직접 입력해 주세요. 필요한 경우 Google Play 주문번호(GPA)를 함께 알려 주세요.\n비밀번호·인증번호·카드번호·신분증·녹음·백업 파일은 보내지 마세요.');
+ return 'mailto:'+VERORY_SUPPORT_CONTACT+'?subject='+encodeURIComponent(subjects[kind])+'&body='+encodeURIComponent(`문의 내용을 직접 입력해 주세요. 필요한 경우 ${getStorePlatformCopy().orderIdHint}를 함께 알려 주세요.\n비밀번호·인증번호·카드번호·신분증·녹음·백업 파일은 보내지 마세요.`);
 }

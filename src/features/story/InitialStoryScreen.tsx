@@ -5,7 +5,7 @@ import type {AccountExperienceHandle} from '../../accounts/accountExperience';
 import type {AuthenticatedAccount} from '../../accounts/authProvider';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
-import { ActionButton, Icon, PageScroll, Screen, ui } from '../../ui/primitives';
+import { ActionButton, Icon, ModalSafeAreaProvider, PageScroll, Screen, ui } from '../../ui/primitives';
 import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 import { IDatabase } from '../../data/databaseInterface';
 import { QuestionFamily, QuestionVariant } from '../../domain/types';
@@ -334,7 +334,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
         ) : null}
       </PageScroll>
       {active&&recordingExhausted&&quotaOpen?<Modal testID="speaking-quota-dialog" visible transparent animationType="none" onRequestClose={()=>setQuotaOpen(false)}>
-        <View style={styles.quotaScrim}>
+        <ModalSafeAreaProvider><View style={styles.quotaScrim}>
           <View style={styles.quotaCard} accessibilityViewIsModal>
             <ScrollView contentContainerStyle={styles.quotaContent}>
               <Text testID="speaking-quota-title" accessibilityRole="header" style={styles.quotaTitle}>{displayedAllowance?.model==='credit-packs'?'AI 코칭 횟수를 모두 사용했어요.':'이번 달 AI 코칭을 모두 사용했어요.'}</Text>
@@ -344,7 +344,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
               <ActionButton testID="speaking-quota-close" label="닫기" variant="secondary" onPress={()=>setQuotaOpen(false)}/>
             </ScrollView>
           </View>
-        </View>
+        </View></ModalSafeAreaProvider>
       </Modal>:null}
       {disclosure.notice}
     </Screen>

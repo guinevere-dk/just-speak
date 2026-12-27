@@ -1,14 +1,17 @@
 import {ACCOUNT_VERIFICATION_ORIGIN,getAccountVerificationClientEnabled} from '../config/accountVerificationClient';
-import {createVerificationPlayAccess} from '../services/playAccessService';
+import {getAccountRequestId,getAccountVerificationDigest} from '../config/platformBuildInfo';
+import {isIosPlatform} from '../config/storePlatformCopy';
+import {createVerificationAppleAccess,createVerificationPlayAccess} from '../services/playAccessService';
 import type {AccountServerEndpoint} from '../features/settings/AccountCommerceSection';
 import type {AuthenticatedAccount} from './authProvider';
 import type {VaultAccountController} from './vaultAccountController';
 let access:ReturnType<typeof createVerificationPlayAccess>|undefined;
-const proof=()=>access??(access=createVerificationPlayAccess());
+let appleAccess:ReturnType<typeof createVerificationAppleAccess>|undefined;
+const proof=()=>isIosPlatform()?(appleAccess??(appleAccess=createVerificationAppleAccess())):(access??(access=createVerificationPlayAccess()));
 export function createAccountVerificationEndpoint():AccountServerEndpoint{
  if(!getAccountVerificationClientEnabled())throw Error('VERIFICATION_CLIENT_DISABLED');
  return Object.freeze({mode:'connection-canary' as const,baseUrl:ACCOUNT_VERIFICATION_ORIGIN,
-  getInstallToken:()=>proof().getInstallToken(),refreshInstallToken:(rejected:string)=>proof().refreshInstallToken(rejected),newRequestId:()=>require('react-native').NativeModules.AppBuildInfo.accountRequestId()});
+  getInstallToken:()=>proof().getInstallToken(),refreshInstallToken:(rejected:string)=>proof().refreshInstallToken(rejected),newRequestId:()=>getAccountRequestId()});
 }
 export type VerificationRegistration={identitySha256:string;installationSha256:string};
 type Dependencies={current:()=>AuthenticatedAccount|null;refresh:()=>Promise<unknown>;sessionId:()=>Promise<string>;digest:(kind:'identity'|'installation',value:string)=>Promise<string>};
@@ -32,5 +35,5 @@ export function prepareNativeVerificationRegistration(controller:VaultAccountCon
  const initial=controller.snapshot(),session=initial.session;if(initial.phase!=='ready'||!session)throw Error('VERIFICATION_IDENTITY_REQUIRED');
  return prepareVerificationRegistration({current:()=>{session.assertActive();const now=controller.snapshot();return now.generation===initial.generation&&now.session===session?now.account:null;},
   refresh:()=>controller.getIdToken(true),sessionId:()=>proof().getSessionId(),
-  digest:(kind,value)=>require('react-native').NativeModules.AppBuildInfo.accountVerificationDigest(kind,value)});
+  digest:(kind,value)=>getAccountVerificationDigest(kind,value)});
 }

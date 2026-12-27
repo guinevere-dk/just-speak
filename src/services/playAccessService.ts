@@ -126,3 +126,79 @@ export function createVerificationPlayAccess(dependencies?:Omit<Dependencies,'sa
    return (await acquire()).token;
   }});
 }
+
+export type AppleAccessDependencies = {
+  request: typeof fetch;
+  getInstallId: () => Promise<string>;
+  attestKey: (nonce: string) => Promise<{ keyId: string; attestation: string }>;
+};
+
+async function acquireAppleAccess(dependencies: AppleAccessDependencies, baseUrl: string, signal?: AbortSignal) {
+  const installId = await abortable(() => dependencies.getInstallId(), signal);
+  if (!/^jmi_[A-Za-z0-9_-]{43}$/.test(installId)) throw new GatewayError('PLAY_VERIFICATION_FAILED');
+  const challenge = await post('/api/v1/apple-bootstrap/challenge', { install_id: installId }, dependencies.request, baseUrl, signal);
+  if (!/^aac_[a-f0-9-]{36}$/.test(challenge?.challenge_id || '') || !/^[A-Za-z0-9_-]{43}$/.test(challenge?.nonce || '') || (!Number.isFinite(Date.parse(challenge?.expires_at || '')) || Date.parse(challenge.expires_at) <= Date.now())) {
+    throw new GatewayError('PLAY_VERIFICATION_FAILED');
+  }
+  let attested: { keyId: string; attestation: string };
+  try {
+    attested = await abortable(() => dependencies.attestKey(challenge.nonce), signal);
+  } catch (error) {
+    if (signal?.aborted) throw new GatewayError('REQUEST_TIMEOUT');
+    throw new GatewayError('PLAY_VERIFICATION_FAILED');
+  }
+  const session = await post('/api/v1/apple-bootstrap/verify', {
+    challenge_id: challenge.challenge_id,
+    install_id: installId,
+    nonce: challenge.nonce,
+    key_id: attested.keyId,
+    attestation: attested.attestation,
+  }, dependencies.request, baseUrl, signal);
+  if (!/^jmb_[A-Za-z0-9_-]{43}$/.test(session?.credential || '') || !/^install_[a-f0-9-]{36}$/.test(session?.session_id || '') || (!Number.isFinite(Date.parse(session?.expires_at || '')) || Date.parse(session.expires_at) <= Date.now())) {
+    throw new GatewayError('PLAY_VERIFICATION_FAILED');
+  }
+  return { token: session.credential as string, expiresAtMs: Date.parse(session.expires_at), sessionId: session.session_id as string };
+}
+
+/** iOS App Attest verification access (memory-only, strict server verification). */
+export function createVerificationAppleAccess(dependencies?: AppleAccessDependencies, attemptTimeoutMs = 30000) {
+  if (!Number.isInteger(attemptTimeoutMs) || attemptTimeoutMs < 1 || attemptTimeoutMs > 30000) throw new GatewayError('SERVICE_NOT_READY');
+  let granted: Awaited<ReturnType<typeof acquireAppleAccess>> | null = null;
+  let pendingApple: Promise<Awaited<ReturnType<typeof acquireAppleAccess>>> | null = null;
+  const acquire = async () => {
+    if (!getAccountVerificationClientEnabled()) throw new GatewayError('SERVICE_NOT_READY');
+    if (granted && granted.expiresAtMs > Date.now()) return granted;
+    if (!pendingApple) {
+      const deps: AppleAccessDependencies = dependencies ?? {
+        request: fetch,
+        getInstallId: async () => {
+          const { getVeroryAppAttest } = require('../../modules/verory-ios-native/src') as typeof import('../../modules/verory-ios-native/src');
+          const mod = getVeroryAppAttest();
+          if (!mod) throw new GatewayError('PLAY_BOOTSTRAP_UNAVAILABLE');
+          return mod.getVerificationInstallId();
+        },
+        attestKey: async nonce => {
+          const { getVeroryAppAttest } = require('../../modules/verory-ios-native/src') as typeof import('../../modules/verory-ios-native/src');
+          const mod = getVeroryAppAttest();
+          if (!mod) throw new GatewayError('PLAY_BOOTSTRAP_UNAVAILABLE');
+          return mod.attestKey(nonce);
+        },
+      };
+      const controller = new AbortController(), timer = setTimeout(() => controller.abort(), attemptTimeoutMs);
+      pendingApple = acquireAppleAccess(deps, ACCOUNT_VERIFICATION_ORIGIN, controller.signal)
+        .then(value => { if (controller.signal.aborted) throw new GatewayError('REQUEST_TIMEOUT'); granted = value; return value; })
+        .finally(() => { clearTimeout(timer); pendingApple = null; });
+    }
+    const value = await pendingApple;
+    if (!getAccountVerificationClientEnabled()) throw new GatewayError('SERVICE_NOT_READY');
+    return value;
+  };
+  return Object.freeze({
+    getInstallToken: async () => (await acquire()).token,
+    getSessionId: async () => (await acquire()).sessionId,
+    refreshInstallToken: async (rejected: string) => {
+      if (granted?.token === rejected) granted = null;
+      return (await acquire()).token;
+    },
+  });
+}

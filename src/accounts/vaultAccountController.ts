@@ -116,6 +116,20 @@ export class VaultAccountController {
     if(!await this.#auth.configured())throw Error('AUTH_NOT_CONFIGURED');
     this.#authMutation='signIn';this.#pendingIdentity=null;try{if(this.options.authorizedGoogleOnly&&!this.#auth.signInGoogleAuthorized)throw new AccountAuthError('AUTH_GOOGLE_NOT_CONFIGURED');const account=await (this.options.authorizedGoogleOnly?this.#auth.signInGoogleAuthorized!():this.#auth.signInGoogle());this.#pendingIdentity=account;this.#assert(generation);await this.#resolve(generation,account,true);}finally{this.#authMutation=null;this.#pendingIdentity=null;}
   });}
+  signInApple() {return this.#operate(async generation=>{
+    if(!await this.#auth.configured())throw Error('AUTH_NOT_CONFIGURED');
+    if(!this.#auth.signInApple)throw new AccountAuthError('AUTH_APPLE_NOT_CONFIGURED');
+    this.#authMutation='signIn';this.#pendingIdentity=null;try{const account=await this.#auth.signInApple();this.#pendingIdentity=account;this.#assert(generation);await this.#resolve(generation,account,true);}finally{this.#authMutation=null;this.#pendingIdentity=null;}
+  });}
+  async reauthenticateApple():Promise<string> {
+    if(!await this.#auth.configured())throw Error('AUTH_NOT_CONFIGURED');
+    if(!this.#auth.reauthenticateApple)throw new AccountAuthError('AUTH_APPLE_NOT_CONFIGURED');
+    const before=this.#state.account;
+    if(!before)throw new AccountAuthError('AUTH_REQUIRED');
+    const result=await this.#auth.reauthenticateApple();
+    if(result.account.issuer!==before.issuer||result.account.subject!==before.subject)throw new AccountAuthError('AUTH_SESSION_STALE');
+    return result.authorizationCode;
+  }
   signUpEmail(email:string,password:string,sendVerification=false,age?:AccountAgeDeclaration){
     if((this.options.onboarding||age!==undefined)&&!eligibleAgeDeclaration(age))return Promise.reject(Error('ACCOUNT_AGE_REQUIRED'));
     const captured=age?{...age}:undefined;

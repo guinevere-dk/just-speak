@@ -50,8 +50,9 @@ export class AccountCommerceClient implements BillingAccountClient {
     if(raw.accepted&&!validAgeReceipt(raw.ageDeclaration,(this.deps.now??Date.now)()))throw Error('ACCOUNT_AGE_REQUIRED');
     return {version:raw.version,accepted:raw.accepted,acceptedAtMs:raw.acceptedAtMs,researchRequired:false,ageDeclaration:raw.accepted?{...raw.ageDeclaration!}:null};
   }
-  async requestDeletion():Promise<AccountDeletionReceipt>{
-    const raw=await this.json<{request:AccountDeletionReceipt}>('/api/v1/account/deletion/request',{confirmed:true}),r=raw?.request;
+  async requestDeletion(appleAuthorizationCode?:string):Promise<AccountDeletionReceipt>{
+    const body:{confirmed:true;appleAuthorizationCode?:string}=appleAuthorizationCode?{confirmed:true,appleAuthorizationCode}:{confirmed:true};
+    const raw=await this.json<{request:AccountDeletionReceipt}>('/api/v1/account/deletion/request',body),r=raw?.request;
     if(!r||!/^adr_[a-f0-9-]{36}$/.test(r.requestId)||!['requested','processing','completed'].includes(r.status)||!Number.isSafeInteger(r.requestedAtMs)||r.requestedAtMs<0||r.requestedAtMs>(this.deps.now??Date.now)())throw Error('ACCOUNT_DELETION_STATUS_UNCONFIRMED');
     return {requestId:r.requestId,status:r.status,requestedAtMs:r.requestedAtMs};
   }

@@ -2,6 +2,7 @@ import {privacyPolicySections} from './privacyPolicy';
 import {STATUTORY_RETENTION_COPY} from './statutoryRetention';
 import {VERORY_SUPPORT_CONTACT,VERORY_PRIVACY_CONTACT_COPY} from './support';
 import {BRAND_NAME} from './brand';
+import {isIosPlatform} from './storePlatformCopy';
 export const AI_DATA_DISCLOSURE_VERSION=5;
 export const BETA_SUPPORT_CONTACT=VERORY_SUPPORT_CONTACT;
 export const OPENAI_DATA_POLICY_URL='https://developers.openai.com/api/docs/guides/your-data';
@@ -15,7 +16,7 @@ export const AI_DISCLOSURE_COPY={
 } as const;
 export function disclosureSections(){return [
  {title:'처리하는 정보',body:'음성 전사는 선택한 녹음을 보내 글로 바꿉니다. 답변·피드백 생성은 질문, 전사 텍스트와 필요한 문맥을 전송합니다. 읽기와 다시 말하기 연습은 기기에서 진행하며 AI 전송이나 분석을 요청하지 않습니다. 요청한 기능에 필요한 사본만 전송합니다.'},
- {title:'계정·결제 정보',body:'Google 로그인은 Google·Firebase를 통해 처리합니다. 계정 연결과 인증 확인에 계정 식별정보·인증 토큰을 사용하며, 로그인 화면에는 이메일·닉네임을 표시할 수 있습니다. 유료 횟수권의 Google Play 구매 토큰과 구매·소모·환불 상태를 서버에서 검증하며, 과거 구독 이력이 있으면 해당 상태도 확인합니다. 카드번호 등 결제수단은 앱이 수집하지 않습니다. 로그인과 구매 승인은 AI 전송이나 품질 개선 동의와 다릅니다.'},
+ {title:'계정·결제 정보',body:isIosPlatform()?'Apple·Google 로그인은 Apple·Google·Firebase를 통해 처리합니다. 계정 연결과 인증 확인에 계정 식별정보·인증 토큰을 사용하며, 로그인 화면에는 이메일·닉네임을 표시할 수 있습니다. 유료 횟수권의 App Store 거래 정보와 구매·소모·환불 상태를 서버에서 검증합니다. 카드번호 등 결제수단은 앱이 수집하지 않습니다. 로그인과 구매 승인은 AI 전송이나 품질 개선 동의와 다릅니다.':'Google 로그인은 Google·Firebase를 통해 처리합니다. 계정 연결과 인증 확인에 계정 식별정보·인증 토큰을 사용하며, 로그인 화면에는 이메일·닉네임을 표시할 수 있습니다. 유료 횟수권의 Google Play 구매 토큰과 구매·소모·환불 상태를 서버에서 검증하며, 과거 구독 이력이 있으면 해당 상태도 확인합니다. 카드번호 등 결제수단은 앱이 수집하지 않습니다. 로그인과 구매 승인은 AI 전송이나 품질 개선 동의와 다릅니다.'},
  {title:'처리 경로',body:`이 기기 → ${BRAND_NAME} HTTPS 서버 → OpenAI API. 음성을 글로 바꾸고 추천 답변과 텍스트 기반 피드백을 만듭니다. AI 결과는 틀릴 수 있으며 발음·억양 평가가 아닙니다.`},
  {title:'앱 서버 보관',body:'서비스 처리 중 녹음은 메모리에서 사용하고 파일이나 데이터베이스에 보관하지 않습니다. 계정 서비스는 전사·답변·피드백 결과를 요청 복구를 위해 암호화하여 1시간 보관할 수 있습니다. 보관기간이 끝나면 결과 본문·결과 식별자·해시를 정리합니다. 서버 중단이나 정리 대기 중에는 다시 시작하거나 정기 정리를 할 때 제거하며 즉시 파기를 보장하지 않습니다. 중복 요청·중복 차감 방지용 최소 기록과 인증·사용량·거래 기록은 별도로 관리합니다. 진단 로그에는 처리 시간·오류 종류·사용량 등이 남고 녹음·문장·토큰 원문은 기록하지 않습니다. 별도 보존 근거·기간은 개인정보처리방침의 거래기록 보존 안내를 따릅니다.'},
  {title:'선택적 품질 개선',body:'품질 개선은 기본값은 OFF이며 허용하지 않아도 AI 기능을 사용할 수 있습니다. 연결된 베타 품질 수집에서는 별도로 허용한 질문·전사·생성 결과·학습 반응의 평가 사본을 기본 180일 보관하고, 서버가 철회를 확인하면 평가 사본을 삭제합니다. 음성 원본은 평가 사본에 포함하지 않습니다. 식별자를 분리해도 내용에 개인정보가 남을 수 있어 완전한 익명화를 보장하지 않습니다. 계정 서비스의 품질 자료 전송은 아직 제공하지 않으며 기기의 선택만으로 서버 수집을 시작하지 않습니다. 서버 반영을 확인하지 못했다면 철회·삭제 완료로 표시하지 않습니다.'},

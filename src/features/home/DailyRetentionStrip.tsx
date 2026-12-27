@@ -9,7 +9,7 @@ import {
   toLocalDateKey,
   type DailyStudySummary,
 } from '../../domain/dailyStudy';
-import { ActionButton, Icon, ui } from '../../ui/primitives';
+import { ActionButton, Icon, ModalSafeAreaProvider, ui } from '../../ui/primitives';
 import { colors, radius, space, type } from '../../ui/theme';
 
 const EMPTY_SUMMARY: DailyStudySummary = {
@@ -183,7 +183,7 @@ export function DailyRetentionStrip({
         animationType="fade"
         onRequestClose={() => setModalOpen(false)}
       >
-        <View style={styles.scrim}>
+        <ModalSafeAreaProvider><View style={styles.scrim}>
           <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.sheet}>
             <ScrollView contentContainerStyle={styles.sheetBody} keyboardShouldPersistTaps="handled">
               <Text accessibilityRole="header" style={styles.sheetTitle}>목표 시험일 설정</Text>
@@ -272,7 +272,7 @@ export function DailyRetentionStrip({
               />
             </ScrollView>
           </SafeAreaView>
-        </View>
+        </View></ModalSafeAreaProvider>
       </Modal>
     </>
   );

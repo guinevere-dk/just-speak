@@ -27,16 +27,18 @@ import {BillingLifecycleProcessor,createBillingNotificationHandler,VoidedPurchas
 import {createAccountGatewayComposition,CANDIDATE_ACCOUNT_POLICY_ID,CREDIT_PACK_ACCOUNT_POLICY_ID} from './accountGatewayComposition';
 import {APPROVED_MONTHLY_SUBSCRIPTION} from '../../commerce/billing/approvedProduct';
 import type {PlayIntegrityVerifier} from '../playIntegrity';
+import type {AppleAppAttestVerifier} from '../appleAppAttest';
+import type {AppleTokenRevoker} from './appleTokenRevoker';
 import type {VerificationPhase} from './accountVerificationConfig';
 import {GatewayError} from '../../ai/contracts/gatewayError';
 import type {LocalMaintenanceQuiescence,MaintenanceWriterSurface,MaintenanceWriterLease} from './maintenanceQuiescence';
 import {withMaintenanceWriter} from './maintenanceWork';
 const hash=(value:string)=>createHash('sha256').update(value).digest('hex');
 import type {SqliteAccountDeletionRequests} from './accountDeletionRequests';
-const publicRoutes:Readonly<Record<string,string>>={[APP_UPDATE_POLICY_PATH]:'GET','/privacy-policy':'GET','/account-deletion':'GET','/health':'GET','/readiness':'GET','/api/v1/play-bootstrap/challenge':'POST','/api/v1/play-bootstrap/verify':'POST'};
+const publicRoutes:Readonly<Record<string,string>>={[APP_UPDATE_POLICY_PATH]:'GET','/privacy-policy':'GET','/account-deletion':'GET','/health':'GET','/readiness':'GET','/api/v1/play-bootstrap/challenge':'POST','/api/v1/play-bootstrap/verify':'POST','/api/v1/apple-bootstrap/challenge':'POST','/api/v1/apple-bootstrap/verify':'POST'};
 const accountRoutes:Readonly<Record<string,string>>={'/api/v1/account/ai-report':'POST','/api/v1/account/challenge':'POST','/api/v1/account/session':'POST','/api/v1/account/status':'POST','/api/v1/account/logout':'POST',
  '/api/v1/account/deletion/request':'POST','/api/v1/account/deletion/status':'GET','/api/v1/account/service/status':'GET','/api/v1/account/service/consent':'POST','/api/v1/account/service/age':'POST','/api/v1/billing/receipts':'GET','/api/v1/billing/status':'GET','/api/v1/billing/allowance':'GET','/api/v1/billing/verify':'POST','/api/v1/billing/rtdn':'POST','/api/v1/mock-exam/ticket/start':'POST','/api/v1/mock-exam/ticket/cancel':'POST'};
-export type VerificationDependencies={serviceCost?:AccountCostGate;serviceAdmission?:AccountAdmissionGate;quiescence?:LocalMaintenanceQuiescence;appUpdatePolicy?:AppUpdatePolicy;phase:VerificationPhase;adaptiveAiLimits?:boolean;admissionPolicy?:'allowlist'|'play-licensed';aiExecutionUntilMs?:number;store:BetaStore;safety:BetaSafetyConfig;playIntegrityVerifier:PlayIntegrityVerifier;isReady:()=>boolean;onLog?:(entry:string)=>void;acknowledgementRetries?:boolean;now?:()=>number;
+export type VerificationDependencies={serviceCost?:AccountCostGate;serviceAdmission?:AccountAdmissionGate;quiescence?:LocalMaintenanceQuiescence;appUpdatePolicy?:AppUpdatePolicy;phase:VerificationPhase;adaptiveAiLimits?:boolean;admissionPolicy?:'allowlist'|'play-licensed';aiExecutionUntilMs?:number;store:BetaStore;safety:BetaSafetyConfig;playIntegrityVerifier:PlayIntegrityVerifier;appleAppAttestVerifier?:AppleAppAttestVerifier;appleTokenRevoker?:AppleTokenRevoker;isReady:()=>boolean;onLog?:(entry:string)=>void;acknowledgementRetries?:boolean;now?:()=>number;
  /** Internal constructor hook only; no route, credentials, or authority DTO. */
  captureLocalBudgetAuthenticator?:(authenticate:AccountSessionService['authenticate'])=>void;
  authority?:{creditPacks?:CreditPackDependencies;sales?:SubscriptionSales;operations?:AdminMonitor;reports?:SqliteAiReports;deletions?:SqliteAccountDeletionRequests;accounts:SqliteAccountStore;verifier:FirebaseTokenVerifier;participation:SqliteAccountServiceParticipation;allowances:SqliteAllowanceLedger;subscriptions:SqliteSubscriptionStore;
@@ -98,7 +100,7 @@ export function createAccountVerificationServer(deps:VerificationDependencies){
  };
  const server=createGatewayServer({upstreamMode:'mock',...(deps.phase==='ai-approved'?deps.ai!.upstream:{}),store:deps.store,safety:deps.safety,
   ...(closedBeta?{accountReadRequestsPerMinute:60}:{}),
-  appUpdatePolicy:deps.appUpdatePolicy,playIntegrityVerifier:deps.playIntegrityVerifier,onLog:deps.onLog,readinessCheck:deps.isReady,...composition,quiescence:deps.quiescence});
+  appUpdatePolicy:deps.appUpdatePolicy,playIntegrityVerifier:deps.playIntegrityVerifier,appleAppAttestVerifier:deps.appleAppAttestVerifier,appleTokenRevoker:deps.appleTokenRevoker,onLog:deps.onLog,readinessCheck:deps.isReady,...composition,quiescence:deps.quiescence});
  // Coverage is a local inventory, never an assertion about the supplied stores,
  // their constructors, pre-existing timers, other processes or provider SDKs.
  // A separate, explicit synthetic closed-world attestation is required to drain.

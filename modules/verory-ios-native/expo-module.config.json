@@ -1,0 +1,15 @@
+{
+  "platforms": ["apple"],
+  "apple": {
+    "modules": [
+      "VeroryBuildInfoModule",
+      "VeroryAuthModule",
+      "VeroryAppAttestModule",
+      "VeroryVaultModule",
+      "VerorySpeechModule"
+    ],
+    "appDelegateSubscribers": [
+      "VeroryAppDelegateSubscriber"
+    ]
+  }
+}

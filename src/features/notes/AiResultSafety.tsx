@@ -3,7 +3,7 @@ import {Modal,ScrollView,Text,TouchableOpacity,View} from 'react-native';
 import type {AnswerGenerationOutput,PracticeAnalysisOutput} from '../../ai/contracts';
 import {AI_REPORT_COPY,AI_REPORT_REASONS,AiReporter,AiReportReason} from '../../config/aiSafety';
 import {AiReportDraft} from '../../services/aiReportDraft';
-import {ActionButton,Icon,SafeWindow,ui} from '../../ui/primitives';
+import {ActionButton,Icon,ModalSafeAreaProvider,SafeWindow,ui} from '../../ui/primitives';
 import {colors,radius,space} from '../../ui/theme';
 export function answerOriginLabel(source:string,provider?:string){if(source==='user_written')return '내가 쓴 대본';if(source==='development_fixture'||/mock|fixture|fake/i.test(provider??''))return '예시 대본';return source==='ai_generated'?'AI가 만든 추천 답변':'기준 대본';}
 export function aiResultExcerpt(answer:AnswerGenerationOutput|null,analysis:PracticeAnalysisOutput|null){
@@ -23,7 +23,7 @@ export function AiResultSafety({answer=null,analysis=null,reporter,active=true,c
  const send=async()=>{if(busy||!reason)return;if(!reporter||!available||(reporter.aiReportsAvailable?.()??true)!==true){setMessage(AI_REPORT_COPY.unavailable);return;}const ticket=epoch.current;setBusy(true);setMessage('');try{await draft.current.send(reporter,{kind:answer?'answer':'feedback',reason,excerpt:include?text:''});if(mounted.current&&epoch.current===ticket)setMessage(AI_REPORT_COPY.received);}catch{if(mounted.current&&epoch.current===ticket)setMessage(AI_REPORT_COPY.failed);}finally{if(mounted.current&&epoch.current===ticket)setBusy(false);}};
  return <View testID="ai-result-safety" style={{gap:space.xs}}>
   <View style={{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:space.sm}}><Text testID="ai-result-label" style={[ui.muted,{flex:1},compact?{fontSize:11,lineHeight:16}:null]}>{example?'예시 AI 결과':'AI가 만든 답변·코칭 · 오류가 있을 수 있어요'}</Text>{!example?<TouchableOpacity testID="ai-report-open" accessibilityRole="button" accessibilityLabel="AI 결과 신고" onPress={()=>{epoch.current++;setMessage(value=>value===AI_REPORT_COPY.received?value:'');setOpen(true);}} style={{minHeight:44,justifyContent:'center',paddingHorizontal:space.sm}}><Text style={[ui.muted,compact?{fontSize:11,lineHeight:16}:null]}>신고</Text></TouchableOpacity>:null}</View>
-  <Modal visible={open} transparent animationType="fade" onRequestClose={close}><SafeWindow><View style={styles.scrim}>
+  <Modal visible={open} transparent animationType="fade" onRequestClose={close}><ModalSafeAreaProvider><SafeWindow><View style={styles.scrim}>
    <View testID="ai-report-dialog" accessibilityViewIsModal style={styles.sheet}>
     <View style={styles.header}><Text accessibilityRole="header" style={[ui.heading,{flex:1}]}>{AI_REPORT_COPY.title}</Text><TouchableOpacity testID="ai-report-close" accessibilityRole="button" accessibilityLabel="신고 닫기" style={ui.iconButton} onPress={close}><Icon name="x" color={colors.ink}/></TouchableOpacity></View>
     {!available?<View style={styles.message}><Text testID="ai-report-unavailable" accessibilityRole="alert" style={ui.body}>{AI_REPORT_COPY.unavailable}</Text></View>
@@ -41,7 +41,7 @@ export function AiResultSafety({answer=null,analysis=null,reporter,active=true,c
       </View>
      </>}
    </View>
-  </View></SafeWindow></Modal>
+  </View></SafeWindow></ModalSafeAreaProvider></Modal>
  </View>;
 }
 

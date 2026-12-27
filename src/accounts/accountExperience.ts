@@ -16,7 +16,7 @@ export interface CreditPurchaseReview {readonly kind:'credit_pack_purchase_revie
 
 class PurchasePreflightError extends Error {}
 export type AccountExperienceEndpoint=Omit<ServerAccountClientDependencies,'getIdToken'>&{readonly mode?:'connection-canary'};
-export type AccountExperienceConfiguration={billingModel?:'credit-packs';createCreditStore?:()=>CreditPackStoreClient;endpoint:AccountExperienceEndpoint;aiEnabled?:boolean;billingEnabled?:boolean;deletionRequestsEnabled?:boolean;aiReportsEnabled?:boolean;deferBillingUntilRequested?:boolean;saleReadiness?:SubscriptionSaleReadiness;createStore?:()=>BillingStoreClient};
+export type AccountExperienceConfiguration={billingModel?:'credit-packs';createCreditStore?:()=>CreditPackStoreClient;endpoint:AccountExperienceEndpoint;aiEnabled?:boolean;billingEnabled?:boolean;deletionRequestsEnabled?:boolean;allowCanaryDeletionRequests?:boolean;aiReportsEnabled?:boolean;deferBillingUntilRequested?:boolean;saleReadiness?:SubscriptionSaleReadiness;createStore?:()=>BillingStoreClient};
 export type AccountExperienceState=AccountServerState&{billingModel?:'credit-packs';creditBilling?:CreditPackClientState|null;entitlements?:StoreEntitlements|null;busy:boolean;operation?:string|null;error:boolean;message:string|null;billing:SubscriptionClientState|null;aiReady:boolean;billingError?:boolean;billingReady:boolean;purchaseReady:boolean;seller:Readonly<SubscriptionSeller>|null;connectionOnly:boolean};
 export type AccountExperienceHandle={controller:AccountExperience;state:AccountExperienceState};
 
@@ -102,14 +102,14 @@ export class AccountExperience {
     this.#assert();if(!this.aiReportsAvailable())throw Error('AI_REPORT_UNAVAILABLE');
     const receipt=await this.connection.client.submitAiReport(request);this.#assert();return receipt;
   }
-  deletionRequestsAvailable(){return this.config.deletionRequestsEnabled===true&&!this.#canary;}
-  requestDeletion():Promise<import('../config/accountDeletion').AccountDeletionReceipt>{
+  deletionRequestsAvailable(){return this.config.deletionRequestsEnabled===true&&(!this.#canary||this.config.allowCanaryDeletionRequests===true);}
+  requestDeletion(appleAuthorizationCode?:string):Promise<import('../config/accountDeletion').AccountDeletionReceipt>{
     this.#assert();if(this.#deletionRequest)return this.#deletionRequest;
     if(!this.deletionRequestsAvailable())return Promise.reject(Error('ACCOUNT_DELETION_UNAVAILABLE'));
     let receipt:import('../config/accountDeletion').AccountDeletionReceipt|undefined;
     const work=this.#run('deletion-request',async()=>{
       if(!this.connection.client.sessionKey())await this.connection.client.connect();
-      this.#assert();receipt=await this.connection.client.requestDeletion();this.#assert();
+      this.#assert();receipt=await this.connection.client.requestDeletion(appleAuthorizationCode);this.#assert();
     }).then(()=>{this.#assert();if(!receipt)throw Error('ACCOUNT_DELETION_STATUS_UNCONFIRMED');return receipt;})
       .finally(()=>{if(this.#deletionRequest===work)this.#deletionRequest=null;});
     this.#deletionRequest=work;return work;

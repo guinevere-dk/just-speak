@@ -10,12 +10,28 @@ export function Icon({ name, size = 22, color = colors.muted }: { name: IconName
   return <Feather name={name} size={size} color={color} accessible={false} importantForAccessibility="no-hide-descendants" />;
 }
 
+/** Optional SafeAreaProvider wrapper for native Modals that tolerates minimal test mocks. */
+export function ModalSafeAreaProvider({ children }: React.PropsWithChildren) {
+  try {
+    const mod = require('react-native-safe-area-context') as {
+      SafeAreaProvider?: React.ComponentType<React.PropsWithChildren>;
+    };
+    if (typeof mod?.SafeAreaProvider === 'function') {
+      const Provider = mod.SafeAreaProvider;
+      return <Provider>{children}</Provider>;
+    }
+  } catch { /* Test mocks may omit SafeAreaProvider. */ }
+  return <>{children}</>;
+}
+
 /** Only app and native-modal roots own system insets. Screens must not inset again. */
 export function SafeWindow({ children }: React.PropsWithChildren) {
   const [keyboard, setKeyboard] = useState(Keyboard.isVisible());
   useEffect(() => {
-    const show = Keyboard.addListener('keyboardDidShow', () => setKeyboard(true));
-    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboard(false));
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const show = Keyboard.addListener(showEvent, () => setKeyboard(true));
+    const hide = Keyboard.addListener(hideEvent, () => setKeyboard(false));
     return () => { show.remove(); hide.remove(); };
   }, []);
   return <SafeAreaView style={ui.fill} edges={keyboard ? ['top', 'left', 'right'] : ['top', 'left', 'right', 'bottom']}>

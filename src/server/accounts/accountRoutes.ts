@@ -12,11 +12,12 @@ import { AccountSessionService } from './accountSessionService';
 import type {SqliteAccountServiceParticipation} from './accountServiceParticipation';
 
 import type {SqliteAccountDeletionRequests} from './accountDeletionRequests';
+import type {AppleTokenRevoker} from './appleTokenRevoker';
 export const ACCOUNT_ROUTE_PATHS = [ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS,ADMIN_MONITOR_STATUS_V2,ADMIN_BUDGET_POLICY,ADMIN_AI_CONTROL,ADMIN_BUDGET_TRIAL,AI_REPORT_PATH, '/api/v1/account/challenge', '/api/v1/account/session', '/api/v1/account/status', '/api/v1/account/logout','/api/v1/account/service/status','/api/v1/account/service/consent','/api/v1/account/service/age','/api/v1/account/deletion/request','/api/v1/account/deletion/status'] as const;
 export function isAccountRoute(path: string): boolean { return (ACCOUNT_ROUTE_PATHS as readonly string[]).includes(path); }
 /** Gateway enforces existing readiness, install authentication, rate and
  * concurrency admission before invoking this optional mounted handler. */
-export function createAccountRouteHandler(service: AccountSessionService,participation?:SqliteAccountServiceParticipation,deletions?:SqliteAccountDeletionRequests,reports?:SqliteAiReports,monitor?:AdminMonitor) {
+export function createAccountRouteHandler(service: AccountSessionService,participation?:SqliteAccountServiceParticipation,deletions?:SqliteAccountDeletionRequests,reports?:SqliteAiReports,monitor?:AdminMonitor,appleTokenRevoker?:AppleTokenRevoker) {
   return async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     const send = (status: number, value: unknown) => {
       if (res.destroyed || res.writableEnded) return;
@@ -71,7 +72,7 @@ export function createAccountRouteHandler(service: AccountSessionService,partici
       const deletion=req.url==='/api/v1/account/deletion/status'||req.url==='/api/v1/account/deletion/request';
       if(report||deletion||req.url==='/api/v1/account/service/status'||req.url==='/api/v1/account/service/consent'||req.url==='/api/v1/account/service/age'){
         if(report?!reports:deletion?!deletions:!participation)throw new GatewayError('SERVICE_NOT_READY');
-        const status=req.url!.endsWith('/status'),limit=report?12000:1024;
+        const status=req.url!.endsWith('/status'),limit=report?12000:deletion?4096:1024;
         if(req.method!==(status?'GET':'POST')||req.headers['content-encoding'])throw new GatewayError('INVALID_REQUEST');
         if(!status&&req.headers['content-length']&&Number(req.headers['content-length'])>limit)throw new GatewayError('REQUEST_TOO_LARGE');
         const session=req.headers['x-verory-account-session'],token=req.headers['x-verory-firebase-token'];
@@ -88,7 +89,16 @@ export function createAccountRouteHandler(service: AccountSessionService,partici
           let body:any;try{body=JSON.parse(bytes.toString('utf8'));}catch{throw new GatewayError('INVALID_REQUEST');}
           if(report){let value;try{value=captureAiReport(body);}catch{throw new GatewayError('INVALID_REQUEST');}authority.assertCurrent();if(controller.signal.aborted)throw new GatewayError('AUTH_INVALID');send(202,reports!.receive(authority.principal.account.identity.accountId,value));return;}
           if(deletion){
-            if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).join(',')!=='confirmed'||body.confirmed!==true)throw new GatewayError('INVALID_REQUEST');
+            const keys=body&&typeof body==='object'&&!Array.isArray(body)?Object.keys(body).sort().join(','):'';
+            const hasAppleCode=keys==='appleAuthorizationCode,confirmed';
+            if((keys!=='confirmed'&&!hasAppleCode)||body.confirmed!==true)throw new GatewayError('INVALID_REQUEST');
+            if(hasAppleCode){
+              if(typeof body.appleAuthorizationCode!=='string'||!body.appleAuthorizationCode.trim()||body.appleAuthorizationCode.length>2048)throw new GatewayError('INVALID_REQUEST');
+              if(!appleTokenRevoker)throw new GatewayError('SERVICE_NOT_READY');
+              authority.assertCurrent();if(controller.signal.aborted)throw new GatewayError('AUTH_INVALID');
+              try{await Promise.race([appleTokenRevoker.revokeAuthorizationCode(body.appleAuthorizationCode.trim()),timeout]);}
+              catch{throw new GatewayError('SERVICE_NOT_READY');}
+            }
             authority.assertCurrent();if(controller.signal.aborted)throw new GatewayError('AUTH_INVALID');
             send(202,{request:deletions!.request(authority.principal)});return;
           }

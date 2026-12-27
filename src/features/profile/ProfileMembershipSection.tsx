@@ -10,7 +10,7 @@ import {AccountServiceGate} from './AccountServiceGate';
 import React,{useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Linking,Modal,ScrollView,Text,TouchableOpacity,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {ActionButton,Icon,ui} from '../../ui/primitives';
+import {ActionButton,Icon,ModalSafeAreaProvider,ui} from '../../ui/primitives';
 import {colors,radius,space,type} from '../../ui/theme';
 
 /** Opening the plan loads the store catalog on demand, without checkout.
@@ -75,7 +75,7 @@ export function ProfileMembershipSection({planLabel,experience,active=false,auth
     {authenticated&&!planOpen&&state?.phase!=='ready'?<AccountServiceGate experience={experience} hideUnavailable compactStatus/>:null}
     <ActionButton testID="profile-subscribe" label={subscribed?"구독 관리":"구독하기"} disabled={!authenticated&&!onRequestLogin} onPress={openPlan}/>
     <Modal testID="profile-plan-preview" visible={active&&planOpen&&authenticated} transparent animationType="slide" onRequestClose={closePlan}>
-      <View style={styles.scrim}><View style={styles.sheet}>
+      <ModalSafeAreaProvider><View style={styles.scrim}><View style={styles.sheet}>
         <SafeAreaView edges={['bottom','left','right']}>
           <ScrollView contentContainerStyle={{padding:space.xl,gap:space.xl}}>
             <View style={styles.row}>{guideOpen?<TouchableOpacity testID="subscription-guide-back" accessibilityRole="button" accessibilityLabel="구독 카드로 돌아가기" style={[ui.iconButton,ui.secondary]} onPress={()=>setGuideOpen(false)}><Icon name="arrow-left" color={colors.ink}/></TouchableOpacity>:null}<Text style={[ui.heading,{flex:1}]}>{guideOpen?'구독 안내':subscribed?'구독 관리':'매일 오픽 구독'}</Text><TouchableOpacity testID="profile-plan-close" accessibilityRole="button" accessibilityLabel="구독 안내 닫기" style={[ui.iconButton,ui.secondary]} onPress={closePlan}><Icon name="x" color={colors.ink}/></TouchableOpacity></View>
@@ -132,7 +132,7 @@ export function ProfileMembershipSection({planLabel,experience,active=false,auth
             </>}
           </ScrollView>
         </SafeAreaView>
-      </View></View>
+      </View></View></ModalSafeAreaProvider>
     </Modal>
   </View>;
 }

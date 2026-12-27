@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Keyboard,KeyboardAvoidingView,Modal,Platform,ScrollView,Text,TextInput,TouchableOpacity,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {ActionButton,Icon,ui} from '../../ui/primitives';
+import {ActionButton,Icon,ModalSafeAreaProvider,ui} from '../../ui/primitives';
 import {colors,radius,space,type} from '../../ui/theme';
 import type {AccountViewState} from '../../accounts/vaultAccountController';
 import type {LearningFileSelection,LearningTransferController} from '../../accounts/learningTransferService';
@@ -98,7 +98,7 @@ export function LearningTransferSection({controller,state,mode,requireConsent=fa
   {details?<Text style={ui.muted}>답변노트·단어장·참조 녹음을 암호화해 저장해요. 파일과 암호를 함께 보관해 주세요. 암호를 잊으면 복원할 수 없어요. 복원은 같은 계정의 빈 기록 공간에서만 가능해요. 기존 기록과 이전 백업은 덮어쓰지 않아요. 녹음당 8MB·전체 12MB, 작업 공간 80MB 이상이 필요해요. 저장과 파일 확인은 별개예요. Android 9 이하에서는 저장 위치를 직접 선택해 주세요.</Text>:null}
   {message?<Text testID="transfer-message" accessibilityLiveRegion="polite" style={ui.body}>{message}</Text>:null}
   {flow?<Modal transparent animationType="fade" onRequestClose={cancel}>
-   <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':'height'}><SafeAreaView style={styles.overlay}>
+   <ModalSafeAreaProvider><KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':'height'}><SafeAreaView style={styles.overlay}>
     <View style={[styles.dialog,{width:'100%',maxWidth:440,maxHeight:'95%'}]}><ScrollView style={{flexGrow:0}} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{padding:space.xl,gap:space.lg}}>
      <View style={{flexDirection:'row',alignItems:'center',gap:space.sm}}><Text style={[ui.heading,{flex:1}]}>{title}</Text><TouchableOpacity testID="transfer-password-cancel" accessibilityRole="button" accessibilityLabel="비밀번호 입력 취소" disabled={busy} onPress={cancel} style={ui.iconButton}><Icon name="x" size={22} color={colors.ink}/></TouchableOpacity></View>
      <TextInput testID="transfer-password" accessibilityLabel="백업 파일 비밀번호" secureTextEntry autoFocus autoCapitalize="none" autoCorrect={false} autoComplete="off" importantForAutofill="noExcludeDescendants" maxLength={128} editable={!busy} value={password} onChangeText={setPassword} placeholder="비밀번호" style={inputStyle}/>
@@ -106,7 +106,7 @@ export function LearningTransferSection({controller,state,mode,requireConsent=fa
      <Text style={ui.muted}>{flow.action==='export'?'12~128자 · 잊으면 복원할 수 없어요.':flow.action==='restore'?'같은 계정의 비어 있는 기록에 복원해요.':'현재 원본과 비교해요. 기록은 바뀌지 않아요.'}</Text>
      <ActionButton testID="transfer-password-submit" label={flow.action==='export'?'저장':flow.action==='restore'?'복원':'확인'} busy={busy} disabled={password.length<12||flow.action==='export'&&password!==confirmation} onPress={()=>void run()}/>
     </ScrollView></View>
-   </SafeAreaView></KeyboardAvoidingView>
+   </SafeAreaView></KeyboardAvoidingView></ModalSafeAreaProvider>
   </Modal>:null}
  </View>;
 }

@@ -16,6 +16,9 @@ export function formatAppBuildInfo(info: AppBuildInfo): string {
 }
 /** Prefer the installed package to JS metadata, including after a JS update. */
 export function getAppBuildInfo(): AppBuildInfo {
-  try { return resolveAppBuildInfo(require('react-native').NativeModules?.AppBuildInfo); }
+  try {
+    const {getNativeBuildInfo}=require('./platformBuildInfo') as typeof import('./platformBuildInfo');
+    return resolveAppBuildInfo(getNativeBuildInfo() ?? require('react-native').NativeModules?.AppBuildInfo);
+  }
   catch { return resolveAppBuildInfo(null); }
 }

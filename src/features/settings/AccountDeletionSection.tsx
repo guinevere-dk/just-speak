@@ -6,8 +6,9 @@ import {colors,space} from '../../ui/theme';
 import {SettingsMenuRow} from './SettingsMenu';
 import type {AccountExperienceHandle} from '../../accounts/accountExperience';
 import {ACCOUNT_DELETION_COPY as copy,accountDeletionMailto} from '../../config/accountDeletion';
+import {isIosPlatform} from '../../config/storePlatformCopy';
 /** Initiates a request only. No local file deletion, logout, checkout or provider deletion on mount. */
-export function AccountDeletionSection({experience,menuRow=false,onOpenBackup,onOpenBilling}:{experience?:AccountExperienceHandle;menuRow?:boolean;onOpenBackup?:()=>void;onOpenBilling?:()=>void}){
+export function AccountDeletionSection({experience,menuRow=false,onOpenBackup,onOpenBilling,onReauthenticateApple}:{experience?:AccountExperienceHandle;menuRow?:boolean;onOpenBackup?:()=>void;onOpenBilling?:()=>void;onReauthenticateApple?:()=>Promise<string>}){
  const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[details,setDetails]=useState(false);
  const pending=useRef(false),alive=useRef(true),current=useRef(experience?.controller);current.current=experience?.controller;
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
@@ -24,7 +25,20 @@ export function AccountDeletionSection({experience,menuRow=false,onOpenBackup,on
    if(email){await Linking.openURL(accountDeletionMailto());if(alive.current&&captured===current.current)setMessage('이메일 작성 화면을 열었어요. 메일을 전송해야 요청이 접수됩니다.');}
    else{
     if(!captured||!captured.deletionRequestsAvailable())throw Error();
-    const receipt=await captured.requestDeletion();
+    let appleAuthorizationCode:string|undefined;
+    if(onReauthenticateApple){
+     try{appleAuthorizationCode=await onReauthenticateApple();}
+     catch(reauthError){
+      const code=reauthError&&typeof reauthError==='object'&&'code' in reauthError?String((reauthError as {code:unknown}).code):'';
+      if(alive.current&&captured===current.current)setMessage(code==='AUTH_CANCELLED'?'본인 확인을 취소했어요.':'Apple 본인 확인을 마치지 못했어요. 다시 시도해 주세요.');
+      return;
+     }
+     if(!appleAuthorizationCode){
+      if(alive.current&&captured===current.current)setMessage('Apple 본인 확인을 마치지 못했어요. 다시 시도해 주세요.');
+      return;
+     }
+    }
+    const receipt=await captured.requestDeletion(appleAuthorizationCode);
     if(alive.current&&captured===current.current)setMessage(receipt.status==='completed'?'계정 삭제가 완료되었어요.':'계정 삭제 요청을 접수했어요. 처리 결과는 별도로 확인해 주세요.');
    }
   }catch{if(alive.current&&captured===current.current)setMessage(email?'이메일 앱을 열지 못했어요. 아래 주소로 직접 요청해 주세요.':'요청 접수 여부를 확인하지 못했어요. 다시 확인하거나 이메일로 문의해 주세요.');}
@@ -58,7 +72,7 @@ export function AccountDeletionSection({experience,menuRow=false,onOpenBackup,on
         <Icon name="info" size={18}/><Text style={[ui.muted,{flex:1}]}>자세한 삭제 안내</Text><Icon name={details?'chevron-up':'chevron-down'} size={18} color={colors.muted}/>
        </TouchableOpacity>
        {details?<View testID="account-deletion-details" style={{gap:space.md,paddingTop:space.sm}}>
-        <Text style={ui.muted}>{copy.body}</Text><Text style={ui.muted}>{copy.local}</Text><Text style={ui.muted}>{copy.billing}</Text>
+        <Text style={ui.muted}>{copy.body}</Text><Text style={ui.muted}>{copy.local}</Text><Text style={ui.muted}>{isIosPlatform()?'현재는 무료 월 3회와 일회성 5·15·30회권을 제공하며 자동결제는 없습니다. 계정 삭제 요청만으로 구매 내역이 환불되거나 남은 구매 횟수의 처리가 확정되지는 않습니다. 남은 횟수와 환불 안내를 먼저 확인해 주세요.':copy.billing}</Text>
         <Text style={ui.muted}>{copy.retained}</Text><Text style={ui.muted}>{copy.email}</Text>
         {available?<ActionButton testID="account-deletion-email" label="이메일로 삭제 요청" icon="mail" variant="secondary" disabled={busy} onPress={()=>void request(true)}/>:null}
         <Text style={ui.muted}>{copy.operator}</Text>
