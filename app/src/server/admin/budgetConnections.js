@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ManagedBudgetController = exports.GmailBudgetAlerts = exports.OpenAiProjectSpendCap = void 0;
+exports.ManagedBudgetController = exports.GmailBudgetAlerts = exports.DEFAULT_BUDGET_ALERT_RECIPIENTS = exports.OpenAiProjectSpendCap = void 0;
+exports.parseBudgetAlertRecipients = parseBudgetAlertRecipients;
 const adminMonitor_1 = require("./adminMonitor");
 const maintenanceWork_1 = require("../accounts/maintenanceWork");
 const codes = ['budget_80_percent', 'budget_100_percent', 'ai_stopped', 'provider_sync_failed', 'infrastructure_stale', 'policy_changed', 'reconciliation_required'];
@@ -463,13 +464,32 @@ const formatKst = (atMs) => {
     const kst = new Date(atMs + 9 * 60 * 60 * 1000);
     return kst.toISOString().slice(0, 10) + ' ' + kst.toISOString().slice(11, 16) + ' KST';
 };
+exports.DEFAULT_BUDGET_ALERT_RECIPIENTS = ['support.dksoft@gmail.com', 'dongkwon81@gmail.com'];
+function parseBudgetAlertRecipients(raw = process.env.VERORY_BUDGET_ALERT_TO) {
+    if (typeof raw !== 'string' || !raw.trim())
+        return [...exports.DEFAULT_BUDGET_ALERT_RECIPIENTS];
+    const out = [], seen = new Set();
+    for (const part of raw.split(',')) {
+        const v = part.trim();
+        if (!v || v.length < 3 || v.length > 254 || /[\s\x00-\x1f\x7f]/.test(v) || !v.includes('@'))
+            continue;
+        const key = v.toLowerCase();
+        if (seen.has(key))
+            continue;
+        seen.add(key);
+        out.push(v);
+    }
+    return out.length ? out : [...exports.DEFAULT_BUDGET_ALERT_RECIPIENTS];
+}
 class GmailBudgetAlerts {
     config;
     transport = new DeadlineTransport();
+    recipients;
     constructor(config) {
         this.config = config;
         if (typeof config.token !== 'function' || typeof config.fetch !== 'function')
             throw unavailable();
+        this.recipients = config.recipients?.length ? [...config.recipients] : parseBudgetAlertRecipients();
     }
     async send(alert, signal) {
         if (!/^[a-f0-9]{64}$/.test(alert.id) || !codes.includes(alert.code) || !integer(alert.at_ms) || signal?.aborted)
@@ -498,7 +518,7 @@ class GmailBudgetAlerts {
                 ...(extra ? ['', extra] : []),
             ];
             const body = Buffer.from(lines.join('\n')).toString('base64');
-            const mime = ['To: support.dksoft@gmail.com', 'Subject: =?UTF-8?B?' + subject + '?=', 'Message-ID: <budget-' + alert.id + '@dksoft.invalid>', 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', body].join('\r\n');
+            const mime = ['To: ' + this.recipients.join(', '), 'Subject: =?UTF-8?B?' + subject + '?=', 'Message-ID: <budget-' + alert.id + '@dksoft.invalid>', 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', body].join('\r\n');
             const result = await boundedJson(this.config.fetch, 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ raw: Buffer.from(mime).toString('base64url') }) }, boundedSignal);
             if (!result || typeof result.id !== 'string' || !result.id || result.id.length > 256)
                 throw unavailable();
@@ -520,7 +540,7 @@ class GmailBudgetAlerts {
                 throw unavailable();
             const subject = Buffer.from(digest.subject).toString('base64');
             const body = Buffer.from(digest.body).toString('base64');
-            const mime = ['To: support.dksoft@gmail.com', 'Subject: =?UTF-8?B?' + subject + '?=', 'Message-ID: <daily-status-' + digest.kstDate + '@dksoft.invalid>', 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', body].join('\r\n');
+            const mime = ['To: ' + this.recipients.join(', '), 'Subject: =?UTF-8?B?' + subject + '?=', 'Message-ID: <daily-status-' + digest.kstDate + '@dksoft.invalid>', 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', body].join('\r\n');
             const result = await boundedJson(this.config.fetch, 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ raw: Buffer.from(mime).toString('base64url') }) }, boundedSignal);
             if (!result || typeof result.id !== 'string' || !result.id || result.id.length > 256)
                 throw unavailable();
