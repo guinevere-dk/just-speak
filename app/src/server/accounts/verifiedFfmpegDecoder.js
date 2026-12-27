@@ -155,12 +155,13 @@ function createVerifiedFfmpegDecoder(config) {
                 if (signal.aborted)
                     throw new gatewayError_1.GatewayError('UPSTREAM_TIMEOUT');
                 let structure;
+                let m4aStage;
                 try {
-                    structure = (0, m4aContainer_1.inspectM4aContainer)(bytes, signal);
+                    structure = (0, m4aContainer_1.inspectM4aContainer)(bytes, signal, stage => { m4aStage = stage; });
                 }
                 catch (error) {
                     if (error instanceof gatewayError_1.GatewayError && error.code === 'UNSUPPORTED_MEDIA' && !getServerFailureStage(error)) {
-                        tagServerFailureStage(error, 'asr_m4a_container');
+                        tagServerFailureStage(error, m4aStage ?? 'asr_m4a_container');
                     }
                     throw error;
                 }
