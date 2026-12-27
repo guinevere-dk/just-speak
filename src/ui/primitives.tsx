@@ -14,11 +14,12 @@ export function Icon({ name, size = 22, color = colors.muted }: { name: IconName
 export function ModalSafeAreaProvider({ children }: React.PropsWithChildren) {
   try {
     const mod = require('react-native-safe-area-context') as {
-      SafeAreaProvider?: React.ComponentType<React.PropsWithChildren>;
+      SafeAreaProvider?: React.ComponentType<React.PropsWithChildren & { initialMetrics?: unknown }>;
+      initialWindowMetrics?: unknown;
     };
     if (typeof mod?.SafeAreaProvider === 'function') {
       const Provider = mod.SafeAreaProvider;
-      return <Provider>{children}</Provider>;
+      return <Provider initialMetrics={mod.initialWindowMetrics}>{children}</Provider>;
     }
   } catch { /* Test mocks may omit SafeAreaProvider. */ }
   return <>{children}</>;

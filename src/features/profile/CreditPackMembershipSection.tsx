@@ -1,17 +1,36 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Linking,Modal,ScrollView,Text,TouchableOpacity,useWindowDimensions,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import type {AccountExperienceHandle} from '../../accounts/accountExperience';
+import type {AccountExperienceHandle,AccountExperienceState} from '../../accounts/accountExperience';
 import {buildStoreCatalogPresentation,CREDIT_PACK_TERMS,CreditPackOffer,sameCreditOffer,StoreCategoryId,storeProduct,StoreTierItem} from '../../commerce/billing/creditPacks';
+import {getNativeBuildInfo} from '../../config/platformBuildInfo';
 import {SUBSCRIPTION_TERMS,subscriptionSupportMailto} from '../../config/subscriptionTerms';
 import {getStorePlatformCopy,isIosPlatform} from '../../config/storePlatformCopy';
 import {ActionButton,Icon,ModalSafeAreaProvider,ui} from '../../ui/primitives';
 import {colors,radius,space} from '../../ui/theme';
 
+const SAFE_BILLING_DIAGNOSTIC=/^[A-Z][A-Z0-9_]{2,63}$/;
+export function formatPreviewBillingDiagnostic(
+  state: Pick<AccountExperienceState, 'billingDiagnostic' | 'billingError' | 'creditBilling'> | undefined,
+  isIosPreview: boolean
+): string | null {
+  if (!isIosPreview) return null;
+  if (typeof state?.billingDiagnostic === 'string' && SAFE_BILLING_DIAGNOSTIC.test(state.billingDiagnostic)) {
+    return `billing:${state.billingDiagnostic}`;
+  }
+  if (state?.billingError) return 'billing:BILLING_UNAVAILABLE';
+  if (state?.creditBilling?.status?.available && (state.creditBilling.offers?.length ?? 0) === 0) {
+    return 'billing:STOREKIT_EMPTY_OFFERS';
+  }
+  if (!state?.creditBilling?.status?.available) return 'billing:STORE_UNAVAILABLE';
+  return null;
+}
+
 export interface MembershipProps {planLabel?:string|null;experience?:AccountExperienceHandle;active?:boolean;authenticated?:boolean;onRequestLogin?:()=>void;subscriptionRequest?:number;initialStoreCategory?:StoreCategoryId;modalOnly?:boolean;onDismiss?:()=>void;}
 export function CreditPackMembershipSection({experience,active=false,authenticated=false,onRequestLogin,subscriptionRequest=0,initialStoreCategory='single',modalOnly=false,onDismiss}:MembershipProps){
   const {height}=useWindowDimensions();
   const ios=isIosPlatform();
+  const isIosPreview=ios&&getNativeBuildInfo()?.buildProfile==='preview';
   const storeCopy=getStorePlatformCopy(ios);
   let topInset=0;
   try{
@@ -20,33 +39,37 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
   }catch{/* minimal test mocks */}
   const sheetMaxHeight=Math.min(height*0.92,Math.max(240,height-topInset-16));
   const [open,setOpen]=useState(false),[details,setDetails]=useState(false),[moreOpen,setMoreOpen]=useState(false),[error,setError]=useState(false);
-  const panelOpen=useRef(false),checkoutRunning=useRef(false),handled=useRef(0),alive=useRef(true);
+  const panelOpen=useRef(false),autoLoadAttempted=useRef(false),checkoutRunning=useRef(false),handled=useRef(0),alive=useRef(true);
   const state=experience?.state,balance=state?.allowance?.model==='credit-packs'?state.allowance:null,offers=state?.creditBilling?.offers??[];
   const entitlements=state?.creditBilling?.status?.entitlements??state?.entitlements??null;
   const hasCramBoostGuide=!!entitlements?.cramBoostUnlocked;
   const isCramBoostBundle=(productId:string)=>productId!=='verory_cram_boost_pack'&&Boolean(storeProduct(productId)?.grants.cramBoost);
   const canBuy=!!(open&&active&&authenticated&&experience&&state?.phase==='ready'&&!state.busy&&state.purchaseReady&&state.service?.ageDeclaration?.band==='19_plus'&&!state.creditBilling?.pending);
   const live=useRef({canBuy,offers,experience,hasCramBoostGuide});live.current={canBuy,offers,experience,hasCramBoostGuide};
-  const close=()=>{panelOpen.current=false;live.current.canBuy=false;experience?.controller.cancelPurchaseReview();setOpen(false);onDismiss?.();};
+  const close=()=>{panelOpen.current=false;autoLoadAttempted.current=false;live.current.canBuy=false;experience?.controller.cancelPurchaseReview();setOpen(false);onDismiss?.();};
   const run=async(action:()=>Promise<unknown>)=>{setError(false);try{await action();}catch{if(alive.current&&live.current.experience===experience)setError(true);}};
   const show=(_cat:StoreCategoryId='single')=>{
     if(!active)return;if(!authenticated){onRequestLogin?.();return;}
-    experience?.controller.cancelPurchaseReview();panelOpen.current=true;setDetails(false);setMoreOpen(false);setError(false);setOpen(true);
+    experience?.controller.cancelPurchaseReview();panelOpen.current=true;autoLoadAttempted.current=false;setDetails(false);setMoreOpen(false);setError(false);setOpen(true);
     const current=experience?.controller.snapshot();
     const hasLoadedOffers=!!(current?.phase==='ready'&&current.creditBilling?.status?.available&&current.creditBilling.offers.length>0&&!current.billingError);
-    if(experience&&!current?.busy&&!hasLoadedOffers)void run(async()=>{
-      if(experience.controller.snapshot().phase!=='ready')await experience.controller.connect();
-      const next=experience.controller.snapshot();
-      const readyWithOffers=!!(next.creditBilling?.status?.available&&next.creditBilling.offers.length>0&&!next.billingError);
-      if(panelOpen.current&&live.current.experience===experience&&next.phase==='ready'&&!readyWithOffers)await experience.controller.loadBilling();
-    });
+    if(hasLoadedOffers){autoLoadAttempted.current=true;return;}
+    if(experience&&!current?.busy){
+      autoLoadAttempted.current=true;
+      void run(async()=>{
+        if(experience.controller.snapshot().phase!=='ready')await experience.controller.connect();
+        const next=experience.controller.snapshot();
+        const readyWithOffers=!!(next.creditBilling?.status?.available&&next.creditBilling.offers.length>0&&!next.billingError);
+        if(panelOpen.current&&live.current.experience===experience&&next.phase==='ready'&&!readyWithOffers)await experience.controller.loadBilling();
+      });
+    }
   };
-  useEffect(()=>{alive.current=true;return()=>{alive.current=false;panelOpen.current=false;experience?.controller.cancelPurchaseReview();};},[experience?.controller]);
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;panelOpen.current=false;autoLoadAttempted.current=false;experience?.controller.cancelPurchaseReview();};},[experience?.controller]);
   useEffect(()=>{if(!active||!authenticated)close();},[active,authenticated]);
   useEffect(()=>{if(active&&authenticated&&subscriptionRequest>handled.current){handled.current=subscriptionRequest;show(initialStoreCategory);}},[subscriptionRequest,active,authenticated,initialStoreCategory]);
   useEffect(()=>{if(active&&authenticated&&experience&&state?.phase==='idle'&&!state.busy)void run(()=>experience.controller.connect());},[active,authenticated,experience?.controller,state?.phase]);
-  // Opening during a balance read must load the catalog once that read ends.
-  useEffect(()=>{if(open&&active&&authenticated&&experience&&state?.phase==='ready'&&!state.busy&&!state.creditBilling&&!state.billingError)void run(()=>experience.controller.loadBilling());},[open,active,authenticated,experience?.controller,state?.phase,state?.busy,state?.creditBilling,state?.billingError]);
+  // Opening during a balance read loads the catalog once after that read ends (never loops).
+  useEffect(()=>{if(!open){autoLoadAttempted.current=false;return;}if(active&&authenticated&&experience&&state?.phase==='ready'&&!state.busy&&!state.creditBilling&&!state.billingError&&!autoLoadAttempted.current){autoLoadAttempted.current=true;void run(()=>experience.controller.loadBilling());}},[open,active,authenticated,experience?.controller,state?.phase,state?.busy,state?.creditBilling,state?.billingError]);
   const buy=(offer:CreditPackOffer)=>{
     const current=live.current;
     if(!panelOpen.current||!current.canBuy||checkoutRunning.current||!current.experience||!current.offers.some(o=>sameCreditOffer(o,offer)))return;
@@ -123,7 +146,7 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
           {state?.busy&&open&&offers.length>0?<Text accessibilityLiveRegion="polite" style={ui.muted}>{state.operation==='purchase'?'결제를 확인하고 있어요.':state.operation==='restore'?'구매 내역을 확인하고 있어요.':'구매 정보를 불러오고 있어요.'}</Text>:null}
           {state?.creditBilling?.pending?<Text style={ui.muted}>결제 대기 중이에요. 결제 완료와 확인 후 지급돼요.</Text>:null}
           {state?.service?.ageDeclaration&&state.service.ageDeclaration.band!=='19_plus'?<Text style={ui.muted}>새 결제는 보호자 결제 동의 절차를 준비 중이에요. 무료 코칭과 복습은 계속 이용할 수 있어요.</Text>:null}
-          {!state?.busy&&(!state?.creditBilling?.status?.available||state.billingError)?<View style={{gap:space.xs}}><Text testID="credit-pack-sale-unavailable" style={ui.muted}>구매 정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.</Text><ActionButton label="구매 정보 다시 확인" variant="quiet" onPress={()=>{if(experience)void run(async()=>{if(experience.controller.snapshot().phase!=='ready')await experience.controller.connect();if(panelOpen.current)await experience.controller.loadBilling();});}}/></View>:null}
+          {!state?.busy&&(!state?.creditBilling?.status?.available||state.billingError||offers.length===0)?<View style={{gap:space.xs}}><Text testID="credit-pack-sale-unavailable" style={ui.muted}>구매 정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.</Text>{formatPreviewBillingDiagnostic(state,isIosPreview)?<Text testID="preview-billing-diagnostic" style={{fontSize:12,color:colors.muted}}>진단 코드: {formatPreviewBillingDiagnostic(state,isIosPreview)}</Text>:null}<ActionButton label="구매 정보 다시 확인" variant="quiet" onPress={()=>{autoLoadAttempted.current=true;if(experience)void run(async()=>{if(experience.controller.snapshot().phase!=='ready')await experience.controller.connect();if(panelOpen.current)await experience.controller.loadBilling();});}}/></View>:null}
           {issue?<Text accessibilityRole="alert" style={styles.error}>{issue}</Text>:null}
           <View style={styles.guide}>
             <TouchableOpacity testID="credit-pack-guide-toggle" accessibilityRole="button" accessibilityLabel="이용 안내 · 환불" accessibilityState={{expanded:details}} onPress={()=>setDetails(v=>!v)} style={styles.guideToggle}><Text style={styles.guideLabel}>이용 안내 · 환불</Text><Icon name={details?'chevron-up':'chevron-down'} size={18}/></TouchableOpacity>

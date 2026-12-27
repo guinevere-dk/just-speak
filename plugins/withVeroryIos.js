@@ -80,9 +80,9 @@ function withVeroryIos(config) {
     infoPlist.VeroryAccountVerificationClientEnabled =
       process.env.VERORY_IOS_ACCOUNT_VERIFICATION_CLIENT_ENABLED !== '0';
     infoPlist.VeroryAccountAiVerificationEnabled =
-      process.env.VERORY_IOS_ACCOUNT_AI_VERIFICATION_ENABLED === '1';
+      process.env.VERORY_IOS_ACCOUNT_AI_VERIFICATION_ENABLED !== '0';
     infoPlist.VeroryAccountBillingEnabled =
-      process.env.VERORY_IOS_ACCOUNT_BILLING_ENABLED === '1';
+      process.env.VERORY_IOS_ACCOUNT_BILLING_ENABLED !== '0';
     infoPlist.VeroryAscAppId = (process.env.VERORY_ASC_APP_ID || '6852697944').trim();
 
     if (clientId) {

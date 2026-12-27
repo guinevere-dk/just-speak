@@ -99,11 +99,44 @@ export function CramBoostGuideScreen({
       setCachedCramUnlocked(accountScopeKey, liveUnlocked);
     }
   }, [accountScopeKey, liveUnlocked]);
+  const [entitlementCheckSettled, setEntitlementCheckSettled] = useState(false);
   useEffect(() => {
-    if (!active || !accountExperience || accountExperience.state.phase !== 'ready') return;
-    if (typeof liveUnlocked === 'boolean' || accountExperience.state.billingError) return;
-    if (typeof accountExperience.controller.loadEntitlements !== 'function') return;
-    void accountExperience.controller.loadEntitlements().catch(() => {});
+    setEntitlementCheckSettled(false);
+  }, [accountScopeKey]);
+  useEffect(() => {
+    if (!active || !accountExperience) return;
+    if (
+      typeof liveUnlocked === 'boolean' ||
+      accountExperience.state.billingError ||
+      accountExperience.state.phase === 'error'
+    ) {
+      setEntitlementCheckSettled(true);
+      return;
+    }
+    if (accountExperience.state.phase !== 'ready') {
+      const timer = setTimeout(() => {
+        if (mounted.current) setEntitlementCheckSettled(true);
+      }, 8000);
+      return () => clearTimeout(timer);
+    }
+    if (typeof accountExperience.controller.loadEntitlements !== 'function') {
+      setEntitlementCheckSettled(true);
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      if (!cancelled && mounted.current) setEntitlementCheckSettled(true);
+    }, 8000);
+    void accountExperience.controller.loadEntitlements()
+      .catch(() => null)
+      .finally(() => {
+        clearTimeout(timer);
+        if (!cancelled && mounted.current) setEntitlementCheckSettled(true);
+      });
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [
     active,
     accountExperience?.controller,
@@ -118,6 +151,7 @@ export function CramBoostGuideScreen({
     accountScopeKey &&
     !hasLiveResult &&
     !hasCachedResult &&
+    !entitlementCheckSettled &&
     !accountExperience?.state.billingError &&
     accountExperience?.state.phase !== 'error',
   );

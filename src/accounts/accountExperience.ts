@@ -2,6 +2,7 @@ import {captureSubscriptionSaleReadiness,PurchaseReviewTicket,SubscriptionSaleRe
 import {AccountAgeDeclaration} from '../config/accountAge';
 import {getConnectionCanaryBuild} from '../config/accountDevelopment';
 import {ACCOUNT_VERIFICATION_ORIGIN,getAccountVerificationClientEnabled,getAccountAiVerificationEnabled,getAccountBillingEnabled} from '../config/accountVerificationClient';
+import {isIosPlatform} from '../config/storePlatformCopy';
 import {isApprovedMonthlyOffer} from '../commerce/billing/approvedProduct';
 import {AccountServerConnection,AccountServerState} from './accountServerConnection';
 import type {AuthenticatedAccount} from './authProvider';
@@ -17,7 +18,15 @@ export interface CreditPurchaseReview {readonly kind:'credit_pack_purchase_revie
 class PurchasePreflightError extends Error {}
 export type AccountExperienceEndpoint=Omit<ServerAccountClientDependencies,'getIdToken'>&{readonly mode?:'connection-canary'};
 export type AccountExperienceConfiguration={billingModel?:'credit-packs';createCreditStore?:()=>CreditPackStoreClient;endpoint:AccountExperienceEndpoint;aiEnabled?:boolean;billingEnabled?:boolean;deletionRequestsEnabled?:boolean;allowCanaryDeletionRequests?:boolean;aiReportsEnabled?:boolean;deferBillingUntilRequested?:boolean;saleReadiness?:SubscriptionSaleReadiness;createStore?:()=>BillingStoreClient};
-export type AccountExperienceState=AccountServerState&{billingModel?:'credit-packs';creditBilling?:CreditPackClientState|null;entitlements?:StoreEntitlements|null;busy:boolean;operation?:string|null;error:boolean;message:string|null;billing:SubscriptionClientState|null;aiReady:boolean;billingError?:boolean;billingReady:boolean;purchaseReady:boolean;seller:Readonly<SubscriptionSeller>|null;connectionOnly:boolean};
+const SAFE_BILLING_CODE=/^[A-Z][A-Z0-9_]{2,63}$/;
+function sanitizeBillingDiagnostic(error:unknown):string{
+  const rawCode=error&&typeof error==='object'&&'code' in error?(error as {code?:unknown}).code:undefined;
+  const rawMsg=error instanceof Error?error.message:undefined;
+  if(typeof rawCode==='string'&&SAFE_BILLING_CODE.test(rawCode))return rawCode;
+  if(typeof rawMsg==='string'&&SAFE_BILLING_CODE.test(rawMsg))return rawMsg;
+  return 'ERR_OTHER';
+}
+export type AccountExperienceState=AccountServerState&{billingModel?:'credit-packs';creditBilling?:CreditPackClientState|null;entitlements?:StoreEntitlements|null;busy:boolean;operation?:string|null;error:boolean;message:string|null;billing:SubscriptionClientState|null;aiReady:boolean;billingError?:boolean;billingDiagnostic?:string|null;billingReady:boolean;purchaseReady:boolean;seller:Readonly<SubscriptionSeller>|null;connectionOnly:boolean};
 export type AccountExperienceHandle={controller:AccountExperience;state:AccountExperienceState};
 
 /** One account-scoped coordinator shared by the compact profile and speaking.
@@ -35,7 +44,7 @@ export class AccountExperience {
   #credit:CreditPackClient|undefined;#creditView:CreditPackClientState|null=null;
   #entitlements:StoreEntitlements|null=null;#entitlementsWork:Promise<StoreEntitlements|null>|null=null;#warmCatalogWork:Promise<void>|null=null;
   #creditReview:{ticket:CreditPurchaseReview;offer:CreditPackOffer;session:string;version:number}|null=null;
-  #billingError=false;#billingRequested=false;
+  #billingError=false;#billingDiagnostic:string|null=null;#billingRequested=false;
   #removeBilling:(()=>void)|undefined;#removeConnection:()=>void;#removeVault:()=>void;
   #seller:Readonly<SubscriptionSeller>|null;
   #review:{ticket:PurchaseReviewTicket;offer:SubscriptionOffer;session:string;version:number}|null=null;
@@ -57,7 +66,7 @@ export class AccountExperience {
     const available=this.config.billingModel==='credit-packs'?!!this.#creditView?.status?.available:!!this.#billingView?.status?.available;
     this.#state={...server,phase:error?'error':server.phase,allowance:ready?server.allowance:null,busy,operation:this.#pending?.kind??null,error,message,
       billingModel:this.config.billingModel,creditBilling:ready?this.#creditView:null,entitlements:ready?(this.#creditView?.status?.entitlements??this.#entitlements):null,
-      billingError:this.#billingError,billing:ready?this.#billingView:null,aiReady:ready&&(!busy||reading)&&this.#ai,
+      billingError:this.#billingError,billingDiagnostic:this.#billingDiagnostic,billing:ready?this.#billingView:null,aiReady:ready&&(!busy||reading)&&this.#ai,
       billingReady:ready&&!busy&&this.#purchase&&available,purchaseReady:ready&&!busy&&this.#purchase&&!!this.#seller&&available,seller:this.#seller,connectionOnly:this.#canary&&!this.#ai};
     this.#listeners.forEach(fn=>fn());
   }
@@ -116,7 +125,7 @@ export class AccountExperience {
   }
   async #tryLoadBilling(){
     if(this.config.deferBillingUntilRequested&&!this.#billingRequested)return;
-    try{await this.#loadBilling(false);this.#billingError=false;}catch{this.#billingView=null;this.#creditView=null;this.#billingError=true;}
+    try{await this.#loadBilling(false);this.#billingError=false;this.#billingDiagnostic=null;}catch(error){this.#billingView=null;this.#creditView=null;this.#billingError=true;this.#billingDiagnostic=sanitizeBillingDiagnostic(error);}
   }
   /** Non-blocking background prefetch of store status and 13-SKU offers without forced restore. */
   warmBillingCatalog():Promise<void>{
@@ -126,7 +135,7 @@ export class AccountExperience {
     }
     if(this.#warmCatalogWork)return this.#warmCatalogWork;
     const work=this.#loadBilling(false).then(()=>{
-      if(!this.#closed&&this.#creditView){this.#billingError=false;this.#update();}
+      if(!this.#closed&&this.#creditView){this.#billingError=false;this.#billingDiagnostic=null;this.#update();}
     }).catch(()=>{/* Silent background warm-up; explicit loadBilling owns visible error state. */}).finally(()=>{
       if(this.#warmCatalogWork===work)this.#warmCatalogWork=null;
     });
@@ -141,7 +150,8 @@ export class AccountExperience {
     if(!this.#purchase||this.config.billingModel!=='credit-packs'||this.connection.snapshot().phase!=='ready')return Promise.resolve(null);
     if(this.#entitlementsWork)return this.#entitlementsWork;
     const session=this.connection.client.sessionKey();
-    const work=this.connection.client.request('/api/v1/billing/status').then(raw=>{
+    const headers=isIosPlatform()?{'X-Verory-Platform':'ios'}:undefined;
+    const work=this.connection.client.request('/api/v1/billing/status',undefined,headers).then(raw=>{
       if(this.#closed||session!==this.connection.client.sessionKey())return null;
       const parsed=parseStoreEntitlements(raw);
       if(parsed){this.#entitlements=parsed;this.#update();}
@@ -150,7 +160,8 @@ export class AccountExperience {
     this.#entitlementsWork=work;return work;
   }
   loadBilling(){this.cancelPurchaseReview();return this.#run('billing',async()=>{
-    if(this.connection.snapshot().phase!=='ready')throw Error('BILLING_UNAVAILABLE');
+    if(this.connection.snapshot().phase!=='ready'){this.#billingError=true;this.#billingDiagnostic='ACCOUNT_NOT_READY';throw Error('BILLING_UNAVAILABLE');}
+    if(!this.#purchase){this.#billingError=true;this.#billingDiagnostic='BILLING_DISABLED';throw Error('BILLING_UNAVAILABLE');}
     this.#billingRequested=true;await this.#tryLoadBilling();
   });}
   connect(){this.cancelPurchaseReview();return this.#run('connect',async()=>{await this.connection.connect();await this.#tryLoadBilling();});}

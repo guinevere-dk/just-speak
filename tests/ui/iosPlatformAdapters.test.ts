@@ -243,4 +243,87 @@ describe('iOS platform copy, adapters, and native bridge fallbacks', () => {
       jest.dontMock('../../modules/verory-ios-native/src');
     }
   });
+
+  test('withVeroryIos enables billing and AI verification by default unless set to 0', () => {
+    const withVeroryIos = require('../../plugins/withVeroryIos.js') as (cfg: unknown) => unknown;
+    let capturedInfoPlist: Record<string, unknown> = {};
+    jest.resetModules();
+    jest.doMock('@expo/config-plugins', () => ({
+      withInfoPlist: (cfg: unknown, fn: (c: { modRequest: { projectRoot: string }; modResults: Record<string, unknown> }) => unknown) => {
+        const modConfig = { modRequest: { projectRoot: process.cwd() }, modResults: {} };
+        fn(modConfig);
+        capturedInfoPlist = modConfig.modResults;
+        return cfg;
+      },
+      withEntitlementsPlist: (cfg: unknown) => cfg,
+    }));
+    const prevBilling = process.env.VERORY_IOS_ACCOUNT_BILLING_ENABLED;
+    const prevAi = process.env.VERORY_IOS_ACCOUNT_AI_VERIFICATION_ENABLED;
+    delete process.env.VERORY_IOS_ACCOUNT_BILLING_ENABLED;
+    delete process.env.VERORY_IOS_ACCOUNT_AI_VERIFICATION_ENABLED;
+    try {
+      const plugin = require('../../plugins/withVeroryIos.js') as typeof withVeroryIos;
+      plugin({});
+      expect(capturedInfoPlist.VeroryAccountBillingEnabled).toBe(true);
+      expect(capturedInfoPlist.VeroryAccountAiVerificationEnabled).toBe(true);
+
+      process.env.VERORY_IOS_ACCOUNT_BILLING_ENABLED = '0';
+      process.env.VERORY_IOS_ACCOUNT_AI_VERIFICATION_ENABLED = '0';
+      plugin({});
+      expect(capturedInfoPlist.VeroryAccountBillingEnabled).toBe(false);
+      expect(capturedInfoPlist.VeroryAccountAiVerificationEnabled).toBe(false);
+    } finally {
+      if (prevBilling === undefined) delete process.env.VERORY_IOS_ACCOUNT_BILLING_ENABLED;
+      else process.env.VERORY_IOS_ACCOUNT_BILLING_ENABLED = prevBilling;
+      if (prevAi === undefined) delete process.env.VERORY_IOS_ACCOUNT_AI_VERIFICATION_ENABLED;
+      else process.env.VERORY_IOS_ACCOUNT_AI_VERIFICATION_ENABLED = prevAi;
+      jest.dontMock('@expo/config-plugins');
+    }
+  });
+
+  test('formatPreviewBillingDiagnostic and guards prevent loadBilling loops and permanent cram checking', () => {
+    const { readFileSync } = require('fs') as typeof import('fs');
+    const membershipSrc = readFileSync('src/features/profile/CreditPackMembershipSection.tsx', 'utf8');
+    expect(membershipSrc).toContain('autoLoadAttempted.current');
+    expect(membershipSrc).toContain('testID="preview-billing-diagnostic"');
+
+    const cramSrc = readFileSync('src/features/guide/CramBoostGuideScreen.tsx', 'utf8');
+    expect(cramSrc).toContain('entitlementCheckSettled');
+    expect(cramSrc).toContain('setTimeout(');
+    expect(cramSrc).toContain('8000');
+
+    const primitivesSrc = readFileSync('src/ui/primitives.tsx', 'utf8');
+    expect(primitivesSrc).toContain('initialMetrics={mod.initialWindowMetrics}');
+
+    jest.resetModules();
+    const empty = () => null;
+    jest.doMock('react-native', () => ({
+      Platform: { OS: 'ios' },
+      ActivityIndicator: empty,
+      Linking: { openURL: jest.fn() },
+      Modal: empty,
+      ScrollView: empty,
+      Text: empty,
+      TouchableOpacity: empty,
+      View: empty,
+      useWindowDimensions: () => ({ width: 390, height: 844 }),
+    }));
+    jest.doMock('react-native-safe-area-context', () => ({ SafeAreaView: empty, useSafeAreaInsets: () => ({ top: 0 }) }));
+    jest.doMock('../../src/ui/primitives', () => ({ ActionButton: empty, Icon: empty, ModalSafeAreaProvider: empty, ui: {} }));
+    jest.doMock('../../src/ui/theme', () => ({ colors: { muted: '#666' }, radius: {}, space: {} }));
+    try {
+      const { formatPreviewBillingDiagnostic } = require('../../src/features/profile/CreditPackMembershipSection') as typeof import('../../src/features/profile/CreditPackMembershipSection');
+      expect(formatPreviewBillingDiagnostic({ billingDiagnostic: 'BILLING_DISABLED', billingError: true, creditBilling: null }, false)).toBeNull();
+      expect(formatPreviewBillingDiagnostic({ billingDiagnostic: 'BILLING_DISABLED', billingError: true, creditBilling: null }, true)).toBe('billing:BILLING_DISABLED');
+      expect(formatPreviewBillingDiagnostic({ billingDiagnostic: 'bad path /var/x', billingError: true, creditBilling: null }, true)).toBe('billing:BILLING_UNAVAILABLE');
+      expect(formatPreviewBillingDiagnostic({ billingDiagnostic: null, billingError: false, creditBilling: { status: { model: 'credit-packs', available: true, obfuscatedAccountId: 'b', products: [], purchases: [] }, offers: [], pending: false } }, true)).toBe('billing:STOREKIT_EMPTY_OFFERS');
+    } finally {
+      [
+        'react-native',
+        'react-native-safe-area-context',
+        '../../src/ui/primitives',
+        '../../src/ui/theme',
+      ].forEach(id => jest.dontMock(id));
+    }
+  });
 });

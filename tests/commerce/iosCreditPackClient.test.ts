@@ -131,4 +131,45 @@ describe('iOS StoreKit 2 CreditPackClient adapter', () => {
     expect(view.pending).toBe(true);
     expect(finishPurchase).not.toHaveBeenCalled();
   });
+
+  test('iosCreditPackStore times out stalled offer/query/finish calls and handles empty offers', async () => {
+    jest.useFakeTimers();
+    const never = () => new Promise<never>(() => {});
+    const mockNative = {
+      getCreditPackOffers: jest.fn(never),
+      queryCreditPacks: jest.fn(never),
+      purchaseCreditPack: jest.fn(async () => []),
+      finishTransaction: jest.fn(never),
+      addListener: jest.fn(() => ({ remove: jest.fn() })),
+    };
+    jest.resetModules();
+    jest.doMock('../../modules/verory-ios-native/src', () => ({ getVeroryStoreKit: () => mockNative }));
+    try {
+      const { iosCreditPackStore, withStoreKitTimeout } = require('../../src/commerce/billing/creditPackClient') as typeof import('../../src/commerce/billing/creditPackClient');
+      const store = iosCreditPackStore();
+
+      const offersPromise = store.getCreditPackOffers(['verory_coaching_5']);
+      const offersAssertion = expect(offersPromise).rejects.toThrow('STOREKIT_OFFERS_TIMEOUT');
+      jest.advanceTimersByTime(10_000);
+      await offersAssertion;
+
+      const queryPromise = store.queryCreditPacks(true);
+      const queryAssertion = expect(queryPromise).rejects.toThrow('STOREKIT_QUERY_TIMEOUT');
+      jest.advanceTimersByTime(10_000);
+      await queryAssertion;
+
+      const finishPromise = store.finishPurchase!('jws', 'tx_99');
+      const finishAssertion = expect(finishPromise).rejects.toThrow('STOREKIT_FINISH_TIMEOUT');
+      jest.advanceTimersByTime(8_000);
+      await finishAssertion;
+
+      // Empty offers resolve immediately without hanging.
+      mockNative.getCreditPackOffers.mockResolvedValueOnce([] as never);
+      await expect(store.getCreditPackOffers(['verory_coaching_5'])).resolves.toEqual([]);
+      await expect(withStoreKitTimeout(Promise.resolve('ok'), 1000, 'TIMEOUT')).resolves.toBe('ok');
+    } finally {
+      jest.useRealTimers();
+      jest.dontMock('../../modules/verory-ios-native/src');
+    }
+  });
 });

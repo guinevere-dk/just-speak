@@ -136,16 +136,23 @@ export function androidCreditPackStore():CreditPackStoreClient{
   if(Platform.OS!=='android'||!n?.getCreditPackOffers||!n?.purchaseCreditPack||!n?.queryCreditPacks)throw Error('BILLING_UNAVAILABLE');
   return {platform:'android',getCreditPackOffers:ids=>n.getCreditPackOffers(ids),queryCreditPacks:()=>n.queryCreditPacks(),purchaseCreditPack:(o,id)=>n.purchaseCreditPack(o.productId,o.purchaseOptionId,o.offerToken,id,o.priceAmountMicros,o.currencyCode),cancelPendingPurchase:()=>n.cancelPendingPurchase(),subscribe:fn=>new NativeEventEmitter(n).addListener('PlayBillingPurchasesChanged',fn)};
 }
+export function withStoreKitTimeout<T>(work:Promise<T>,ms:number,code:string):Promise<T>{
+  let timer:ReturnType<typeof setTimeout>|undefined;
+  const timeout=new Promise<never>((_,reject)=>{
+    timer=setTimeout(()=>reject(Error(code)),ms);
+  });
+  return Promise.race([work,timeout]).finally(()=>{if(timer!==undefined)clearTimeout(timer);});
+}
 export function iosCreditPackStore():CreditPackStoreClient{
   const {getVeroryStoreKit}=require('../../../modules/verory-ios-native/src') as typeof import('../../../modules/verory-ios-native/src');
   const n=getVeroryStoreKit();
   if(!n?.getCreditPackOffers||!n?.purchaseCreditPack||!n?.queryCreditPacks||!n?.finishTransaction)throw Error('BILLING_UNAVAILABLE');
   return {
     platform:'ios',
-    getCreditPackOffers:ids=>n.getCreditPackOffers(ids),
-    queryCreditPacks:(sync=false)=>n.queryCreditPacks(Boolean(sync)),
+    getCreditPackOffers:ids=>withStoreKitTimeout(n.getCreditPackOffers(ids),10_000,'STOREKIT_OFFERS_TIMEOUT'),
+    queryCreditPacks:(sync=false)=>withStoreKitTimeout(n.queryCreditPacks(Boolean(sync)),10_000,'STOREKIT_QUERY_TIMEOUT'),
     purchaseCreditPack:(o,accountToken)=>n.purchaseCreditPack(o.productId,accountToken),
-    finishPurchase:async(_jws,txId)=>{if(txId)await n.finishTransaction(txId);},
+    finishPurchase:async(_jws,txId)=>{if(txId)await withStoreKitTimeout(n.finishTransaction(txId),8_000,'STOREKIT_FINISH_TIMEOUT');},
     cancelPendingPurchase:()=>{},
     subscribe:fn=>n.addListener('StoreKitTransactionsChanged',()=>fn()),
   };
