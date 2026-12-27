@@ -30,6 +30,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       supportsTablet: false,
       usesAppleSignIn: true,
       icon: './assets/ios-icon.png',
+      infoPlist: {
+        ...(base.ios?.infoPlist ?? {}),
+        ITSAppUsesNonExemptEncryption: false,
+      },
       ...(hasGoogleServices ? { googleServicesFile: googleServicesPath } : {}),
     },
     plugins: [
