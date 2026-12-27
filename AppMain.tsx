@@ -38,6 +38,11 @@ import { DiscoverySelection } from './src/domain/questionDiscovery';
 import { QuestionDiscoverySession } from './src/services/questionDiscoveryState';
 import { QuestionSpeechService } from './src/services/questionSpeechService';
 import { hydrateSpeechRate } from './src/services/speechRatePreference';
+import {
+  hydrateCachedCramUnlocked,
+  resolveCramAccountScopeKey,
+  setCachedCramUnlocked,
+} from './src/services/cramEntitlementCache';
 import { AudioService } from './src/services/audioService';
 import { LeaveGuard } from './src/services/recordingDraft';
 import { InitialStoryScreen } from './src/features/story/InitialStoryScreen';
@@ -100,6 +105,31 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
       .catch(() => { if (alive) setIsAdmin(false); });
     return () => { alive = false; };
   }, [accountExperience?.controller, accountExperience?.state.phase, vault, vault?.snapshot.ownerKey]);
+  useEffect(() => {
+    let alive = true;
+    const scopeKey = resolveCramAccountScopeKey(accountExperience, vault?.snapshot.ownerKey);
+    if (!scopeKey) return;
+    void hydrateCachedCramUnlocked(scopeKey);
+    if (!accountExperience || accountExperience.state.phase !== 'ready') return;
+    if (typeof accountExperience.controller.loadEntitlements !== 'function') return;
+    void accountExperience.controller.loadEntitlements()
+      .then(entitlements => {
+        if (alive && entitlements) {
+          setCachedCramUnlocked(scopeKey, Boolean(entitlements.cramBoostUnlocked));
+        }
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [accountExperience?.controller, accountExperience?.state.phase, vault?.snapshot.ownerKey]);
+  const liveCramUnlocked =
+    accountExperience?.state.creditBilling?.status?.entitlements?.cramBoostUnlocked ??
+    accountExperience?.state.entitlements?.cramBoostUnlocked;
+  useEffect(() => {
+    const scopeKey = resolveCramAccountScopeKey(accountExperience, vault?.snapshot.ownerKey);
+    if (scopeKey && typeof liveCramUnlocked === 'boolean') {
+      setCachedCramUnlocked(scopeKey, liveCramUnlocked);
+    }
+  }, [accountExperience, vault?.snapshot.ownerKey, liveCramUnlocked]);
   const [discovery, setDiscovery] = useState<DiscoverySelection>({ kind: 'exhausted' });
   const [discoveryBusy, setDiscoveryBusy] = useState(false);
   const [discoveryError, setDiscoveryError] = useState(false);

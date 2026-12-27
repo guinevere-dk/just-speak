@@ -68,3 +68,33 @@ test('completing purchase refreshes allowance cleanly without wiping ready state
   expect(experience.snapshot()).toMatchObject({phase:'ready',error:false,allowance:{remaining:6,purchasedRemaining:5}});
   expect(fetcher.mock.calls.filter(([u])=>u.endsWith('/billing/status'))).toHaveLength(3);
 });
+test('deferBillingUntilRequested allows loadEntitlements without Play store queries and reflects cramBoostUnlocked',async()=>{
+  await experience.connect();
+  expect(experience.snapshot().entitlements).toBeNull();
+  expect(fetcher.mock.calls.filter(([u])=>u.endsWith('/billing/status'))).toHaveLength(0);
+  expect(store.getCreditPackOffers).not.toHaveBeenCalled();
+
+  fetcher.mockImplementation(async(url:string,opts:RequestInit)=>{
+    const body=opts.body?JSON.parse(opts.body as string):null;
+    if(url.endsWith('/billing/status'))return json({model:'credit-packs',available:true,obfuscatedAccountId:'b'.repeat(64),products:CREDIT_PACKS.map(p=>({productId:p.productId})),purchases:[],entitlements:{cramBoostUnlocked:true,halfExamCredits:0,fullExamCredits:0}});
+    if(url.endsWith('/service/status'))return json({version:ACCOUNT_SERVICE_VERSION,accepted:true,acceptedAtMs:now-1000,researchRequired:false,ageDeclaration:{band:'19_plus',guardianPermission:false,assurance:'self_declared',policyVersion:ACCOUNT_AGE_POLICY_VERSION,recordedAtMs:now-1000}});
+    if(url.endsWith('/billing/allowance'))return json({model:'credit-packs',plan:'free',total:3,remaining:free,freeRemaining:free,purchasedRemaining:paid,reserved:0,available:free,refundDebt:0,exhausted:false,renewsAtMs:now+86400000});
+    if(url.endsWith('/logout'))return json({status:'signed_out'});
+    throw Error('UNEXPECTED_SYNTHETIC_REQUEST:'+url+':'+Boolean(body));
+  });
+  const ent=await experience.loadEntitlements();
+  expect(ent).toEqual({cramBoostUnlocked:true,halfExamCredits:0,fullExamCredits:0});
+  expect(experience.snapshot().entitlements).toEqual({cramBoostUnlocked:true,halfExamCredits:0,fullExamCredits:0});
+  expect(store.getCreditPackOffers).not.toHaveBeenCalled();
+  expect(store.queryCreditPacks).not.toHaveBeenCalled();
+
+  fetcher.mockImplementation(async(url:string,opts:RequestInit)=>{
+    const body=opts.body?JSON.parse(opts.body as string):null;
+    if(url.endsWith('/billing/status'))return json({model:'credit-packs',available:true,obfuscatedAccountId:'b'.repeat(64),products:CREDIT_PACKS.map(p=>({productId:p.productId})),purchases:[],entitlements:{cramBoostUnlocked:false,halfExamCredits:0,fullExamCredits:0}});
+    if(url.endsWith('/logout'))return json({status:'signed_out'});
+    throw Error('UNEXPECTED_SYNTHETIC_REQUEST:'+url+':'+Boolean(body));
+  });
+  const entNonOwner=await experience.loadEntitlements();
+  expect(entNonOwner).toEqual({cramBoostUnlocked:false,halfExamCredits:0,fullExamCredits:0});
+  expect(experience.snapshot().entitlements).toEqual({cramBoostUnlocked:false,halfExamCredits:0,fullExamCredits:0});
+});

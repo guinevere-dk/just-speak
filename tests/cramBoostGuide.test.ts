@@ -15,6 +15,12 @@ import {
   toggleSavedGuideExpression,
 } from '../src/data/guideVocabulary';
 import { newVocabularyExposureId, saveVocabularyRating } from '../src/data/vocabularyStudy';
+import {
+  getCachedCramUnlocked,
+  hydrateCachedCramUnlocked,
+  resetCramEntitlementCacheForTest,
+  setCachedCramUnlocked,
+} from '../src/services/cramEntitlementCache';
 import { createVaultDatabase } from '../src/accounts/learningAccess';
 import type { TaskType } from '../src/domain/types';
 import { vaultFixture, accountA, accountB } from './accounts/fixture';
@@ -118,4 +124,40 @@ test('cram boost steps have concise shortLabels and screen prevents horizontal c
   expect(screenSrc).toContain('flexGrow: 0, flexShrink: 0, minHeight: 48');
   expect(screenSrc).toContain('bodyScroll: { flex: 1, minHeight: 0 }');
   expect(screenSrc).toContain('step.shortLabel');
+});
+
+test('cramEntitlementCache persists per account, isolates cross-account and guest scopes, and overwrites on server sync', async () => {
+  resetCramEntitlementCacheForTest();
+  const backing = new Map<string, string>();
+  const storage = {
+    getItemAsync: async (k: string) => backing.get(k) ?? null,
+    setItemAsync: async (k: string, v: string) => { backing.set(k, v); },
+  };
+
+  setCachedCramUnlocked('account:user-a', true, storage);
+  expect(getCachedCramUnlocked('account:user-a')).toBe(true);
+  expect(getCachedCramUnlocked('account:user-b')).toBeUndefined();
+  expect(getCachedCramUnlocked('guest')).toBeUndefined();
+
+  setCachedCramUnlocked('guest', true, storage);
+  expect(getCachedCramUnlocked('guest')).toBeUndefined();
+
+  resetCramEntitlementCacheForTest();
+  expect(await hydrateCachedCramUnlocked('account:user-a', storage)).toBe(true);
+  expect(await hydrateCachedCramUnlocked('account:user-b', storage)).toBeUndefined();
+
+  setCachedCramUnlocked('account:user-a', false, storage);
+  expect(getCachedCramUnlocked('account:user-a')).toBe(false);
+  resetCramEntitlementCacheForTest();
+  expect(await hydrateCachedCramUnlocked('account:user-a', storage)).toBe(false);
+});
+
+test('CramBoostGuideScreen and AppMain trigger loadEntitlements and render unlocked badge before freePreview', () => {
+  const screenSrc = readFileSync(join(__dirname, '../src/features/guide/CramBoostGuideScreen.tsx'), 'utf8');
+  const appMainSrc = readFileSync(join(__dirname, '../AppMain.tsx'), 'utf8');
+
+  expect(screenSrc).toContain("effectiveUnlocked ? '전체 이용' : selected.freePreview ? '무료 맛보기' : '부스트팩'");
+  expect(screenSrc).toContain('accountExperience.controller.loadEntitlements()');
+  expect(appMainSrc).toContain('accountExperience.controller.loadEntitlements()');
+  expect(appMainSrc).toContain('hydrateCachedCramUnlocked(scopeKey)');
 });

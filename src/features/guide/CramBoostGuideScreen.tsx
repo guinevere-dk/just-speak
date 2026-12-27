@@ -13,6 +13,13 @@ import { getGuideQuestionTopics } from '../../data/cramBoostQuestions';
 import { IDatabase } from '../../data/databaseInterface';
 import { getSavedGuideExpressionIds, toggleSavedGuideExpression } from '../../data/guideVocabulary';
 import { QuestionSpeechService } from '../../services/questionSpeechService';
+import {
+  getCachedCramUnlocked,
+  hydrateCachedCramUnlocked,
+  resolveCramAccountScopeKey,
+  setCachedCramUnlocked,
+  subscribeCramEntitlementCache,
+} from '../../services/cramEntitlementCache';
 import { SpeechRateControl } from '../../ui/SpeechRateControl';
 import { ActionButton, Icon, ui } from '../../ui/primitives';
 import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
@@ -62,10 +69,49 @@ export function CramBoostGuideScreen({
   const gutter = layoutForWindow(width).gutter;
 
   const selected: CramBoostGuide = CRAM_BOOST_GUIDES.find(g => g.id === selectedId) ?? CRAM_BOOST_GUIDES[0];
-  const billingUnlocked = !!(
-    accountExperience?.state.creditBilling?.status?.entitlements?.cramBoostUnlocked ??
-    accountExperience?.state.entitlements?.cramBoostUnlocked
+  const accountScopeKey = resolveCramAccountScopeKey(accountExperience);
+  const [cachedUnlocked, setCachedUnlocked] = useState<boolean | undefined>(() =>
+    accountExperience ? getCachedCramUnlocked(accountScopeKey) : undefined,
   );
+  useEffect(() => {
+    if (!accountExperience || !accountScopeKey) {
+      setCachedUnlocked(undefined);
+      return;
+    }
+    setCachedUnlocked(getCachedCramUnlocked(accountScopeKey));
+    const unsubscribe = subscribeCramEntitlementCache(() => {
+      if (mounted.current) {
+        setCachedUnlocked(getCachedCramUnlocked(accountScopeKey));
+      }
+    });
+    void hydrateCachedCramUnlocked(accountScopeKey);
+    return unsubscribe;
+  }, [accountExperience, accountScopeKey]);
+  const liveUnlocked =
+    accountExperience?.state.creditBilling?.status?.entitlements?.cramBoostUnlocked ??
+    accountExperience?.state.entitlements?.cramBoostUnlocked;
+  useEffect(() => {
+    if (accountScopeKey && typeof liveUnlocked === 'boolean') {
+      setCachedUnlocked(liveUnlocked);
+      setCachedCramUnlocked(accountScopeKey, liveUnlocked);
+    }
+  }, [accountScopeKey, liveUnlocked]);
+  useEffect(() => {
+    if (!active || !accountExperience || accountExperience.state.phase !== 'ready') return;
+    if (typeof liveUnlocked === 'boolean' || accountExperience.state.billingError) return;
+    if (typeof accountExperience.controller.loadEntitlements !== 'function') return;
+    void accountExperience.controller.loadEntitlements().catch(() => {});
+  }, [
+    active,
+    accountExperience?.controller,
+    accountExperience?.state.phase,
+    accountExperience?.state.billingError,
+    liveUnlocked,
+  ]);
+  const billingUnlocked =
+    typeof liveUnlocked === 'boolean'
+      ? liveUnlocked
+      : Boolean(accountExperience && cachedUnlocked === true);
   const effectiveUnlocked = unlocked || billingUnlocked || (isAdmin && adminPreviewUnlocked);
   const canViewAll = selected.freePreview || effectiveUnlocked;
   const savedSet = new Set(savedIds);
@@ -250,7 +296,7 @@ export function CramBoostGuideScreen({
           <View style={styles.heroTitleGroup}>
             <Text numberOfLines={1} style={styles.heroTitle}>{selected.titleKo} 공략</Text>
             <Text style={styles.badgeText}>
-              {selected.freePreview ? '무료 맛보기' : effectiveUnlocked ? '전체 이용' : '부스트팩'}
+              {effectiveUnlocked ? '전체 이용' : selected.freePreview ? '무료 맛보기' : '부스트팩'}
             </Text>
           </View>
           <SpeechRateControl compact testIDPrefix="cram-speech-rate" />
