@@ -11,7 +11,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     process.env.GOOGLE_SERVICE_INFO_PLIST ||
     path.resolve(__dirname, 'GoogleService-Info.plist');
   const hasGoogleServices = fs.existsSync(googleServicesPath);
-  const easProjectId = process.env.EAS_PROJECT_ID?.trim();
+  const easProjectId =
+    process.env.EAS_PROJECT_ID?.trim() || '19bf71b2-fbb6-45c4-a664-796167d85508';
 
   const existingPlugins = Array.isArray(base.plugins) ? [...base.plugins] : [];
   const filteredPlugins = existingPlugins.filter(plugin => {
