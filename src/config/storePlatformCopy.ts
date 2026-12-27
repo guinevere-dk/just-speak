@@ -18,12 +18,15 @@ export function isIosPlatform(): boolean {
   }
 }
 
+export const IOS_APP_STORE_APP_ID = '6852697944';
+export const IOS_APP_STORE_URL = `https://apps.apple.com/app/id${IOS_APP_STORE_APP_ID}`;
+
 export function getIosAppStoreUrl(ascAppId?: string): string {
-  const id = (ascAppId ?? '').trim();
+  const id = (ascAppId ?? IOS_APP_STORE_APP_ID).trim();
   if (/^\d{6,15}$/.test(id)) {
     return `https://apps.apple.com/app/id${id}`;
   }
-  return 'https://apps.apple.com/';
+  return IOS_APP_STORE_URL;
 }
 
 export interface StorePlatformCopy {

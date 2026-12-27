@@ -109,7 +109,7 @@ export class BetaStore {
     }
     const appleRow = this.db.prepare('SELECT session_id,expires_at,bundle_id FROM apple_install_sessions WHERE token_id=?')
       .get(token.id) as { session_id: string; expires_at: string; bundle_id: string } | undefined;
-    if (!appleRow || appleRow.bundle_id !== 'com.justspeak.app') throw new GatewayError('PLAY_VERIFICATION_FAILED');
+    if (!appleRow || appleRow.bundle_id !== 'com.maeilopic.app') throw new GatewayError('PLAY_VERIFICATION_FAILED');
     const expiresAtMs = Date.parse(appleRow.expires_at);
     if (!Number.isSafeInteger(expiresAtMs) || expiresAtMs <= this.now().getTime()) throw new GatewayError('AUTH_EXPIRED');
     return Object.freeze({ tokenId: token.id, sessionId: appleRow.session_id, expiresAtMs });

@@ -4,7 +4,7 @@ import ExpoModulesCore
 import Foundation
 
 public class VeroryVaultModule: Module {
-  private let queue = DispatchQueue(label: "com.justspeak.app.vault")
+  private let queue = DispatchQueue(label: "com.maeilopic.app.vault")
   private var foreground = true
   private let registryName = "verory_local_vaults_v1.db"
   private let markerName = "verory_local_vaults_v1.marker.json"

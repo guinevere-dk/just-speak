@@ -5,7 +5,7 @@ import Foundation
 import Security
 
 public class VeroryAppAttestModule: Module {
-  private static let keychainService = "com.justspeak.app.appattest"
+  private static let keychainService = "com.maeilopic.app.appattest"
   private static let installIdAccount = "verification_install_id"
   private static let keyIdAccount = "attest_key_id"
 

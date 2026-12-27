@@ -118,7 +118,7 @@ describe('Apple App Store JWS verification, webhook, and ledger isolation', () =
 
   const makeTxPayload = (overrides: Record<string, unknown> = {}) => ({
     transactionId: '2000000123456789',
-    bundleId: 'com.justspeak.app',
+    bundleId: 'com.maeilopic.app',
     productId: 'verory_coaching_5',
     quantity: 1,
     appAccountToken: accountToken,
@@ -272,14 +272,14 @@ describe('Apple App Store JWS verification, webhook, and ledger isolation', () =
       const port = (server.address() as { port: number }).port;
       try {
         const innerTx = signEs256Jws(
-          { bundleId: 'com.justspeak.app', transactionId: bundleTxId },
+          { bundleId: 'com.maeilopic.app', transactionId: bundleTxId },
           leafKeys.privateKey,
           chain
         );
         const outerRefund = signEs256Jws(
           {
             notificationType: 'REFUND',
-            data: { bundleId: 'com.justspeak.app', environment: 'Sandbox', signedTransactionInfo: innerTx },
+            data: { bundleId: 'com.maeilopic.app', environment: 'Sandbox', signedTransactionInfo: innerTx },
           },
           leafKeys.privateKey,
           chain
@@ -310,10 +310,10 @@ describe('Apple App Store JWS verification, webhook, and ledger isolation', () =
           {
             notificationType: 'REVOKE',
             data: {
-              bundleId: 'com.justspeak.app',
+              bundleId: 'com.maeilopic.app',
               environment: 'Production',
               signedTransactionInfo: signEs256Jws(
-                { bundleId: 'com.justspeak.app', transactionId: secondTxId },
+                { bundleId: 'com.maeilopic.app', transactionId: secondTxId },
                 leafKeys.privateKey,
                 chain
               ),

@@ -64,9 +64,9 @@ describe('Apple auth provider gating and token revocation', () => {
     const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
     const privateKeyPem = privateKey.export({ type: 'pkcs8', format: 'pem' }) as string;
     const config = {
-      teamId: 'ABCDE12345',
+      teamId: 'WS8J5JDJ4V',
       keyId: 'KEYID12345',
-      bundleId: 'com.justspeak.app',
+      bundleId: 'com.maeilopic.app',
       privateKeyPem,
     };
     const jwt = createAppleClientSecretJwt(config, 1_700_000_000_000);
@@ -77,9 +77,9 @@ describe('Apple auth provider gating and token revocation', () => {
       kid: 'KEYID12345',
     });
     expect(JSON.parse(Buffer.from(p, 'base64url').toString('utf8'))).toMatchObject({
-      iss: 'ABCDE12345',
+      iss: 'WS8J5JDJ4V',
       aud: 'https://appleid.apple.com',
-      sub: 'com.justspeak.app',
+      sub: 'com.maeilopic.app',
     });
 
     const calls: Array<{ url: string; body: string }> = [];
@@ -105,7 +105,7 @@ describe('Apple auth provider gating and token revocation', () => {
     expect(createAppleTokenRevokerFromEnv({})).toBeUndefined();
     expect(
       createAppleTokenRevokerFromEnv({
-        VERORY_APPLE_TEAM_ID: 'ABCDE12345',
+        VERORY_APPLE_TEAM_ID: 'WS8J5JDJ4V',
         VERORY_APPLE_KEY_ID: 'KEYID12345',
         VERORY_APPLE_PRIVATE_KEY: privateKeyPem.replace(/\n/g, '\\n'),
       })

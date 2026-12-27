@@ -54,11 +54,13 @@
   "submit": {
     "preview": {
       "ios": {
+        "ascAppId": "6852697944",
         "language": "ko-KR"
       }
     },
     "production": {
       "ios": {
+        "ascAppId": "6852697944",
         "language": "ko-KR"
       }
     }

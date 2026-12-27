@@ -102,7 +102,7 @@ export function createAppleTokenRevokerFromEnv(
 ): AppleTokenRevoker | undefined {
   const teamId = (env.VERORY_APPLE_TEAM_ID ?? '').trim();
   const keyId = (env.VERORY_APPLE_KEY_ID ?? '').trim();
-  const bundleId = (env.VERORY_APPLE_BUNDLE_ID ?? 'com.justspeak.app').trim();
+  const bundleId = (env.VERORY_APPLE_BUNDLE_ID ?? 'com.maeilopic.app').trim();
   if (!/^[A-Z0-9]{10}$/.test(teamId) || !/^[A-Z0-9]{10}$/.test(keyId) || !/^[A-Za-z0-9.-]{3,128}$/.test(bundleId)) {
     return undefined;
   }

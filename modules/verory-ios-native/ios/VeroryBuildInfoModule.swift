@@ -55,7 +55,7 @@ public class VeroryBuildInfoModule: Module {
       Self.infoString("VeroryBuildProfile", fallback: "preview")
     }
     Constant("ascAppId") {
-      Self.infoString("VeroryAscAppId", fallback: "")
+      Self.infoString("VeroryAscAppId", fallback: "6852697944")
     }
     Constant("accountVerificationClientEnabled") {
       Self.verificationClientAllowed

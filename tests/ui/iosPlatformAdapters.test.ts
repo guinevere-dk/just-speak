@@ -33,10 +33,11 @@ describe('iOS platform copy, adapters, and native bridge fallbacks', () => {
     expect(android.refundUrl).toContain('support.google.com');
   });
 
-  test('getIosAppStoreUrl validates App Store ID format', () => {
+  test('getIosAppStoreUrl validates App Store ID format and defaults to 6852697944', () => {
     expect(getIosAppStoreUrl('6740001234')).toBe('https://apps.apple.com/app/id6740001234');
-    expect(getIosAppStoreUrl('invalid')).toBe('https://apps.apple.com/');
-    expect(getIosAppStoreUrl('')).toBe('https://apps.apple.com/');
+    expect(getIosAppStoreUrl('invalid')).toBe('https://apps.apple.com/app/id6852697944');
+    expect(getIosAppStoreUrl('')).toBe('https://apps.apple.com/app/id6852697944');
+    expect(getIosAppStoreUrl()).toBe('https://apps.apple.com/app/id6852697944');
   });
 
   test('iOS account flags resolve from VeroryBuildInfo without Android canary flags', () => {

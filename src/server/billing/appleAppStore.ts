@@ -8,7 +8,7 @@ import { readBoundedBody } from '../betaRequest';
 import type { SqliteCreditPackLedger } from './creditPackLedger';
 import type { SqliteStoreEntitlements } from './storeEntitlementsLedger';
 
-export const APPLE_BUNDLE_ID = 'com.justspeak.app';
+export const APPLE_BUNDLE_ID = 'com.maeilopic.app';
 
 export interface AppleVerifiedTransaction {
   readonly purchaseRef: string;

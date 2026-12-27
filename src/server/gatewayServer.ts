@@ -242,7 +242,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
           const verdict=options.appleAppAttestVerifier.verifyAttestation({keyId:input.key_id,attestation:input.attestation,nonce:input.nonce});
           if(!verdict.valid||!verdict.environment)throw new GatewayError('PLAY_VERIFICATION_FAILED');
           const session=store!.completeAppleBootstrap({challengeId:input.challenge_id,installId:input.install_id,nonce:input.nonce,
-            bundleId:'com.justspeak.app',keyId:input.key_id,environment:verdict.environment});
+            bundleId:'com.maeilopic.app',keyId:input.key_id,environment:verdict.environment});
           send(200,session);outcome='success';return;
         }finally{bootstrapActive--;}
       }

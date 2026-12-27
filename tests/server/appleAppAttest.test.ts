@@ -162,7 +162,7 @@ function makeSyntheticAttestation(options: {
   const credKeys = generateKeyPairSync('ec', { namedCurve: 'P-256' });
   const keyIdBytes = keyIdFromPublicKey(credKeys.publicKey);
   const rpIdHash = createHash('sha256')
-    .update(`${options.teamId ?? 'ABCDE12345'}.${options.bundleId ?? 'com.justspeak.app'}`)
+    .update(`${options.teamId ?? 'WS8J5JDJ4V'}.${options.bundleId ?? 'com.maeilopic.app'}`)
     .digest();
   const flags = Buffer.from([0x40]);
   const signCount = Buffer.alloc(4);
@@ -252,8 +252,8 @@ describe('Apple App Attest verification', () => {
   test('accepts valid production attestation and rejects untrusted root', () => {
     const sample = makeSyntheticAttestation({ rootKeys, nonce });
     const verifier = createAppleAppAttestVerifier({
-      teamId: 'ABCDE12345',
-      bundleId: 'com.justspeak.app',
+      teamId: 'WS8J5JDJ4V',
+      bundleId: 'com.maeilopic.app',
       allowDevelopment: false,
       rootCaPem,
     });
@@ -264,8 +264,8 @@ describe('Apple App Attest verification', () => {
     });
 
     const pinnedVerifier = createAppleAppAttestVerifier({
-      teamId: 'ABCDE12345',
-      bundleId: 'com.justspeak.app',
+      teamId: 'WS8J5JDJ4V',
+      bundleId: 'com.maeilopic.app',
       allowDevelopment: false,
     });
     expect(pinnedVerifier.verifyAttestation({ ...sample, nonce })).toEqual({
@@ -281,8 +281,8 @@ describe('Apple App Attest verification', () => {
       aaguid: APP_ATTEST_DEVELOPMENT_AAGUID,
     });
     const strict = createAppleAppAttestVerifier({
-      teamId: 'ABCDE12345',
-      bundleId: 'com.justspeak.app',
+      teamId: 'WS8J5JDJ4V',
+      bundleId: 'com.maeilopic.app',
       allowDevelopment: false,
       rootCaPem,
     });
@@ -290,8 +290,8 @@ describe('Apple App Attest verification', () => {
     expect(strict.verifyAttestation({ ...sample, nonce }).code).toBe('DEVELOPMENT_ATTESTATION_REJECTED');
 
     const devAllowed = createAppleAppAttestVerifier({
-      teamId: 'ABCDE12345',
-      bundleId: 'com.justspeak.app',
+      teamId: 'WS8J5JDJ4V',
+      bundleId: 'com.maeilopic.app',
       allowDevelopment: true,
       rootCaPem,
     });
@@ -304,8 +304,8 @@ describe('Apple App Attest verification', () => {
 
   test('rejects wrong nonce, rpIdHash, nonzero signCount, credentialId mismatch, expiry, and malformed CBOR', () => {
     const verifier = createAppleAppAttestVerifier({
-      teamId: 'ABCDE12345',
-      bundleId: 'com.justspeak.app',
+      teamId: 'WS8J5JDJ4V',
+      bundleId: 'com.maeilopic.app',
       allowDevelopment: false,
       rootCaPem,
     });
@@ -348,7 +348,7 @@ describe('Apple App Attest verification', () => {
     expect(
       appleAppAttestVerifierFromEnv({
         VERORY_APPLE_APP_ATTEST_ENABLED: '1',
-        VERORY_APPLE_TEAM_ID: 'ABCDE12345',
+        VERORY_APPLE_TEAM_ID: 'WS8J5JDJ4V',
       })
     ).toBeDefined();
   });
@@ -358,8 +358,8 @@ describe('Apple App Attest verification', () => {
     const storePath = join(dir, 'beta.sqlite');
     const store = new BetaStore(storePath);
     const verifier = createAppleAppAttestVerifier({
-      teamId: 'ABCDE12345',
-      bundleId: 'com.justspeak.app',
+      teamId: 'WS8J5JDJ4V',
+      bundleId: 'com.maeilopic.app',
       allowDevelopment: false,
       rootCaPem,
     });

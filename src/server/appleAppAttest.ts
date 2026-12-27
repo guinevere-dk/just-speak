@@ -372,7 +372,7 @@ export function appleAppAttestVerifierFromEnv(
 ): AppleAppAttestVerifier | undefined {
   if (env.VERORY_APPLE_APP_ATTEST_ENABLED !== '1') return undefined;
   const teamId = (env.VERORY_APPLE_TEAM_ID ?? '').trim();
-  const bundleId = (env.VERORY_APPLE_BUNDLE_ID ?? 'com.justspeak.app').trim();
+  const bundleId = (env.VERORY_APPLE_BUNDLE_ID ?? 'com.maeilopic.app').trim();
   if (!/^[A-Z0-9]{10}$/.test(teamId) || !/^[A-Za-z0-9.-]{3,128}$/.test(bundleId)) {
     return undefined;
   }

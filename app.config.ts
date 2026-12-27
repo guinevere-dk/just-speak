@@ -24,7 +24,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ...base,
     ios: {
       ...base.ios,
-      bundleIdentifier: 'com.justspeak.app',
+      bundleIdentifier: 'com.maeilopic.app',
       buildNumber: String(androidVersionCode),
       supportsTablet: false,
       usesAppleSignIn: true,
