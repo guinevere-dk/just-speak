@@ -1,10 +1,11 @@
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
+import { getNativeBuildInfo } from '../config/platformBuildInfo';
 import { getDatabase } from '../data/database';
 import { AudioService } from '../services/audioService';
 import { QuestionSpeechService } from '../services/questionSpeechService';
 import { ActionButton, PageScroll, Screen, ui } from '../ui/primitives';
-import {space} from '../ui/theme';
+import {colors, space} from '../ui/theme';
 import { AccountSection } from '../features/settings/AccountSection';
 import { createNativeFirebaseAuthProvider } from './firebaseAuthProvider';
 import { openNativeVaultRegistry } from './nativeVaultStorage';
@@ -29,25 +30,62 @@ export function AccountLoadingPage(){
 
 export type ProfileAccountAccess={controller:VaultAccountController;state:import('./vaultAccountController').AccountViewState;requestLogin:()=>void};
 
+export type StartupStage = 'db' | 'vault' | 'controller' | 'restore';
+const SAFE_DIAGNOSTIC_CODE = /^[A-Z][A-Z0-9_]{2,63}$/;
+
+export function formatPreviewStartupDiagnostic(
+  step: StartupStage,
+  error: unknown,
+  isIosPreview: boolean
+): string | null {
+  if (!isIosPreview) return null;
+  const rawCode =
+    error && typeof error === 'object' && 'code' in error
+      ? (error as { code?: unknown }).code
+      : undefined;
+  const rawMessage = error instanceof Error ? error.message : undefined;
+  const candidate =
+    typeof rawCode === 'string' && SAFE_DIAGNOSTIC_CODE.test(rawCode)
+      ? rawCode
+      : typeof rawMessage === 'string' && SAFE_DIAGNOSTIC_CODE.test(rawMessage)
+        ? rawMessage
+        : 'ERR_OTHER';
+  return `${step}:${candidate}`;
+}
+
+function isIosPreviewBuild(): boolean {
+  return Platform.OS === 'ios' && getNativeBuildInfo()?.buildProfile === 'preview';
+}
+
 export function AccountAppBoundary({render,serverEndpoint,localProfile=false}:{render:(session:VaultSession,accountSection:React.ReactNode,generation:number,settingsSection?:React.ReactNode,access?:ProfileAccountAccess)=>React.ReactNode;serverEndpoint?:AccountServerEndpoint;localProfile?:boolean}) {
-  const [controller,setController]=useState<VaultAccountController|null>(null),[error,setError]=useState(false),[attempt,setAttempt]=useState(0);
+  const [controller,setController]=useState<VaultAccountController|null>(null),[error,setError]=useState(false),[diagnostic,setDiagnostic]=useState<string|null>(null),[attempt,setAttempt]=useState(0);
   useEffect(()=>{
     let mounted=true,active:VaultAccountController|null=null,close:(()=>Promise<void>)|undefined;
+    let stage:StartupStage='db';
     void (async()=>{
       try {
         const db=await getDatabase();
+        stage='vault';
         const storage=await openNativeVaultRegistry(db,()=>Date.now().toString(36)+'_'+Math.random().toString(36).slice(2));close=storage.close;
+        stage='controller';
         const coordinator=new LocalVaultCoordinator(storage.registry,storage.audio);
         active=new VaultAccountController(storage.registry,coordinator,createNativeFirebaseAuthProvider(),async()=>{
           AudioService.stopPlayback();await QuestionSpeechService.stopQuestionSpeech();
         },localProfile?{authorizedGoogleOnly:true,onboarding:createNativeOnboardingStore()}:{});
         if(!mounted){active.dispose();await close();return;}
-        setController(active);await restoreInitialAccountState(active);
-      } catch {if(mounted&&!active)setError(true);}
+        setController(active);
+        stage='restore';
+        await restoreInitialAccountState(active);
+      } catch (err) {
+        if(mounted&&!active){
+          setDiagnostic(formatPreviewStartupDiagnostic(stage,err,isIosPreviewBuild()));
+          setError(true);
+        }
+      }
     })();
     return()=>{mounted=false;active?.dispose();void close?.().catch(()=>{});};
   },[attempt,localProfile]);
-  if(error)return <AccountStatePage><View style={ui.section}><Text style={ui.heading}>기록을 안전하게 열지 못했어요</Text><Text style={ui.body}>기록은 삭제되지 않았어요. 다시 확인해 주세요.</Text><ActionButton label="기록 다시 확인" onPress={()=>{setError(false);setController(null);setAttempt(value=>value+1);}}/></View></AccountStatePage>;
+  if(error)return <AccountStatePage><View style={ui.section}><Text style={ui.heading}>기록을 안전하게 열지 못했어요</Text><Text style={ui.body}>기록은 삭제되지 않았어요. 다시 확인해 주세요.</Text><ActionButton label="기록 다시 확인" onPress={()=>{setError(false);setDiagnostic(null);setController(null);setAttempt(value=>value+1);}}/>{diagnostic?<Text testID="preview-startup-diagnostic" style={{fontSize:12,color:colors.muted,marginTop:space.xs}}>진단 코드: {diagnostic}</Text>:null}</View></AccountStatePage>;
   if(!controller)return <AccountLoadingPage/>;
   return <ActiveAccountApp controller={controller} render={render} serverEndpoint={serverEndpoint} localProfile={localProfile}/>;
 }

@@ -59,8 +59,8 @@ public class VeroryVaultModule: Module {
     }
   }
 
-  private func applicationSupportBase() throws -> URL {
-    guard let url = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
+  private func libraryBase() throws -> URL {
+    guard let url = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first else {
       throw VaultError(code: "VAULT_STORAGE_ROOT_UNSAFE")
     }
     if !FileManager.default.fileExists(atPath: url.path) {
@@ -76,8 +76,22 @@ public class VeroryVaultModule: Module {
     return try canonicalURL(url)
   }
 
+  private func realpathString(_ path: String) -> String? {
+    guard let resolved = Darwin.realpath(path, nil) else { return nil }
+    defer { Darwin.free(resolved) }
+    return String(cString: resolved)
+  }
+
   private func canonicalURL(_ url: URL) throws -> URL {
-    return url.standardizedFileURL.resolvingSymlinksInPath()
+    let standardized = url.standardizedFileURL
+    if let real = realpathString(standardized.path) {
+      return URL(fileURLWithPath: real)
+    }
+    let parent = standardized.deletingLastPathComponent()
+    if let realParent = realpathString(parent.path) {
+      return URL(fileURLWithPath: realParent).appendingPathComponent(standardized.lastPathComponent)
+    }
+    return standardized.resolvingSymlinksInPath()
   }
 
   private func isContained(root: URL, child: URL) -> Bool {
@@ -85,12 +99,13 @@ public class VeroryVaultModule: Module {
     return child.path.hasPrefix(rootPrefix)
   }
 
-  private func lstatPath(_ path: String) throws -> stat? {
-    var info = stat()
+  private func lstatPath(_ path: String) throws -> Darwin.stat? {
+    var info = Darwin.stat()
     if Darwin.lstat(path, &info) == 0 {
       return info
     }
-    if errno == ENOENT {
+    let err = errno
+    if err == ENOENT {
       return nil
     }
     throw VaultError(code: "VAULT_STORAGE_ROOT_UNSAFE")
@@ -101,9 +116,11 @@ public class VeroryVaultModule: Module {
     guard fd >= 0 else {
       throw VaultError(code: "VAULT_STORAGE_PATH_UNSAFE")
     }
-    defer { _ = Darwin.close(fd) }
     var info = Darwin.stat()
-    if Darwin.fstat(fd, &info) == 0 {
+    let ok = Darwin.fstat(fd, &info) == 0
+    let err = ok ? 0 : errno
+    _ = Darwin.close(fd)
+    if ok && err == 0 {
       return info
     }
     throw VaultError(code: "VAULT_STORAGE_PATH_UNSAFE")
@@ -166,7 +183,7 @@ public class VeroryVaultModule: Module {
   }
 
   private func registryRoot() throws -> URL {
-    return try ensureDirectory(parent: applicationSupportBase(), name: "verory_local_vaults", excludeFromBackup: true)
+    return try ensureDirectory(parent: libraryBase(), name: "verory_local_vaults", excludeFromBackup: true)
   }
 
   private func audioRoot() throws -> URL {
@@ -414,10 +431,10 @@ public class VeroryVaultModule: Module {
 
     AsyncFunction("hasOwnershipMetadata") { (promise: Promise) in
       self.run(promise) {
-        guard let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
+        guard let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first else {
           return false
         }
-        guard let root = try self.existingDirectory(parent: appSupport, name: "verory_local_vaults") else {
+        guard let root = try self.existingDirectory(parent: library, name: "verory_local_vaults") else {
           return false
         }
         var present = false
