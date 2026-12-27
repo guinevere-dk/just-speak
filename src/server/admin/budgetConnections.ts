@@ -303,9 +303,24 @@ const formatKst=(atMs:number)=>{
  const kst=new Date(atMs+9*60*60*1000);
  return kst.toISOString().slice(0,10)+' '+kst.toISOString().slice(11,16)+' KST';
 };
+export const DEFAULT_BUDGET_ALERT_RECIPIENTS=['support.dksoft@gmail.com','dongkwon81@gmail.com'] as const;
+export function parseBudgetAlertRecipients(raw=process.env.VERORY_BUDGET_ALERT_TO):string[]{
+ if(typeof raw!=='string'||!raw.trim())return [...DEFAULT_BUDGET_ALERT_RECIPIENTS];
+ const out:string[]=[],seen=new Set<string>();
+ for(const part of raw.split(',')){
+  const v=part.trim();
+  if(!v||v.length<3||v.length>254||/[\s\x00-\x1f\x7f]/.test(v)||!v.includes('@'))continue;
+  const key=v.toLowerCase();if(seen.has(key))continue;seen.add(key);out.push(v);
+ }
+ return out.length?out:[...DEFAULT_BUDGET_ALERT_RECIPIENTS];
+}
 export class GmailBudgetAlerts{
  private readonly transport=new DeadlineTransport();
- constructor(private readonly config:{token:()=>Promise<string>;fetch:typeof fetch;summary?:()=>string}){if(typeof config.token!=='function'||typeof config.fetch!=='function')throw unavailable();}
+ private readonly recipients:string[];
+ constructor(private readonly config:{token:()=>Promise<string>;fetch:typeof fetch;summary?:()=>string;recipients?:readonly string[]}){
+  if(typeof config.token!=='function'||typeof config.fetch!=='function')throw unavailable();
+  this.recipients=config.recipients?.length?[...config.recipients]:parseBudgetAlertRecipients();
+ }
  async send(alert:{id:string;code:AdminBudgetAlertCode;at_ms:number},signal?:AbortSignal):Promise<void>{
   if(!/^[a-f0-9]{64}$/.test(alert.id)||!codes.includes(alert.code)||!integer(alert.at_ms)||signal?.aborted)throw unavailable();
   return this.transport.run(async boundedSignal=>{
@@ -324,7 +339,7 @@ export class GmailBudgetAlerts{
    ...(extra?['',extra]:[]),
   ];
   const body=Buffer.from(lines.join('\n')).toString('base64');
-  const mime=['To: support.dksoft@gmail.com','Subject: =?UTF-8?B?'+subject+'?=','Message-ID: <budget-'+alert.id+'@dksoft.invalid>','MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',body].join('\r\n');
+  const mime=['To: '+this.recipients.join(', '),'Subject: =?UTF-8?B?'+subject+'?=','Message-ID: <budget-'+alert.id+'@dksoft.invalid>','MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',body].join('\r\n');
   const result=await boundedJson(this.config.fetch,'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({raw:Buffer.from(mime).toString('base64url')})},boundedSignal);
   if(!result||typeof result.id!=='string'||!result.id||result.id.length>256)throw unavailable();
   },signal);
@@ -336,7 +351,7 @@ export class GmailBudgetAlerts{
    assertLive(boundedSignal);if(typeof token!=='string'||token.length<8||token.length>16384||/[\s\x00-\x1f\x7f]/.test(token))throw unavailable();
    const subject=Buffer.from(digest.subject).toString('base64');
    const body=Buffer.from(digest.body).toString('base64');
-   const mime=['To: support.dksoft@gmail.com','Subject: =?UTF-8?B?'+subject+'?=','Message-ID: <daily-status-'+digest.kstDate+'@dksoft.invalid>','MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',body].join('\r\n');
+   const mime=['To: '+this.recipients.join(', '),'Subject: =?UTF-8?B?'+subject+'?=','Message-ID: <daily-status-'+digest.kstDate+'@dksoft.invalid>','MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',body].join('\r\n');
    const result=await boundedJson(this.config.fetch,'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({raw:Buffer.from(mime).toString('base64url')})},boundedSignal);
    if(!result||typeof result.id!=='string'||!result.id||result.id.length>256)throw unavailable();
   },signal);

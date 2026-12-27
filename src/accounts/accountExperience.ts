@@ -33,7 +33,7 @@ export class AccountExperience {
   #deletionRequest:Promise<import('../config/accountDeletion').AccountDeletionReceipt>|null=null;
   #billing:SubscriptionClient|undefined;#billingView:SubscriptionClientState|null=null;
   #credit:CreditPackClient|undefined;#creditView:CreditPackClientState|null=null;
-  #entitlements:StoreEntitlements|null=null;#entitlementsWork:Promise<StoreEntitlements|null>|null=null;
+  #entitlements:StoreEntitlements|null=null;#entitlementsWork:Promise<StoreEntitlements|null>|null=null;#warmCatalogWork:Promise<void>|null=null;
   #creditReview:{ticket:CreditPurchaseReview;offer:CreditPackOffer;session:string;version:number}|null=null;
   #billingError=false;#billingRequested=false;
   #removeBilling:(()=>void)|undefined;#removeConnection:()=>void;#removeVault:()=>void;
@@ -116,7 +116,21 @@ export class AccountExperience {
   }
   async #tryLoadBilling(){
     if(this.config.deferBillingUntilRequested&&!this.#billingRequested)return;
-    try{await this.#loadBilling(this.config.billingModel==='credit-packs');this.#billingError=false;}catch{this.#billingView=null;this.#creditView=null;this.#billingError=true;}
+    try{await this.#loadBilling(false);this.#billingError=false;}catch{this.#billingView=null;this.#creditView=null;this.#billingError=true;}
+  }
+  /** Non-blocking background prefetch of store status and 13-SKU offers without forced restore. */
+  warmBillingCatalog():Promise<void>{
+    this.#assert();
+    if(!this.#purchase||this.config.billingModel!=='credit-packs'||this.connection.snapshot().phase!=='ready'||this.#creditView?.status?.available){
+      return Promise.resolve();
+    }
+    if(this.#warmCatalogWork)return this.#warmCatalogWork;
+    const work=this.#loadBilling(false).then(()=>{
+      if(!this.#closed&&this.#creditView){this.#billingError=false;this.#update();}
+    }).catch(()=>{/* Silent background warm-up; explicit loadBilling owns visible error state. */}).finally(()=>{
+      if(this.#warmCatalogWork===work)this.#warmCatalogWork=null;
+    });
+    this.#warmCatalogWork=work;return work;
   }
   /** Store catalog/receipts are only needed in the subscription sheet. Startup
    * still waits for fresh server consent and allowance, including paid checks. */

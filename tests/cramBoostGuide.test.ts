@@ -21,6 +21,13 @@ import {
   resetCramEntitlementCacheForTest,
   setCachedCramUnlocked,
 } from '../src/services/cramEntitlementCache';
+import {
+  getCachedAccountStatus,
+  hydrateCachedAccountStatus,
+  resetAccountStatusCacheForTest,
+  setCachedAccountAllowance,
+  setCachedAccountEntitlements,
+} from '../src/services/accountStatusCache';
 import { createVaultDatabase } from '../src/accounts/learningAccess';
 import type { TaskType } from '../src/domain/types';
 import { vaultFixture, accountA, accountB } from './accounts/fixture';
@@ -156,8 +163,54 @@ test('CramBoostGuideScreen and AppMain trigger loadEntitlements and render unloc
   const screenSrc = readFileSync(join(__dirname, '../src/features/guide/CramBoostGuideScreen.tsx'), 'utf8');
   const appMainSrc = readFileSync(join(__dirname, '../AppMain.tsx'), 'utf8');
 
-  expect(screenSrc).toContain("effectiveUnlocked ? '전체 이용' : selected.freePreview ? '무료 맛보기' : '부스트팩'");
+  expect(screenSrc).toContain("effectiveUnlocked ? '전체 이용' : isCheckingEntitlement ? '이용권 확인 중...' : selected.freePreview ? '무료 맛보기' : '부스트팩'");
+  expect(screenSrc).toContain('resolveCramAccountScopeKey(accountExperience, accountOwnerKey)');
+  expect(screenSrc).toContain('if (isLocked && !isCheckingEntitlement) setBuyOpen(true);');
   expect(screenSrc).toContain('accountExperience.controller.loadEntitlements()');
-  expect(appMainSrc).toContain('accountExperience.controller.loadEntitlements()');
-  expect(appMainSrc).toContain('hydrateCachedCramUnlocked(scopeKey)');
+  expect(appMainSrc).toContain('ctrl.loadEntitlements()');
+  expect(appMainSrc).toContain('ctrl.warmBillingCatalog()');
+  expect(appMainSrc).toContain('hydrateCachedCramUnlocked(accountScopeKey)');
+  expect(appMainSrc).toContain('hydrateCachedAccountStatus(accountScopeKey)');
+});
+
+test('accountStatusCache persists allowance and entitlements per account and isolates cross-account and guest scopes', async () => {
+  resetAccountStatusCacheForTest();
+  resetCramEntitlementCacheForTest();
+  const backing = new Map<string, string>();
+  const storage = {
+    getItemAsync: async (k: string) => backing.get(k) ?? null,
+    setItemAsync: async (k: string, v: string) => { backing.set(k, v); },
+  };
+
+  setCachedAccountAllowance('account:user-a', {
+    model: 'credit-packs',
+    plan: 'paid',
+    total: 10,
+    remaining: 8,
+    freeRemaining: 3,
+    purchasedRemaining: 5,
+    reserved: 0,
+    available: 8,
+    refundDebt: 0,
+    exhausted: false,
+    renewsAtMs: Date.now() + 86400000,
+  }, storage);
+  setCachedAccountEntitlements('account:user-a', {
+    cramBoostUnlocked: true,
+    halfExamCredits: 2,
+    fullExamCredits: 1,
+  }, storage);
+
+  expect(getCachedAccountStatus('account:user-a')?.allowance?.remaining).toBe(8);
+  expect(getCachedAccountStatus('account:user-a')?.entitlements?.cramBoostUnlocked).toBe(true);
+  expect(getCachedCramUnlocked('account:user-a')).toBe(true);
+  expect(getCachedAccountStatus('account:user-b')).toBeNull();
+  expect(getCachedAccountStatus('guest')).toBeNull();
+
+  resetAccountStatusCacheForTest();
+  resetCramEntitlementCacheForTest();
+  const hydrated = await hydrateCachedAccountStatus('account:user-a', storage);
+  expect(hydrated?.allowance?.remaining).toBe(8);
+  expect(hydrated?.entitlements).toEqual({ cramBoostUnlocked: true, halfExamCredits: 2, fullExamCredits: 1 });
+  expect(getCachedCramUnlocked('account:user-a')).toBe(true);
 });

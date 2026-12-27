@@ -37,6 +37,7 @@ export function CramBoostGuideScreen({
   unlocked = false,
   isAdmin = false,
   accountExperience,
+  accountOwnerKey,
   onOpenStore,
   onSavedChange,
   onPracticeQuestion,
@@ -47,6 +48,7 @@ export function CramBoostGuideScreen({
   unlocked?: boolean;
   isAdmin?: boolean;
   accountExperience?: AccountExperienceHandle;
+  accountOwnerKey?: string | null;
   onOpenStore?: () => void;
   onSavedChange?: () => void;
   onPracticeQuestion?: (familyId: string, variantId: string) => void;
@@ -69,12 +71,12 @@ export function CramBoostGuideScreen({
   const gutter = layoutForWindow(width).gutter;
 
   const selected: CramBoostGuide = CRAM_BOOST_GUIDES.find(g => g.id === selectedId) ?? CRAM_BOOST_GUIDES[0];
-  const accountScopeKey = resolveCramAccountScopeKey(accountExperience);
+  const accountScopeKey = resolveCramAccountScopeKey(accountExperience, accountOwnerKey);
   const [cachedUnlocked, setCachedUnlocked] = useState<boolean | undefined>(() =>
-    accountExperience ? getCachedCramUnlocked(accountScopeKey) : undefined,
+    accountScopeKey ? getCachedCramUnlocked(accountScopeKey) : undefined,
   );
   useEffect(() => {
-    if (!accountExperience || !accountScopeKey) {
+    if (!accountScopeKey) {
       setCachedUnlocked(undefined);
       return;
     }
@@ -86,7 +88,7 @@ export function CramBoostGuideScreen({
     });
     void hydrateCachedCramUnlocked(accountScopeKey);
     return unsubscribe;
-  }, [accountExperience, accountScopeKey]);
+  }, [accountScopeKey]);
   const liveUnlocked =
     accountExperience?.state.creditBilling?.status?.entitlements?.cramBoostUnlocked ??
     accountExperience?.state.entitlements?.cramBoostUnlocked;
@@ -108,10 +110,20 @@ export function CramBoostGuideScreen({
     accountExperience?.state.billingError,
     liveUnlocked,
   ]);
+  const hasLiveResult = typeof liveUnlocked === 'boolean';
+  const hasCachedResult = typeof cachedUnlocked === 'boolean';
+  const isCheckingEntitlement = Boolean(
+    !unlocked &&
+    accountScopeKey &&
+    !hasLiveResult &&
+    !hasCachedResult &&
+    !accountExperience?.state.billingError &&
+    accountExperience?.state.phase !== 'error',
+  );
   const billingUnlocked =
-    typeof liveUnlocked === 'boolean'
+    hasLiveResult
       ? liveUnlocked
-      : Boolean(accountExperience && cachedUnlocked === true);
+      : Boolean(accountScopeKey && cachedUnlocked === true);
   const effectiveUnlocked = unlocked || billingUnlocked || (isAdmin && adminPreviewUnlocked);
   const canViewAll = selected.freePreview || effectiveUnlocked;
   const savedSet = new Set(savedIds);
@@ -266,7 +278,7 @@ export function CramBoostGuideScreen({
       >
         {CRAM_BOOST_GUIDES.map(guide => {
           const isSelected = guide.id === selected.id;
-          const isLocked = !guide.freePreview && !effectiveUnlocked;
+          const isLocked = !guide.freePreview && !effectiveUnlocked && !isCheckingEntitlement;
           return (
             <TouchableOpacity
               key={guide.id}
@@ -278,7 +290,7 @@ export function CramBoostGuideScreen({
                 setSelectedStepIdx(0);
                 lastCramViewState = { userId, guideId: guide.id, stepIdx: 0 };
                 bodyScrollRef.current?.scrollTo({ y: 0, animated: false });
-                if (isLocked) setBuyOpen(true);
+                if (isLocked && !isCheckingEntitlement) setBuyOpen(true);
               }}
               style={[styles.typeChip, isSelected && styles.typeChipActive]}
             >
@@ -296,7 +308,7 @@ export function CramBoostGuideScreen({
           <View style={styles.heroTitleGroup}>
             <Text numberOfLines={1} style={styles.heroTitle}>{selected.titleKo} 공략</Text>
             <Text style={styles.badgeText}>
-              {effectiveUnlocked ? '전체 이용' : selected.freePreview ? '무료 맛보기' : '부스트팩'}
+              {effectiveUnlocked ? '전체 이용' : isCheckingEntitlement ? '이용권 확인 중...' : selected.freePreview ? '무료 맛보기' : '부스트팩'}
             </Text>
           </View>
           <SpeechRateControl compact testIDPrefix="cram-speech-rate" />
@@ -304,7 +316,7 @@ export function CramBoostGuideScreen({
         <View testID="cram-step-tabs" style={styles.segmentTabsRow}>
           {selected.steps.map((step, idx) => {
             const isStepActive = activeStepIdx === idx;
-            const stepLocked = !canViewAll && idx > 0;
+            const stepLocked = !canViewAll && !isCheckingEntitlement && idx > 0;
             const shortTitle = step.shortLabel || step.label.replace(/^\d+\.\s*/, '');
             return (
               <TouchableOpacity
@@ -314,6 +326,7 @@ export function CramBoostGuideScreen({
                 accessibilityLabel={step.label}
                 accessibilityState={{ selected: isStepActive }}
                 onPress={() => {
+                  if (isCheckingEntitlement && !canViewAll && idx > 0) return;
                   if (stepLocked) { setBuyOpen(true); return; }
                   selectStep(idx);
                 }}
@@ -334,7 +347,7 @@ export function CramBoostGuideScreen({
           })}
           {(() => {
             const isQActive = canViewAll && activeStepIdx === QUESTIONS_STEP_IDX;
-            const qLocked = !canViewAll;
+            const qLocked = !canViewAll && !isCheckingEntitlement;
             return (
               <TouchableOpacity
                 key="questions"
@@ -343,6 +356,7 @@ export function CramBoostGuideScreen({
                 accessibilityLabel={`기출 문제 ${allQuestions.length}개`}
                 accessibilityState={{ selected: isQActive }}
                 onPress={() => {
+                  if (isCheckingEntitlement && !canViewAll) return;
                   if (qLocked) { setBuyOpen(true); return; }
                   selectStep(QUESTIONS_STEP_IDX);
                 }}

@@ -41,8 +41,14 @@ import { hydrateSpeechRate } from './src/services/speechRatePreference';
 import {
   hydrateCachedCramUnlocked,
   resolveCramAccountScopeKey,
-  setCachedCramUnlocked,
 } from './src/services/cramEntitlementCache';
+import {
+  getCachedAccountStatus,
+  hydrateCachedAccountStatus,
+  setCachedAccountAllowance,
+  setCachedAccountEntitlements,
+  subscribeAccountStatusCache,
+} from './src/services/accountStatusCache';
 import { AudioService } from './src/services/audioService';
 import { LeaveGuard } from './src/services/recordingDraft';
 import { InitialStoryScreen } from './src/features/story/InitialStoryScreen';
@@ -88,6 +94,23 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
   const [refresh, setRefresh] = useState(0);
   const [speakingMode, setSpeakingMode] = useState<'practice' | 'exam'>('practice');
   const [isAdmin, setIsAdmin] = useState(false);
+  const accountScopeKey = resolveCramAccountScopeKey(accountExperience, vault?.snapshot.ownerKey);
+  const [cachedAllowance, setCachedAllowance] = useState(() =>
+    getCachedAccountStatus(accountScopeKey)?.allowance ?? null,
+  );
+  useEffect(() => {
+    if (!accountScopeKey) {
+      setCachedAllowance(null);
+      return;
+    }
+    setCachedAllowance(getCachedAccountStatus(accountScopeKey)?.allowance ?? null);
+    const unsubscribe = subscribeAccountStatusCache(() => {
+      setCachedAllowance(getCachedAccountStatus(accountScopeKey)?.allowance ?? null);
+    });
+    void hydrateCachedCramUnlocked(accountScopeKey);
+    void hydrateCachedAccountStatus(accountScopeKey);
+    return unsubscribe;
+  }, [accountScopeKey]);
   useEffect(() => {
     let alive = true;
     setIsAdmin(false);
@@ -95,41 +118,49 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
       return;
     }
     const ctrl = accountExperience.controller;
-    const checkAdmin = typeof ctrl.operationsCapabilities === 'function'
-      ? ctrl.operationsCapabilities()
-      : typeof ctrl.operationsAccess === 'function'
-        ? ctrl.operationsAccess().then(admin => ({ admin }))
-        : Promise.resolve({ admin: false });
-    void checkAdmin
-      .then(res => { if (alive) setIsAdmin(Boolean(res?.admin)); })
-      .catch(() => { if (alive) setIsAdmin(false); });
+    const scopeKey = resolveCramAccountScopeKey(accountExperience, vault.snapshot.ownerKey);
+    void (async () => {
+      try {
+        const res = typeof ctrl.operationsCapabilities === 'function'
+          ? await ctrl.operationsCapabilities()
+          : typeof ctrl.operationsAccess === 'function'
+            ? { admin: await ctrl.operationsAccess() }
+            : { admin: false };
+        if (alive) setIsAdmin(Boolean(res?.admin));
+      } catch {
+        if (alive) setIsAdmin(false);
+      }
+      if (!alive) return;
+      if (typeof ctrl.loadEntitlements === 'function') {
+        try {
+          const entitlements = await ctrl.loadEntitlements();
+          if (alive && entitlements && scopeKey) {
+            setCachedAccountEntitlements(scopeKey, entitlements);
+          }
+        } catch {}
+      }
+      if (!alive) return;
+      if (typeof ctrl.warmBillingCatalog === 'function') {
+        void ctrl.warmBillingCatalog().catch(() => {});
+      }
+    })();
     return () => { alive = false; };
   }, [accountExperience?.controller, accountExperience?.state.phase, vault, vault?.snapshot.ownerKey]);
+  const liveAllowance = accountExperience?.state.allowance ?? null;
   useEffect(() => {
-    let alive = true;
-    const scopeKey = resolveCramAccountScopeKey(accountExperience, vault?.snapshot.ownerKey);
-    if (!scopeKey) return;
-    void hydrateCachedCramUnlocked(scopeKey);
-    if (!accountExperience || accountExperience.state.phase !== 'ready') return;
-    if (typeof accountExperience.controller.loadEntitlements !== 'function') return;
-    void accountExperience.controller.loadEntitlements()
-      .then(entitlements => {
-        if (alive && entitlements) {
-          setCachedCramUnlocked(scopeKey, Boolean(entitlements.cramBoostUnlocked));
-        }
-      })
-      .catch(() => {});
-    return () => { alive = false; };
-  }, [accountExperience?.controller, accountExperience?.state.phase, vault?.snapshot.ownerKey]);
-  const liveCramUnlocked =
-    accountExperience?.state.creditBilling?.status?.entitlements?.cramBoostUnlocked ??
-    accountExperience?.state.entitlements?.cramBoostUnlocked;
-  useEffect(() => {
-    const scopeKey = resolveCramAccountScopeKey(accountExperience, vault?.snapshot.ownerKey);
-    if (scopeKey && typeof liveCramUnlocked === 'boolean') {
-      setCachedCramUnlocked(scopeKey, liveCramUnlocked);
+    if (accountScopeKey && liveAllowance) {
+      setCachedAccountAllowance(accountScopeKey, liveAllowance);
     }
-  }, [accountExperience, vault?.snapshot.ownerKey, liveCramUnlocked]);
+  }, [accountScopeKey, liveAllowance]);
+  const liveEntitlements =
+    accountExperience?.state.creditBilling?.status?.entitlements ??
+    accountExperience?.state.entitlements ??
+    null;
+  useEffect(() => {
+    if (accountScopeKey && liveEntitlements) {
+      setCachedAccountEntitlements(accountScopeKey, liveEntitlements);
+    }
+  }, [accountScopeKey, liveEntitlements]);
   const [discovery, setDiscovery] = useState<DiscoverySelection>({ kind: 'exhausted' });
   const [discoveryBusy, setDiscoveryBusy] = useState(false);
   const [discoveryError, setDiscoveryError] = useState(false);
@@ -424,7 +455,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     <PracticeClassPicker autoOpenWhenUnset blocked={updateBlocked || surveyOpen || !!pendingFeedbackReveal || updates.state.presentation === 'required' || updates.state.presentation === 'notice' || updates.state.phase === 'updating'} triggerStyle="none" />
     {betaNotice}
     <AppUpdateNotice updates={updates} onUpdate={installUpdate} blocked={updateBlocked}/>
-    {commonAccountHeader&&tab!=='profile'&&!settingsOpen?<AccountStatusHeader identity={vault?.snapshot.ownerKey==='guest'?null:accountIdentity} allowance={accountExperience?.state.allowance} loading={accountExperience?.state.phase==='connecting'||accountExperience?.state.operation==='connect'||accountExperience?.state.operation==='refresh'} error={accountExperience?.state.phase==='error'} needsConsent={accountExperience?.state.phase==='consent'} onRetry={accountExperience?retryAccountStatus:undefined} onOpenProfile={()=>changeTab('profile')} onRequestLogin={onRequestLogin&&vault?.snapshot.ownerKey==='guest'?()=>void navigate(()=>{setSettingsOpen(false);setTab('profile');onTabChange?.('profile');onRequestLogin();}):undefined}/>:null}
+    {commonAccountHeader&&tab!=='profile'&&!settingsOpen?<AccountStatusHeader identity={vault?.snapshot.ownerKey==='guest'?null:accountIdentity} allowance={accountExperience?.state.allowance??cachedAllowance} loading={accountExperience?.state.phase==='connecting'||accountExperience?.state.operation==='connect'||accountExperience?.state.operation==='refresh'} error={accountExperience?.state.phase==='error'} needsConsent={accountExperience?.state.phase==='consent'} onRetry={accountExperience?retryAccountStatus:undefined} onOpenProfile={()=>changeTab('profile')} onRequestLogin={onRequestLogin&&vault?.snapshot.ownerKey==='guest'?()=>void navigate(()=>{setSettingsOpen(false);setTab('profile');onTabChange?.('profile');onRequestLogin();}):undefined}/>:null}
     {pendingFeedbackReveal&&feedbackDeferred?<View style={ui.section} testID="feedback-deferred">
       <Text style={ui.body}>새 답변을 시작하기 전에 저장된 코칭을 확인해 주세요.</Text>
       <ActionButton testID="feedback-resume" label="미완료 코칭 다시 확인" variant="secondary" onPress={()=>setFeedbackDeferred(false)}/>
@@ -514,7 +545,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
       {additionalError?<Text testID="additional-answer-error" accessibilityRole="alert" style={ui.body}>{additionalError}</Text>:null}
       <View style={{ flex: 1, display: note || showNotesSubmissionRecovery ? 'none' : 'flex' }}>
         <NotesListScreen storedSubmissions={submissions} onOpenSubmission={openSubmissionRecovery} registerBackHandler={registerNotesBack} db={db} userId={profile.id} active={!surveyOpen && tab === 'notes' && !note && !showNotesSubmissionRecovery} refresh={refresh}
-          isAdmin={isAdmin} accountExperience={accountExperience} onOpenStore={()=>openStoreOverlay('single')} onSavedVocabularyChange={() => setRefresh(value => value + 1)}
+          isAdmin={isAdmin} accountExperience={accountExperience} accountOwnerKey={vault?.snapshot.ownerKey} onOpenStore={()=>openStoreOverlay('single')} onSavedVocabularyChange={() => setRefresh(value => value + 1)}
           openCramRequest={cramOpenRequest} onPracticeQuestion={startPinnedCramQuestion}
           onSelectNote={(noteId, recordId, contextIds) => void openAnswer(noteId, recordId, contextIds)} onGoHome={() => changeTab('speaking')} />
       </View>

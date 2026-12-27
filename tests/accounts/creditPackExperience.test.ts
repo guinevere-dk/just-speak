@@ -98,3 +98,54 @@ test('deferBillingUntilRequested allows loadEntitlements without Play store quer
   expect(entNonOwner).toEqual({cramBoostUnlocked:false,halfExamCredits:0,fullExamCredits:0});
   expect(experience.snapshot().entitlements).toEqual({cramBoostUnlocked:false,halfExamCredits:0,fullExamCredits:0});
 });
+test('loadBilling defaults to restore=false, warmBillingCatalog caches 13 SKU offers, and restore skips confirmed non-consumables',async()=>{
+  await experience.connect();
+  await experience.warmBillingCatalog();
+  expect(store.queryCreditPacks).not.toHaveBeenCalled();
+  expect(store.getCreditPackOffers).toHaveBeenCalledTimes(1);
+  expect(experience.snapshot().creditBilling?.offers).toHaveLength(CREDIT_PACKS.length);
+
+  // Subsequent loadBilling reuses cached offers without re-querying Play Billing offers or queryCreditPacks.
+  await experience.loadBilling();
+  expect(store.getCreditPackOffers).toHaveBeenCalledTimes(1);
+  expect(store.queryCreditPacks).not.toHaveBeenCalled();
+
+  // Explicit restore with already-confirmed non-consumable (verory_cram_boost_pack) skips /billing/verify and 2nd refresh.
+  const confirmedToken='t'.repeat(40);
+  const newToken='u'.repeat(40);
+  store.queryCreditPacks.mockResolvedValueOnce([
+    {purchaseToken:confirmedToken,productIds:['verory_cram_boost_pack'],state:'purchased'},
+  ]);
+  fetcher.mockImplementation(async(url:string)=>{
+    if(url.endsWith('/billing/status'))return json({model:'credit-packs',available:true,obfuscatedAccountId:'b'.repeat(64),products:CREDIT_PACKS.map(p=>({productId:p.productId})),purchases:[],storeProducts:[{productId:'verory_cram_boost_pack'}],storePurchases:[{purchaseRef:'play_'+'d'.repeat(64),productId:'verory_cram_boost_pack',state:'purchased',consumptionPending:false}],entitlements:{cramBoostUnlocked:true,halfExamCredits:0,fullExamCredits:0}});
+    if(url.endsWith('/challenge'))return json({requestId:'areq_00000000-0000-0000-0000-000000000001',revision:0,installSessionId:'synthetic-install'});
+    if(url.endsWith('/session'))return json({requestId:'areq_00000000-0000-0000-0000-000000000001',sessionToken:'vas_'+'b'.repeat(43),principal:{account:{kind:'signed_in',identity:{...accountA,provider:'firebase',accountId:'synthetic-credit-account'},session:{accountId:'synthetic-credit-account',sessionId:'synthetic-credit-session',expiresAtMs:now+900000,revoked:false}},obfuscatedAccountId:'b'.repeat(64)}});
+    if(url.endsWith('/service/status'))return json({version:ACCOUNT_SERVICE_VERSION,accepted:true,acceptedAtMs:now-1000,researchRequired:false,ageDeclaration:{band:'19_plus',guardianPermission:false,assurance:'self_declared',policyVersion:ACCOUNT_AGE_POLICY_VERSION,recordedAtMs:now-1000}});
+    if(url.endsWith('/billing/allowance'))return json({model:'credit-packs',plan:'free',total:3,remaining:free,freeRemaining:free,purchasedRemaining:paid,reserved:0,available:free,refundDebt:0,exhausted:false,renewsAtMs:now+86400000});
+    if(url.endsWith('/logout'))return json({status:'signed_out'});
+    throw Error('UNEXPECTED_SYNTHETIC_REQUEST:'+url);
+  });
+  await experience.restore();
+  expect(store.queryCreditPacks).toHaveBeenCalledTimes(1);
+  expect(fetcher.mock.calls.filter(([u])=>u.endsWith('/billing/verify'))).toHaveLength(0);
+  // status called only once for restore (not twice, since verified === 0)
+  const statusCallsAfterFirstRestore=fetcher.mock.calls.filter(([u])=>u.endsWith('/billing/status')).length;
+
+  // Unconfirmed new token still calls /billing/verify
+  store.queryCreditPacks.mockResolvedValueOnce([
+    {purchaseToken:confirmedToken,productIds:['verory_cram_boost_pack'],state:'purchased'},
+    {purchaseToken:newToken,productIds:[CREDIT_PACKS[0].productId],state:'purchased'},
+  ]);
+  const verifyCalls:string[]=[];
+  const prevImpl=fetcher.getMockImplementation()!;
+  fetcher.mockImplementation(async(url:string,opts:RequestInit)=>{
+    if(url.endsWith('/billing/verify')){
+      verifyCalls.push(JSON.parse(opts.body as string).purchaseToken);
+      return json({purchaseRef:'play_'+'e'.repeat(64),productId:CREDIT_PACKS[0].productId,state:'purchased',consumptionPending:false});
+    }
+    return prevImpl(url,opts);
+  });
+  await experience.restore();
+  expect(verifyCalls).toEqual([newToken]);
+  expect(fetcher.mock.calls.filter(([u])=>u.endsWith('/billing/status')).length).toBe(statusCallsAfterFirstRestore+2);
+});

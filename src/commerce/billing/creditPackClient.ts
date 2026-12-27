@@ -9,6 +9,7 @@ export interface CreditPackStoreClient {
 }
 export interface CreditPackClientState {status:CreditPackStatus|null;offers:CreditPackOffer[];pending:boolean;}
 const empty=():CreditPackClientState=>({status:null,offers:[],pending:false});
+const OFFER_CACHE_TTL_MS=15*60*1000;
 function validPurchase(p:any):p is CreditPackPurchase{return !!p&&/^play_[a-f0-9]{64}$/.test(p.purchaseRef)&&!!storeProduct(p.productId)&&['purchased','pending','canceled'].includes(p.state)&&typeof p.consumptionPending==='boolean';}
 function validEntitlements(e:any):StoreEntitlements|undefined{
   if(e===undefined)return undefined;
@@ -47,24 +48,48 @@ function status(raw:any):CreditPackStatus{
 /** Session fencing covers every await; store callbacks never grant local uses. */
 export class CreditPackClient {
   private generation=0;private session:string|null=null;private state=empty();private operation:object|null=null;private queued=false;
+  private offerCache:{key:string;fetchedAtMs:number;offers:CreditPackOffer[]}|null=null;
+  private verifiedTokens=new Set<string>();
   constructor(private readonly account:BillingAccountClient,private readonly store:CreditPackStoreClient){}
-  clearAccount(){this.generation++;this.session=null;this.state=empty();this.operation=null;this.queued=false;this.store.cancelPendingPurchase();}
+  clearAccount(){this.generation++;this.session=null;this.state=empty();this.operation=null;this.queued=false;this.offerCache=null;this.verifiedTokens.clear();this.store.cancelPendingPurchase();}
   view(){if(this.session!==this.account.sessionKey())this.clearAccount();return {status:this.state.status&&status(this.state.status),offers:this.state.offers.map(o=>({...o})),pending:this.state.pending};}
   private begin(){const session=this.account.sessionKey();if(!session)throw Error('ACCOUNT_REQUIRED');if(session!==this.session)this.clearAccount();if(this.operation)throw Error('PURCHASE_IN_PROGRESS');this.session=session;const t={generation:this.generation,session};this.operation=t;return t;}
   private current(t:{generation:number;session:string}){if(t.generation!==this.generation||t.session!==this.account.sessionKey())throw Error('ACCOUNT_CHANGED');}
-  private async refresh(t:{generation:number;session:string}){
+  private async refresh(t:{generation:number;session:string},forceOffers=false){
     const s=status(await this.account.request('/api/v1/billing/status'));this.current(t);
     const allPurchases=[...s.purchases,...(s.storePurchases??[])];
     this.state={status:s,offers:[],pending:allPurchases.some(p=>p.state==='pending')};if(!s.available)return;
     const allProductIds=[...new Set([...s.products,...(s.storeProducts??[])].map(p=>p.productId))];
+    const cacheKey=allProductIds.join(',');
+    const nowMs=Date.now();
+    if(!forceOffers&&this.offerCache&&this.offerCache.key===cacheKey&&nowMs-this.offerCache.fetchedAtMs<OFFER_CACHE_TTL_MS){
+      this.state.offers=this.offerCache.offers.map(o=>({...o}));
+      return;
+    }
     const offers=await this.store.getCreditPackOffers(allProductIds);this.current(t);if(!Array.isArray(offers)||offers.length>64)throw Error('BILLING_UNAVAILABLE');
-    this.state.offers=offers.filter(o=>approvedCreditOffer(o)&&allProductIds.includes(o.productId)).map(o=>({...o}));
+    const approved=offers.filter(o=>approvedCreditOffer(o)&&allProductIds.includes(o.productId)).map(o=>({...o}));
+    this.offerCache={key:cacheKey,fetchedAtMs:Date.now(),offers:approved.map(o=>({...o}))};
+    this.state.offers=approved;
   }
   private async verify(purchases:StorePurchase[],t:{generation:number;session:string},bestEffort=false){this.current(t);if(!Array.isArray(purchases)||purchases.length>100)throw Error('BILLING_UNAVAILABLE');const seen=new Set<string>();let verified=0;
-    for(const p of purchases){if(!p||!isPurchaseToken(p.purchaseToken)||!Array.isArray(p.productIds))throw Error('BILLING_UNAVAILABLE');if(!p.productIds.some(id=>!!storeProduct(id))||seen.has(p.purchaseToken))continue;seen.add(p.purchaseToken);
+    const confirmedNonConsumableIds=new Set<string>();
+    if(bestEffort&&this.state.status){
+      for(const existing of [...this.state.status.purchases,...(this.state.status.storePurchases??[])]){
+        if(existing.state==='purchased'&&existing.consumptionPending===false&&storeProduct(existing.productId)?.consumable===false){
+          confirmedNonConsumableIds.add(existing.productId);
+        }
+      }
+    }
+    for(const p of purchases){if(!p||!isPurchaseToken(p.purchaseToken)||!Array.isArray(p.productIds))throw Error('BILLING_UNAVAILABLE');
+      const matchedIds=p.productIds.filter(id=>!!storeProduct(id));
+      if(!matchedIds.length||seen.has(p.purchaseToken))continue;seen.add(p.purchaseToken);
       // Device pending state never causes a grant. It stays in Play inventory.
       if(p.state!=='purchased'){this.state.pending=true;continue;}
-      try{const s=await this.account.request('/api/v1/billing/verify',{purchaseToken:p.purchaseToken});this.current(t);if(!validPurchase(s))throw Error('BILLING_UNAVAILABLE');verified++;}
+      if(bestEffort&&(this.verifiedTokens.has(p.purchaseToken)||matchedIds.every(id=>storeProduct(id)?.consumable===false&&confirmedNonConsumableIds.has(id)))){
+        this.verifiedTokens.add(p.purchaseToken);
+        continue;
+      }
+      try{const s=await this.account.request('/api/v1/billing/verify',{purchaseToken:p.purchaseToken});this.current(t);if(!validPurchase(s))throw Error('BILLING_UNAVAILABLE');if(s.state==='purchased'&&!s.consumptionPending)this.verifiedTokens.add(p.purchaseToken);verified++;}
       catch(e){this.current(t);if(!bestEffort)throw e;}
     }
     return verified;

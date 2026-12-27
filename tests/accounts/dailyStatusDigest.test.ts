@@ -2,7 +2,7 @@ import {mkdtempSync,readFileSync,rmSync} from 'fs';
 import {tmpdir} from 'os';
 import {join} from 'path';
 import {openManagedBudgetRuntime} from '../../src/server/accounts/managedBudgetRuntime';
-import {GmailBudgetAlerts} from '../../src/server/admin/budgetConnections';
+import {GmailBudgetAlerts,parseBudgetAlertRecipients} from '../../src/server/admin/budgetConnections';
 import {SqliteCreditPackLedger} from '../../src/server/billing/creditPackLedger';
 import {nextKstMonthStart} from '../../src/commerce/billing/kstFreeAllowancePolicy';
 
@@ -105,7 +105,7 @@ describe('daily 06:00 KST status digest',()=>{
    h.advance(60000);
    await jest.advanceTimersByTimeAsync(60000);
    expect(h.dailyEmails()).toHaveLength(1);
-   expect(h.dailyEmails()[0].to).toBe('support.dksoft@gmail.com');
+   expect(h.dailyEmails()[0].to).toBe('support.dksoft@gmail.com, dongkwon81@gmail.com');
    expect(h.dailyEmails()[0].subject).toBe('[매일 오픽][정기 리포트] 일일 운영 현황 (2026-12-27) - 정상');
    expect(h.dailyEmails()[0].body).toContain('구분: 단순 정기 리포트 (별도 조치 불필요)');
    expect(h.dailyEmails()[0].body).toContain('AI 운영 상태: 정상 운영 (running)');
@@ -193,5 +193,11 @@ describe('daily 06:00 KST status digest',()=>{
 
   expect(sent[1].subject).toBe('[매일 오픽][안내] 예산 정책 변경됨');
   expect(sent[1].body).toContain('구분: 단순 안내 (변경 기록)');
+ });
+
+ test('parseBudgetAlertRecipients supports VERORY_BUDGET_ALERT_TO override and falls back safely', () => {
+  expect(parseBudgetAlertRecipients(undefined)).toEqual(['support.dksoft@gmail.com', 'dongkwon81@gmail.com']);
+  expect(parseBudgetAlertRecipients('invalid-email')).toEqual(['support.dksoft@gmail.com', 'dongkwon81@gmail.com']);
+  expect(parseBudgetAlertRecipients('ops@example.com, dongkwon81@gmail.com, ops@example.com')).toEqual(['ops@example.com', 'dongkwon81@gmail.com']);
  });
 });
