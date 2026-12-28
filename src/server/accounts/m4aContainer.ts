@@ -166,15 +166,17 @@ export function inspectM4aContainer(
   const es = descriptor(esds.body + 4, esds.end, 3);
   check(es.end === esds.end && es.end - es.start >= 3 && (bytes[es.start + 2] & 0xe0) === 0, 'asr_m4a_esds_es');
   const decoder = descriptor(es.start + 3, es.end, 4);
-  check(decoder.end - decoder.start >= 13 && bytes[decoder.start] === 0x40 && bytes[decoder.start + 1] === 0x15, 'asr_m4a_esds_dec');
+  // Apple CoreAudio may set reserved bit 0 (0x14) or 1 (0x15) while keeping streamType=Audio (0x05), upStream=0.
+  check(decoder.end - decoder.start >= 13 && bytes[decoder.start] === 0x40 && (bytes[decoder.start + 1] & 0xfe) === 0x14, 'asr_m4a_esds_dec');
   const asc = descriptor(decoder.start + 13, decoder.end, 5);
-  check(asc.end === decoder.end && [2,5].includes(asc.end - asc.start), 'asr_m4a_esds_asc_len');
+  check(asc.end === decoder.end && [2,4,5].includes(asc.end - asc.start), 'asr_m4a_esds_asc_len');
   const config = bytes.readUInt16BE(asc.start), rates = [96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000,7350];
   check((config >>> 11) === 2 && rates[(config >>> 7) & 15] === timescale, 'asr_m4a_esds_asc_cfg');
   // ISO 14496-12 Section 12.2.3 permits mp4a.channelcount=2 template default for mono CoreAudio AAC.
   const ascChannels = (config >>> 3) & 15;
   check((ascChannels === 1 || ascChannels === 2) && (ascChannels === channels || channels === 2), 'asr_m4a_esds_asc_ch');
   check((config & 7) === 0, 'asr_m4a_esds_asc_cfg'); // LC, 1024-frame, no core dependency/extension
+  if (asc.end - asc.start === 4) check(bytes.subarray(asc.start + 2, asc.end).equals(Buffer.from('0000','hex')), 'asr_m4a_esds_sbr');
   if (asc.end - asc.start === 5) check(bytes.subarray(asc.start + 2, asc.end).equals(Buffer.from('56e500','hex')), 'asr_m4a_esds_sbr'); // explicit SBR absent
   const sl = descriptor(decoder.end, es.end, 6);
   check(sl.end === es.end && sl.end - sl.start === 1 && bytes[sl.start] === 2, 'asr_m4a_esds_sl');

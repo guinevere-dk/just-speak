@@ -348,4 +348,17 @@ test('iOS AVAudioRecorder CoreAudio quirks (8-byte wide, tkhd 0x0f, mhlr, prol s
   monoMp4aStereoAsc.writeUInt16BE((monoMp4aStereoAsc.readUInt16BE(ascPos) & ~(15 << 3)) | (2 << 3), ascPos);
   expect(()=>inspectM4aContainer(monoMp4aStereoAsc,signal,s=>{stage=s;})).toThrow();
   expect(stage).toBe('asr_m4a_esds_asc_ch');
+
+  // CoreAudio DecoderConfigDescriptor streamType byte 0x14 (reserved=0) passes; 0x16/0x10 fail with asr_m4a_esds_dec.
+  const decByteIdx=base.indexOf(Buffer.from('4015','hex'))+1;
+  const coreAudioDec=Buffer.from(base);
+  coreAudioDec[decByteIdx]=0x14;
+  expect(inspect(coreAudioDec).sampleCount).toBe(13);
+  for (const badStreamByte of [0x16, 0x10]) {
+    stage='';
+    const badDec=Buffer.from(base);
+    badDec[decByteIdx]=badStreamByte;
+    expect(()=>inspectM4aContainer(badDec,signal,s=>{stage=s;})).toThrow();
+    expect(stage).toBe('asr_m4a_esds_dec');
+  }
 });
