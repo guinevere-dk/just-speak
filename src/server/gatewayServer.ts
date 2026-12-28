@@ -32,6 +32,7 @@ import {trackMaintenanceWork,withMaintenanceWriter} from './accounts/maintenance
 
 import type {SqliteAccountDeletionRequests} from './accounts/accountDeletionRequests';
 import {accountDeletionPage} from './accounts/accountDeletionPage';
+import {supportPage} from './accounts/supportPage';
 export interface GatewayServerOptions {
   accountCostCandidate?:true;
   accountManagedCost?:true;
@@ -148,6 +149,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
       if(req.method==='GET'&&path===APP_UPDATE_POLICY_PATH){send(200,options.appUpdatePolicy??DEFAULT_UPDATE_POLICY);return;}
       if(req.method==='GET'&&path==='/privacy-policy'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"});res.end(privacyPolicyPage());return;}
       if(req.method==='GET'&&path==='/account-deletion'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"});res.end(accountDeletionPage());return;}
+      if(req.method==='GET'&&path==='/support'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"});res.end(supportPage());return;}
       if (req.method==='GET' && ['/health','/api/v1/health'].includes(path)) { send(200,{status:'healthy'}); return; }
       if (req.method==='GET' && ['/readiness','/api/v1/readiness'].includes(path)) { const safe=ready(); send(safe?200:503,{status:safe?'ready':'not_ready'}); return; }
       if (req.method === 'GET' && path === '/.well-known/assetlinks.json') {
@@ -456,7 +458,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
   // Do not release admission on response finish/close: raced provider work and
   // the handler's catch/finally can still commit after the socket has gone.
   const dispatch=(req:http.IncomingMessage,res:http.ServerResponse)=>{
-    const readOnly=req.method==='GET'&&['/health','/readiness','/privacy-policy','/account-deletion',APP_UPDATE_POLICY_PATH].includes(req.url??'');
+    const readOnly=req.method==='GET'&&['/health','/readiness','/privacy-policy','/account-deletion','/support',APP_UPDATE_POLICY_PATH].includes(req.url??'');
     if(!options.quiescence||readOnly){void handle(req,res);return;}
     let writer:MaintenanceWriterLease;
     try{writer=options.quiescence.enter('http-request');}

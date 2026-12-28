@@ -36,7 +36,7 @@ import type {LocalMaintenanceQuiescence,MaintenanceWriterSurface,MaintenanceWrit
 import {withMaintenanceWriter} from './maintenanceWork';
 const hash=(value:string)=>createHash('sha256').update(value).digest('hex');
 import type {SqliteAccountDeletionRequests} from './accountDeletionRequests';
-const publicRoutes:Readonly<Record<string,string>>={[APP_UPDATE_POLICY_PATH]:'GET','/privacy-policy':'GET','/account-deletion':'GET','/health':'GET','/readiness':'GET','/api/v1/play-bootstrap/challenge':'POST','/api/v1/play-bootstrap/verify':'POST','/api/v1/apple-bootstrap/challenge':'POST','/api/v1/apple-bootstrap/verify':'POST'};
+const publicRoutes:Readonly<Record<string,string>>={[APP_UPDATE_POLICY_PATH]:'GET','/privacy-policy':'GET','/account-deletion':'GET','/support':'GET','/health':'GET','/readiness':'GET','/api/v1/play-bootstrap/challenge':'POST','/api/v1/play-bootstrap/verify':'POST','/api/v1/apple-bootstrap/challenge':'POST','/api/v1/apple-bootstrap/verify':'POST'};
 const accountRoutes:Readonly<Record<string,string>>={'/api/v1/account/ai-report':'POST','/api/v1/account/challenge':'POST','/api/v1/account/session':'POST','/api/v1/account/status':'POST','/api/v1/account/logout':'POST',
  '/api/v1/account/deletion/request':'POST','/api/v1/account/deletion/status':'GET','/api/v1/account/service/status':'GET','/api/v1/account/service/consent':'POST','/api/v1/account/service/age':'POST','/api/v1/billing/receipts':'GET','/api/v1/billing/status':'GET','/api/v1/billing/allowance':'GET','/api/v1/billing/verify':'POST','/api/v1/billing/rtdn':'POST','/api/v1/billing/apple-notifications':'POST','/api/v1/mock-exam/ticket/start':'POST','/api/v1/mock-exam/ticket/cancel':'POST'};
 export type VerificationDependencies={serviceCost?:AccountCostGate;serviceAdmission?:AccountAdmissionGate;quiescence?:LocalMaintenanceQuiescence;appUpdatePolicy?:AppUpdatePolicy;phase:VerificationPhase;adaptiveAiLimits?:boolean;admissionPolicy?:'allowlist'|'play-licensed';aiExecutionUntilMs?:number;store:BetaStore;safety:BetaSafetyConfig;playIntegrityVerifier:PlayIntegrityVerifier;appleAppAttestVerifier?:AppleAppAttestVerifier;appleTokenRevoker?:AppleTokenRevoker;isReady:()=>boolean;onLog?:(entry:string)=>void;acknowledgementRetries?:boolean;now?:()=>number;
@@ -125,7 +125,7 @@ export function createAccountVerificationServer(deps:VerificationDependencies){
    const deniedAi=(aiPath||path==='/api/v1/account/ai-result')&&(!req.headers['x-verory-account-session']||!req.headers['x-verory-firebase-token']||req.headers['x-verory-ai-workflow']!=='answer_generation');
    // Expiry stops new provider dispatch; account/report reads and encrypted result recovery remain available.
    const aiExpired=aiPath&&deps.aiExecutionUntilMs!==undefined&&(deps.now??Date.now)()>=deps.aiExecutionUntilMs;
-   const status=aiExpired?403:!method?404:req.method!==method?405:!deps.isReady()&&path!=='/health'&&path!=='/account-deletion'&&path!=='/privacy-policy'?503:deniedAi?403:0;
+   const status=aiExpired?403:!method?404:req.method!==method?405:!deps.isReady()&&path!=='/health'&&path!=='/account-deletion'&&path!=='/privacy-policy'&&path!=='/support'?503:deniedAi?403:0;
    if(status){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','Connection':'close','X-Content-Type-Options':'nosniff'});res.once('finish',()=>{if(!req.complete)req.destroy();});res.end(JSON.stringify({error_code:status===503?'SERVICE_NOT_READY':'NOT_FOUND'}));return;}
    for(const handler of handlers)handler.call(server,req,res);
   });
