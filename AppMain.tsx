@@ -551,9 +551,6 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     </View>
     <View style={panel('cram')}>
       <Screen>
-        <View style={styles.cramHeaderRow}>
-          <Text style={styles.speakingTitle} accessibilityRole="header">벼락치기</Text>
-        </View>
         <CramBoostGuideScreen
           db={db}
           userId={profile.id}
@@ -634,14 +631,6 @@ const styles = {
     alignItems: 'center' as const,
     justifyContent: 'space-between' as const,
     gap: spacing.sm,
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.xs,
-  },
-  cramHeaderRow: {
-    width: '100%' as const,
-    maxWidth: designLayout.maxContentWidth,
-    alignSelf: 'center' as const,
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.sm,
     paddingBottom: spacing.xs,

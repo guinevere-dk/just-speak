@@ -15,6 +15,7 @@ export interface SegmentedToggleProps<T extends string> {
   onChange: (next: T) => void;
   disabled?: boolean;
   role?: 'button' | 'tab';
+  size?: 'sm' | 'md';
   testID?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -25,9 +26,11 @@ export function SegmentedToggle<T extends string>({
   onChange,
   disabled = false,
   role = 'button',
+  size = 'md',
   testID,
   style,
 }: SegmentedToggleProps<T>) {
+  const isSm = size === 'sm';
   return (
     <View testID={testID} style={[styles.track, style]}>
       {options.map(option => {
@@ -41,9 +44,9 @@ export function SegmentedToggle<T extends string>({
             accessibilityState={{ selected, disabled }}
             disabled={disabled}
             onPress={() => onChange(option.value)}
-            style={[styles.pill, selected && styles.pillActive]}
+            style={[styles.pill, isSm && styles.pillSm, selected && styles.pillActive]}
           >
-            <Text style={[styles.label, selected && styles.labelActive]}>{option.label}</Text>
+            <Text style={[styles.label, isSm && styles.labelSm, selected && styles.labelActive]}>{option.label}</Text>
           </TouchableOpacity>
         );
       })}
@@ -68,6 +71,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  pillSm: {
+    minHeight: 30,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: 4,
+  },
   pillActive: {
     backgroundColor: colors.bgSurface,
     ...shadows.pill,
@@ -75,6 +83,9 @@ const styles = StyleSheet.create({
   label: {
     ...typography.label,
     color: colors.textMuted,
+  },
+  labelSm: {
+    ...typography.micro,
   },
   labelActive: {
     color: colors.textPrimary,

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { PanResponder, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react-native';
 import { AnswerGenerationOutput, PracticeAnalysisOutput } from '../../ai/contracts';
-import { Icon } from '../../ui/primitives';
-import { colors, radius, space, type } from '../../ui/theme';
+import { MetaTag, SurfaceCard } from '../../components/ui';
+import { colors, iconSpec, radius, spacing, typography } from '../../theme/tokens';
 import { getQuestionFitCopy } from '../ux/learnerCopy';
 import { AtomicFeedbackItem, normalizeFeedbackToAtomicItems } from './atomicFeedback';
 
@@ -21,9 +22,7 @@ export function AnalysisContent({ analysis: a }: { analysis: PracticeAnalysisOut
 
       {a.question_fit ? (
         <View style={styles.fitRow}>
-          <View style={styles.fitBadge}>
-            <Text style={styles.fitBadgeText}>{getQuestionFitCopy(a.question_fit)}</Text>
-          </View>
+          <MetaTag label={getQuestionFitCopy(a.question_fit)} tone="sage" />
         </View>
       ) : null}
 
@@ -59,11 +58,11 @@ export function AnalysisContent({ analysis: a }: { analysis: PracticeAnalysisOut
         <View style={styles.sectionBlock}>
           <Text style={styles.sectionTitle}>표현 교정</Text>
           {a.evidence_backed_corrections.map((c, i) => (
-            <View key={i} style={styles.correctionCard}>
+            <SurfaceCard key={i} compact style={styles.itemCard}>
               <Text style={styles.originalQuote}>"{c.original_quote}"</Text>
               <Text style={styles.suggestedCorrection}>→ {c.suggested_correction}</Text>
               <Text style={styles.correctionReason}>{c.reason_ko}</Text>
-            </View>
+            </SurfaceCard>
           ))}
         </View>
       ) : null}
@@ -72,13 +71,13 @@ export function AnalysisContent({ analysis: a }: { analysis: PracticeAnalysisOut
         <View style={styles.sectionBlock}>
           <Text style={styles.sectionTitle}>추천 표현</Text>
           {a.better_expressions.map((e, i) => (
-            <View key={'expression' + i} style={styles.expressionCard}>
+            <SurfaceCard key={'expression' + i} compact style={styles.itemCard}>
               <Text style={styles.expressionTitle}>{e.english_expression}</Text>
               <Text style={styles.expressionMeaning}>{e.meaning_ko}</Text>
               {e.usage_example ? (
                 <Text style={styles.expressionExample}>{e.usage_example}</Text>
               ) : null}
-            </View>
+            </SurfaceCard>
           ))}
         </View>
       ) : null}
@@ -116,9 +115,9 @@ export function RecommendedContent({ answer }: { answer: AnswerGenerationOutput 
   return (
     <View style={styles.container}>
       <Text style={styles.sectionTitle}>추천 답변</Text>
-      <View style={styles.scriptCard}>
+      <SurfaceCard>
         <Text style={styles.scriptText}>{answer?.answer || '저장된 추천 답변이 없어요.'}</Text>
-      </View>
+      </SurfaceCard>
       {answer?.provider_metadata?.provider === 'gateway_mock' ? (
         <Text style={styles.mockBadge}>예시 응답이며 실제 음성 분석 결과가 아닙니다.</Text>
       ) : null}
@@ -140,13 +139,13 @@ export function RecommendedContent({ answer }: { answer: AnswerGenerationOutput 
         <View style={styles.sectionBlock}>
           <Text style={styles.sectionTitle}>주요 표현</Text>
           {answer.expressions.map((e, i) => (
-            <View key={i} style={styles.expressionCard}>
+            <SurfaceCard key={i} compact style={styles.itemCard}>
               <Text style={styles.expressionTitle}>{e.english_expression}</Text>
               <Text style={styles.expressionMeaning}>{e.meaning_ko}</Text>
               {e.usage_example ? (
                 <Text style={styles.expressionExample}>{e.usage_example}</Text>
               ) : null}
-            </View>
+            </SurfaceCard>
           ))}
         </View>
       ) : null}
@@ -177,122 +176,125 @@ export function FeedbackCarousel({
       items.push({ id: item.key, category: item.title, content: AtomicFeedbackBody({ item }) });
     }
   } else {
+    if (analysis?.attempt_summary && !analysis.question_fit) {
+      items.push({ id: 'summary', category: '답변 요약', content: <Text style={styles.cardBody}>{analysis.attempt_summary}</Text> });
+    }
 
-  if (analysis?.attempt_summary && !analysis.question_fit) {
-    items.push({ id: 'summary', category: '답변 요약', content: <Text style={styles.cardBody}>{analysis.attempt_summary}</Text> });
-  }
+    if (analysis?.question_fit) {
+      items.push({
+        id: 'fit',
+        category: '질문 적합도',
+        title: getQuestionFitCopy(analysis.question_fit),
+        content: analysis.attempt_summary ? (
+          <Text style={styles.cardBody}>{analysis.attempt_summary}</Text>
+        ) : null,
+      });
+    }
 
-  if (analysis?.question_fit) {
-    items.push({
-      id: 'fit',
-      category: '질문 적합도',
-      title: getQuestionFitCopy(analysis.question_fit),
-      content: analysis.attempt_summary ? (
-        <Text style={styles.cardBody}>{analysis.attempt_summary}</Text>
-      ) : null,
-    });
-  }
+    if (analysis?.maintained_strengths && analysis.maintained_strengths.length > 0) {
+      items.push({
+        id: 'strengths',
+        category: '잘한 점',
+        content: (
+          <View style={styles.bulletList}>
+            {analysis.maintained_strengths.map((s, i) => (
+              <Text key={i} style={styles.bulletItem}>• {s}</Text>
+            ))}
+          </View>
+        ),
+      });
+    }
 
-  if (analysis?.maintained_strengths && analysis.maintained_strengths.length > 0) {
-    items.push({
-      id: 'strengths',
-      category: '잘한 점',
-      content: (
-        <View style={styles.bulletList}>
-          {analysis.maintained_strengths.map((s, i) => (
-            <Text key={i} style={styles.bulletItem}>• {s}</Text>
-          ))}
-        </View>
-      ),
-    });
-  }
+    if (analysis?.assistance_note) {
+      items.push({ id: 'assistance', category: '연습 도움', content: <Text style={styles.cardBody}>{analysis.assistance_note}</Text> });
+    }
 
-  if (analysis?.assistance_note) {
-    items.push({ id: 'assistance', category: '연습 도움', content: <Text style={styles.cardBody}>{analysis.assistance_note}</Text> });
-  }
+    if (analysis?.improvements_from_baseline && analysis.improvements_from_baseline.length > 0) {
+      items.push({
+        id: 'improvements',
+        category: '나아진 점',
+        content: (
+          <View style={styles.bulletList}>
+            {analysis.improvements_from_baseline.map((s, i) => (
+              <Text key={i} style={styles.bulletItem}>• {s}</Text>
+            ))}
+          </View>
+        ),
+      });
+    }
 
-  if (analysis?.improvements_from_baseline && analysis.improvements_from_baseline.length > 0) {
-    items.push({
-      id: 'improvements',
-      category: '나아진 점',
-      content: (
-        <View style={styles.bulletList}>
-          {analysis.improvements_from_baseline.map((s, i) => (
-            <Text key={i} style={styles.bulletItem}>• {s}</Text>
-          ))}
-        </View>
-      ),
-    });
-  }
+    if (analysis?.evidence_backed_corrections && analysis.evidence_backed_corrections.length > 0) {
+      items.push({
+        id: 'corrections',
+        category: '표현 교정',
+        content: (
+          <View style={styles.correctionsList}>
+            {analysis.evidence_backed_corrections.map((c, i) => (
+              <View key={i} style={styles.correctionItem}>
+                <Text style={styles.originalQuote}>"{c.original_quote}"</Text>
+                <Text style={styles.suggestedCorrection}>→ {c.suggested_correction}</Text>
+                <Text style={styles.correctionReason}>{c.reason_ko}</Text>
+              </View>
+            ))}
+          </View>
+        ),
+      });
+    }
 
-  if (analysis?.evidence_backed_corrections && analysis.evidence_backed_corrections.length > 0) {
-    items.push({
-      id: 'corrections',
-      category: '표현 교정',
-      content: (
-        <View style={styles.correctionsList}>
-          {analysis.evidence_backed_corrections.map((c, i) => (
-            <View key={i} style={styles.correctionItem}>
-              <Text style={styles.originalQuote}>"{c.original_quote}"</Text>
-              <Text style={styles.suggestedCorrection}>→ {c.suggested_correction}</Text>
-              <Text style={styles.correctionReason}>{c.reason_ko}</Text>
-            </View>
-          ))}
-        </View>
-      ),
-    });
-  }
+    if (answer?.coach_notes && answer.coach_notes.length > 0) {
+      items.push({
+        id: 'coach_notes',
+        category: '코칭 노트',
+        content: (
+          <View style={styles.coachList}>
+            {answer.coach_notes.map((n, i) => (
+              <View key={i} style={styles.coachItem}>
+                <Text style={styles.coachMessage}>{n.message_ko}</Text>
+                {n.evidence_quote ? <Text style={styles.coachEvidence}>"{n.evidence_quote}"</Text> : null}
+              </View>
+            ))}
+          </View>
+        ),
+      });
+    }
 
-  if (answer?.coach_notes && answer.coach_notes.length > 0) {
-    items.push({
-      id: 'coach_notes',
-      category: '코칭 노트',
-      content: (
-        <View style={styles.coachList}>
-          {answer.coach_notes.map((n, i) => (
-            <View key={i} style={styles.coachItem}>
-              <Text style={styles.coachMessage}>{n.message_ko}</Text>
-              {n.evidence_quote ? <Text style={styles.coachEvidence}>"{n.evidence_quote}"</Text> : null}
-            </View>
-          ))}
-        </View>
-      ),
-    });
-  }
+    if (analysis?.next_focus_point || analysis?.next_practice_suggestion) {
+      items.push({
+        id: 'next_focus',
+        category: '다음 연습 팁',
+        content: (
+          <Text style={styles.cardBody}>
+            {[analysis.next_focus_point, analysis.next_practice_suggestion].filter(Boolean).join('\n')}
+          </Text>
+        ),
+      });
+    }
 
-  if (analysis?.next_focus_point || analysis?.next_practice_suggestion) {
-    items.push({
-      id: 'next_focus',
-      category: '다음 연습 팁',
-      content: (
-        <Text style={styles.cardBody}>
-          {[analysis.next_focus_point, analysis.next_practice_suggestion].filter(Boolean).join('\n')}
-        </Text>
-      ),
-    });
-  }
+    if (analysis?.used_learned_expressions?.length) {
+      items.push({ id: 'used_expressions', category: '사용한 학습 표현', content: <Text style={styles.cardBody}>{analysis.used_learned_expressions.join(' · ')}</Text> });
+    }
 
-  if (analysis?.used_learned_expressions?.length) {
-    items.push({ id: 'used_expressions', category: '사용한 학습 표현', content: <Text style={styles.cardBody}>{analysis.used_learned_expressions.join(' · ')}</Text> });
-  }
+    if (analysis?.comparison_evidence?.length) {
+      items.push({
+        id: 'comparison',
+        category: '답변 비교',
+        content: (
+          <View style={styles.bulletList}>
+            {analysis.comparison_evidence.map((e, i) => (
+              <Text key={i} style={styles.bulletItem}>처음: {e.before_quote}{'\n'}연습 후: {e.after_quote}</Text>
+            ))}
+          </View>
+        ),
+      });
+    }
 
-  if (analysis?.comparison_evidence?.length) {
-    items.push({ id: 'comparison', category: '답변 비교', content: (
-      <View style={styles.bulletList}>
-        {analysis.comparison_evidence.map((e, i) => <Text key={i} style={styles.bulletItem}>처음: {e.before_quote}{'\n'}연습 후: {e.after_quote}</Text>)}
-      </View>
-    ) });
-  }
-
-  if (answer?.follow_up_question) {
-    items.push({
-      id: 'follow_up',
-      category: '이어지는 질문',
-      content: (
-        <Text style={styles.cardBody}>{answer.follow_up_question}</Text>
-      ),
-    });
-  }
+    if (answer?.follow_up_question) {
+      items.push({
+        id: 'follow_up',
+        category: '이어지는 질문',
+        content: <Text style={styles.cardBody}>{answer.follow_up_question}</Text>,
+      });
+    }
   }
 
   if (items.length === 0) {
@@ -301,9 +303,9 @@ export function FeedbackCarousel({
         <View style={styles.carouselHeader}>
           <Text style={styles.sectionHeaderTitle}>코칭</Text>
         </View>
-        <View style={styles.carouselCard}>
+        <SurfaceCard style={styles.carouselCard}>
           <Text style={styles.emptyText}>저장된 코칭이 없어요.</Text>
-        </View>
+        </SurfaceCard>
       </View>
     );
   }
@@ -339,7 +341,11 @@ export function FeedbackCarousel({
             testID="feedback-prev-btn"
             style={[styles.carouselArrowBtn, safeIndex <= 0 && styles.carouselArrowDisabled]}
           >
-            <Icon name="chevron-left" size={18} color={safeIndex <= 0 ? colors.disabledText : colors.ink} />
+            <ChevronLeft
+              size={iconSpec.size.md}
+              strokeWidth={iconSpec.strokeWidth}
+              color={safeIndex <= 0 ? colors.disabledText : colors.textPrimary}
+            />
           </TouchableOpacity>
           <Text style={styles.carouselIndicator} testID="feedback-indicator">
             {safeIndex + 1} / {items.length}
@@ -352,22 +358,36 @@ export function FeedbackCarousel({
             testID="feedback-next-btn"
             style={[styles.carouselArrowBtn, safeIndex >= items.length - 1 && styles.carouselArrowDisabled]}
           >
-            <Icon name="chevron-right" size={18} color={safeIndex >= items.length - 1 ? colors.disabledText : colors.ink} />
+            <ChevronRight
+              size={iconSpec.size.md}
+              strokeWidth={iconSpec.strokeWidth}
+              color={safeIndex >= items.length - 1 ? colors.disabledText : colors.textPrimary}
+            />
           </TouchableOpacity>
         </View>
       </View>
 
-      <View {...panResponder.panHandlers} style={styles.carouselCard} testID="feedback-current-card">
-        <View style={styles.cardHeader}>
-          <View style={styles.categoryBadge}>
-            <Text style={styles.categoryBadgeText}>{currentItem.category}</Text>
+      <SurfaceCard {...panResponder.panHandlers} style={styles.carouselCard} testID="feedback-current-card">
+        <View testID="feedback-card-body" style={styles.carouselBody}>
+          <View style={styles.cardHeader}>
+            <MetaTag label={currentItem.category} tone="neutral" />
           </View>
+          {currentItem.title ? (
+            <Text style={styles.cardTitle}>{currentItem.title}</Text>
+          ) : null}
+          {currentItem.content}
         </View>
-        {currentItem.title ? (
-          <Text style={styles.cardTitle}>{currentItem.title}</Text>
+        {items.length > 1 ? (
+          <View testID="feedback-page-dots" style={styles.pageDots}>
+            {items.map((entry, dotIdx) => (
+              <View
+                key={entry.id}
+                style={[styles.pageDot, dotIdx === safeIndex && styles.pageDotActive]}
+              />
+            ))}
+          </View>
         ) : null}
-        {currentItem.content}
-      </View>
+      </SurfaceCard>
     </View>
   );
 }
@@ -380,23 +400,37 @@ export function AtomicFeedbackBody({
   /** Mandatory reveal uses the highlighted transcript as its canonical source. */
   showSourceQuote?: boolean;
 }) {
-  return item.sourceQuote || item.improvedExpression ? <View style={styles.atomicBody}>
-    {showSourceQuote && item.sourceQuote ? <View style={styles.atomicPair} testID="atomic-source-fallback">
-      <Text style={styles.atomicLabel}>원문</Text>
-      <Text style={styles.originalQuote}>"{item.sourceQuote}"</Text>
-    </View> : null}
-    {item.improvedExpression ? <View style={styles.atomicPair}>
-      <Text style={styles.atomicLabel}>추천</Text>
-      <Text style={styles.suggestedCorrection}>{item.improvedExpression}</Text>
-    </View> : null}
+  return item.sourceQuote || item.improvedExpression ? (
+    <View style={styles.atomicBody}>
+      {showSourceQuote && item.sourceQuote ? (
+        <View style={styles.atomicPair} testID="atomic-source-fallback">
+          <Text style={styles.atomicLabel}>원문</Text>
+          <Text style={styles.originalQuote}>"{item.sourceQuote}"</Text>
+        </View>
+      ) : null}
+      {item.improvedExpression ? (
+        <View style={styles.atomicPair}>
+          <Text style={styles.atomicLabel}>추천</Text>
+          <Text style={styles.suggestedCorrection}>{item.improvedExpression}</Text>
+        </View>
+      ) : null}
+      <Text style={styles.cardBody}>{item.explanation}</Text>
+    </View>
+  ) : (
     <Text style={styles.cardBody}>{item.explanation}</Text>
-  </View> : <Text style={styles.cardBody}>{item.explanation}</Text>;
+  );
 }
 
 export function CompactExpressionsList({
   expressions,
 }: {
-  expressions: Array<{ english_expression: string; meaning_ko: string; usage_example?: string; source_type?: string; source_group?: 'answer' | 'analysis' }>;
+  expressions: Array<{
+    english_expression: string;
+    meaning_ko: string;
+    usage_example?: string;
+    source_type?: string;
+    source_group?: 'answer' | 'analysis';
+  }>;
 }) {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
@@ -404,9 +438,9 @@ export function CompactExpressionsList({
     return (
       <View style={styles.expressionsContainer}>
         <Text style={styles.sectionHeaderTitle}>익힐 표현</Text>
-        <View style={styles.emptyCard}>
+        <SurfaceCard style={styles.emptyCard}>
           <Text style={styles.emptyText}>저장된 표현이 없어요.</Text>
-        </View>
+        </SurfaceCard>
       </View>
     );
   }
@@ -414,7 +448,7 @@ export function CompactExpressionsList({
   return (
     <View style={styles.expressionsContainer} testID="compact-expressions-list">
       <Text style={styles.sectionHeaderTitle}>익힐 표현</Text>
-      <View style={styles.expressionsCard}>
+      <SurfaceCard padded={false} style={styles.expressionsCard}>
         {expressions.map((exp, idx) => {
           const isExpanded = expandedIndex === idx;
           const isLast = idx === expressions.length - 1;
@@ -424,14 +458,22 @@ export function CompactExpressionsList({
                 onPress={() => setExpandedIndex(isExpanded ? null : idx)}
                 accessibilityRole="button"
                 accessibilityLabel={`${exp.english_expression}, 뜻: ${exp.meaning_ko}`}
-                accessibilityState={{expanded:isExpanded}}
-                style={[styles.compactRow,isExpanded&&{flexDirection:'column',alignItems:'stretch',gap:space.sm}]}
+                accessibilityState={{ expanded: isExpanded }}
+                style={[styles.compactRow, isExpanded && { flexDirection: 'column', alignItems: 'stretch', gap: spacing.sm }]}
                 testID={`expression-row-${idx}`}
               >
-                <Text style={[styles.expressionEnglish,isExpanded&&{flex:0}]} numberOfLines={isExpanded?undefined:1}>{exp.english_expression}</Text>
-                <View style={[styles.expressionRightCol,isExpanded&&{maxWidth:'100%'}]}>
-                  <Text style={[styles.expressionMeaning,{flexShrink:1},isExpanded&&{flex:1}]} numberOfLines={isExpanded?undefined:1}>{exp.meaning_ko}</Text>
-                  <Icon name={isExpanded ? 'chevron-up' : 'chevron-down'} size={14} color={colors.muted} />
+                <Text style={[styles.expressionEnglish, isExpanded && { flex: 0 }]} numberOfLines={isExpanded ? undefined : 1}>
+                  {exp.english_expression}
+                </Text>
+                <View style={[styles.expressionRightCol, isExpanded && { maxWidth: '100%' }]}>
+                  <Text style={[styles.expressionMeaning, { flexShrink: 1 }, isExpanded && { flex: 1 }]} numberOfLines={isExpanded ? undefined : 1}>
+                    {exp.meaning_ko}
+                  </Text>
+                  {isExpanded ? (
+                    <ChevronUp size={iconSpec.size.xs} strokeWidth={iconSpec.strokeWidth} color={colors.textMuted} />
+                  ) : (
+                    <ChevronDown size={iconSpec.size.xs} strokeWidth={iconSpec.strokeWidth} color={colors.textMuted} />
+                  )}
                 </View>
               </TouchableOpacity>
               {isExpanded ? (
@@ -440,203 +482,168 @@ export function CompactExpressionsList({
                     <Text style={styles.expressionExample}>예문: {exp.usage_example}</Text>
                   ) : null}
                   {exp.source_type ? (
-                    <Text style={styles.expressionExample}>출처: {exp.source_type === 'user_actual_expression' ? '내 표현' : 'AI 추천'} · {exp.source_group === 'analysis' ? '코칭' : '답변 추천'}</Text>
+                    <Text style={styles.expressionExample}>
+                      출처: {exp.source_type === 'user_actual_expression' ? '내 표현' : 'AI 추천'} · {exp.source_group === 'analysis' ? '코칭' : '답변 추천'}
+                    </Text>
                   ) : null}
                 </View>
               ) : null}
             </View>
           );
         })}
-      </View>
+      </SurfaceCard>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    gap: space.md,
+    gap: spacing.md,
   },
   emptyText: {
-    ...type.body,
-    color: colors.muted,
+    ...typography.body,
+    color: colors.textMuted,
   },
   mockBadge: {
-    ...type.caption,
-    color: colors.muted,
+    ...typography.caption,
+    color: colors.textMuted,
     fontStyle: 'italic',
   },
   fitRow: {
     flexDirection: 'row',
   },
-  fitBadge: {
-    backgroundColor: colors.successSoft,
-    paddingHorizontal: space.md,
-    paddingVertical: space.xs,
-    borderRadius: radius.full,
-  },
-  fitBadgeText: {
-    ...type.caption,
-    color: colors.success,
-    fontWeight: '700',
-  },
   summaryCard: {
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: colors.bgSurfaceSubtle,
     borderRadius: radius.md,
-    padding: space.md,
+    padding: spacing.md,
   },
   summaryText: {
-    ...type.body,
-    color: colors.ink,
+    ...typography.body,
+    color: colors.textPrimary,
   },
   assistanceText: {
-    ...type.small,
-    color: colors.muted,
+    ...typography.caption,
+    color: colors.textMuted,
   },
   sectionBlock: {
-    gap: space.sm,
-    marginTop: space.xs,
+    gap: spacing.sm,
+    marginTop: spacing.xs,
   },
   sectionTitle: {
-    ...type.heading,
-    fontSize: 16,
-    color: colors.ink,
+    ...typography.cardTitle,
+    color: colors.textPrimary,
   },
   bulletItem: {
-    ...type.body,
-    color: colors.ink,
-    lineHeight: 24,
+    ...typography.body,
+    color: colors.textPrimary,
   },
-  correctionCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space.md,
-    gap: 4,
+  itemCard: {
+    gap: spacing.xs,
   },
   originalQuote: {
-    ...type.small,
-    color: colors.inkSubtle,
+    ...typography.caption,
+    color: colors.textSecondary,
   },
   suggestedCorrection: {
+    ...typography.bodyStrong,
     fontSize: 16,
     lineHeight: 24,
-    fontWeight: '700',
-    color: colors.primary,
+    color: colors.brandPrimary,
   },
   correctionReason: {
-    ...type.small,
-    color: colors.inkSubtle,
-  },
-  expressionCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space.md,
-    gap: 4,
+    ...typography.caption,
+    color: colors.textSecondary,
   },
   expressionTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.primary,
+    ...typography.cardTitle,
+    color: colors.brandPrimary,
   },
   expressionMeaning: {
-    ...type.body,
+    ...typography.body,
     fontSize: 14,
     lineHeight: 22,
-    color: colors.ink,
+    color: colors.textPrimary,
   },
   expressionExample: {
-    ...type.small,
-    color: colors.muted,
+    ...typography.caption,
+    color: colors.textMuted,
     fontStyle: 'italic',
   },
   usedExpressions: {
-    ...type.body,
-    color: colors.ink,
-    fontWeight: '600',
+    ...typography.bodyStrong,
+    color: colors.textPrimary,
   },
   comparisonCard: {
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: colors.bgSurfaceSubtle,
     borderRadius: radius.md,
-    padding: space.md,
-    gap: 4,
+    padding: spacing.md,
+    gap: spacing.xs,
   },
   compareBefore: {
-    ...type.small,
-    color: colors.muted,
+    ...typography.caption,
+    color: colors.textMuted,
   },
   compareAfter: {
-    ...type.body,
-    color: colors.ink,
-    fontWeight: '600',
+    ...typography.bodyStrong,
+    color: colors.textPrimary,
   },
   focusCard: {
-    backgroundColor: colors.soft,
+    backgroundColor: colors.brandPrimarySoft,
     borderRadius: radius.md,
-    padding: space.md,
-    gap: 4,
+    padding: spacing.md,
+    gap: spacing.xs,
   },
   focusTitle: {
-    ...type.small,
-    color: colors.primary,
+    ...typography.caption,
+    color: colors.brandPrimary,
     fontWeight: '700',
   },
   focusText: {
-    ...type.body,
-    color: colors.ink,
-  },
-  scriptCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space.lg,
+    ...typography.body,
+    color: colors.textPrimary,
   },
   scriptText: {
     fontSize: 17,
     lineHeight: 28,
-    color: colors.ink,
+    color: colors.textPrimary,
     letterSpacing: -0.2,
   },
   coachCard: {
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: colors.bgSurfaceSubtle,
     borderRadius: radius.md,
-    padding: space.md,
-    gap: 4,
+    padding: spacing.md,
+    gap: spacing.xs,
   },
   coachMessage: {
-    ...type.body,
-    color: colors.ink,
+    ...typography.body,
+    color: colors.textPrimary,
   },
   coachEvidence: {
-    ...type.small,
-    color: colors.muted,
+    ...typography.caption,
+    color: colors.textMuted,
     fontStyle: 'italic',
   },
   followUpCard: {
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: colors.bgSurfaceSubtle,
     borderRadius: radius.md,
-    padding: space.md,
-    gap: 4,
+    padding: spacing.md,
+    gap: spacing.xs,
   },
   followUpTitle: {
-    ...type.small,
-    color: colors.primary,
+    ...typography.caption,
+    color: colors.brandPrimary,
     fontWeight: '700',
   },
   followUpText: {
-    ...type.body,
-    color: colors.ink,
+    ...typography.body,
+    color: colors.textPrimary,
   },
   feedbackContainer: {
-    gap: space.sm,
+    gap: spacing.sm,
   },
   sectionHeaderTitle: {
-    ...type.heading,
-    fontSize: 16,
-    color: colors.ink,
+    ...typography.cardTitle,
+    color: colors.textPrimary,
   },
   carouselHeader: {
     flexDirection: 'row',
@@ -646,142 +653,135 @@ const styles = StyleSheet.create({
   carouselNavRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.xs,
+    gap: spacing.xs,
   },
   carouselArrowBtn: {
-    width: 48,
-    height: 48,
+    width: 40,
+    height: 40,
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: colors.bgSurfaceSubtle,
   },
   carouselArrowDisabled: {
     opacity: 0.4,
   },
   carouselIndicator: {
-    ...type.small,
-    color: colors.muted,
+    ...typography.caption,
+    color: colors.textMuted,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
-    paddingHorizontal: space.xs,
+    paddingHorizontal: spacing.xs,
   },
   carouselCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space.lg,
-    gap: space.sm,
-    minHeight: 120,
+    gap: spacing.md,
+    justifyContent: 'space-between',
+  },
+  carouselBody: {
+    minHeight: 200,
+    gap: spacing.sm,
+    justifyContent: 'flex-start',
+  },
+  pageDots: {
+    flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'center',
+    gap: 6,
+    paddingTop: spacing.xs,
+  },
+  pageDot: {
+    width: 6,
+    height: 6,
+    borderRadius: radius.full,
+    backgroundColor: colors.border,
+  },
+  pageDotActive: {
+    width: 16,
+    backgroundColor: colors.brandPrimary,
   },
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  categoryBadge: {
-    backgroundColor: colors.soft,
-    paddingHorizontal: space.sm,
-    paddingVertical: 2,
-    borderRadius: radius.sm,
-  },
-  categoryBadgeText: {
-    ...type.caption,
-    fontWeight: '700',
-    color: colors.ink,
-  },
   cardTitle: {
-    ...type.subheading,
-    color: colors.ink,
+    ...typography.cardTitle,
+    color: colors.textPrimary,
   },
   cardBody: {
-    ...type.body,
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.ink,
+    ...typography.body,
+    color: colors.textPrimary,
   },
   bulletList: {
-    gap: space.xs,
+    gap: spacing.xs,
   },
   correctionsList: {
-    gap: space.sm,
+    gap: spacing.sm,
   },
   correctionItem: {
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: colors.bgSurfaceSubtle,
     borderRadius: radius.md,
-    padding: space.sm,
+    padding: spacing.sm,
     gap: 2,
   },
   atomicBody: {
-    gap: space.sm,
+    gap: spacing.sm,
   },
   atomicPair: {
     gap: 2,
   },
   atomicLabel: {
-    ...type.caption,
-    color: colors.muted,
+    ...typography.micro,
+    color: colors.textMuted,
     fontWeight: '700',
   },
   coachList: {
-    gap: space.xs,
+    gap: spacing.xs,
   },
   coachItem: {
     gap: 2,
   },
   expressionsContainer: {
-    gap: space.sm,
+    gap: spacing.sm,
   },
   emptyCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space.lg,
     alignItems: 'center',
+    paddingVertical: spacing.xl,
   },
   expressionsCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
     overflow: 'hidden',
   },
   expressionRowWrap: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.bgSurface,
   },
   expressionRowBorder: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.line,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.divider,
   },
   compactRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: space.md,
-    paddingVertical: space.md,
-    minHeight: 48,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    minHeight: 50,
   },
   expressionEnglish: {
-    ...type.body,
-    fontSize: 15,
-    fontWeight: '600',
-    color: colors.ink,
+    ...typography.bodyStrong,
+    color: colors.textPrimary,
     flex: 1,
-    paddingRight: space.sm,
+    paddingRight: spacing.sm,
   },
   expressionRightCol: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.xs,
+    gap: spacing.xs,
     maxWidth: '50%',
   },
   expressionExpanded: {
-    backgroundColor: colors.surfaceSubtle,
-    paddingHorizontal: space.md,
-    paddingVertical: space.sm,
-    gap: 4,
+    backgroundColor: colors.bgSurfaceSubtle,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    gap: spacing.xs,
   },
 });

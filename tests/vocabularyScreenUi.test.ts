@@ -47,8 +47,18 @@ const mockShadow = {
 jest.mock('../src/services/ephemeralShadowingRecorder', () => ({
   createEphemeralShadowingRecorder: () => mockShadow,
 }));
-const nodes = (value: any): any[] => !value || typeof value !== 'object' ? [] : Array.isArray(value) ? value.flatMap(nodes) :
-  [value, ...nodes(value.props?.children), ...nodes(value.props?.ListHeaderComponent)];
+const expandUiNames = new Set(['SegmentedToggle', 'FilterChip', 'UnderlineTabs', 'NavTrigger', 'AppButton', 'SurfaceCard', 'MetaTag', 'MetaDotLine']);
+const nodes = (value: any): any[] => {
+  if (!value || typeof value !== 'object') return [];
+  if (Array.isArray(value)) return value.flatMap(nodes);
+  if (typeof value.type === 'function' && expandUiNames.has(value.type.name)) {
+    return [value, ...nodes(value.type(value.props))];
+  }
+  if (value.type && typeof value.type === 'object' && typeof value.type.render === 'function' && expandUiNames.has(value.type.render.name)) {
+    return [value, ...nodes(value.type.render(value.props, value.ref))];
+  }
+  return [value, ...nodes(value.props?.children), ...nodes(value.props?.ListHeaderComponent)];
+};
 let props: React.ComponentProps<typeof ExpressionsScreen>, tree: any;
 const render = () => { mockCursor = 0; tree = ExpressionsScreen(props); mockEffects.splice(0).forEach(effect => effect()); return tree; };
 const find = (id: string) => nodes(tree).find(node => node.props?.testID === id)!;

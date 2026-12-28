@@ -1,37 +1,85 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, AppState, Easing, PanResponder, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { Mic, Pause, Play, Square, Volume2, VolumeX } from 'lucide-react-native';
 import { VocabularyItem } from '../../data/answerLearning';
 import { emptyVocabularyProgress, VocabularyProgress, VocabularyRating } from '../../data/vocabularyStudy';
 import { createEphemeralShadowingRecorder, EphemeralShadowingController, ShadowingState } from '../../services/ephemeralShadowingRecorder';
 import { QuestionSpeechService } from '../../services/questionSpeechService';
-import { ActionButton, Icon } from '../../ui/primitives';
-import { colors, radius, space, type } from '../../ui/theme';
+import { AppButton, MetaDotLine, MetaTag } from '../../components/ui';
+import { colors, iconSpec, radius, shadows, spacing, typography } from '../../theme/tokens';
 
 export type VocabularyDirection = 'english' | 'korean';
+
 export function vocabularyFace(item: VocabularyItem, topic: string, direction: VocabularyDirection, answer: boolean) {
   const sources = item.sources.filter(source => topic === 'all' || source.topic === topic);
   const source = sources.find(value => value.example) ?? sources[0];
   const english = (direction === 'english') !== answer;
-  return { english, title: english ? item.expression : item.meaning,
-    example: english ? source?.example : source?.exampleKo };
+  return {
+    english,
+    title: english ? item.expression : item.meaning,
+    example: english ? source?.example : source?.exampleKo,
+  };
 }
 
 export function VocabularyCounts({ progress = emptyVocabularyProgress() }: { progress?: VocabularyProgress }) {
   if (progress.easy === 0 && progress.hard === 0) return null;
-  const parts: string[] = [];
-  if (progress.easy > 0) parts.push(`쉽네 ${progress.easy}회`);
-  if (progress.hard > 0) parts.push(`어렵네 ${progress.hard}회`);
-  return <View style={styles.counts} accessibilityLabel={parts.join(', ')}>
-    {progress.easy > 0 ? <Text style={styles.countText}>쉽네 {progress.easy}회</Text> : null}
-    {progress.hard > 0 ? <Text style={styles.countText}>어렵네 {progress.hard}회</Text> : null}
-  </View>;
+  const items: (string | false)[] = [
+    progress.easy > 0 ? `쉽네 ${progress.easy}회` : false,
+    progress.hard > 0 ? `어렵네 ${progress.hard}회` : false,
+  ];
+  return <MetaDotLine items={items} style={styles.countText} />;
+}
+
+function parseProgressRatio(progressText?: string, progressCurrent?: number, progressTotal?: number): number {
+  if (typeof progressCurrent === 'number' && typeof progressTotal === 'number' && progressTotal > 0) {
+    return Math.max(0, Math.min(1, progressCurrent / progressTotal));
+  }
+  if (progressText) {
+    const match = /^(\d+)\s*\/\s*(\d+)$/.exec(progressText.trim());
+    if (match) {
+      const current = Number(match[1]);
+      const total = Number(match[2]);
+      if (total > 0) return Math.max(0, Math.min(1, current / total));
+    }
+  }
+  return 0;
 }
 
 /** Independent cards lift upwards inside their viewport, without a binding or pivot. */
-export function VocabularyCard({ item, progress, topic, direction, active = true, compact = false, progressText, showFlipHint = false, onFlipped, exposureId, onRate, onNext, onShowMastered }: {
-  item: VocabularyItem | null; progress?: VocabularyProgress; topic: string; direction: VocabularyDirection; active?: boolean;
-  compact?: boolean; progressText?: string; showFlipHint?: boolean; onFlipped?: () => void;
-  exposureId: string; onRate: (rating: VocabularyRating) => Promise<void>; onNext: () => void; onShowMastered: () => void;
+export function VocabularyCard({
+  item,
+  progress,
+  topic,
+  direction,
+  active = true,
+  compact = false,
+  progressText,
+  progressCurrent,
+  progressTotal,
+  showFlipHint = false,
+  onFlipped,
+  exposureId,
+  onRate,
+  onNext,
+  onShowMastered,
+  children,
+}: {
+  item: VocabularyItem | null;
+  progress?: VocabularyProgress;
+  topic: string;
+  direction: VocabularyDirection;
+  active?: boolean;
+  compact?: boolean;
+  progressText?: string;
+  progressCurrent?: number;
+  progressTotal?: number;
+  showFlipHint?: boolean;
+  onFlipped?: () => void;
+  exposureId: string;
+  onRate: (rating: VocabularyRating) => Promise<void>;
+  onNext: () => void;
+  onShowMastered: () => void;
+  children?: React.ReactNode;
 }) {
   const [answer, setAnswer] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -160,81 +208,121 @@ export function VocabularyCard({ item, progress, topic, direction, active = true
     void QuestionSpeechService?.stopQuestionSpeech?.();
     void shadowing.togglePlay();
   };
+
   // Preserve system font scaling; exceptionally long content can scroll at the readable minimum.
   const scrollNeeded = overflow && fitStep === 4;
-  const renderPage = (live: boolean) => <View style={[styles.pageContent, compact && styles.compactPage]}>
-    <View style={styles.cardTopRow}>
-      <View style={styles.cardTopMeta}>
-        {progressText ? <Text testID={live ? 'vocabulary-card-progress' : undefined} style={styles.progressText}>{progressText}</Text> : null}
-        {item ? <VocabularyCounts progress={progress} /> : null}
-      </View>
-      {item ? (
-        <View style={styles.cardTopActions}>
-          <TouchableOpacity
-            testID={live ? 'vocabulary-card-speak' : undefined}
-            accessibilityRole="button"
-            accessibilityLabel={speaking ? '발음 듣기 중지' : '발음 듣기'}
-            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-            onPress={toggleSpeak}
-            style={styles.speakBtn}
-          >
-            <Icon name={speaking ? 'volume-x' : 'volume-2'} size={18} color={colors.ink} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            testID={live ? 'vocabulary-card-shadow' : undefined}
-            accessibilityRole="button"
-            accessibilityLabel={shadowState.phase === 'recording' ? '따라 말하기 녹음 정지' : shadowState.hasRecording ? '다시 따라 말하기' : '따라 말하기'}
-            hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
-            onPress={onPressShadowRecord}
-            style={[styles.shadowChip, shadowState.phase === 'recording' && styles.shadowChipRecording]}
-          >
-            <Icon
-              name={shadowState.phase === 'recording' ? 'square' : 'mic'}
-              size={13}
-              color={shadowState.phase === 'recording' ? colors.accentButton : colors.ink}
+  const isAnswerFace = Boolean(answer && item);
+
+  const renderPage = (live: boolean) => (
+    <View style={[styles.pageContent, isAnswerFace ? styles.pageBack : styles.pageFront, compact && styles.compactPage]}>
+      <View style={styles.cardTopRow}>
+        <View style={styles.cardTopMeta}>
+          {item ? (
+            <MetaTag
+              testID={live ? 'vocabulary-card-face-tag' : undefined}
+              label={isAnswerFace ? '정답' : '문제'}
+              tone={isAnswerFace ? 'sage' : 'neutral'}
+              style={isAnswerFace ? styles.backFaceTag : undefined}
             />
-            <Text
-              numberOfLines={1}
-              style={[styles.shadowChipText, shadowState.phase === 'recording' && styles.shadowChipTextRecording]}
-            >
-              {shadowState.phase === 'recording'
-                ? `0:${shadowState.elapsedSec.toString().padStart(2, '0')}`
-                : shadowState.hasRecording
-                  ? '다시'
-                  : '따라 말하기'}
-            </Text>
-          </TouchableOpacity>
-          {shadowState.hasRecording && shadowState.phase !== 'recording' ? (
+          ) : null}
+          {item ? <VocabularyCounts progress={progress} /> : null}
+        </View>
+        {item ? (
+          <View style={styles.cardTopActions}>
             <TouchableOpacity
-              testID={live ? 'vocabulary-card-shadow-play' : undefined}
+              testID={live ? 'vocabulary-card-speak' : undefined}
               accessibilityRole="button"
-              accessibilityLabel={shadowState.phase === 'playing' ? '내 발음 중지' : '내 발음 듣기'}
-              hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
-              onPress={onPressShadowPlay}
-              style={[styles.shadowChip, shadowState.phase === 'playing' && styles.shadowChipPlaying]}
+              accessibilityLabel={speaking ? '발음 듣기 중지' : '발음 듣기'}
+              hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+              onPress={toggleSpeak}
+              style={styles.speakBtn}
             >
-              <Icon name={shadowState.phase === 'playing' ? 'pause' : 'play'} size={13} color={shadowState.phase === 'playing' ? colors.surface : colors.ink} />
-              <Text numberOfLines={1} style={[styles.shadowChipText, shadowState.phase === 'playing' && styles.shadowChipTextActive]}>
-                {shadowState.phase === 'playing' ? '재생 중' : '내 발음'}
+              {speaking ? (
+                <VolumeX size={iconSpec.size.md} strokeWidth={iconSpec.strokeWidth} color={colors.brandPrimary} />
+              ) : (
+                <Volume2 size={iconSpec.size.md} strokeWidth={iconSpec.strokeWidth} color={colors.textPrimary} />
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity
+              testID={live ? 'vocabulary-card-shadow' : undefined}
+              accessibilityRole="button"
+              accessibilityLabel={shadowState.phase === 'recording' ? '따라 말하기 녹음 정지' : shadowState.hasRecording ? '다시 따라 말하기' : '따라 말하기'}
+              hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+              onPress={onPressShadowRecord}
+              style={[styles.shadowChip, shadowState.phase === 'recording' && styles.shadowChipRecording]}
+            >
+              {shadowState.phase === 'recording' ? (
+                <Square size={12} strokeWidth={iconSpec.strokeWidth} color={colors.danger} />
+              ) : (
+                <Mic size={13} strokeWidth={iconSpec.strokeWidth} color={colors.textPrimary} />
+              )}
+              <Text
+                numberOfLines={1}
+                style={[styles.shadowChipText, shadowState.phase === 'recording' && styles.shadowChipTextRecording]}
+              >
+                {shadowState.phase === 'recording'
+                  ? `0:${shadowState.elapsedSec.toString().padStart(2, '0')}`
+                  : shadowState.hasRecording
+                    ? '다시'
+                    : '따라 말하기'}
               </Text>
             </TouchableOpacity>
+            {shadowState.hasRecording && shadowState.phase !== 'recording' ? (
+              <TouchableOpacity
+                testID={live ? 'vocabulary-card-shadow-play' : undefined}
+                accessibilityRole="button"
+                accessibilityLabel={shadowState.phase === 'playing' ? '내 발음 중지' : '내 발음 듣기'}
+                hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+                onPress={onPressShadowPlay}
+                style={[styles.shadowChip, shadowState.phase === 'playing' && styles.shadowChipPlaying]}
+              >
+                {shadowState.phase === 'playing' ? (
+                  <Pause size={13} strokeWidth={iconSpec.strokeWidth} color={colors.brandPrimary} />
+                ) : (
+                  <Play size={13} strokeWidth={iconSpec.strokeWidth} color={colors.textPrimary} />
+                )}
+                <Text numberOfLines={1} style={[styles.shadowChipText, shadowState.phase === 'playing' && styles.shadowChipTextActive]}>
+                  {shadowState.phase === 'playing' ? '재생 중' : '내 발음'}
+                </Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+        ) : null}
+      </View>
+
+      {live && shadowState.error ? <Text testID="vocabulary-shadow-error" style={styles.shadowError}>{shadowState.error}</Text> : null}
+
+      <View testID={live ? 'vocabulary-word-area' : undefined} style={styles.wordArea} onLayout={live ? event => setWordsHeight(Math.round(event.nativeEvent.layout.height)) : undefined}>
+        <ScrollView
+          ref={live ? wordScroll : undefined}
+          testID={live ? 'vocabulary-card-content' : undefined}
+          scrollEnabled={live && scrollNeeded}
+          showsVerticalScrollIndicator={live && scrollNeeded}
+          contentContainerStyle={[styles.words, scrollNeeded && styles.overflowWords]}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Text
+            testID={live ? 'vocabulary-card-title' : undefined}
+            onTextLayout={live ? event => recordHeight('title', event.nativeEvent.lines) : undefined}
+            style={[styles.expression, { fontSize: 20 - fitStep / 2, lineHeight: 28 - fitStep / 2 }]}
+          >
+            {face?.title ?? '모두 외웠어요'}
+          </Text>
+          {hasExample ? (
+            <Text
+              testID={live ? 'vocabulary-card-example' : undefined}
+              onTextLayout={live ? event => recordHeight('example', event.nativeEvent.lines) : undefined}
+              style={[styles.example, { fontSize: 15 - fitStep / 4, lineHeight: 23 - fitStep / 4 }]}
+            >
+              {face?.example ?? '외운 표현에서 다시 공부할 수 있어요.'}
+            </Text>
           ) : null}
-        </View>
-      ) : null}
+        </ScrollView>
+      </View>
+
+      {!answer && item && showFlipHint ? <Text testID={live ? 'vocabulary-flip-hint' : undefined} style={styles.flipHint}>눌러서 뒤집기</Text> : null}
     </View>
-    {live && shadowState.error ? <Text testID="vocabulary-shadow-error" style={styles.shadowError}>{shadowState.error}</Text> : null}
-    <View testID={live ? 'vocabulary-word-area' : undefined} style={styles.wordArea} onLayout={live ? event => setWordsHeight(Math.round(event.nativeEvent.layout.height)) : undefined}>
-      <ScrollView ref={live ? wordScroll : undefined} testID={live ? 'vocabulary-card-content' : undefined} scrollEnabled={live && scrollNeeded} showsVerticalScrollIndicator={live && scrollNeeded}
-        contentContainerStyle={[styles.words, scrollNeeded && styles.overflowWords]} keyboardShouldPersistTaps="handled">
-        <Text testID={live ? 'vocabulary-card-title' : undefined} onTextLayout={live ? event => recordHeight('title', event.nativeEvent.lines) : undefined}
-          style={[styles.expression, { fontSize: 20 - fitStep / 2, lineHeight: 28 - fitStep / 2 }]}>{face?.title ?? '모두 외웠어요'}</Text>
-        {hasExample ? <Text testID={live ? 'vocabulary-card-example' : undefined} onTextLayout={live ? event => recordHeight('example', event.nativeEvent.lines) : undefined}
-          style={[styles.example, { fontSize: 15 - fitStep / 4, lineHeight: 23 - fitStep / 4 }]}>
-          {face?.example ?? '외운 표현에서 다시 공부할 수 있어요.'}</Text> : null}
-      </ScrollView>
-    </View>
-    {!answer && item && showFlipHint ? <Text testID={live ? 'vocabulary-flip-hint' : undefined} style={styles.flipHint}>눌러서 뒤집기</Text> : null}
-  </View>;
+  );
 
   const animatePage = (change: () => void) => {
     curl.stopAnimation(); curl.setValue(0);
@@ -257,6 +345,7 @@ export function VocabularyCard({ item, progress, topic, direction, active = true
     locked.current = true; setBusy(true);
     animatePage(() => setAnswer(value => !value));
   };
+
   const rate = async (rating: VocabularyRating) => {
     if (!item || !answer || locked.current || (pendingRating.current && pendingRating.current !== rating)) return;
     if (shadowState.phase === 'recording') void shadowing.cancelRecording();
@@ -298,52 +387,245 @@ export function VocabularyCard({ item, progress, topic, direction, active = true
   ).current;
 
   const remaining = Math.max(1, 3 - (progress?.cycleEasy ?? 0));
-  const easyLabel = remaining <= 1 ? '쉽네 · 외움 완료' : `쉽네 · ${remaining}회 더`;
+  const hardMain = '헷갈려요';
+  const hardSub = '곧 다시';
+  const easyMain = '외웠어요';
+  const easySub = remaining <= 1 ? '외움 완료' : `${remaining}회 뒤`;
+  const ratio = parseProgressRatio(progressText, progressCurrent, progressTotal);
+  const hardDisabled = busy || (error && pendingRating.current !== 'hard');
+  const easyDisabled = busy || (error && pendingRating.current !== 'easy');
 
-  return <View style={styles.book}>
-    <View testID="vocabulary-card-viewport" style={styles.viewport} onLayout={event => setPageHeight(event.nativeEvent.layout.height)} {...panResponder.panHandlers}>
-        <Pressable testID="vocabulary-card-flip" accessibilityRole="button" disabled={busy || !item || !!pendingRating.current}
+  return (
+    <View style={styles.book}>
+      {progressText || children ? (
+        <View style={styles.progressSection}>
+          <View testID="vocabulary-card-header" style={styles.cardHeaderRow}>
+            {progressText ? (
+              <Text testID="vocabulary-card-progress" style={styles.progressText}>{progressText}</Text>
+            ) : <View />}
+            {children ? <View style={styles.directionSlot}>{children}</View> : null}
+          </View>
+          {progressText ? (
+            <View testID="vocabulary-card-progress-bar" style={styles.progressTrack}>
+              <View
+                testID="vocabulary-card-progress-fill"
+                style={[styles.progressFill, { width: `${Math.round(ratio * 100)}%` }]}
+              />
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+
+      <View
+        testID="vocabulary-card-viewport"
+        style={styles.viewport}
+        onLayout={event => setPageHeight(event.nativeEvent.layout.height)}
+        {...panResponder.panHandlers}
+      >
+        <Pressable
+          testID="vocabulary-card-flip"
+          accessibilityRole="button"
+          disabled={busy || !item || !!pendingRating.current}
           accessibilityLabel={item ? `${answer ? '정답' : '문제'} 카드, ${face?.title}` : '모두 외웠어요'}
-          accessibilityHint="두 번 탭하여 카드의 반대쪽 보기" accessibilityState={{ disabled: busy || !item || !!pendingRating.current, busy }}
-          onPress={flip} style={styles.cardTouch}>
+          accessibilityHint="두 번 탭하여 카드의 반대쪽 보기"
+          accessibilityState={{ disabled: busy || !item || !!pendingRating.current, busy }}
+          onPress={flip}
+          style={styles.cardTouch}
+        >
           {renderPage(true)}
-          {item ? <Animated.View pointerEvents="none" style={[styles.corner, { transform: [
-            { translateY: curl.interpolate({ inputRange: [0, 1], outputRange: [0, -5] }) },
-            { rotate: curl.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-8deg'] }) },
-          ] }]} /> : null}
+          {item ? (
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.corner,
+                isAnswerFace && styles.cornerBack,
+                {
+                  transform: [
+                    { translateY: curl.interpolate({ inputRange: [0, 1], outputRange: [0, -5] }) },
+                    { rotate: curl.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-8deg'] }) },
+                  ],
+                },
+              ]}
+            />
+          ) : null}
         </Pressable>
-      {outgoing ? <Animated.View testID="vocabulary-turning-card" pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-        style={[styles.turningPage, {
-          transform: [{ perspective: 1000 },
-            { translateY: turn.interpolate({ inputRange: [0, 1], outputRange: [0, -pageHeight * 1.12] }) },
-            { rotateX: turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '24deg'] }) }],
-          opacity: turn.interpolate({ inputRange: [0, 0.75, 1], outputRange: [1, 1, 0] }),
-        }]}>{outgoing}</Animated.View> : null}
+
+        {outgoing ? (
+          <Animated.View
+            testID="vocabulary-turning-card"
+            pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={[
+              styles.turningPage,
+              {
+                transform: [
+                  { perspective: 1000 },
+                  { translateY: turn.interpolate({ inputRange: [0, 1], outputRange: [0, -pageHeight * 1.12] }) },
+                  { rotateX: turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '24deg'] }) },
+                ],
+                opacity: turn.interpolate({ inputRange: [0, 0.75, 1], outputRange: [1, 1, 0] }),
+              },
+            ]}
+          >
+            {outgoing}
+          </Animated.View>
+        ) : null}
+      </View>
+
+      <View
+        style={[styles.actionDock, { minHeight: Math.max(60, Math.ceil(38 * (fontScale ?? 1)) + 20) }]}
+        testID="vocabulary-action-dock"
+      >
+        {answer && item ? (
+          <View style={styles.actions} testID="vocabulary-rating-actions">
+            <TouchableOpacity
+              testID="vocabulary-rate-hard"
+              accessibilityRole="button"
+              accessibilityLabel={`${hardMain} · ${hardSub}`}
+              accessibilityState={{ disabled: hardDisabled }}
+              disabled={hardDisabled}
+              onPress={() => void rate('hard')}
+              style={[styles.ratingBtn, styles.ratingBtnHard, hardDisabled && styles.ratingBtnDisabled]}
+            >
+              <Text style={styles.ratingMainHard}>{hardMain}</Text>
+              <Text style={styles.ratingSubHard}>{hardSub}</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              testID="vocabulary-rate-easy"
+              accessibilityRole="button"
+              accessibilityLabel={`${easyMain} · ${easySub}`}
+              accessibilityState={{ disabled: easyDisabled }}
+              disabled={easyDisabled}
+              onPress={() => void rate('easy')}
+              style={[styles.ratingBtn, styles.ratingBtnEasy, easyDisabled && styles.ratingBtnEasyDisabled]}
+            >
+              <Text style={styles.ratingMainEasy}>{easyMain}</Text>
+              <Text style={styles.ratingSubEasy}>{easySub}</Text>
+            </TouchableOpacity>
+          </View>
+        ) : !item ? (
+          <AppButton label="외운 표현 보기" variant="secondary" fullWidth onPress={onShowMastered} />
+        ) : null}
+      </View>
+
+      {error ? (
+        <View style={styles.error} accessibilityLiveRegion="polite">
+          <Text style={styles.errorText}>평가를 저장하지 못했어요. 같은 버튼으로 다시 시도해 주세요.</Text>
+        </View>
+      ) : null}
     </View>
-    <View style={[styles.actionDock, { minHeight: Math.max(50, Math.ceil(22 * (fontScale ?? 1)) + 24) }]} testID="vocabulary-action-dock">
-    {answer && item ? <View style={styles.actions} testID="vocabulary-rating-actions">
-      <ActionButton testID="vocabulary-rate-hard" label="어렵네 · 자주 다시" variant="secondary" disabled={busy || (error && pendingRating.current !== 'hard')}
-        onPress={() => void rate('hard')} style={styles.action} />
-      <ActionButton testID="vocabulary-rate-easy" label={easyLabel} disabled={busy || (error && pendingRating.current !== 'easy')}
-        onPress={() => void rate('easy')} style={styles.action} />
-    </View> : !item ? <ActionButton label="외운 표현 보기" variant="secondary" onPress={onShowMastered} /> : null}
-    </View>
-    {error ? <View style={styles.error} accessibilityLiveRegion="polite">
-      <Text style={styles.errorText}>평가를 저장하지 못했어요. 같은 버튼으로 다시 시도해 주세요.</Text>
-    </View> : null}
-  </View>;
+  );
 }
 
 const styles = StyleSheet.create({
-  book: { flex: 1, minHeight: 0, width: '100%', maxWidth: 440, alignSelf: 'center', gap: space.sm },
-  viewport: { flex: 1, minHeight: 240, maxHeight: 360, width: '100%', overflow: 'hidden', borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, backgroundColor: colors.surface },
-  turningPage: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: colors.surface, backfaceVisibility: 'hidden' },
-  cardTouch: { flex: 1, minHeight: 0, borderRadius: radius.lg, overflow: 'hidden' },
-  pageContent: { flex: 1, minHeight: 0, padding: 12, paddingBottom: 14, gap: 6 },
-  compactPage: { padding: 8, paddingBottom: 12, gap: 6 },
-  cardTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.xs, minHeight: 36 },
-  cardTopMeta: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.xs },
-  cardTopActions: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 0 },
+  book: {
+    flex: 1,
+    minHeight: 0,
+    width: '100%',
+    maxWidth: 440,
+    alignSelf: 'center',
+    gap: spacing.sm + 2,
+  },
+  progressSection: {
+    gap: spacing.xs + 2,
+  },
+  cardHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    minHeight: 36,
+  },
+  directionSlot: {
+    flexShrink: 0,
+  },
+  progressText: {
+    ...typography.caption,
+    fontWeight: '700',
+    color: colors.textSecondary,
+    fontVariant: ['tabular-nums'],
+  },
+  progressTrack: {
+    height: 4,
+    borderRadius: radius.full,
+    backgroundColor: colors.bgTrack,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: radius.full,
+    backgroundColor: colors.brandPrimary,
+  },
+  viewport: {
+    flex: 1,
+    minHeight: 260,
+    maxHeight: 360,
+    width: '100%',
+    overflow: 'hidden',
+    borderWidth: 0,
+    borderRadius: radius.lg,
+    backgroundColor: colors.bgSurface,
+    ...shadows.card,
+  },
+  turningPage: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: colors.bgSurface,
+    backfaceVisibility: 'hidden',
+  },
+  cardTouch: {
+    flex: 1,
+    minHeight: 0,
+    borderRadius: radius.lg,
+    overflow: 'hidden',
+  },
+  pageContent: {
+    flex: 1,
+    minHeight: 0,
+    padding: spacing.lg,
+    paddingBottom: spacing.lg,
+    gap: spacing.xs + 2,
+  },
+  pageFront: {
+    backgroundColor: colors.bgSurface,
+  },
+  pageBack: {
+    backgroundColor: colors.brandPrimarySoft,
+  },
+  compactPage: {
+    padding: spacing.sm + 2,
+    paddingBottom: spacing.md,
+    gap: spacing.xs + 2,
+  },
+  backFaceTag: {
+    backgroundColor: colors.bgSurface,
+  },
+  cardTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.xs,
+    minHeight: 36,
+  },
+  cardTopMeta: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: spacing.xs + 2,
+  },
+  cardTopActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    flexShrink: 0,
+  },
   shadowChip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -353,52 +635,146 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surfaceSubtle,
+    borderColor: colors.border,
+    backgroundColor: colors.bgSurface,
     flexShrink: 0,
   },
   shadowChipRecording: {
-    borderColor: colors.accent,
-    backgroundColor: colors.accentSoft,
+    borderColor: colors.danger,
+    backgroundColor: colors.dangerSoft,
   },
   shadowChipPlaying: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primary,
+    borderColor: colors.brandPrimary,
+    backgroundColor: colors.brandPrimarySoft,
   },
   shadowChipText: {
     fontSize: 11,
     lineHeight: 15,
-    fontWeight: '700',
-    color: colors.ink,
+    fontWeight: '600',
+    color: colors.textPrimary,
     fontVariant: ['tabular-nums'],
   },
   shadowChipTextRecording: {
-    color: colors.accentButton,
+    color: colors.danger,
+    fontWeight: '700',
   },
   shadowChipTextActive: {
-    color: colors.surface,
+    color: colors.brandPrimary,
+    fontWeight: '700',
   },
   shadowError: {
-    ...type.caption,
-    fontSize: 11,
-    lineHeight: 15,
+    ...typography.micro,
     color: colors.danger,
     textAlign: 'right',
   },
-  progressText: { ...type.caption, fontWeight: '700', color: colors.inkSubtle, fontVariant: ['tabular-nums'] },
-  speakBtn: { minWidth: 36, minHeight: 36, alignItems: 'center', justifyContent: 'center' },
-  counts: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md, rowGap: 2 },
-  countText: { ...type.caption, color: colors.muted },
-  wordArea: { flex: 1, minHeight: 0 },
-  words: { flexGrow: 1, justifyContent: 'center', paddingVertical: 4, gap: 8 },
-  overflowWords: { justifyContent: 'flex-start' },
-  expression: { fontWeight: '700', color: colors.ink, textAlign: 'center' },
-  example: { color: colors.inkSubtle, textAlign: 'center' },
-  flipHint: { ...type.caption, color: colors.muted, textAlign: 'center' },
-  corner: { position: 'absolute', bottom: -1, right: -1, width: 0, height: 0,
-    borderTopWidth: 16, borderRightWidth: 16, borderTopColor: colors.soft, borderRightColor: colors.canvas },
-  actionDock: { minHeight: 50 },
-  actions: { flexDirection: 'row', gap: space.sm },
-  action: { flex: 1, minWidth: 0 },
-  error: { padding: space.sm }, errorText: { ...type.small, color: colors.danger },
+  speakBtn: {
+    minWidth: 36,
+    minHeight: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  countText: {
+    ...typography.micro,
+    fontWeight: '500',
+    color: colors.textMuted,
+  },
+  wordArea: {
+    flex: 1,
+    minHeight: 0,
+  },
+  words: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingVertical: spacing.xs,
+    gap: spacing.sm,
+  },
+  overflowWords: {
+    justifyContent: 'flex-start',
+  },
+  expression: {
+    fontWeight: '700',
+    color: colors.textPrimary,
+    textAlign: 'center',
+  },
+  example: {
+    color: colors.textSecondary,
+    textAlign: 'center',
+  },
+  flipHint: {
+    ...typography.caption,
+    color: colors.textMuted,
+    textAlign: 'center',
+  },
+  corner: {
+    position: 'absolute',
+    bottom: -1,
+    right: -1,
+    width: 0,
+    height: 0,
+    borderTopWidth: 16,
+    borderRightWidth: 16,
+    borderTopColor: colors.bgSurfaceSubtle,
+    borderRightColor: colors.bgCanvas,
+  },
+  cornerBack: {
+    borderTopColor: colors.bgSurface,
+  },
+  actionDock: {
+    minHeight: 60,
+  },
+  actions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  ratingBtn: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 58,
+    borderRadius: radius.md,
+    paddingVertical: spacing.sm + 2,
+    paddingHorizontal: spacing.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  ratingBtnHard: {
+    backgroundColor: colors.bgSurface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  ratingBtnEasy: {
+    backgroundColor: colors.brandPrimary,
+    borderWidth: 0,
+  },
+  ratingBtnDisabled: {
+    opacity: 0.55,
+  },
+  ratingBtnEasyDisabled: {
+    backgroundColor: colors.disabledBg,
+  },
+  ratingMainHard: {
+    ...typography.bodyStrong,
+    color: colors.textPrimary,
+  },
+  ratingSubHard: {
+    ...typography.micro,
+    fontWeight: '500',
+    color: colors.textMuted,
+  },
+  ratingMainEasy: {
+    ...typography.bodyStrong,
+    color: colors.textInverse,
+  },
+  ratingSubEasy: {
+    ...typography.micro,
+    fontWeight: '500',
+    color: 'rgba(255, 255, 255, 0.8)',
+  },
+  error: {
+    padding: spacing.sm,
+  },
+  errorText: {
+    ...typography.caption,
+    color: colors.danger,
+  },
 });

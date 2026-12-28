@@ -9,7 +9,14 @@ jest.mock('expo-file-system',()=>({Paths:{},File:jest.fn(),Directory:jest.fn()})
 jest.mock('expo-audio',()=>({AudioModule:{AudioRecorder:jest.fn()},getRecordingPermissionsAsync:jest.fn(),requestRecordingPermissionsAsync:jest.fn(),setAudioModeAsync:jest.fn(),RecordingPresets:{HIGH_QUALITY:{extension:'.m4a',android:{outputFormat:'mpeg4',audioEncoder:'aac'}}}}));
 jest.mock('react-native-safe-area-context',()=>({SafeAreaView:'SafeAreaView'}));
 jest.mock('@expo/vector-icons/Feather',()=>'Feather');
-const nodes=(v:any):any[]=>!v||typeof v!=='object'?[]:Array.isArray(v)?v.flatMap(nodes):[v,...nodes(v.props?.children)];
+const expandUiNames=new Set(['SegmentedToggle','FilterChip','UnderlineTabs','NavTrigger','AppButton','SurfaceCard','MetaTag','MetaDotLine']);
+const nodes=(v:any):any[]=>{
+ if(!v||typeof v!=='object')return[];
+ if(Array.isArray(v))return v.flatMap(nodes);
+ if(typeof v.type==='function'&&expandUiNames.has(v.type.name))return[v,...nodes(v.type(v.props))];
+ if(v.type&&typeof v.type==='object'&&typeof v.type.render==='function'&&expandUiNames.has(v.type.render.name))return[v,...nodes(v.type.render(v.props,v.ref))];
+ return[v,...nodes(v.props?.children)];
+};
 const id=(tree:any,value:string)=>nodes(tree).find(n=>n.props?.testID===value);
 const list=(tree:any)=>nodes(tree).find(n=>n.type==='FlatList');
 const draw=(fn:()=>any)=>{mockCursor=0;mockEffects=[];return fn();};

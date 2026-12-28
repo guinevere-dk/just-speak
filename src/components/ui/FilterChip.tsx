@@ -1,11 +1,13 @@
 import React from 'react';
-import { StyleProp, StyleSheet, Text, TouchableOpacity, ViewStyle } from 'react-native';
+import { LayoutChangeEvent, StyleProp, StyleSheet, Text, TouchableOpacity, ViewStyle } from 'react-native';
 import { colors, radius, spacing, typography } from '../../theme/tokens';
 
 export interface FilterChipProps {
   label: string;
   selected?: boolean;
   disabled?: boolean;
+  role?: 'button' | 'tab';
+  onLayout?: (event: LayoutChangeEvent) => void;
   onPress?: () => void;
   leftIcon?: React.ReactNode;
   testID?: string;
@@ -17,6 +19,8 @@ export function FilterChip({
   label,
   selected = false,
   disabled = false,
+  role = 'button',
+  onLayout,
   onPress,
   leftIcon,
   testID,
@@ -26,11 +30,12 @@ export function FilterChip({
   return (
     <TouchableOpacity
       testID={testID}
-      accessibilityRole="button"
+      accessibilityRole={role}
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ selected, disabled }}
       disabled={disabled}
       hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+      onLayout={onLayout}
       onPress={onPress}
       style={[
         styles.chip,

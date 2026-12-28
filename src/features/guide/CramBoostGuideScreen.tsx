@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { AlertCircle, Bookmark, ChevronLeft, ChevronRight, Lock, Mic, Volume2, VolumeX } from 'lucide-react-native';
 import type { AccountExperienceHandle } from '../../accounts/accountExperience';
 import {
   CRAM_BOOST_GUIDES,
@@ -20,10 +22,12 @@ import {
   setCachedCramUnlocked,
   subscribeCramEntitlementCache,
 } from '../../services/cramEntitlementCache';
+import { AppButton, FilterChip, MetaTag, NavTrigger, SurfaceCard, UnderlineTabs } from '../../components/ui';
+import { colors, iconSpec, radius, spacing, typography } from '../../theme/tokens';
 import { SpeechRateControl } from '../../ui/SpeechRateControl';
-import { ActionButton, Icon, ModalSafeAreaProvider, ui } from '../../ui/primitives';
+import { ModalSafeAreaProvider } from '../../ui/primitives';
 import { getStorePlatformCopy } from '../../config/storePlatformCopy';
-import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
+import { layoutForWindow } from '../../ui/theme';
 
 let lastCramViewState: { userId: string; guideId: string; stepIdx: number } | null = null;
 
@@ -90,6 +94,7 @@ export function CramBoostGuideScreen({
     void hydrateCachedCramUnlocked(accountScopeKey);
     return unsubscribe;
   }, [accountScopeKey]);
+
   const liveUnlocked =
     accountExperience?.state.creditBilling?.status?.entitlements?.cramBoostUnlocked ??
     accountExperience?.state.entitlements?.cramBoostUnlocked;
@@ -99,6 +104,7 @@ export function CramBoostGuideScreen({
       setCachedCramUnlocked(accountScopeKey, liveUnlocked);
     }
   }, [accountScopeKey, liveUnlocked]);
+
   const [entitlementCheckSettled, setEntitlementCheckSettled] = useState(false);
   useEffect(() => {
     setEntitlementCheckSettled(false);
@@ -144,6 +150,7 @@ export function CramBoostGuideScreen({
     accountExperience?.state.billingError,
     liveUnlocked,
   ]);
+
   const hasLiveResult = typeof liveUnlocked === 'boolean';
   const hasCachedResult = typeof cachedUnlocked === 'boolean';
   const isCheckingEntitlement = Boolean(
@@ -166,6 +173,7 @@ export function CramBoostGuideScreen({
   const allQuestions = questionTopics.flatMap(g => g.questions);
   const QUESTIONS_STEP_IDX = selected.steps.length;
   const activeStepIdx = canViewAll ? Math.max(0, Math.min(QUESTIONS_STEP_IDX, selectedStepIdx)) : 0;
+  const statusLabel = effectiveUnlocked ? '전체 이용' : isCheckingEntitlement ? '이용권 확인 중...' : selected.freePreview ? '무료 맛보기' : '부스트팩';
 
   useEffect(() => {
     if (lastUserId.current !== userId) {
@@ -254,11 +262,9 @@ export function CramBoostGuideScreen({
     const isSpeakingExpr = speakingId === expr.id;
     const isSpeakingEx = speakingId === `${expr.id}_ex`;
     return (
-      <View key={expr.id} testID={`cram-expr-${expr.id}`} style={styles.exprCard}>
+      <SurfaceCard key={expr.id} testID={`cram-expr-${expr.id}`} style={styles.exprCard}>
         <View style={styles.exprTop}>
-          <View style={styles.tagChip}>
-            <Text style={styles.tagText}>{expr.tag}</Text>
-          </View>
+          <MetaTag label={expr.tag} tone="neutral" />
           <View style={styles.cardTopActions}>
             <TouchableOpacity
               accessibilityRole="button"
@@ -267,7 +273,11 @@ export function CramBoostGuideScreen({
               onPress={() => void speak(expr.id, expr.expression)}
               style={styles.ttsBtn}
             >
-              <Icon name={isSpeakingExpr ? 'volume-x' : 'volume-2'} size={17} color={colors.ink} />
+              {isSpeakingExpr ? (
+                <VolumeX size={iconSpec.size.md} strokeWidth={iconSpec.strokeWidth} color={colors.brandPrimary} />
+              ) : (
+                <Volume2 size={iconSpec.size.md} strokeWidth={iconSpec.strokeWidth} color={colors.textSecondary} />
+              )}
             </TouchableOpacity>
             <TouchableOpacity
               testID={`cram-save-${expr.id}`}
@@ -279,7 +289,11 @@ export function CramBoostGuideScreen({
               onPress={() => void toggleSave(expr.id)}
               style={[styles.saveIconBtn, saved && styles.saveIconBtnActive]}
             >
-              <Icon name="bookmark" size={16} color={saved ? colors.surface : colors.ink} />
+              <Bookmark
+                size={iconSpec.size.sm}
+                strokeWidth={iconSpec.strokeWidth}
+                color={saved ? colors.brandPrimary : colors.textSecondary}
+              />
             </TouchableOpacity>
           </View>
         </View>
@@ -294,123 +308,129 @@ export function CramBoostGuideScreen({
               onPress={() => void speak(`${expr.id}_ex`, expr.exampleEn)}
               style={styles.ttsBtn}
             >
-              <Icon name={isSpeakingEx ? 'volume-x' : 'volume-2'} size={16} color={colors.muted} />
+              {isSpeakingEx ? (
+                <VolumeX size={iconSpec.size.sm} strokeWidth={iconSpec.strokeWidth} color={colors.brandPrimary} />
+              ) : (
+                <Volume2 size={iconSpec.size.sm} strokeWidth={iconSpec.strokeWidth} color={colors.textMuted} />
+              )}
             </TouchableOpacity>
           </View>
           <Text style={styles.exampleKo}>{expr.exampleKo}</Text>
         </View>
-      </View>
+      </SurfaceCard>
     );
   };
 
-  return (
-    <View testID="cram-boost-screen" style={{ flex: 1 }}>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.chipBar}
-        contentContainerStyle={[styles.chipBarContent, { paddingHorizontal: gutter }]}
-      >
-        {CRAM_BOOST_GUIDES.map(guide => {
-          const isSelected = guide.id === selected.id;
-          const isLocked = !guide.freePreview && !effectiveUnlocked && !isCheckingEntitlement;
-          return (
-            <TouchableOpacity
-              key={guide.id}
-              testID={`cram-type-${guide.taskType}`}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: isSelected }}
-              onPress={() => {
-                setSelectedId(guide.id);
-                setSelectedStepIdx(0);
-                lastCramViewState = { userId, guideId: guide.id, stepIdx: 0 };
-                bodyScrollRef.current?.scrollTo({ y: 0, animated: false });
-                if (isLocked && !isCheckingEntitlement) setBuyOpen(true);
-              }}
-              style={[styles.typeChip, isSelected && styles.typeChipActive]}
-            >
-              {isLocked ? <Icon name="lock" size={12} color={isSelected ? colors.surface : colors.muted} /> : null}
-              <Text style={[styles.typeChipText, isSelected && styles.typeChipTextActive]}>
-                {guide.titleKo}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
+  const questionsLocked = !canViewAll && !isCheckingEntitlement;
+  const activeStepTabValue = activeStepIdx < selected.steps.length ? String(activeStepIdx) : '';
 
+  return (
+    <View testID="cram-boost-screen" style={styles.root}>
+      {/* Layer 1: Header row with separated 기출 N문제 › trigger */}
+      <View testID="cram-header-row" style={[styles.headerRow, { paddingHorizontal: gutter }]}>
+        <Text style={styles.pageTitle} accessibilityRole="header">벼락치기</Text>
+        <NavTrigger
+          testID="cram-flow-step-questions"
+          kind="push"
+          label={`기출 ${allQuestions.length}문제`}
+          active={canViewAll && activeStepIdx === QUESTIONS_STEP_IDX}
+          leftIcon={questionsLocked ? <Lock size={13} strokeWidth={iconSpec.strokeWidth} color={colors.textMuted} /> : undefined}
+          accessibilityLabel={`기출 문제 ${allQuestions.length}개`}
+          onPress={() => {
+            if (isCheckingEntitlement && !canViewAll) return;
+            if (questionsLocked) { setBuyOpen(true); return; }
+            selectStep(QUESTIONS_STEP_IDX);
+          }}
+        />
+      </View>
+
+      {/* Layer 2: Horizontal FilterChip category row with subtle right-edge fade */}
+      <View testID="cram-category-bar" style={styles.categoryWrap}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.chipBar}
+          contentContainerStyle={[styles.chipBarContent, { paddingHorizontal: gutter, paddingRight: gutter + 28 }]}
+        >
+          {CRAM_BOOST_GUIDES.map(guide => {
+            const isSelected = guide.id === selected.id;
+            const isLocked = !guide.freePreview && !effectiveUnlocked && !isCheckingEntitlement;
+            return (
+              <FilterChip
+                key={guide.id}
+                role="tab"
+                testID={`cram-type-${guide.taskType}`}
+                label={guide.titleKo}
+                selected={isSelected}
+                leftIcon={
+                  isLocked ? (
+                    <Lock
+                      size={12}
+                      strokeWidth={iconSpec.strokeWidth}
+                      color={isSelected ? colors.brandPrimary : colors.textMuted}
+                    />
+                  ) : undefined
+                }
+                onPress={() => {
+                  setSelectedId(guide.id);
+                  setSelectedStepIdx(0);
+                  lastCramViewState = { userId, guideId: guide.id, stepIdx: 0 };
+                  bodyScrollRef.current?.scrollTo({ y: 0, animated: false });
+                  if (isLocked && !isCheckingEntitlement) setBuyOpen(true);
+                }}
+              />
+            );
+          })}
+        </ScrollView>
+        <View pointerEvents="none" testID="cram-category-fade" style={styles.fadeOverlay}>
+          <Svg width="100%" height="100%" viewBox="0 0 32 48" preserveAspectRatio="none">
+            <Defs>
+              <LinearGradient id="cramChipFade" x1="0" y1="0" x2="1" y2="0">
+                <Stop offset="0" stopColor={colors.bgCanvas} stopOpacity={0} />
+                <Stop offset="1" stopColor={colors.bgCanvas} stopOpacity={1} />
+              </LinearGradient>
+            </Defs>
+            <Rect x="0" y="0" width="32" height="48" fill="url(#cramChipFade)" />
+          </Svg>
+        </View>
+      </View>
+
+      {/* Layer 3: Section title + status tag + speech rate + 1~4 UnderlineTabs */}
       <View testID="cram-flow-overview" style={[styles.stickyOverview, { paddingHorizontal: gutter }]}>
         <View style={styles.heroHeader}>
           <View style={styles.heroTitleGroup}>
             <Text numberOfLines={1} style={styles.heroTitle}>{selected.titleKo} 공략</Text>
-            <Text style={styles.badgeText}>
-              {effectiveUnlocked ? '전체 이용' : isCheckingEntitlement ? '이용권 확인 중...' : selected.freePreview ? '무료 맛보기' : '부스트팩'}
-            </Text>
+            <MetaTag
+              label={statusLabel}
+              tone={effectiveUnlocked || selected.freePreview ? 'sage' : 'neutral'}
+            />
           </View>
           <SpeechRateControl compact testIDPrefix="cram-speech-rate" />
         </View>
-        <View testID="cram-step-tabs" style={styles.segmentTabsRow}>
-          {selected.steps.map((step, idx) => {
-            const isStepActive = activeStepIdx === idx;
+
+        <UnderlineTabs
+          testID="cram-step-tabs"
+          equalWidth
+          value={activeStepTabValue}
+          onChange={val => {
+            const idx = Number(val);
+            const stepLocked = !canViewAll && !isCheckingEntitlement && idx > 0;
+            if (isCheckingEntitlement && !canViewAll && idx > 0) return;
+            if (stepLocked) { setBuyOpen(true); return; }
+            selectStep(idx);
+          }}
+          tabs={selected.steps.map((step, idx) => {
             const stepLocked = !canViewAll && !isCheckingEntitlement && idx > 0;
             const shortTitle = step.shortLabel || step.label.replace(/^\d+\.\s*/, '');
-            return (
-              <TouchableOpacity
-                key={step.label}
-                testID={`cram-flow-step-${idx}`}
-                accessibilityRole="tab"
-                accessibilityLabel={step.label}
-                accessibilityState={{ selected: isStepActive }}
-                onPress={() => {
-                  if (isCheckingEntitlement && !canViewAll && idx > 0) return;
-                  if (stepLocked) { setBuyOpen(true); return; }
-                  selectStep(idx);
-                }}
-                style={[styles.segmentTab, isStepActive && styles.segmentTabActive, stepLocked && styles.flowStepChipLocked]}
-              >
-                <View style={styles.segmentTabTop}>
-                  <Text style={[styles.segmentTabNum, isStepActive && styles.segmentTabNumActive]}>{idx + 1}</Text>
-                  {stepLocked ? <Icon name="lock" size={10} color={colors.muted} /> : null}
-                </View>
-                <Text
-                  style={[styles.segmentTabLabel, isStepActive && styles.segmentTabLabelActive]}
-                  numberOfLines={1}
-                >
-                  {shortTitle}
-                </Text>
-              </TouchableOpacity>
-            );
+            return {
+              value: String(idx),
+              label: `${idx + 1} ${shortTitle}`,
+              testID: `cram-flow-step-${idx}`,
+              accessibilityLabel: step.label,
+              locked: stepLocked,
+            };
           })}
-          {(() => {
-            const isQActive = canViewAll && activeStepIdx === QUESTIONS_STEP_IDX;
-            const qLocked = !canViewAll && !isCheckingEntitlement;
-            return (
-              <TouchableOpacity
-                key="questions"
-                testID="cram-flow-step-questions"
-                accessibilityRole="tab"
-                accessibilityLabel={`기출 문제 ${allQuestions.length}개`}
-                accessibilityState={{ selected: isQActive }}
-                onPress={() => {
-                  if (isCheckingEntitlement && !canViewAll) return;
-                  if (qLocked) { setBuyOpen(true); return; }
-                  selectStep(QUESTIONS_STEP_IDX);
-                }}
-                style={[styles.segmentTab, isQActive && styles.segmentTabActive, qLocked && styles.flowStepChipLocked]}
-              >
-                <View style={styles.segmentTabTop}>
-                  <Text style={[styles.segmentTabNum, isQActive && styles.segmentTabNumActive]}>?</Text>
-                  {qLocked ? <Icon name="lock" size={10} color={colors.muted} /> : null}
-                </View>
-                <Text
-                  style={[styles.segmentTabLabel, isQActive && styles.segmentTabLabelActive]}
-                  numberOfLines={1}
-                >
-                  기출({allQuestions.length})
-                </Text>
-              </TouchableOpacity>
-            );
-          })()}
-        </View>
+        />
       </View>
 
       <ScrollView ref={bodyScrollRef} style={styles.bodyScroll} contentContainerStyle={[styles.body, { paddingHorizontal: gutter }]}>
@@ -426,22 +446,24 @@ export function CramBoostGuideScreen({
                   <View
                     key={step.label}
                     testID={activeStepIdx === 0 ? 'cram-steps-card' : `cram-steps-card-${activeStepIdx}`}
-                    style={styles.card}
+                    style={styles.sectionWrap}
                   >
                     <View style={styles.stepItem}>
                       <Text style={styles.stepLabel}>{step.label}</Text>
                       <Text style={styles.stepTip}>{step.tip}</Text>
                     </View>
-                    <View style={{ gap: space.sm }}>
+                    <View style={styles.cardList}>
                       {step.expressions.map(renderExpression)}
                     </View>
                   </View>
+
                   {isLastStep ? (
                     <View style={styles.cautionBox}>
-                      <Icon name="alert-circle" size={15} color={colors.primary} />
+                      <AlertCircle size={iconSpec.size.sm} strokeWidth={iconSpec.strokeWidth} color={colors.brandPrimary} />
                       <Text style={styles.cautionText}>{selected.cautionTip}</Text>
                     </View>
                   ) : null}
+
                   <View style={styles.stepNavRow}>
                     <TouchableOpacity
                       testID="cram-step-prev"
@@ -450,7 +472,7 @@ export function CramBoostGuideScreen({
                       onPress={() => selectStep(activeStepIdx - 1)}
                       style={[styles.stepNavBtn, activeStepIdx === 0 && styles.stepNavBtnDisabled]}
                     >
-                      <Icon name="chevron-left" size={15} color={colors.ink} />
+                      <ChevronLeft size={iconSpec.size.sm} strokeWidth={iconSpec.strokeWidth} color={colors.textPrimary} />
                       <Text style={styles.stepNavText}>이전 단계</Text>
                     </TouchableOpacity>
                     <Text style={styles.stepCounter}>{activeStepIdx + 1} / {selected.steps.length}</Text>
@@ -461,30 +483,28 @@ export function CramBoostGuideScreen({
                       style={styles.stepNavBtn}
                     >
                       <Text style={styles.stepNavText}>{isLastStep ? '기출 보기' : '다음 단계'}</Text>
-                      <Icon name="chevron-right" size={15} color={colors.ink} />
+                      <ChevronRight size={iconSpec.size.sm} strokeWidth={iconSpec.strokeWidth} color={colors.textPrimary} />
                     </TouchableOpacity>
                   </View>
                 </>
               );
             })() : (
               <>
-                <View key="questions-card" testID="cram-questions-card" style={styles.card}>
+                <View key="questions-card" testID="cram-questions-card" style={styles.sectionWrap}>
                   <View style={styles.stepItem}>
                     <Text style={styles.stepLabel}>어떤 문제가 나오나요?</Text>
                     <Text style={styles.stepTip}>주제별 대표 실제 질문 {allQuestions.length}개예요. 바로 듣거나 연습을 시작해 보세요.</Text>
                   </View>
-                  <View style={{ gap: space.sm }}>
+                  <View style={styles.cardList}>
                     {allQuestions.map(q => {
                       const speechKey = `q_${q.variantId}`;
                       const isSpeakingQ = speakingId === speechKey;
                       const isTransExpanded = !!expandedTranslations[q.familyId];
                       return (
-                        <View key={q.familyId} testID={`cram-question-${q.familyId}`} style={styles.exprCard}>
+                        <SurfaceCard key={q.familyId} testID={`cram-question-${q.familyId}`} style={styles.exprCard}>
                           <View style={styles.questionHeaderRow}>
                             <View style={styles.questionMetaGroup}>
-                              <View style={styles.tagChip}>
-                                <Text style={styles.tagText}>{q.topicLabelKo}</Text>
-                              </View>
+                              <MetaTag label={q.topicLabelKo} tone="neutral" />
                               <Text style={styles.questionTitleKo}>{q.titleKo}</Text>
                             </View>
                             <TouchableOpacity
@@ -495,47 +515,48 @@ export function CramBoostGuideScreen({
                               onPress={() => void speak(speechKey, q.promptEn)}
                               style={styles.ttsBtn}
                             >
-                              <Icon name={isSpeakingQ ? 'volume-x' : 'volume-2'} size={17} color={colors.ink} />
+                              {isSpeakingQ ? (
+                                <VolumeX size={iconSpec.size.md} strokeWidth={iconSpec.strokeWidth} color={colors.brandPrimary} />
+                              ) : (
+                                <Volume2 size={iconSpec.size.md} strokeWidth={iconSpec.strokeWidth} color={colors.textSecondary} />
+                              )}
                             </TouchableOpacity>
                           </View>
                           <Text style={styles.questionPromptEn}>{q.promptEn}</Text>
                           <View style={styles.questionFooterRow}>
-                            <TouchableOpacity
+                            <NavTrigger
                               testID={`cram-q-trans-${q.familyId}`}
-                              accessibilityRole="button"
-                              accessibilityState={{ expanded: isTransExpanded }}
-                              hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+                              kind="sheet"
+                              expanded={isTransExpanded}
+                              label={isTransExpanded ? '번역 숨기기' : '번역 보기'}
                               onPress={() => setExpandedTranslations(prev => ({ ...prev, [q.familyId]: !prev[q.familyId] }))}
-                              style={styles.translationToggle}
-                            >
-                              <Text style={styles.translationToggleText}>{isTransExpanded ? '번역 숨기기' : '번역 보기'}</Text>
-                              <Icon name={isTransExpanded ? 'chevron-up' : 'chevron-down'} size={14} color={colors.muted} />
-                            </TouchableOpacity>
+                              textStyle={styles.translationTriggerText}
+                            />
                             {onPracticeQuestion ? (
-                              <TouchableOpacity
+                              <NavTrigger
                                 testID={`cram-q-practice-${q.familyId}`}
-                                accessibilityRole="button"
+                                kind="push"
+                                active
+                                label="이 문제 연습하기"
                                 accessibilityLabel={`${q.titleKo} 문제 바로 연습하기`}
-                                hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+                                leftIcon={<Mic size={14} strokeWidth={iconSpec.strokeWidth} color={colors.brandPrimary} />}
                                 onPress={() => {
                                   lastCramViewState = { userId, guideId: selectedId, stepIdx: QUESTIONS_STEP_IDX };
                                   setSpeakingId(null);
                                   void QuestionSpeechService.stopQuestionSpeech();
                                   onPracticeQuestion(q.familyId, q.variantId);
                                 }}
-                                style={styles.practiceJumpBtn}
-                              >
-                                <Icon name="mic" size={13} color={colors.accentButton} />
-                                <Text style={styles.practiceJumpText}>이 문제 연습하기</Text>
-                              </TouchableOpacity>
+                                textStyle={styles.practiceTriggerText}
+                              />
                             ) : null}
                           </View>
                           {isTransExpanded ? <Text style={styles.questionMeaningKo}>{q.meaningKo}</Text> : null}
-                        </View>
+                        </SurfaceCard>
                       );
                     })}
                   </View>
                 </View>
+
                 <View style={styles.stepNavRow}>
                   <TouchableOpacity
                     testID="cram-step-prev"
@@ -543,7 +564,7 @@ export function CramBoostGuideScreen({
                     onPress={() => selectStep(selected.steps.length - 1)}
                     style={styles.stepNavBtn}
                   >
-                    <Icon name="chevron-left" size={15} color={colors.ink} />
+                    <ChevronLeft size={iconSpec.size.sm} strokeWidth={iconSpec.strokeWidth} color={colors.textPrimary} />
                     <Text style={styles.stepNavText}>4단계 표현 보기</Text>
                   </TouchableOpacity>
                   <Text style={styles.stepCounter}>기출 {allQuestions.length}개</Text>
@@ -553,376 +574,391 @@ export function CramBoostGuideScreen({
           </>
         ) : (
           <>
-            <View style={styles.card}>
+            <View style={styles.sectionWrap}>
               <Text style={styles.sectionTitle}>뼈대 & 표현 맛보기</Text>
               <View style={styles.stepItem}>
                 <Text style={styles.stepLabel}>{selected.steps[0].label}</Text>
                 <Text style={styles.stepTip}>{selected.steps[0].tip}</Text>
               </View>
-              <View testID="cram-sample-locked" style={{ gap: space.sm }}>
+              <View testID="cram-sample-locked" style={styles.cardList}>
                 {renderExpression(selected.steps[0].expressions[0])}
               </View>
             </View>
 
-            <View testID="cram-boost-lock-card" style={styles.lockCard}>
+            <SurfaceCard testID="cram-boost-lock-card" style={styles.lockCard}>
               <View style={styles.lockHeader}>
-                <Icon name="lock" size={18} color={colors.primary} />
+                <Lock size={iconSpec.size.md} strokeWidth={iconSpec.strokeWidth} color={colors.brandPrimary} />
                 <Text style={styles.lockTitle}>벼락치기 초보 가이드 전체 열기</Text>
               </View>
               <Text style={styles.lockBody}>
                 나머지 7개 유형의 4단계 답변 뼈대와 단계별 쉬운 말하기 표현 전체를 한 번 구매로 평생 보고 단어장에 담아 복습할 수 있어요.
               </Text>
-              <ActionButton
+              <AppButton
                 testID="cram-boost-buy-cta"
+                variant="primary"
+                fullWidth
                 label={`${CRAM_BOOST_PRICE_KRW.toLocaleString('ko-KR')}원 · 전체 가이드 보기`}
                 onPress={() => setBuyOpen(true)}
               />
-            </View>
+            </SurfaceCard>
           </>
         )}
       </ScrollView>
 
       <Modal testID="cram-boost-buy-modal" visible={buyOpen} transparent animationType="slide" onRequestClose={() => setBuyOpen(false)}>
-        <ModalSafeAreaProvider><View style={styles.scrim}>
-          <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.sheet, { maxHeight: height * 0.85 }]}>
-            <ScrollView contentContainerStyle={styles.sheetBody}>
-              <Text accessibilityRole="header" style={styles.sheetTitle}>벼락치기 초보 가이드 부스트팩</Text>
-              <Text style={ui.body}>
-                9개 모든 문제 유형의 답변 구조와 현지인 구어체·감정 표현·주제별 핵심 표현을 평생 소장하고 단어장으로 바로 복습할 수 있어요.
-              </Text>
-              <View style={styles.priceBox}>
-                <Text style={styles.priceLabel}>일회성 구매 · 자동 결제 없음 · 평생 소장</Text>
-                <Text style={styles.priceValue}>{CRAM_BOOST_PRICE_KRW.toLocaleString('ko-KR')}원</Text>
-              </View>
-              {onOpenStore ? (
-                <ActionButton
-                  testID="cram-boost-store-cta"
-                  label={getStorePlatformCopy().buyButtonLabel}
-                  onPress={() => {
-                    setBuyOpen(false);
-                    onOpenStore();
-                  }}
-                />
-              ) : (
-                <Text testID="cram-boost-sku-notice" style={ui.muted}>
-                  내 정보 → 이용권 구매하기({CRAM_BOOST_PRODUCT_ID})에서 바로 구매할 수 있어요.
+        <ModalSafeAreaProvider>
+          <View style={styles.scrim}>
+            <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.sheet, { maxHeight: height * 0.85 }]}>
+              <ScrollView contentContainerStyle={styles.sheetBody}>
+                <Text accessibilityRole="header" style={styles.sheetTitle}>벼락치기 초보 가이드 부스트팩</Text>
+                <Text style={styles.sheetDescription}>
+                  9개 모든 문제 유형의 답변 구조와 현지인 구어체·감정 표현·주제별 핵심 표현을 평생 소장하고 단어장으로 바로 복습할 수 있어요.
                 </Text>
-              )}
-              {isAdmin ? (
-                <ActionButton
-                  testID="cram-boost-admin-preview"
-                  label={adminPreviewUnlocked ? '관리자 미리보기 잠그기' : '관리자 미리보기 잠금 해제'}
-                  variant="secondary"
-                  onPress={() => {
-                    setAdminPreviewUnlocked(v => !v);
-                    setBuyOpen(false);
-                  }}
+                <SurfaceCard compact style={styles.priceBox}>
+                  <Text style={styles.priceLabel}>일회성 구매 · 자동 결제 없음 · 평생 소장</Text>
+                  <Text style={styles.priceValue}>{CRAM_BOOST_PRICE_KRW.toLocaleString('ko-KR')}원</Text>
+                </SurfaceCard>
+                {onOpenStore ? (
+                  <AppButton
+                    testID="cram-boost-store-cta"
+                    variant="primary"
+                    fullWidth
+                    label={getStorePlatformCopy().buyButtonLabel}
+                    onPress={() => {
+                      setBuyOpen(false);
+                      onOpenStore();
+                    }}
+                  />
+                ) : (
+                  <Text testID="cram-boost-sku-notice" style={styles.priceLabel}>
+                    내 정보 → 이용권 구매하기({CRAM_BOOST_PRODUCT_ID})에서 바로 구매할 수 있어요.
+                  </Text>
+                )}
+                {isAdmin ? (
+                  <AppButton
+                    testID="cram-boost-admin-preview"
+                    variant="secondary"
+                    fullWidth
+                    label={adminPreviewUnlocked ? '관리자 미리보기 잠그기' : '관리자 미리보기 잠금 해제'}
+                    onPress={() => {
+                      setAdminPreviewUnlocked(v => !v);
+                      setBuyOpen(false);
+                    }}
+                  />
+                ) : null}
+                <AppButton
+                  testID="cram-boost-modal-close"
+                  variant="ghost"
+                  fullWidth
+                  label="닫기"
+                  onPress={() => setBuyOpen(false)}
                 />
-              ) : null}
-              <ActionButton testID="cram-boost-modal-close" label="닫기" variant="quiet" onPress={() => setBuyOpen(false)} />
-            </ScrollView>
-          </SafeAreaView>
-        </View></ModalSafeAreaProvider>
+              </ScrollView>
+            </SafeAreaView>
+          </View>
+        </ModalSafeAreaProvider>
       </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  chipBar: { flexGrow: 0, flexShrink: 0, minHeight: 48, borderBottomWidth: 1, borderBottomColor: colors.lineSubtle },
-  chipBarContent: { gap: space.xs, paddingVertical: space.sm, alignItems: 'center' },
-  typeChip: {
+  root: {
+    flex: 1,
+  },
+  headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    minHeight: 34,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: radius.full,
-    backgroundColor: colors.soft,
-    borderWidth: 1,
-    borderColor: colors.line,
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xs,
   },
-  typeChipActive: { backgroundColor: colors.ink, borderColor: colors.ink },
-  typeChipText: { fontSize: 13, lineHeight: 18, fontWeight: '600', color: colors.ink, includeFontPadding: false, textAlignVertical: 'center' },
-  typeChipTextActive: { color: colors.surface },
+  pageTitle: {
+    ...typography.pageTitle,
+    color: colors.textPrimary,
+    flexShrink: 1,
+  },
+  categoryWrap: {
+    position: 'relative',
+    flexGrow: 0,
+    flexShrink: 0,
+  },
+  chipBar: { flexGrow: 0, flexShrink: 0, minHeight: 48 },
+  chipBarContent: {
+    gap: spacing.sm,
+    paddingVertical: spacing.xs + 2,
+    alignItems: 'center',
+  },
+  fadeOverlay: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    bottom: 0,
+    width: 32,
+  },
   stickyOverview: {
     flexGrow: 0,
     flexShrink: 0,
-    backgroundColor: colors.canvas,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.lineSubtle,
-    paddingTop: space.xs,
-    paddingBottom: space.xs,
-    gap: 6,
+    backgroundColor: colors.bgCanvas,
+    paddingTop: spacing.xs,
+    gap: spacing.xs,
+  },
+  heroHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
   },
   heroTitleGroup: {
     flex: 1,
     minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.xs,
+    gap: spacing.sm,
   },
-  segmentTabsRow: {
-    flexDirection: 'row',
-    alignItems: 'stretch',
-    gap: 4,
-    backgroundColor: colors.soft,
-    padding: 3,
-    borderRadius: radius.md,
-  },
-  segmentTab: {
-    flex: 1,
-    minWidth: 0,
-    minHeight: 40,
-    paddingHorizontal: 3,
-    paddingVertical: 4,
-    borderRadius: radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 1,
-  },
-  segmentTabActive: {
-    backgroundColor: colors.ink,
-  },
-  segmentTabTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-  },
-  segmentTabNum: {
-    fontSize: 12,
-    lineHeight: 14,
-    fontWeight: '800',
-    color: colors.ink,
-    includeFontPadding: false,
-  },
-  segmentTabNumActive: {
-    color: colors.surface,
-  },
-  segmentTabLabel: {
-    fontSize: 10,
-    lineHeight: 13,
-    fontWeight: '600',
-    color: colors.inkSubtle,
-    includeFontPadding: false,
-  },
-  segmentTabLabelActive: {
-    color: colors.surface,
-    fontWeight: '700',
+  heroTitle: {
+    ...typography.sectionTitle,
+    color: colors.textPrimary,
+    flexShrink: 1,
   },
   bodyScroll: { flex: 1, minHeight: 0 },
-  body: { paddingTop: space.md, paddingBottom: space.xxxl, gap: space.md },
-  heroCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space.md,
-    gap: 4,
+  body: {
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xxxl,
+    gap: spacing.md,
   },
-  heroHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  heroTitle: { ...type.heading, fontSize: 18, color: colors.ink },
-  badgeText: {
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: '700',
-    color: colors.primary,
-    backgroundColor: colors.soft,
-    borderWidth: 1,
-    borderColor: colors.line,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: radius.full,
-    overflow: 'hidden',
+  sectionWrap: {
+    gap: spacing.md,
   },
-  heroSubtitle: { ...type.small, color: colors.muted },
-  speedRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, flexWrap: 'wrap' },
-  speedLabel: { fontSize: 12, lineHeight: 16, fontWeight: '600', color: colors.inkSubtle },
-  flowDivider: { height: 1, backgroundColor: colors.lineSubtle, marginVertical: space.xs },
-  flowHint: { fontSize: 12, lineHeight: 17, fontWeight: '600', color: colors.muted },
-  flowGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, marginTop: 2 },
-  flowStepChip: {
-    width: '48.8%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+  cardList: {
+    gap: spacing.md,
   },
-  flowStepChipActive: { borderColor: colors.primary, backgroundColor: colors.primary },
-  flowStepChipLocked: { opacity: 0.72 },
-  flowQuestionChip: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+  sectionTitle: {
+    ...typography.cardTitle,
+    color: colors.textPrimary,
   },
-  flowMetaText: { fontSize: 11, lineHeight: 15, fontWeight: '600', color: colors.muted, includeFontPadding: false },
-  flowMetaTextActive: { color: colors.surface },
-  anchorHintRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space.xs,
-    marginTop: space.xs,
-    paddingHorizontal: space.sm,
-    paddingVertical: 6,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surfaceSubtle,
+  stepItem: {
+    gap: 2,
   },
-  anchorHintText: { flex: 1, fontSize: 12, lineHeight: 17, color: colors.inkSubtle },
-  anchorHintClose: { minWidth: 28, minHeight: 28, alignItems: 'center', justifyContent: 'center' },
-  questionHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  questionMetaGroup: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.xs, flexWrap: 'wrap' },
-  questionTitleKo: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.ink, flexShrink: 1 },
-  questionPromptEn: { fontSize: 16, lineHeight: 24, fontWeight: '700', color: colors.ink },
-  questionFooterRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space.sm,
-    flexWrap: 'wrap',
+  stepLabel: {
+    ...typography.cardTitle,
+    color: colors.textPrimary,
   },
-  translationToggle: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 4, minHeight: 36, paddingVertical: 4 },
-  translationToggleText: { fontSize: 12, lineHeight: 17, fontWeight: '600', color: colors.muted },
-  practiceJumpBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    minHeight: 34,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: radius.full,
-    backgroundColor: colors.accentSoft,
-    borderWidth: 1,
-    borderColor: colors.accent,
+  stepTip: {
+    ...typography.caption,
+    color: colors.textSecondary,
   },
-  practiceJumpText: { fontSize: 12, lineHeight: 16, fontWeight: '700', color: colors.accentButton, includeFontPadding: false },
-  questionMeaningKo: { fontSize: 13, lineHeight: 19, color: colors.muted },
-  flowNum: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: colors.soft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  flowNumActive: { backgroundColor: colors.surface },
-  flowNumText: { fontSize: 11, lineHeight: 14, fontWeight: '700', color: colors.ink, includeFontPadding: false },
-  flowNumTextActive: { color: colors.primary },
-  flowStepText: { flex: 1, fontSize: 12, lineHeight: 17, fontWeight: '600', color: colors.inkSubtle, includeFontPadding: false },
-  flowStepTextActive: { color: colors.surface, fontWeight: '700' },
-  stepNavRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: space.xs,
-    borderTopWidth: 1,
-    borderTopColor: colors.lineSubtle,
-  },
-  stepNavBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surfaceSubtle,
-  },
-  stepNavBtnDisabled: { opacity: 0.45 },
-  stepNavText: { fontSize: 12, lineHeight: 17, fontWeight: '600', color: colors.ink, includeFontPadding: false },
-  stepCounter: { fontSize: 12, lineHeight: 17, fontWeight: '700', color: colors.muted, fontVariant: ['tabular-nums'] },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space.md,
-    gap: space.sm,
-  },
-  sectionTitle: { ...type.subheading, fontSize: 15, color: colors.ink },
-  stepItem: { gap: 2 },
-  stepLabel: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.ink },
-  stepTip: { fontSize: 13, lineHeight: 19, color: colors.inkSubtle },
-  cautionBox: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: space.xs,
-    backgroundColor: colors.soft,
-    borderRadius: radius.sm,
-    padding: space.sm,
-    marginTop: 2,
-  },
-  cautionText: { flex: 1, fontSize: 12, lineHeight: 18, color: colors.inkSubtle },
-  groupHeading: { ...type.subheading, fontSize: 15, color: colors.ink, marginTop: space.xs },
   exprCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space.md,
-    gap: space.xs,
+    gap: spacing.xs + 2,
   },
-  exprTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  tagChip: { backgroundColor: colors.soft, paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.sm, flexShrink: 0 },
-  tagText: { fontSize: 11, lineHeight: 16, fontWeight: '600', color: colors.ink, includeFontPadding: false },
-  cardTopActions: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  exprTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  cardTopActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
   saveIconBtn: {
     width: 36,
     height: 36,
     borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    borderWidth: 0,
+    backgroundColor: colors.bgSurfaceSubtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  saveIconBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  exprRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  exprEn: { flex: 1, fontSize: 16, lineHeight: 23, fontWeight: '700', color: colors.ink },
-  exprKo: { fontSize: 13, lineHeight: 19, color: colors.inkSubtle },
-  ttsBtn: { minWidth: 36, minHeight: 36, alignItems: 'center', justifyContent: 'center' },
-  exampleBox: { backgroundColor: colors.surfaceSubtle, borderRadius: radius.sm, padding: space.sm, gap: 2, marginTop: 2 },
-  exampleEn: { flex: 1, fontSize: 13, lineHeight: 19, color: colors.ink },
-  exampleKo: { fontSize: 12, lineHeight: 18, color: colors.muted },
-  lockCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    padding: space.lg,
-    gap: space.sm,
+  saveIconBtnActive: {
+    backgroundColor: colors.brandPrimarySoft,
   },
-  lockHeader: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  lockTitle: { ...type.subheading, fontSize: 16, color: colors.ink },
-  lockBody: { fontSize: 13, lineHeight: 20, color: colors.inkSubtle },
-  errorText: { fontSize: 13, lineHeight: 19, color: colors.danger },
-  scrim: { flex: 1, backgroundColor: '#00000055', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: colors.canvas, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  sheetBody: { padding: space.xl, gap: space.md },
-  sheetTitle: { ...type.heading, fontSize: 20, color: colors.ink },
+  exprRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  exprEn: {
+    ...typography.cardTitle,
+    color: colors.textPrimary,
+  },
+  exprKo: {
+    ...typography.caption,
+    color: colors.textSecondary,
+  },
+  ttsBtn: {
+    minWidth: 36,
+    minHeight: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  exampleBox: {
+    backgroundColor: colors.bgSurfaceSubtle,
+    borderRadius: radius.sm,
+    padding: spacing.sm + 2,
+    gap: 2,
+    marginTop: 2,
+  },
+  exampleEn: {
+    ...typography.caption,
+    flex: 1,
+    color: colors.textPrimary,
+  },
+  exampleKo: {
+    ...typography.micro,
+    fontWeight: '400',
+    color: colors.textMuted,
+  },
+  questionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  questionMetaGroup: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs + 2,
+    flexWrap: 'wrap',
+  },
+  questionTitleKo: {
+    ...typography.label,
+    color: colors.textPrimary,
+    flexShrink: 1,
+  },
+  questionPromptEn: {
+    ...typography.cardTitle,
+    color: colors.textPrimary,
+  },
+  questionFooterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    flexWrap: 'wrap',
+  },
+  translationTriggerText: {
+    ...typography.micro,
+    color: colors.textMuted,
+  },
+  practiceTriggerText: {
+    ...typography.micro,
+    color: colors.brandPrimary,
+    fontWeight: '700',
+  },
+  questionMeaningKo: {
+    ...typography.caption,
+    color: colors.textSecondary,
+  },
+  cautionBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.xs + 2,
+    backgroundColor: colors.bgSurfaceSubtle,
+    borderRadius: radius.sm,
+    padding: spacing.md,
+  },
+  cautionText: {
+    ...typography.caption,
+    flex: 1,
+    color: colors.textSecondary,
+  },
+  stepNavRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.divider,
+  },
+  stepNavBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 2,
+    borderRadius: radius.sm,
+    backgroundColor: colors.bgSurfaceSubtle,
+    minHeight: 36,
+  },
+  stepNavBtnDisabled: {
+    opacity: 0.45,
+  },
+  stepNavText: {
+    ...typography.caption,
+    color: colors.textPrimary,
+    fontWeight: '600',
+  },
+  stepCounter: {
+    ...typography.caption,
+    color: colors.textMuted,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+  },
+  lockCard: {
+    gap: spacing.sm,
+    padding: spacing.xl,
+  },
+  lockHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs + 2,
+  },
+  lockTitle: {
+    ...typography.cardTitle,
+    color: colors.textPrimary,
+  },
+  lockBody: {
+    ...typography.caption,
+    color: colors.textSecondary,
+  },
+  errorText: {
+    ...typography.caption,
+    color: colors.danger,
+  },
+  scrim: {
+    flex: 1,
+    backgroundColor: colors.scrim,
+    justifyContent: 'flex-end',
+  },
+  sheet: {
+    backgroundColor: colors.bgCanvas,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+    width: '100%',
+    maxWidth: 560,
+    alignSelf: 'center',
+  },
+  sheetBody: {
+    padding: spacing.xl,
+    gap: spacing.md,
+  },
+  sheetTitle: {
+    ...typography.sectionTitle,
+    color: colors.textPrimary,
+  },
+  sheetDescription: {
+    ...typography.body,
+    color: colors.textSecondary,
+  },
   priceBox: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space.md,
+    gap: spacing.sm,
   },
-  priceLabel: { fontSize: 13, lineHeight: 18, color: colors.muted },
-  priceValue: { fontSize: 18, lineHeight: 24, fontWeight: '700', color: colors.ink },
+  priceLabel: {
+    ...typography.caption,
+    color: colors.textMuted,
+    flexShrink: 1,
+  },
+  priceValue: {
+    ...typography.sectionTitle,
+    color: colors.textPrimary,
+  },
 });

@@ -1,111 +1,228 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState, FlatList, Keyboard, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import {
+  ChevronDown,
+  ChevronUp,
+  List,
+  Mic,
+  Pause,
+  Play,
+  Search,
+  SlidersHorizontal,
+  Square,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react-native';
 import { collectVocabulary, getAnswerItems, topicLabel, VocabularyItem, VocabularySource } from '../../data/answerLearning';
 import { getSavedGuideVocabularyItems } from '../../data/guideVocabulary';
 import { IDatabase } from '../../data/databaseInterface';
 import { createEphemeralShadowingRecorder, EphemeralShadowingController, ShadowingState } from '../../services/ephemeralShadowingRecorder';
 import { QuestionSpeechService } from '../../services/questionSpeechService';
-import { ActionButton, Icon, ModalSafeAreaProvider, SafeWindow, Screen, ui } from '../../ui/primitives';
+import {
+  AppButton,
+  FilterChip,
+  MetaDotLine,
+  MetaTag,
+  NavTrigger,
+  SegmentedToggle,
+  SurfaceCard,
+} from '../../components/ui';
+import { colors, iconSpec, radius, spacing, typography } from '../../theme/tokens';
+import { ModalSafeAreaProvider, SafeWindow, Screen, ui } from '../../ui/primitives';
 import { getVocabularyProgress, newVocabularyExposureId, pickVocabularyCard, saveVocabularyRating, shuffleVocabulary, VocabularyProgressMap, VocabularyRating } from '../../data/vocabularyStudy';
 import { VocabularyCard, VocabularyCounts, VocabularyDirection } from './VocabularyCard';
-import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
+import { layoutForWindow } from '../../ui/theme';
 
 const IDLE_SHADOW_STATE: ShadowingState = { phase: 'idle', elapsedSec: 0, hasRecording: false, error: null };
 
-export function VocabularyRow({ item, topic, expanded = false, onToggle, onOpenSource, progressNode, footerAction, speaking = false, shadowState = null, onSpeak, onShadowRecord, onShadowPlay }: {
-  item: VocabularyItem; topic: string; expanded?: boolean; onToggle?: () => void;
+export function VocabularyRow({
+  item,
+  topic,
+  expanded = false,
+  isFirst = true,
+  isLast = true,
+  onToggle,
+  onOpenSource,
+  progressNode,
+  footerAction,
+  speaking = false,
+  shadowState = null,
+  onSpeak,
+  onShadowRecord,
+  onShadowPlay,
+}: {
+  item: VocabularyItem;
+  topic: string;
+  expanded?: boolean;
+  isFirst?: boolean;
+  isLast?: boolean;
+  onToggle?: () => void;
   onOpenSource?: (source: VocabularySource) => void;
-  progressNode?: React.ReactNode; footerAction?: React.ReactNode;
-  speaking?: boolean; shadowState?: ShadowingState | null;
-  onSpeak?: () => void; onShadowRecord?: () => void; onShadowPlay?: () => void;
+  progressNode?: React.ReactNode;
+  footerAction?: React.ReactNode;
+  speaking?: boolean;
+  shadowState?: ShadowingState | null;
+  onSpeak?: () => void;
+  onShadowRecord?: () => void;
+  onShadowPlay?: () => void;
 }) {
   const sources = item.sources.filter(s => topic === 'all' || s.topic === topic);
   const example = sources.find(s => s.example)?.example;
+  const primaryTopic = sources[0]?.topic;
   const isRecording = shadowState?.phase === 'recording';
   const isPlaying = shadowState?.phase === 'playing';
   const hasRecording = Boolean(shadowState?.hasRecording && !isRecording);
-  return <View style={styles.vocabCard}>
-    <Pressable accessibilityRole="button" accessibilityLabel={item.expression + (expanded ? ' 접기' : ' 자세히 보기')}
-      accessibilityState={{ expanded }} onPress={onToggle} testID="vocabulary-expand"
-      style={({ pressed }) => [styles.itemToggle, pressed && styles.itemPressed]}>
-      <View style={{flex:1,minWidth:0,gap:3}}>
-        <Text style={styles.expressionTitle} numberOfLines={expanded ? undefined : 2}>{item.expression}</Text>
-        <Text style={styles.meaningLine} numberOfLines={expanded ? undefined : 1}>{item.meaning}</Text>
-        {!expanded && example ? <Text style={styles.exampleText} numberOfLines={1}>"{example}"</Text> : null}
-        {progressNode ? <View style={styles.rowProgress}>{progressNode}</View> : null}
-      </View>
-      <Icon name={expanded?'chevron-up':'chevron-down'} size={18} color={colors.muted}/>
-    </Pressable>
-    {onSpeak || onShadowRecord ? (
-      <View style={styles.rowAudioBar}>
-        {onSpeak ? (
-          <TouchableOpacity
-            testID={`vocabulary-row-speak-${item.key}`}
-            accessibilityRole="button"
-            accessibilityLabel={speaking ? `${item.expression} 듣기 중지` : `${item.expression} 듣기`}
-            hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-            onPress={onSpeak}
-            style={[styles.rowAudioChip, speaking && styles.rowAudioChipSpeaking]}
-          >
-            <Icon name={speaking ? 'volume-x' : 'volume-2'} size={14} color={speaking ? colors.surface : colors.ink} />
-            <Text numberOfLines={1} style={[styles.rowAudioChipText, speaking && styles.rowAudioChipTextActive]}>
-              {speaking ? '중지' : '듣기'}
+
+  return (
+    <View
+      style={[
+        styles.vocabRow,
+        isFirst && styles.vocabRowFirst,
+        isLast && styles.vocabRowLast,
+        !isLast && styles.vocabRowDivider,
+      ]}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={item.expression + (expanded ? ' 접기' : ' 자세히 보기')}
+        accessibilityState={{ expanded }}
+        onPress={onToggle}
+        testID="vocabulary-expand"
+        style={({ pressed }) => [styles.itemToggle, pressed && styles.itemPressed]}
+      >
+        <View style={styles.itemTextCol}>
+          <View style={styles.itemHeaderLine}>
+            <Text style={styles.expressionTitle} numberOfLines={expanded ? undefined : 2}>{item.expression}</Text>
+            {topic === 'all' && primaryTopic ? <MetaTag label={topicLabel(primaryTopic)} tone="neutral" /> : null}
+          </View>
+          <Text style={styles.meaningLine} numberOfLines={expanded ? undefined : 1}>{item.meaning}</Text>
+          {!expanded && example ? <Text style={styles.exampleText} numberOfLines={1}>"{example}"</Text> : null}
+          {progressNode ? <View style={styles.rowProgress}>{progressNode}</View> : null}
+        </View>
+        {expanded ? (
+          <ChevronUp size={iconSpec.size.md} strokeWidth={iconSpec.strokeWidth} color={colors.textMuted} />
+        ) : (
+          <ChevronDown size={iconSpec.size.md} strokeWidth={iconSpec.strokeWidth} color={colors.textMuted} />
+        )}
+      </Pressable>
+
+      {onSpeak || onShadowRecord ? (
+        <View style={styles.rowAudioBar}>
+          {onSpeak ? (
+            <TouchableOpacity
+              testID={`vocabulary-row-speak-${item.key}`}
+              accessibilityRole="button"
+              accessibilityLabel={speaking ? `${item.expression} 듣기 중지` : `${item.expression} 듣기`}
+              hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+              onPress={onSpeak}
+              style={[styles.rowAudioChip, speaking && styles.rowAudioChipActive]}
+            >
+              {speaking ? (
+                <VolumeX size={14} strokeWidth={iconSpec.strokeWidth} color={colors.brandPrimary} />
+              ) : (
+                <Volume2 size={14} strokeWidth={iconSpec.strokeWidth} color={colors.textPrimary} />
+              )}
+              <Text numberOfLines={1} style={[styles.rowAudioChipText, speaking && styles.rowAudioChipTextActive]}>
+                {speaking ? '중지' : '듣기'}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+          {onShadowRecord ? (
+            <TouchableOpacity
+              testID={`vocabulary-row-shadow-${item.key}`}
+              accessibilityRole="button"
+              accessibilityLabel={isRecording ? `${item.expression} 따라 말하기 정지` : hasRecording ? `${item.expression} 다시 따라 말하기` : `${item.expression} 따라 말하기`}
+              hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+              onPress={onShadowRecord}
+              style={[styles.rowAudioChip, isRecording && styles.rowAudioChipRecording]}
+            >
+              {isRecording ? (
+                <Square size={12} strokeWidth={iconSpec.strokeWidth} color={colors.danger} />
+              ) : (
+                <Mic size={13} strokeWidth={iconSpec.strokeWidth} color={colors.textPrimary} />
+              )}
+              <Text numberOfLines={1} style={[styles.rowAudioChipText, isRecording && styles.rowAudioChipTextRecording]}>
+                {isRecording
+                  ? `0:${(shadowState?.elapsedSec ?? 0).toString().padStart(2, '0')}`
+                  : hasRecording
+                    ? '다시'
+                    : '따라 말하기'}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+          {hasRecording && onShadowPlay ? (
+            <TouchableOpacity
+              testID={`vocabulary-row-shadow-play-${item.key}`}
+              accessibilityRole="button"
+              accessibilityLabel={isPlaying ? '내 발음 중지' : '내 발음 듣기'}
+              hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+              onPress={onShadowPlay}
+              style={[styles.rowAudioChip, isPlaying && styles.rowAudioChipActive]}
+            >
+              {isPlaying ? (
+                <Pause size={13} strokeWidth={iconSpec.strokeWidth} color={colors.brandPrimary} />
+              ) : (
+                <Play size={13} strokeWidth={iconSpec.strokeWidth} color={colors.textPrimary} />
+              )}
+              <Text numberOfLines={1} style={[styles.rowAudioChipText, isPlaying && styles.rowAudioChipTextActive]}>
+                {isPlaying ? '재생 중' : '내 발음'}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+          {shadowState?.error ? (
+            <Text testID={`vocabulary-row-shadow-error-${item.key}`} numberOfLines={1} style={styles.rowShadowError}>
+              {shadowState.error}
             </Text>
-          </TouchableOpacity>
-        ) : null}
-        {onShadowRecord ? (
-          <TouchableOpacity
-            testID={`vocabulary-row-shadow-${item.key}`}
-            accessibilityRole="button"
-            accessibilityLabel={isRecording ? `${item.expression} 따라 말하기 정지` : hasRecording ? `${item.expression} 다시 따라 말하기` : `${item.expression} 따라 말하기`}
-            hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-            onPress={onShadowRecord}
-            style={[styles.rowAudioChip, isRecording && styles.rowAudioChipRecording]}
-          >
-            <Icon name={isRecording ? 'square' : 'mic'} size={13} color={isRecording ? colors.accentButton : colors.ink} />
-            <Text numberOfLines={1} style={[styles.rowAudioChipText, isRecording && styles.rowAudioChipTextRecording]}>
-              {isRecording
-                ? `0:${(shadowState?.elapsedSec ?? 0).toString().padStart(2, '0')}`
-                : hasRecording
-                  ? '다시'
-                  : '따라 말하기'}
-            </Text>
-          </TouchableOpacity>
-        ) : null}
-        {hasRecording && onShadowPlay ? (
-          <TouchableOpacity
-            testID={`vocabulary-row-shadow-play-${item.key}`}
-            accessibilityRole="button"
-            accessibilityLabel={isPlaying ? '내 발음 중지' : '내 발음 듣기'}
-            hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-            onPress={onShadowPlay}
-            style={[styles.rowAudioChip, isPlaying && styles.rowAudioChipSpeaking]}
-          >
-            <Icon name={isPlaying ? 'pause' : 'play'} size={13} color={isPlaying ? colors.surface : colors.ink} />
-            <Text numberOfLines={1} style={[styles.rowAudioChipText, isPlaying && styles.rowAudioChipTextActive]}>
-              {isPlaying ? '재생 중' : '내 발음'}
-            </Text>
-          </TouchableOpacity>
-        ) : null}
-        {shadowState?.error ? <Text testID={`vocabulary-row-shadow-error-${item.key}`} numberOfLines={1} style={styles.rowShadowError}>{shadowState.error}</Text> : null}
-      </View>
-    ) : null}
-    {expanded ? <View style={styles.expandedBody}>
-      {sources.map((source, index) => <View key={source.recordId + ':' + source.source_group + ':' + index} style={styles.expandedSource}>
-        {source.example ? <Text style={styles.expandedExample}>"{source.example}"</Text> : <Text style={styles.exampleText}>저장된 예문이 없어요.</Text>}
-        <Text style={styles.exampleText}>{topicLabel(source.topic)} · {source.date.slice(0, 10)}{source.mock ? ' · 예시 데이터' : ''}</Text>
-        <Text style={styles.exampleText}>{source.question}</Text>
-        {source.recordId.startsWith('guide:') ? <Text style={[ui.muted, { color: colors.ink }]}>벼락치기 가이드에서 담은 표현</Text> : onOpenSource ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="출처 답변 보기" style={styles.sourceLink} testID={'vocabulary-source-' + index} onPress={() => onOpenSource(source)}><Text style={[ui.muted,{color:colors.ink}]}>출처 답변</Text><Icon name="arrow-up-right" size={18}/></TouchableOpacity> : null}
-      </View>)}
-    </View> : null}
-    {footerAction ? <View style={styles.cardFooter}>{footerAction}</View> : null}
-  </View>;
+          ) : null}
+        </View>
+      ) : null}
+
+      {expanded ? (
+        <View style={styles.expandedBody}>
+          {sources.map((source, index) => (
+            <View key={source.recordId + ':' + source.source_group + ':' + index} style={styles.expandedSource}>
+              {source.example ? (
+                <Text style={styles.expandedExample}>"{source.example}"</Text>
+              ) : (
+                <Text style={styles.exampleText}>저장된 예문이 없어요.</Text>
+              )}
+              <MetaDotLine
+                items={[
+                  topicLabel(source.topic),
+                  source.date.slice(0, 10),
+                  source.mock ? '예시 데이터' : false,
+                ]}
+                style={styles.exampleText}
+              />
+              <Text style={styles.exampleText}>{source.question}</Text>
+              {source.recordId.startsWith('guide:') ? (
+                <Text style={styles.guideSourceText}>벼락치기 가이드에서 담은 표현</Text>
+              ) : onOpenSource ? (
+                <NavTrigger
+                  kind="jump"
+                  testID={'vocabulary-source-' + index}
+                  label="출처 답변"
+                  accessibilityLabel="출처 답변 보기"
+                  onPress={() => onOpenSource(source)}
+                  style={styles.sourceLink}
+                />
+              ) : null}
+            </View>
+          ))}
+        </View>
+      ) : null}
+
+      {footerAction ? <View style={styles.cardFooter}>{footerAction}</View> : null}
+    </View>
+  );
 }
 
 export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, sourceError }: {
   db: IDatabase; userId: string; active: boolean; refresh: number;
   onOpenSource?: (source: VocabularySource) => void; sourceError?: string | null;
 }) {
+  // Preserve exact useState slot order relied upon by existing tests.
   const [items, setItems] = useState<VocabularyItem[]>([]), [search, setSearch] = useState(''), [topic, setTopic] = useState('all');
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
   const [error, setError] = useState(false), [loading, setLoading] = useState(false);
@@ -170,6 +287,7 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
     if (active) void load();
     return () => { requests.current++; };
   }, [db, userId, active, refresh]);
+
   const stopListAudio = () => {
     setSpeakingKey(null);
     activeShadowKeyRef.current = null;
@@ -225,8 +343,8 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
   const query = search.trim().toLocaleLowerCase();
   const ownedItems = owner.current?.db === db && owner.current.userId === userId ? items : [];
   const matching = ownedItems.filter(item => {
-    const sources=item.sources.filter(s=>topic==='all'||s.topic===topic);
-    return sources.length>0&&(!query||[item.expression,item.meaning,...sources.flatMap(s=>[s.example,s.exampleKo??'',s.question,topicLabel(s.topic)])].some(text=>text.toLocaleLowerCase().includes(query)));
+    const sources = item.sources.filter(s => topic === 'all' || s.topic === topic);
+    return sources.length > 0 && (!query || [item.expression, item.meaning, ...sources.flatMap(s => [s.example, s.exampleKo ?? '', s.question, topicLabel(s.topic)])].some(text => text.toLocaleLowerCase().includes(query)));
   });
   const learning = matching.filter(item => !progress[item.key]?.mastered);
   const filtered = mastered ? matching.filter(item => progress[item.key]?.mastered) : learning;
@@ -280,6 +398,7 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
     void QuestionSpeechService?.stopQuestionSpeech?.();
     void listShadow.togglePlay();
   };
+
   const current = matching.find(item => item.key === cardKey) ?? learning[0] ?? null;
   const signature = JSON.stringify([userId, topic, query, direction, mode, current?.key, deal, active]);
   if (exposure.current.signature !== signature) exposure.current = { signature, id: newVocabularyExposureId() };
@@ -317,344 +436,487 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
   const cardProgressText = current && learning.length > 0 ? `${currentPos} / ${learning.length}` : undefined;
 
   const hasCard = mode === 'cards' && active && ownedItems.length > 0 && (matching.length > 0 || (!query && topic === 'all'));
-  const searchBox = <View style={styles.searchBox}>
-              <Icon name="search" size={18} color={colors.muted} />
-              <TextInput
-                value={search}
-                onChangeText={setSearch}
-                accessibilityLabel="단어장 검색"
-                placeholder="표현, 뜻, 예문 검색"
-                placeholderTextColor={colors.muted}
-                style={styles.searchInput}
-              />
-              {search ? (
-                <TouchableOpacity onPress={() => setSearch('')} accessibilityRole="button" accessibilityLabel="검색어 지우기" style={ui.iconButton}>
-                  <Icon name="x" size={18} color={colors.muted} />
-                </TouchableOpacity>
-              ) : null}
-            </View>;
-  const topicFilters = availableTopics.length > 0 ? (
-              <ScrollView ref={topicScroll} horizontal onLayout={event => { topicViewport.current = event.nativeEvent.layout.width; }} showsHorizontalScrollIndicator={false} accessibilityLabel="표현 주제" testID="vocabulary-topic-scroll"
-                contentContainerStyle={styles.topics} keyboardShouldPersistTaps="handled">
-                {[
-                  { value: 'all', label: '전체' },
-                  ...availableTopics.map(id => ({ value: id, label: topicLabel(id) })),
-                ].map(option => <TouchableOpacity key={option.value} accessibilityRole="tab" accessibilityLabel={option.label}
-                  accessibilityState={{ selected: topic === option.value }}
-                  onLayout={event => { topicBounds.current[option.value] = event.nativeEvent.layout; }}
-                  onPress={() => {
-                    setTopic(option.value); setCardKey(null);
-                    const bounds = topicBounds.current[option.value];
-                    if (bounds) topicScroll.current?.scrollTo({ x: Math.max(0, bounds.x - (topicViewport.current - bounds.width) / 2), animated: true });
-                  }}
-                  style={[styles.topicButton, topic === option.value && styles.topicSelected]}>
-                  <Text style={[styles.topicText, topic === option.value && styles.topicSelectedText]}>{option.label}</Text>
-                </TouchableOpacity>)}
-              </ScrollView>
-            ) : null;
-  const directions = <View style={styles.directionRow}>
-    {(['english','korean'] as const).map(value => <TouchableOpacity key={value} accessibilityRole="tab"
-      accessibilityLabel={value === 'english' ? '영어 먼저' : '한글 먼저'} accessibilityState={{ selected: direction === value }}
-      testID={'vocabulary-direction-' + value} style={[styles.directionButton, direction === value && styles.subSegmentSelected]}
-      onPress={() => setDirection(value)}><Text style={[styles.subSegmentText, direction === value && styles.subSelectedText]}>
-        {value === 'english' ? '영어 먼저' : '한글 먼저'}</Text></TouchableOpacity>)}
-  </View>;
-  const masteredLink = <TouchableOpacity accessibilityRole="button" accessibilityLabel={mastered ? '공부할 표현 보기' : '외운 표현 보기'}
-    onPress={() => { closeOptions(); setMastered(value => !value); setMode('list'); }} style={styles.libraryLink} testID="vocabulary-mastered-toggle">
-    <Text style={styles.libraryLinkText}>{mastered ? '공부할 표현' : `외운 표현 ${masteredCount}`}</Text><Icon name="chevron-right" size={14} />
-  </TouchableOpacity>;
-  const notices = <>
-    {sourceError ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" testID="vocabulary-source-error" style={ui.body}>{sourceError}</Text> : null}
-    {error ? <ActionButton label="단어장 다시 불러오기" onPress={() => void load()} /> : null}
-  </>;
-  const header = <View style={styles.header}>
-            <View style={styles.titleRow}>
-              <Text style={styles.title}>단어장</Text>
-              <View style={styles.titleActions}>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel={searchOpen ? '단어장 검색 닫기' : '단어장 검색 열기'} testID="vocabulary-search-toggle"
-                onPress={() => { if (searchOpen) Keyboard.dismiss(); setSearchOpen(value => !value); }} style={styles.searchToggle}>
-                <Icon name="search" size={18} color={searchOpen || search ? colors.primary : colors.muted} />
-              </TouchableOpacity>
-              <View style={styles.segment}>
-                {(['list','cards'] as const).map(value => <TouchableOpacity key={value} accessibilityRole="tab"
-                  accessibilityState={{ selected: mode === value }} accessibilityLabel={value === 'list' ? '목록' : '단어카드'}
-                  testID={'vocabulary-mode-' + value} onPress={() => { setMode(value); setSearchOpen(false); if (value === 'cards') { setMastered(false); setCardKey(null); } }}
-                  style={[styles.segmentButton, mode === value && styles.segmentSelected]}>
-                  <Text style={[styles.segmentText, mode === value && styles.selectedText]}>{value === 'list' ? '목록' : '카드'}</Text>
-                </TouchableOpacity>)}
-              </View>
-              </View>
-            </View>
+  const searchBox = (
+    <View style={styles.searchBox}>
+      <Search size={iconSpec.size.sm} strokeWidth={iconSpec.strokeWidth} color={colors.textMuted} />
+      <TextInput
+        value={search}
+        onChangeText={setSearch}
+        accessibilityLabel="단어장 검색"
+        placeholder="표현, 뜻, 예문 검색"
+        placeholderTextColor={colors.textMuted}
+        style={styles.searchInput}
+      />
+      {search ? (
+        <TouchableOpacity onPress={() => setSearch('')} accessibilityRole="button" accessibilityLabel="검색어 지우기" style={ui.iconButton}>
+          <X size={iconSpec.size.sm} strokeWidth={iconSpec.strokeWidth} color={colors.textMuted} />
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  );
 
-    {topicFilters}
-    {searchOpen || Boolean(search) ? searchBox : null}
-    <View style={styles.libraryRow}>
-      {mode === 'cards' ? directions : <Text style={styles.libraryText}>{mastered ? `외운 표현 ${filtered.length}개` : `공부할 표현 ${learning.length}개`}</Text>}
-      {masteredLink}
-    </View>
-    {notices}
-  </View>;
-  const compactHeader = <View style={styles.compactHeader} testID="vocabulary-compact-header">
-    <View style={styles.compactToolbar}>
-      <TouchableOpacity testID="vocabulary-mode-list" accessibilityRole="button" accessibilityLabel="단어장 목록으로 돌아가기"
-        onPress={() => setMode('list')} style={styles.compactIcon}><Icon name="list" size={22} /></TouchableOpacity>
-      <TouchableOpacity testID="vocabulary-filter-toggle" accessibilityRole="button" accessibilityLabel="주제 및 카드 설정 열기"
-        onPress={() => setOptionsOpen(true)} style={styles.compactTopic}>
-        <Text numberOfLines={1} style={styles.compactTopicText}>{topic === 'all' ? '전체 주제' : topicLabel(topic)}</Text>
-        {query ? <Icon name="search" size={16} /> : null}<Icon name="chevron-down" size={16} />
-      </TouchableOpacity>
-      <TouchableOpacity testID="vocabulary-options-toggle" accessibilityRole="button" accessibilityLabel={'카드 설정, ' + (direction === 'english' ? '영어 먼저' : '한글 먼저')}
-        onPress={() => setOptionsOpen(true)} style={styles.compactIcon}><Icon name="sliders" size={22} /></TouchableOpacity>
-    </View>
-    {notices}
-  </View>;
-  const empty = (
-          !loading && !error && (mode === 'list' || matching.length === 0) ? (
-            <View style={styles.emptyCard}>
-              <Text style={styles.emptyTitle}>
-                {mastered ? '외운 표현이 아직 없어요.' : !ownedItems.length ? '저장된 표현이 아직 없어요.' : matching.length && !learning.length ? '모두 외웠어요.' : '검색 결과가 없어요.'}
-              </Text>
-              <Text style={styles.emptySubtitle}>
-                {ownedItems.length
-                  ? '다른 검색어나 주제를 선택해 보세요.'
-                  : '답변에 나온 표현이 여기에 모여요.'}
-              </Text>
-            </View>
-          ) : null
-        );
-  return <Screen onLayout={event => setAvailableHeight(Math.round(event.nativeEvent.layout.height))}>
-    {mode === 'cards' ? <View style={[styles.cardScreen, { paddingHorizontal: gutter }]} testID="vocabulary-card-screen">
-      {compactCards ? compactHeader : header}
-      {hasCard ? <VocabularyCard key={JSON.stringify([userId,topic,query,direction,active])} item={current} progress={current ? progress[current.key] : undefined}
-        topic={topic} direction={direction} active={active} compact={compactCards} progressText={cardProgressText} showFlipHint={flippedCount < 3} onFlipped={() => setFlippedCount(n => n + 1)} exposureId={exposureId} onRate={rate} onNext={next} onShowMastered={showMastered} /> : empty}
-    </View> : <FlatList
-        data={filtered}
-        keyExtractor={item => item.key}
-        refreshing={loading}
-        onRefresh={() => void load()}
-        contentContainerStyle={[styles.listContent, { paddingHorizontal: gutter }]}
-        keyboardShouldPersistTaps="handled"
-        ListHeaderComponent={header}
-        ListEmptyComponent={empty}
-        extraData={[expandedKey, progress, mastered, speakingKey, activeShadowKey, listShadowState]}
-        renderItem={({ item }) => {
-          const itemProgress = progress[item.key];
-          const hasProgress = Boolean(itemProgress && (itemProgress.easy > 0 || itemProgress.hard > 0));
-          const isShadowItem = activeShadowKey === item.key;
-          return <VocabularyRow
-            item={item}
-            topic={topic}
-            expanded={expandedKey === item.key}
-            onToggle={() => setExpandedKey(previous => previous === item.key ? null : item.key)}
-            onOpenSource={onOpenSource}
-            progressNode={hasProgress ? <VocabularyCounts progress={itemProgress} /> : undefined}
-            speaking={speakingKey === item.key}
-            shadowState={isShadowItem ? listShadowState : null}
-            onSpeak={() => handleListSpeak(item)}
-            onShadowRecord={() => handleListShadowRecord(item)}
-            onShadowPlay={() => handleListShadowPlay(item)}
-            footerAction={mastered ? <ActionButton label="다시 공부하기" testID="vocabulary-restart" variant="quiet" busy={restoring === item.key}
-              disabled={restoring !== null} onPress={() => void restore(item)} /> : undefined}
-          />;
-        }}
-      />}
-    {compactCards && optionsOpen ? <Modal visible animationType="slide" onRequestClose={closeOptions}>
-      <ModalSafeAreaProvider><SafeWindow>
-        <View style={[styles.optionsScreen, { paddingHorizontal: gutter }]} testID="vocabulary-options">
-          <View style={styles.optionsTitleRow}>
-            <Text accessibilityRole="header" style={styles.optionsTitle}>카드 설정</Text>
-            <TouchableOpacity testID="vocabulary-options-close" accessibilityRole="button" accessibilityLabel="카드 설정 닫기" onPress={closeOptions} style={styles.compactIcon}>
-              <Icon name="x" size={22} />
-            </TouchableOpacity>
-          </View>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.optionsContent}>
-            {searchBox}
-            <Text style={styles.optionLabel}>주제</Text>
-            {topicFilters}
-            <Text style={styles.optionLabel}>문제 언어</Text>
-            {directions}
-            {masteredLink}
-          </ScrollView>
-          <ActionButton testID="vocabulary-options-done" label="공부 계속하기" onPress={closeOptions} />
+  const topicFilters = availableTopics.length > 0 ? (
+    <ScrollView
+      ref={topicScroll}
+      horizontal
+      onLayout={event => { topicViewport.current = event.nativeEvent.layout.width; }}
+      showsHorizontalScrollIndicator={false}
+      accessibilityLabel="표현 주제"
+      testID="vocabulary-topic-scroll"
+      contentContainerStyle={styles.topics}
+      keyboardShouldPersistTaps="handled"
+    >
+      {[
+        { value: 'all', label: '전체' },
+        ...availableTopics.map(id => ({ value: id, label: topicLabel(id) })),
+      ].map(option => (
+        <FilterChip
+          key={option.value}
+          role="tab"
+          label={option.label}
+          selected={topic === option.value}
+          onLayout={event => { topicBounds.current[option.value] = event.nativeEvent.layout; }}
+          onPress={() => {
+            setTopic(option.value); setCardKey(null);
+            const bounds = topicBounds.current[option.value];
+            if (bounds) topicScroll.current?.scrollTo({ x: Math.max(0, bounds.x - (topicViewport.current - bounds.width) / 2), animated: true });
+          }}
+        />
+      ))}
+    </ScrollView>
+  ) : null;
+
+  const directions = (
+    <SegmentedToggle
+      testID="vocabulary-direction-toggle"
+      size="sm"
+      role="tab"
+      value={direction}
+      onChange={setDirection}
+      options={[
+        { value: 'english', label: '영어 먼저', testID: 'vocabulary-direction-english' },
+        { value: 'korean', label: '한글 먼저', testID: 'vocabulary-direction-korean' },
+      ]}
+    />
+  );
+
+  const masteredLink = (
+    <NavTrigger
+      kind="push"
+      testID="vocabulary-mastered-toggle"
+      label={mastered ? '공부할 표현' : `외운 표현 ${masteredCount}`}
+      accessibilityLabel={mastered ? '공부할 표현 보기' : '외운 표현 보기'}
+      onPress={() => { closeOptions(); setMastered(value => !value); setMode('list'); }}
+      textStyle={styles.libraryLinkText}
+    />
+  );
+
+  const notices = (
+    <>
+      {sourceError ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" testID="vocabulary-source-error" style={ui.body}>{sourceError}</Text> : null}
+      {error ? <AppButton variant="secondary" label="단어장 다시 불러오기" onPress={() => void load()} /> : null}
+    </>
+  );
+
+  const header = (
+    <View style={styles.header}>
+      <View style={styles.titleRow}>
+        <Text style={styles.title} accessibilityRole="header">단어장</Text>
+        <View style={styles.titleActions}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={searchOpen ? '단어장 검색 닫기' : '단어장 검색 열기'}
+            testID="vocabulary-search-toggle"
+            onPress={() => { if (searchOpen) Keyboard.dismiss(); setSearchOpen(value => !value); }}
+            style={styles.searchToggle}
+          >
+            <Search
+              size={iconSpec.size.md}
+              strokeWidth={iconSpec.strokeWidth}
+              color={searchOpen || search ? colors.brandPrimary : colors.textMuted}
+            />
+          </TouchableOpacity>
+          <SegmentedToggle
+            testID="vocabulary-mode-toggle"
+            role="tab"
+            value={mode}
+            onChange={value => {
+              setMode(value);
+              setSearchOpen(false);
+              if (value === 'cards') { setMastered(false); setCardKey(null); }
+            }}
+            options={[
+              { value: 'list', label: '목록', testID: 'vocabulary-mode-list' },
+              { value: 'cards', label: '카드', testID: 'vocabulary-mode-cards', accessibilityLabel: '단어카드' },
+            ]}
+          />
         </View>
-      </SafeWindow></ModalSafeAreaProvider>
-    </Modal> : null}
-    </Screen>;
+      </View>
+
+      {topicFilters}
+      {searchOpen || Boolean(search) ? searchBox : null}
+      {mode === 'list' ? (
+        <View style={styles.libraryRow}>
+          <Text style={styles.libraryText}>{mastered ? `외운 표현 ${filtered.length}개` : `공부할 표현 ${learning.length}개`}</Text>
+          {masteredLink}
+        </View>
+      ) : null}
+      {notices}
+    </View>
+  );
+
+  const compactHeader = (
+    <View style={styles.compactHeader} testID="vocabulary-compact-header">
+      <View style={styles.compactToolbar}>
+        <TouchableOpacity
+          testID="vocabulary-mode-list"
+          accessibilityRole="button"
+          accessibilityLabel="단어장 목록으로 돌아가기"
+          onPress={() => setMode('list')}
+          style={styles.compactIcon}
+        >
+          <List size={22} strokeWidth={iconSpec.strokeWidth} color={colors.textPrimary} />
+        </TouchableOpacity>
+        <TouchableOpacity
+          testID="vocabulary-filter-toggle"
+          accessibilityRole="button"
+          accessibilityLabel="주제 및 카드 설정 열기"
+          onPress={() => setOptionsOpen(true)}
+          style={styles.compactTopic}
+        >
+          <Text numberOfLines={1} style={styles.compactTopicText}>{topic === 'all' ? '전체 주제' : topicLabel(topic)}</Text>
+          {query ? <Search size={16} strokeWidth={iconSpec.strokeWidth} color={colors.textMuted} /> : null}
+          <ChevronDown size={16} strokeWidth={iconSpec.strokeWidth} color={colors.textMuted} />
+        </TouchableOpacity>
+        <TouchableOpacity
+          testID="vocabulary-options-toggle"
+          accessibilityRole="button"
+          accessibilityLabel={'카드 설정, ' + (direction === 'english' ? '영어 먼저' : '한글 먼저')}
+          onPress={() => setOptionsOpen(true)}
+          style={styles.compactIcon}
+        >
+          <SlidersHorizontal size={20} strokeWidth={iconSpec.strokeWidth} color={colors.textPrimary} />
+        </TouchableOpacity>
+      </View>
+      {notices}
+    </View>
+  );
+
+  const empty = (
+    !loading && !error && (mode === 'list' || matching.length === 0) ? (
+      <SurfaceCard style={styles.emptyCard}>
+        <Text style={styles.emptyTitle}>
+          {mastered ? '외운 표현이 아직 없어요.' : !ownedItems.length ? '저장된 표현이 아직 없어요.' : matching.length && !learning.length ? '모두 외웠어요.' : '검색 결과가 없어요.'}
+        </Text>
+        <Text style={styles.emptySubtitle}>
+          {ownedItems.length
+            ? '다른 검색어나 주제를 선택해 보세요.'
+            : '답변에 나온 표현이 여기에 모여요.'}
+        </Text>
+      </SurfaceCard>
+    ) : null
+  );
+
+  return (
+    <Screen onLayout={event => setAvailableHeight(Math.round(event.nativeEvent.layout.height))}>
+      {mode === 'cards' ? (
+        <View style={[styles.cardScreen, { paddingHorizontal: gutter }]} testID="vocabulary-card-screen">
+          {compactCards ? compactHeader : header}
+          {hasCard ? (
+            <VocabularyCard
+              key={JSON.stringify([userId, topic, query, direction, active])}
+              item={current}
+              progress={current ? progress[current.key] : undefined}
+              topic={topic}
+              direction={direction}
+              active={active}
+              compact={compactCards}
+              progressText={cardProgressText}
+              progressCurrent={currentPos}
+              progressTotal={learning.length}
+              showFlipHint={flippedCount < 3}
+              onFlipped={() => setFlippedCount(n => n + 1)}
+              exposureId={exposureId}
+              onRate={rate}
+              onNext={next}
+              onShowMastered={showMastered}
+            >
+              {!compactCards ? directions : null}
+            </VocabularyCard>
+          ) : empty}
+        </View>
+      ) : (
+        <FlatList
+          data={filtered}
+          keyExtractor={item => item.key}
+          refreshing={loading}
+          onRefresh={() => void load()}
+          contentContainerStyle={[styles.listContent, { paddingHorizontal: gutter }]}
+          keyboardShouldPersistTaps="handled"
+          ListHeaderComponent={header}
+          ListEmptyComponent={empty}
+          extraData={[expandedKey, progress, mastered, speakingKey, activeShadowKey, listShadowState]}
+          renderItem={({ item, index }) => {
+            const itemProgress = progress[item.key];
+            const hasProgress = Boolean(itemProgress && (itemProgress.easy > 0 || itemProgress.hard > 0));
+            const isShadowItem = activeShadowKey === item.key;
+            return (
+              <VocabularyRow
+                item={item}
+                topic={topic}
+                expanded={expandedKey === item.key}
+                isFirst={index === 0}
+                isLast={index === filtered.length - 1}
+                onToggle={() => setExpandedKey(previous => previous === item.key ? null : item.key)}
+                onOpenSource={onOpenSource}
+                progressNode={hasProgress ? <VocabularyCounts progress={itemProgress} /> : undefined}
+                speaking={speakingKey === item.key}
+                shadowState={isShadowItem ? listShadowState : null}
+                onSpeak={() => handleListSpeak(item)}
+                onShadowRecord={() => handleListShadowRecord(item)}
+                onShadowPlay={() => handleListShadowPlay(item)}
+                footerAction={mastered ? (
+                  <AppButton
+                    label="다시 공부하기"
+                    testID="vocabulary-restart"
+                    variant="ghost"
+                    size="sm"
+                    busy={restoring === item.key}
+                    disabled={restoring !== null}
+                    onPress={() => void restore(item)}
+                  />
+                ) : undefined}
+              />
+            );
+          }}
+        />
+      )}
+
+      {compactCards && optionsOpen ? (
+        <Modal visible animationType="slide" onRequestClose={closeOptions}>
+          <ModalSafeAreaProvider>
+            <SafeWindow>
+              <View style={[styles.optionsScreen, { paddingHorizontal: gutter }]} testID="vocabulary-options">
+                <View style={styles.optionsTitleRow}>
+                  <Text accessibilityRole="header" style={styles.optionsTitle}>카드 설정</Text>
+                  <TouchableOpacity testID="vocabulary-options-close" accessibilityRole="button" accessibilityLabel="카드 설정 닫기" onPress={closeOptions} style={styles.compactIcon}>
+                    <X size={22} strokeWidth={iconSpec.strokeWidth} color={colors.textPrimary} />
+                  </TouchableOpacity>
+                </View>
+                <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.optionsContent}>
+                  {searchBox}
+                  <Text style={styles.optionLabel}>주제</Text>
+                  {topicFilters}
+                  <Text style={styles.optionLabel}>문제 언어</Text>
+                  {directions}
+                  {masteredLink}
+                </ScrollView>
+                <AppButton testID="vocabulary-options-done" variant="primary" fullWidth label="공부 계속하기" onPress={closeOptions} />
+              </View>
+            </SafeWindow>
+          </ModalSafeAreaProvider>
+        </Modal>
+      ) : null}
+    </Screen>
+  );
 }
 
 const styles = StyleSheet.create({
-  compactHeader: { gap: space.xs, marginBottom: space.sm },
-  compactToolbar: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  compactHeader: { gap: spacing.xs, marginBottom: spacing.sm },
+  compactToolbar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   compactIcon: { minWidth: 44, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  compactTopic: { flex: 1, minWidth: 0, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs },
-  compactTopicText: { ...type.subheading, color: colors.ink, flexShrink: 1 },
-  optionsScreen: { flex: 1, paddingTop: space.sm, paddingBottom: space.lg, gap: space.md },
-  optionsTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  optionsTitle: { ...type.heading, color: colors.ink, flexShrink: 1 },
-  optionsContent: { gap: space.md, paddingBottom: space.xl },
-  optionLabel: { ...type.small, color: colors.inkSubtle },
-  cardScreen: { flex: 1, minHeight: 0, paddingTop: space.sm, paddingBottom: space.sm },
-  titleActions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  compactTopic: { flex: 1, minWidth: 0, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
+  compactTopicText: { ...typography.cardTitle, color: colors.textPrimary, flexShrink: 1 },
+  optionsScreen: { flex: 1, paddingTop: spacing.sm, paddingBottom: spacing.lg, gap: spacing.md },
+  optionsTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  optionsTitle: { ...typography.sectionTitle, color: colors.textPrimary, flexShrink: 1 },
+  optionsContent: { gap: spacing.md, paddingBottom: spacing.xl },
+  optionLabel: { ...typography.caption, color: colors.textSecondary },
+  cardScreen: { flex: 1, minHeight: 0, paddingTop: spacing.sm, paddingBottom: spacing.sm },
+  titleActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   searchToggle: { width: 40, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, paddingVertical: space.xs },
-  segment: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.soft, padding: 3, borderRadius: radius.full, gap: 2 },
-  segmentButton: { minHeight: 36, paddingHorizontal: 14, paddingVertical: 7, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: radius.full },
-  segmentSelected: { backgroundColor: colors.primary },
-  segmentText: { fontSize: 14, lineHeight: 20, fontWeight: '600', color: colors.muted },
-  selectedText: { color: colors.surface, fontWeight: '700' },
-  topics: { flexDirection: 'row', gap: space.sm, paddingVertical: space.xs, paddingRight: space.xl },
-  topicButton: { minHeight: 44, paddingHorizontal: space.lg, paddingVertical: 9, justifyContent: 'center', borderRadius: radius.full,
-    borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
-  topicSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  topicText: { ...type.small, color: colors.muted }, topicSelectedText: { color: colors.surface, fontWeight: '700' },
-  libraryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: space.sm, minHeight: 44 },
-  libraryText: { ...type.caption }, libraryLink: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 2 },
-  libraryLinkText: { ...type.caption, color: colors.inkSubtle },
-  directionRow: { flexDirection: 'row', alignSelf: 'flex-start', backgroundColor: colors.soft, borderRadius: radius.full, padding: 3, gap: 2 },
-  directionButton: { minHeight: 34, paddingHorizontal: space.sm + 2, justifyContent: 'center', borderRadius: radius.full },
-  subSegmentSelected: { backgroundColor: colors.surface },
-  subSegmentText: { ...type.caption, fontSize: 12, fontWeight: '500', color: colors.muted },
-  subSelectedText: { color: colors.ink, fontWeight: '700' },
-  rowProgress: { paddingTop: space.xs },
+  titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, paddingVertical: spacing.xs },
+  topics: { flexDirection: 'row', gap: spacing.sm, paddingVertical: spacing.xs, paddingRight: spacing.xl },
+  libraryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm, minHeight: 40 },
+  libraryText: { ...typography.caption, color: colors.textSecondary },
+  libraryLinkText: { ...typography.caption, color: colors.textSecondary },
+  rowProgress: { paddingTop: 2 },
   listContent: {
-    paddingTop: space.sm,
-    paddingBottom: space.xxxl,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xxxl,
   },
   header: {
-    gap: space.sm,
-    marginBottom: space.sm,
+    gap: spacing.sm,
+    marginBottom: spacing.sm,
   },
   title: {
-    ...type.title,
-    color: colors.ink,
-  },
-  subtitle: {
-    ...type.small,
-    color: colors.muted,
-    marginBottom: space.xs,
+    ...typography.pageTitle,
+    color: colors.textPrimary,
   },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: colors.bgSurface,
     borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.md,
-    paddingHorizontal: space.md,
-    minHeight: 48,
-    gap: space.sm,
+    borderColor: colors.border,
+    borderRadius: 10,
+    paddingHorizontal: spacing.md,
+    minHeight: 44,
+    gap: spacing.sm,
   },
   searchInput: {
     flex: 1,
-    color: colors.ink,
+    color: colors.textPrimary,
     fontSize: 15,
-    paddingVertical: space.sm,
+    paddingVertical: spacing.sm,
   },
-  vocabCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.line,
-    marginVertical: 4,
-    shadowColor: colors.ink,
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 1,
+  vocabRow: {
+    backgroundColor: colors.bgSurface,
+    borderWidth: 0,
     overflow: 'hidden',
   },
-  itemToggle: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
-  itemPressed: { backgroundColor: colors.surfaceSubtle },
+  vocabRowFirst: {
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
+  },
+  vocabRowLast: {
+    borderBottomLeftRadius: radius.lg,
+    borderBottomRightRadius: radius.lg,
+  },
+  vocabRowDivider: {
+    borderBottomWidth: 1,
+    borderBottomColor: colors.divider,
+  },
+  itemToggle: {
+    minHeight: 62,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.sm,
+  },
+  itemTextCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: 3,
+  },
+  itemHeaderLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    flexWrap: 'wrap',
+  },
+  itemPressed: {
+    backgroundColor: colors.bgSurfaceSubtle,
+  },
   rowAudioBar: {
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: 6,
-    paddingHorizontal: space.md,
-    paddingBottom: space.sm,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.md,
   },
   rowAudioChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    minHeight: 30,
-    paddingHorizontal: 9,
+    minHeight: 32,
+    paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surfaceSubtle,
+    borderColor: colors.border,
+    backgroundColor: colors.bgSurface,
     flexShrink: 0,
   },
-  rowAudioChipSpeaking: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primary,
+  rowAudioChipActive: {
+    borderColor: colors.brandPrimary,
+    backgroundColor: colors.brandPrimarySoft,
   },
   rowAudioChipRecording: {
-    borderColor: colors.accent,
-    backgroundColor: colors.accentSoft,
+    borderColor: colors.danger,
+    backgroundColor: colors.dangerSoft,
   },
   rowAudioChipText: {
-    fontSize: 11,
-    lineHeight: 15,
-    fontWeight: '700',
-    color: colors.ink,
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '600',
+    color: colors.textPrimary,
     fontVariant: ['tabular-nums'],
   },
   rowAudioChipTextActive: {
-    color: colors.surface,
+    color: colors.brandPrimary,
+    fontWeight: '700',
   },
   rowAudioChipTextRecording: {
-    color: colors.accentButton,
+    color: colors.danger,
+    fontWeight: '700',
   },
   rowShadowError: {
     flexShrink: 1,
-    fontSize: 11,
-    lineHeight: 15,
+    ...typography.micro,
     color: colors.danger,
   },
   expandedBody: {
     borderTopWidth: 1,
-    borderTopColor: colors.lineSubtle,
-    backgroundColor: colors.surfaceSubtle,
-    padding: space.md,
-    gap: space.sm,
+    borderTopColor: colors.divider,
+    backgroundColor: colors.bgSurfaceSubtle,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    gap: spacing.sm,
   },
-  expandedSource: { gap: space.xs },
-  expandedExample: { ...type.small, color: colors.ink, fontWeight: '600' },
-  cardFooter: { borderTopWidth: 1, borderTopColor: colors.lineSubtle, paddingHorizontal: space.md, paddingVertical: space.xs },
-  sourceLink: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start' },
+  expandedSource: {
+    gap: spacing.xs,
+  },
+  expandedExample: {
+    ...typography.caption,
+    color: colors.textPrimary,
+    fontWeight: '600',
+  },
+  guideSourceText: {
+    ...typography.micro,
+    color: colors.textSecondary,
+  },
+  cardFooter: {
+    borderTopWidth: 1,
+    borderTopColor: colors.divider,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.xs,
+  },
+  sourceLink: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 0,
+  },
   expressionTitle: {
-    ...type.body,
-    fontWeight: '700',
-    color: colors.ink,
+    ...typography.bodyStrong,
+    color: colors.textPrimary,
+    flexShrink: 1,
   },
   meaningLine: {
-    ...type.small,
-    color: colors.inkSubtle,
+    ...typography.caption,
+    color: colors.textSecondary,
   },
   exampleText: {
-    ...type.small,
-    color: colors.muted,
+    ...typography.micro,
+    fontWeight: '400',
+    color: colors.textMuted,
   },
   emptyCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space.xl,
     alignItems: 'center',
-    gap: space.xs,
-    marginVertical: space.lg,
+    gap: spacing.xs,
+    marginVertical: spacing.lg,
+    paddingVertical: spacing.xxl,
   },
   emptyTitle: {
-    ...type.heading,
-    color: colors.ink,
+    ...typography.cardTitle,
+    color: colors.textPrimary,
     textAlign: 'center',
   },
   emptySubtitle: {
-    ...type.body,
-    color: colors.muted,
+    ...typography.caption,
+    color: colors.textMuted,
     textAlign: 'center',
   },
 });

@@ -97,9 +97,19 @@ type UiNode = React.ReactElement<{
   renderItem?: ({ item }: { item: any }) => React.ReactNode;
 }>;
 
+const expandUiNames = new Set(['SegmentedToggle', 'FilterChip', 'UnderlineTabs', 'NavTrigger', 'AppButton', 'SurfaceCard', 'MetaTag', 'MetaDotLine']);
 function collectNodes(root: React.ReactNode): UiNode[] {
   if (!React.isValidElement(root)) return [];
   const node = root as UiNode;
+  if (typeof node.type === 'function' && expandUiNames.has(node.type.name)) {
+    return [node, ...collectNodes((node.type as (p: unknown) => React.ReactNode)(node.props))];
+  }
+  if (node.type && typeof node.type === 'object' && typeof (node.type as { render?: unknown }).render === 'function') {
+    const r = (node.type as { render: (p: unknown, ref: unknown) => React.ReactNode }).render;
+    if (expandUiNames.has(r.name)) {
+      return [node, ...collectNodes(r(node.props, (node as { ref?: unknown }).ref))];
+    }
+  }
   return [node, ...React.Children.toArray(node.props.children).flatMap(collectNodes)];
 }
 
@@ -494,9 +504,14 @@ test('answer detail keeps practice in its script section without replacing the p
   expect(collectNodes(section).some(n => n.type === AnswerPractice)).toBe(true);
   expect(renderedText(tree)).toContain('Describe your home.');
   expect(renderedText(tree)).toContain('연습 대본');
-  expect(collectNodes(tree).some(n => n.type === FeedbackCarousel)).toBe(true);
+  expect(collectNodes(tree).some(n => n.type === FeedbackCarousel)).toBe(false);
   expect(collectNodes(tree).some(n => n.type === CompactExpressionsList)).toBe(false);
   expect(renderedText(tree)).not.toContain('연습 닫기');
+  findByTestId(tree, 'note-tab-compare')?.props.onPress?.();
+  mockHookCursor = 0;
+  const compareTree = NoteDetailScreen({ db: {} as any, userId: 'u1', noteId: 'n1', learningRecordId: 'a1', contextIds: ['a1'],
+    active: true, registerLeaveGuard: jest.fn(), onBack: jest.fn(), onAnswerChange: jest.fn(), onDataChange: jest.fn() }) as React.ReactElement;
+  expect(collectNodes(compareTree).some(n => n.type === FeedbackCarousel)).toBe(true);
 });
 
 test('family detail keeps original variant questions separate while paging its answers', async () => {
@@ -584,7 +599,7 @@ test('explicit original comparison follows this submitted answer without writes,
  mockHookValues=[[record],false,false,script,null,0,false,false,false,false,false,false,'speaking',{sessionId:'s',completed:7,target:10,finished:false}];
  const props:any={db:{},userId:'synthetic',noteId:record.note_id,learningRecordId:record.id,active:true,registerLeaveGuard:jest.fn(),onBack:jest.fn(),onAnswerChange:jest.fn(),onDataChange:jest.fn()};
  const draw=()=>{mockHookCursor=0;return NoteDetailScreen(props);};let tree=draw();expect(findByTestId(tree,'note-original-comparison')).toBeUndefined();
- expect(findByTestId(tree,'practice-reading-start')!.props).toMatchObject({label:'읽기 이어하기',variant:'primary'});expect(findByTestId(tree,'practice-start-btn')!.props).toMatchObject({variant:'secondary'});
+ expect(findByTestId(tree,'practice-reading-start')!.props).toMatchObject({label:'읽기 이어하기',variant:'secondary'});expect(findByTestId(tree,'practice-start-btn')!.props).toMatchObject({variant:'primary'});
  findByTestId(tree,'note-original-toggle')!.props.onPress!();tree=draw();expect(renderedText(tree)).toContain(record.transcript_raw);expect(renderedText(tree)).toContain(script.content);expect((findByTestId(tree,'note-reading-progress')!.props.children as any[]).join('')).toContain('7 / 10');
  findByTestId(tree,'practice-reading-start')!.props.onPress!();tree=draw();const practice=collectNodes(tree).find(n=>n.type===AnswerPractice) as any;expect(practice.props.initialMode).toBe('reading');expect(practice.props.readingProgress.completed).toBe(7);expect(props.onDataChange).not.toHaveBeenCalled();
  mockHookValues[6]=false;tree=draw();findByTestId(tree,'practice-start-btn')!.props.onPress!();tree=draw();expect((collectNodes(tree).find(n=>n.type===AnswerPractice) as any).props.initialMode).toBe('speaking');

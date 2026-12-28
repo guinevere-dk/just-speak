@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import {
   MockExamAssessmentSummary,
   OPIC_METRIC_LABELS,
@@ -8,23 +9,22 @@ import {
   OpicGrade,
   OpicMetricKey,
 } from '../../domain/opicAssessment';
-import { Icon } from '../../ui/primitives';
-import { colors, radius, space, type } from '../../ui/theme';
+import { colors, iconSpec, radius, shadows, spacing, typography } from '../../theme/tokens';
 
-function badgeColors(grade: OpicGrade): { bg: string; border: string; text: string } {
+function badgeColors(grade: OpicGrade): { bg: string; text: string } {
   if (grade === 'AL' || grade === 'IH') {
-    return { bg: colors.accentSoft, border: colors.accent, text: colors.accentButton };
+    return { bg: colors.brandPrimarySoft, text: colors.brandPrimary };
   }
   if (grade === 'IM1' || grade === 'IM2' || grade === 'IM3') {
-    return { bg: colors.soft, border: colors.primary, text: colors.ink };
+    return { bg: colors.bgSurfaceSubtle, text: colors.textPrimary };
   }
-  return { bg: colors.surfaceSubtle, border: colors.line, text: colors.inkSubtle };
+  return { bg: colors.bgSurfaceSubtle, text: colors.textSecondary };
 }
 
 function barColor(score: number): string {
-  if (score >= 78) return colors.accent;
-  if (score >= 55) return colors.ink;
-  return colors.muted;
+  if (score >= 78) return colors.brandPrimary;
+  if (score >= 55) return colors.brandMuted;
+  return colors.disabledText;
 }
 
 export function OpicGradeBadge({
@@ -43,7 +43,7 @@ export function OpicGradeBadge({
       style={[
         styles.gradeBadge,
         compact && styles.gradeBadgeCompact,
-        { backgroundColor: palette.bg, borderColor: palette.border },
+        { backgroundColor: palette.bg },
       ]}
     >
       <Text style={[styles.gradeBadgeText, compact && styles.gradeBadgeTextCompact, { color: palette.text }]}>
@@ -117,7 +117,11 @@ export function OpicAssessmentCard({
         <Text style={styles.toggleText}>
           {expanded ? '4대 역량 상세 접기' : '4대 역량 상세 보기'}
         </Text>
-        <Icon name={expanded ? 'chevron-up' : 'chevron-down'} size={16} color={colors.ink} />
+        {expanded ? (
+          <ChevronUp size={iconSpec.size.sm} strokeWidth={iconSpec.strokeWidth} color={colors.textPrimary} />
+        ) : (
+          <ChevronDown size={iconSpec.size.sm} strokeWidth={iconSpec.strokeWidth} color={colors.textPrimary} />
+        )}
       </TouchableOpacity>
 
       {expanded ? (
@@ -192,57 +196,54 @@ export function MockExamAssessmentHeroCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space.md,
-    gap: space.sm,
-    marginBottom: space.md,
+    backgroundColor: colors.bgSurface,
+    borderRadius: radius.lg,
+    borderWidth: 0,
+    ...shadows.card,
+    padding: spacing.lg,
+    gap: spacing.sm,
+    marginBottom: spacing.sm,
   },
   heroCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space.md,
-    gap: space.sm,
+    backgroundColor: colors.bgSurface,
+    borderRadius: radius.lg,
+    borderWidth: 0,
+    ...shadows.card,
+    padding: spacing.lg,
+    gap: spacing.sm,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: space.sm,
+    gap: spacing.sm,
   },
   heroHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: space.sm,
+    gap: spacing.sm,
   },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.xs,
+    gap: spacing.xs,
     flexWrap: 'wrap',
   },
   eyebrow: {
-    fontSize: 13,
-    lineHeight: 18,
+    ...typography.caption,
     fontWeight: '700',
-    color: colors.ink,
+    color: colors.textPrimary,
   },
   heroSubMeta: {
-    fontSize: 12,
-    lineHeight: 16,
-    color: colors.muted,
+    ...typography.micro,
+    fontWeight: '500',
+    color: colors.textMuted,
   },
   mixedTag: {
-    fontSize: 11,
-    lineHeight: 15,
-    fontWeight: '600',
+    ...typography.micro,
     color: colors.warning,
-    backgroundColor: colors.soft,
+    backgroundColor: colors.warningSoft,
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: radius.full,
@@ -251,14 +252,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: radius.full,
-    borderWidth: 1.5,
+    borderWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
   },
   gradeBadgeCompact: {
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderWidth: 1,
   },
   gradeBadgeText: {
     fontSize: 15,
@@ -271,33 +271,33 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   summaryText: {
-    ...type.small,
-    color: colors.inkSubtle,
+    ...typography.caption,
+    color: colors.textSecondary,
   },
   toggleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: space.xs,
+    paddingTop: spacing.xs + 2,
     borderTopWidth: 1,
-    borderTopColor: colors.lineSubtle,
+    borderTopColor: colors.divider,
+    minHeight: 36,
   },
   toggleText: {
-    fontSize: 13,
-    lineHeight: 18,
+    ...typography.caption,
     fontWeight: '600',
-    color: colors.ink,
+    color: colors.textPrimary,
   },
   detailsWrap: {
-    gap: space.sm,
-    paddingTop: space.xs,
+    gap: spacing.sm,
+    paddingTop: spacing.xs,
   },
   sectionDivider: {
     height: 1,
-    backgroundColor: colors.lineSubtle,
+    backgroundColor: colors.divider,
   },
   metricsList: {
-    gap: space.sm,
+    gap: spacing.sm,
   },
   metricRow: {
     gap: 4,
@@ -308,21 +308,19 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   metricTitle: {
-    fontSize: 13,
-    lineHeight: 18,
+    ...typography.caption,
     fontWeight: '600',
-    color: colors.ink,
+    color: colors.textPrimary,
   },
   metricScore: {
-    fontSize: 12,
-    lineHeight: 16,
+    ...typography.micro,
     fontWeight: '700',
-    color: colors.inkSubtle,
+    color: colors.textSecondary,
   },
   progressTrack: {
-    height: 7,
+    height: 6,
     borderRadius: radius.full,
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: colors.bgTrack,
     overflow: 'hidden',
   },
   progressFill: {
@@ -330,27 +328,24 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
   },
   metricComment: {
-    fontSize: 12,
-    lineHeight: 17,
-    color: colors.muted,
+    ...typography.micro,
+    fontWeight: '400',
+    color: colors.textMuted,
   },
   tipBox: {
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.bgSurfaceSubtle,
     borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space.sm,
+    borderWidth: 0,
+    padding: spacing.sm + 2,
     gap: 2,
   },
   tipTitle: {
-    fontSize: 12,
-    lineHeight: 17,
+    ...typography.micro,
     fontWeight: '700',
-    color: colors.accentButton,
+    color: colors.brandPrimary,
   },
   tipBody: {
-    fontSize: 13,
-    lineHeight: 19,
-    color: colors.ink,
+    ...typography.caption,
+    color: colors.textPrimary,
   },
 });

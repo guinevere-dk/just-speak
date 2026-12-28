@@ -4,7 +4,7 @@ import { colors, radius, spacing, typography } from '../../theme/tokens';
 
 export interface MetaTagProps {
   label: string;
-  tone?: 'default' | 'brand';
+  tone?: 'default' | 'brand' | 'neutral' | 'sage';
   truncate?: boolean;
   accessibilityLabel?: string;
   testID?: string;
@@ -21,12 +21,13 @@ export function MetaTag({
   style,
   textStyle,
 }: MetaTagProps) {
+  const isBrandTone = tone === 'brand' || tone === 'sage';
   return (
     <View
       testID={testID}
       style={[
         styles.tag,
-        tone === 'brand' ? styles.brandTag : styles.defaultTag,
+        isBrandTone ? styles.brandTag : styles.defaultTag,
         style,
       ]}
     >
@@ -36,7 +37,7 @@ export function MetaTag({
         ellipsizeMode={truncate ? 'tail' : undefined}
         style={[
           styles.label,
-          tone === 'brand' ? styles.brandLabel : styles.defaultLabel,
+          isBrandTone ? styles.brandLabel : styles.defaultLabel,
           truncate && styles.truncate,
           textStyle,
         ]}

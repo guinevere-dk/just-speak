@@ -12,6 +12,7 @@ module.exports = {
   moduleNameMapper: {
     '\\.png$': '<rootDir>/tests/helpers/assetMock.cjs',
     '^lucide-react-native$': '<rootDir>/tests/helpers/lucideMock.cjs',
+    '^react-native-svg$': '<rootDir>/tests/helpers/svgMock.cjs',
   },
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node']
 };

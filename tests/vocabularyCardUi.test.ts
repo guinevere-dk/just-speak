@@ -62,8 +62,10 @@ test('question hides the translation and assessment actions; answer exposes both
   expect(find('vocabulary-rating-actions')).toBeUndefined(); expect(text(tree)).not.toContain('눌러서 정답');
   find('vocabulary-card-flip').props.onPress(); render();
   expect(text(tree)).toContain('우리 집은 직장에서 가깝다.'); expect(text(tree)).not.toContain('My home is close to work.');
-  expect(find('vocabulary-rate-hard').props.label).toBe('어렵네 · 자주 다시');
-  expect(find('vocabulary-rate-easy').props.label).toBe('쉽네 · 2회 더');
+  expect(text(find('vocabulary-rate-hard'))).toContain('헷갈려요');
+  expect(text(find('vocabulary-rate-hard'))).toContain('곧 다시');
+  expect(text(find('vocabulary-rate-easy'))).toContain('외웠어요');
+  expect(text(find('vocabulary-rate-easy'))).toContain('2회 뒤');
 });
 
 test('reverse direction uses the selected topic source and never leaks an untranslated English example onto the Korean face', () => {
