@@ -12,11 +12,14 @@ import { AccountAppBoundary } from './src/accounts/AccountAppBoundary';
 import { createVaultDatabase } from './src/accounts/learningAccess';
 import type { VaultSession } from './src/accounts/localVaultCoordinator';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Platform, StatusBar, Text, TouchableOpacity, View } from 'react-native';
+import { BackHandler, Platform, StatusBar, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
 import Feather from '@expo/vector-icons/Feather';
-import { ActionButton, Icon, IconName, SafeWindow, ui } from './src/ui/primitives';
+import { BookOpen, Bookmark, Mic, User, Zap } from 'lucide-react-native';
+import { ActionButton, SafeWindow, Screen, ui } from './src/ui/primitives';
+import { BrandLoader, SegmentedToggle } from './src/components/ui';
+import { colors as designColors, iconSpec, layout as designLayout, spacing, typography } from './src/theme/tokens';
 import { colors, radius, space, type } from './src/ui/theme';
 import { getAnswerItems, getAnswerTaskContext, VocabularySource } from './src/data/answerLearning';
 import { markAnswerUnread } from './src/data/noteIndicators';
@@ -43,11 +46,9 @@ import {
   resolveCramAccountScopeKey,
 } from './src/services/cramEntitlementCache';
 import {
-  getCachedAccountStatus,
   hydrateCachedAccountStatus,
   setCachedAccountAllowance,
   setCachedAccountEntitlements,
-  subscribeAccountStatusCache,
 } from './src/services/accountStatusCache';
 import { AudioService } from './src/services/audioService';
 import { LeaveGuard } from './src/services/recordingDraft';
@@ -58,10 +59,12 @@ import { PracticeGoalProvider } from './src/features/goals/PracticeGoalContext';
 import { PracticeClassPicker } from './src/features/goals/PracticeClassPicker';
 import { NotesListScreen } from './src/features/notes/NotesListScreen';
 import { NoteDetailScreen } from './src/features/notes/NoteDetailScreen';
+import { CramBoostGuideScreen } from './src/features/guide/CramBoostGuideScreen';
 import { ExpressionsScreen } from './src/features/expressions/ExpressionsScreen';
 import {ProfileScreen} from './src/features/profile/ProfileScreen';
 import {AccountStatusHeader} from './src/features/profile/AccountStatusHeader';
 import {useVisibleAccountStatus} from './src/features/profile/useVisibleAccountStatus';
+import {useAiCoachingAllowance} from './src/features/profile/useAiCoachingAllowance';
 import {SettingsMenu,SettingsMenuRow} from './src/features/settings/SettingsMenu';
 import {ProfileAccountSection} from './src/features/profile/ProfileAccountSection';
 import { SettingsScreen } from './src/features/settings/SettingsScreen';
@@ -70,10 +73,13 @@ import { useBetaActivation } from './src/features/settings/useBetaActivation';
 import { getFeedbackRevealState, getPendingFeedbackRevealAnswer, PendingFeedbackRevealAnswer } from './src/services/feedbackRevealService';
 import { SpeakingFeedbackRevealModal } from './src/features/story/SpeakingFeedbackRevealModal';
 
-type Tab = 'speaking' | 'notes' | 'vocabulary' | 'profile';
-const destinations: { id: Tab; label: string; icon: IconName }[] = [
-  { id: 'speaking', label: '말하기', icon: 'mic' }, { id: 'notes', label: '답변노트', icon: 'book-open' },
-  { id: 'vocabulary', label: '단어장', icon: 'bookmark' }, { id: 'profile', label: '내 정보', icon: 'user' },
+export type Tab = 'speaking' | 'notes' | 'cram' | 'vocabulary' | 'profile';
+const destinations: { id: Tab; label: string; IconComponent: typeof Mic }[] = [
+  { id: 'speaking', label: '말하기', IconComponent: Mic },
+  { id: 'notes', label: '답변노트', IconComponent: BookOpen },
+  { id: 'cram', label: '벼락치기', IconComponent: Zap },
+  { id: 'vocabulary', label: '단어장', IconComponent: Bookmark },
+  { id: 'profile', label: '내 정보', IconComponent: User },
 ];
 export default function App() {
   const serverEndpoint=useMemo(()=>getDevelopmentAccountCanaryEndpoint(),[]);
@@ -95,21 +101,10 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
   const [speakingMode, setSpeakingMode] = useState<'practice' | 'exam'>('practice');
   const [isAdmin, setIsAdmin] = useState(false);
   const accountScopeKey = resolveCramAccountScopeKey(accountExperience, vault?.snapshot.ownerKey);
-  const [cachedAllowance, setCachedAllowance] = useState(() =>
-    getCachedAccountStatus(accountScopeKey)?.allowance ?? null,
-  );
   useEffect(() => {
-    if (!accountScopeKey) {
-      setCachedAllowance(null);
-      return;
-    }
-    setCachedAllowance(getCachedAccountStatus(accountScopeKey)?.allowance ?? null);
-    const unsubscribe = subscribeAccountStatusCache(() => {
-      setCachedAllowance(getCachedAccountStatus(accountScopeKey)?.allowance ?? null);
-    });
+    if (!accountScopeKey) return;
     void hydrateCachedCramUnlocked(accountScopeKey);
     void hydrateCachedAccountStatus(accountScopeKey);
-    return unsubscribe;
   }, [accountScopeKey]);
   useEffect(() => {
     let alive = true;
@@ -182,7 +177,6 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
   const [submissionFailure,setSubmissionFailure]=useState<unknown>(null);
   const [submissions,setSubmissions]=useState<SubmissionSummary[]>([]),[submissionRefresh,setSubmissionRefresh]=useState(0),[submissionLoadError,setSubmissionLoadError]=useState(false),[showSubmissionArchive,setShowSubmissionArchive]=useState(false);
   const [additionalAnswer,setAdditionalAnswer]=useState<Awaited<ReturnType<typeof getAnswerTaskContext>>|null>(null),[additionalError,setAdditionalError]=useState<string|null>(null);
-  const [cramOpenRequest, setCramOpenRequest] = useState(0);
   const [pinnedQuestion, setPinnedQuestion] = useState<{ family: QuestionFamily; variant: QuestionVariant; source: 'cram_guide' } | null>(null);
   const [subscriptionRequest,setSubscriptionRequest]=useState(0);
   const [storeCategoryRequest,setStoreCategoryRequest]=useState<'single'|'beginner'|'exam'>('single');
@@ -192,6 +186,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
   const commonAccountHeader=localOnly||!!accountIdentity||!!accountExperience;
   const statusVisible=authenticated&&!!db&&!!profile&&(iconsLoaded||!!iconError)&&!initError&&tab!=='profile'&&!settingsOpen;
   const retryAccountStatus=useVisibleAccountStatus(accountExperience,statusVisible);
+  const coachingAllowance=useAiCoachingAllowance({accountExperience,authenticated,localOnly,active:!surveyOpen});
   const showNotesSubmissionRecovery=!!vault&&showSubmissionArchive;
   const submissionBlocked=submissionLoadError;
   const registerSpeaking = useCallback((guard: LeaveGuard | null) => { guards.current.speaking = guard; }, []);
@@ -345,9 +340,8 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
       setNote(null);
       setShowSubmissionArchive(false);
       setSelectedSubmission(null);
-      setCramOpenRequest(n => n + 1);
-      setTab('notes');
-      onTabChange?.('notes');
+      setTab('cram');
+      onTabChange?.('cram');
     });
   };
   const startPinnedCramQuestion = (familyId: string, variantId: string) => {
@@ -384,13 +378,12 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
       setNote(null);
       setShowSubmissionArchive(false);
       setSelectedSubmission(null);
-      setCramOpenRequest(n => n + 1);
-      setTab('notes');
-      onTabChange?.('notes');
+      setTab('cram');
+      onTabChange?.('cram');
     });
   };
   if (initError) return <View style={ui.section}><Text style={ui.heading}>앱을 열지 못했어요</Text><Text style={ui.body}>앱을 다시 열어 주세요.</Text>{onExit?<ActionButton label="자료 준비 화면으로 돌아가기" onPress={onExit}/>:null}</View>;
-  if (!db || !profile || (!iconsLoaded && !iconError)) return <View style={[ui.fill, { justifyContent: 'center' }]}><ActivityIndicator color={colors.primary} /></View>;
+  if (!db || !profile || (!iconsLoaded && !iconError)) return <View style={[ui.fill, { justifyContent: 'center' }]}><BrandLoader centered size="large" /></View>;
   const SurveyScreen = surveyOpen ? (require('./src/features/survey/SurveyScreen') as typeof import('./src/features/survey/SurveyScreen')).SurveyScreen : null;
   const selected = additionalAnswer ? { ...additionalAnswer, hasAlternative: false }
     : pinnedQuestion ? { family: pinnedQuestion.family, variant: pinnedQuestion.variant, hasAlternative: true }
@@ -455,7 +448,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     <PracticeClassPicker autoOpenWhenUnset blocked={updateBlocked || surveyOpen || !!pendingFeedbackReveal || updates.state.presentation === 'required' || updates.state.presentation === 'notice' || updates.state.phase === 'updating'} triggerStyle="none" />
     {betaNotice}
     <AppUpdateNotice updates={updates} onUpdate={installUpdate} blocked={updateBlocked}/>
-    {commonAccountHeader&&tab!=='profile'&&!settingsOpen?<AccountStatusHeader identity={vault?.snapshot.ownerKey==='guest'?null:accountIdentity} allowance={accountExperience?.state.allowance??cachedAllowance} loading={accountExperience?.state.phase==='connecting'||accountExperience?.state.operation==='connect'||accountExperience?.state.operation==='refresh'} error={accountExperience?.state.phase==='error'} needsConsent={accountExperience?.state.phase==='consent'} onRetry={accountExperience?retryAccountStatus:undefined} onOpenProfile={()=>changeTab('profile')} onRequestLogin={onRequestLogin&&vault?.snapshot.ownerKey==='guest'?()=>void navigate(()=>{setSettingsOpen(false);setTab('profile');onTabChange?.('profile');onRequestLogin();}):undefined}/>:null}
+    {commonAccountHeader&&!settingsOpen&&!surveyOpen?<AccountStatusHeader identity={vault?.snapshot.ownerKey==='guest'?null:accountIdentity} allowance={coachingAllowance.allowance} remaining={coachingAllowance.remaining} loading={coachingAllowance.loading} error={coachingAllowance.error} needsConsent={coachingAllowance.needsConsent} showAllowanceBadge={tab==='speaking'||tab==='profile'} onRetry={accountExperience?retryAccountStatus:undefined} onOpenProfile={()=>changeTab('profile')} onRequestLogin={onRequestLogin&&vault?.snapshot.ownerKey==='guest'?()=>void navigate(()=>{setSettingsOpen(false);setTab('profile');onTabChange?.('profile');onRequestLogin();}):undefined}/>:null}
     {pendingFeedbackReveal&&feedbackDeferred?<View style={ui.section} testID="feedback-deferred">
       <Text style={ui.body}>새 답변을 시작하기 전에 저장된 코칭을 확인해 주세요.</Text>
       <ActionButton testID="feedback-resume" label="미완료 코칭 다시 확인" variant="secondary" onPress={()=>setFeedbackDeferred(false)}/>
@@ -468,18 +461,19 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     <View style={panel('speaking')}>
       {!additionalAnswer ? <View style={styles.speakingHeaderRow}>
         <Text style={styles.speakingTitle}>말하기</Text>
-        <View style={styles.speakingModePills}>
-          <TouchableOpacity testID="speaking-mode-practice" accessibilityRole="button" accessibilityState={{ selected: speakingMode === 'practice' }} onPress={() => void navigate(() => { setSpeakingMode('practice'); })} style={[styles.speakingModePill, speakingMode === 'practice' && styles.speakingModePillActive]}>
-            <Text style={[styles.speakingModeText, speakingMode === 'practice' && styles.speakingModeTextActive]}>연습</Text>
-          </TouchableOpacity>
-          <TouchableOpacity testID="speaking-mode-exam" accessibilityRole="button" accessibilityState={{ selected: speakingMode === 'exam' }} onPress={() => void navigate(() => { setSpeakingMode('exam'); })} style={[styles.speakingModePill, speakingMode === 'exam' && styles.speakingModePillActive]}>
-            <Text style={[styles.speakingModeText, speakingMode === 'exam' && styles.speakingModeTextActive]}>시험</Text>
-          </TouchableOpacity>
-        </View>
+        <SegmentedToggle
+          testID="speaking-mode-toggle"
+          value={speakingMode}
+          onChange={mode => void navigate(() => { setSpeakingMode(mode); })}
+          options={[
+            { value: 'practice', label: '연습', testID: 'speaking-mode-practice' },
+            { value: 'exam', label: '시험', testID: 'speaking-mode-exam' },
+          ]}
+        />
       </View> : null}
       {speakingMode==='exam'&&!additionalAnswer?<MockExamScreen db={db} userId={profile.id} active={!surveyOpen&&tab==='speaking'&&speakingMode==='exam'&&!pendingFeedbackReveal} surveyState={surveyState} isAdmin={isAdmin} accountExperience={accountExperience} registerLeaveGuard={registerSpeaking} onOpenNote={(noteId,recordId)=>void openAnswer(noteId,recordId)} onOpenSurvey={openSurvey} onOpenStore={()=>openStoreOverlay('exam')} onDataChanged={()=>setRefresh(v=>v+1)} />:<>
       {submissionLoadError?<View style={ui.section}><Text style={ui.body}>제출 중인 기록을 확인하지 못했어요.</Text><ActionButton testID="submission-load-retry" label="다시 확인" onPress={()=>setSubmissionRefresh(n=>n+1)}/></View>:null}
-      {!selected && discoveryBusy ? <ActivityIndicator color={colors.primary} /> : null}
+      {!selected && discoveryBusy ? <BrandLoader centered size="large" /> : null}
       {discoveryError ? <View style={ui.section} accessibilityRole="alert">
         <Text style={ui.body}>질문을 저장하지 못했어요. 다시 시도해 주세요.</Text>
         <TouchableOpacity testID="discovery-retry" onPress={() => void updateDiscovery(discoveryRetry.current?.next ?? preferences, discoveryRetry.current?.skip ?? false, discoveryRetry.current?.persistPreferences ?? false).catch(() => {})} disabled={discoveryBusy}><Text style={ui.body}>다시 시도</Text></TouchableOpacity>
@@ -545,8 +539,6 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
       {additionalError?<Text testID="additional-answer-error" accessibilityRole="alert" style={ui.body}>{additionalError}</Text>:null}
       <View style={{ flex: 1, display: note || showNotesSubmissionRecovery ? 'none' : 'flex' }}>
         <NotesListScreen storedSubmissions={submissions} onOpenSubmission={openSubmissionRecovery} registerBackHandler={registerNotesBack} db={db} userId={profile.id} active={!surveyOpen && tab === 'notes' && !note && !showNotesSubmissionRecovery} refresh={refresh}
-          isAdmin={isAdmin} accountExperience={accountExperience} accountOwnerKey={vault?.snapshot.ownerKey} onOpenStore={()=>openStoreOverlay('single')} onSavedVocabularyChange={() => setRefresh(value => value + 1)}
-          openCramRequest={cramOpenRequest} onPracticeQuestion={startPinnedCramQuestion}
           onSelectNote={(noteId, recordId, contextIds) => void openAnswer(noteId, recordId, contextIds)} onGoHome={() => changeTab('speaking')} />
       </View>
       {showNotesSubmissionRecovery && !note ? <SubmissionRecoveryPanel vault={vault!} inNotes items={selectedSubmission?submissions.filter(item=>item.jobId===selectedSubmission):submissions} experience={accountExperience} initialFailure={submissionFailure} onOpenProfile={()=>changeTab('profile')} active={tab==='notes'} registerLeaveGuard={registerNotes}
@@ -557,6 +549,24 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
         onAnswerChange={(noteId, recordId) => void openAnswer(noteId, recordId, note.contextIds)}
         onDataChange={() => setRefresh(value => value + 1)} onBack={backFromAnswer} backLabel={wordbookReturn ? '단어장으로 돌아가기' : undefined} /> : null}
     </View>
+    <View style={panel('cram')}>
+      <Screen>
+        <View style={styles.cramHeaderRow}>
+          <Text style={styles.speakingTitle} accessibilityRole="header">벼락치기</Text>
+        </View>
+        <CramBoostGuideScreen
+          db={db}
+          userId={profile.id}
+          active={!surveyOpen && tab === 'cram'}
+          isAdmin={isAdmin}
+          accountExperience={accountExperience}
+          accountOwnerKey={vault?.snapshot.ownerKey}
+          onOpenStore={() => openStoreOverlay('single')}
+          onSavedChange={() => setRefresh(v => v + 1)}
+          onPracticeQuestion={startPinnedCramQuestion}
+        />
+      </Screen>
+    </View>
     <View style={panel('vocabulary')}><ExpressionsScreen db={db} userId={profile.id} active={!surveyOpen && tab === 'vocabulary'} refresh={refresh} onOpenSource={source => void openWordbookSource(source)} sourceError={sourceError} /></View>
     {accountExperience && accountExperience.state.billingModel==='credit-packs' && tab!=='profile' ? <CreditPackMembershipSection modalOnly active={!surveyOpen && authenticated} authenticated={authenticated} experience={accountExperience} subscriptionRequest={overlayStoreRequest} initialStoreCategory={overlayStoreCategory} onRequestLogin={onRequestLogin}/> : null}
     <View style={panel('profile')}>
@@ -566,6 +576,8 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     <View testID="primary-navigation" style={styles.tabBar}>
       {destinations.map(destination => {
         const isSelected = tab === destination.id;
+        const TabIcon = destination.IconComponent;
+        const tint = isSelected ? designColors.tabActive : designColors.tabInactive;
         return (
           <TouchableOpacity
             key={destination.id}
@@ -576,18 +588,17 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
             onPress={() => changeTab(destination.id)}
             style={styles.tabButton}
           >
-            <View style={[styles.tabIconWrap, isSelected && styles.tabIconWrapSelected]}>
-              <Icon
-                name={destination.icon}
-                size={20}
-                color={isSelected ? colors.primary : colors.muted}
-              />
-            </View>
+            <TabIcon
+              size={iconSpec.size.tab}
+              strokeWidth={iconSpec.strokeWidth}
+              color={tint}
+              accessible={false}
+            />
             <Text
               textBreakStrategy="balanced"
               style={[
                 styles.tabLabel,
-                { color: isSelected ? colors.primary : colors.muted, fontWeight: isSelected ? '700' : '500' },
+                { color: tint, fontWeight: isSelected ? '700' : '500' },
               ]}
             >
               {destination.label}
@@ -617,60 +628,40 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
 const styles = {
   speakingHeaderRow: {
     width: '100%' as const,
-    maxWidth: 680,
+    maxWidth: designLayout.maxContentWidth,
     alignSelf: 'center' as const,
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     justifyContent: 'space-between' as const,
-    gap: space.sm,
-    paddingHorizontal: space.xl,
-    paddingTop: space.sm,
-    paddingBottom: space.xs,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xs,
+  },
+  cramHeaderRow: {
+    width: '100%' as const,
+    maxWidth: designLayout.maxContentWidth,
+    alignSelf: 'center' as const,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xs,
   },
   speakingTitle: {
-    ...type.title,
-    color: colors.ink,
+    ...typography.pageTitle,
+    color: designColors.textPrimary,
     flexShrink: 1,
-  },
-  speakingModePills: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    backgroundColor: colors.soft,
-    borderRadius: radius.full,
-    padding: 3,
-    gap: 2,
-  },
-  speakingModePill: {
-    minHeight: 36,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    justifyContent: 'center' as const,
-    borderRadius: radius.full,
-  },
-  speakingModePillActive: {
-    backgroundColor: colors.primary,
-  },
-  speakingModeText: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: '600' as const,
-    color: colors.muted,
-  },
-  speakingModeTextActive: {
-    color: colors.surface,
-    fontWeight: '700' as const,
   },
   tabBar: {
     flexDirection: 'row' as const,
-    minHeight: 60,
+    minHeight: designLayout.tabBarMinHeight,
     width: '100%' as const,
-    maxWidth: 680,
+    maxWidth: designLayout.maxContentWidth,
     alignSelf: 'center' as const,
     paddingTop: 6,
     paddingBottom: 8,
-    backgroundColor: colors.surface,
+    backgroundColor: designColors.bgSurface,
     borderTopWidth: 1,
-    borderTopColor: colors.line,
+    borderTopColor: designColors.divider,
   },
   tabButton: {
     flex: 1,
@@ -679,14 +670,6 @@ const styles = {
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
     gap: 3,
-  },
-  tabIconWrap: {
-    paddingHorizontal: 12,
-    paddingVertical: 2,
-    borderRadius: 12,
-  },
-  tabIconWrapSelected: {
-    backgroundColor: colors.soft,
   },
   tabLabel: {
     fontSize: 12,

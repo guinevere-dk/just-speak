@@ -19,7 +19,7 @@ function PendingSegment(){
   void AccessibilityInfo.isReduceMotionEnabled().then(update).catch(()=>update(true));
   return()=>{mounted=false;animation?.stop();subscription.remove();};
  },[opacity]);
- return <Animated.View style={{flex:1,backgroundColor:colors.ink,opacity}}/>;
+ return <Animated.View style={{flex:1,backgroundColor:colors.primary,opacity}}/>;
 }
 
 /** Shared by local account restoration and its first server allowance read.
@@ -34,7 +34,7 @@ export function StartupCover({stage='account',failed=false,failureMessage,onRetr
   </View>
   <View style={styles.preparation}>
    <View testID="startup-progress" accessibilityRole="progressbar" accessibilityLabel="앱 시작 준비" accessibilityValue={{min:0,max:steps.length,now:index,text:status}} accessibilityState={{busy:!failed}} style={styles.track}>
-    {steps.map(step=><View key={step} style={[styles.segment,step<index&&{backgroundColor:colors.ink}]}>{step===index&&!failed?<PendingSegment/>:null}</View>)}
+    {steps.map(step=><View key={step} style={[styles.segment,step<index&&{backgroundColor:colors.primary}]}>{step===index&&!failed?<PendingSegment/>:null}</View>)}
    </View>
    <Text testID="startup-status" accessibilityRole={failed?'alert':undefined} accessibilityLiveRegion="polite" style={styles.status}>{status}</Text>
    {failed?<View testID="startup-actions" style={{gap:space.sm}}>

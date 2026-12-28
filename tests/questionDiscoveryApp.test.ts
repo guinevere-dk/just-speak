@@ -21,7 +21,8 @@ jest.mock('../src/data/repository', () => ({ ...jest.requireActual('../src/data/
 jest.mock('../src/services/fileStorage', () => ({ FileStorageService: { checkFileExists: jest.fn(async () => true) } }));
 jest.mock('../src/services/questionSpeechService', () => ({ QuestionSpeechService: { stopQuestionSpeech: jest.fn(async () => undefined) } }));
 jest.mock('../src/services/audioService', () => ({ AudioService: { stopPlayback: jest.fn() } }));
-jest.mock('../src/services/betaParticipationService', () => ({ syncBetaCompletions: jest.fn(async () => undefined) }));
+jest.mock('../src/services/betaParticipationService', () => ({ syncBetaCompletions: jest.fn(async () => undefined), onBetaChange: () => () => {} }));
+jest.mock('../src/services/speakingAllowanceService', () => ({ getSpeakingAllowance: jest.fn(async () => ({ remaining: null, account: null })) }));
 jest.mock('../src/features/settings/useBetaActivation', () => ({ useBetaActivation: () => null }));
 jest.mock('../src/features/story/InitialStoryScreen', () => ({ InitialStoryScreen: 'InitialStoryScreen' }));
 jest.mock('../src/features/story/SpeakingFeedbackRevealModal', () => ({ SpeakingFeedbackRevealModal: 'SpeakingFeedbackRevealModal' }));

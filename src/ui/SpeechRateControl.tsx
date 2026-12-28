@@ -8,7 +8,7 @@ import {
   SpeechRatePreset,
   useSpeechRate,
 } from '../services/speechRatePreference';
-import { colors, radius, space, type } from './theme';
+import { colors, radius, shadows, spacing, typography } from '../theme/tokens';
 
 export function SpeechRateControl({
   compact = false,
@@ -38,11 +38,13 @@ export function SpeechRateControl({
         accessibilityLabel={`듣기 배속 ${formatSpeechRate(rate)}, 눌러서 변경`}
         accessibilityState={{ disabled }}
         disabled={disabled}
-        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+        hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
         onPress={() => apply(nextSpeechRate(rate))}
         style={[styles.cycleBtn, custom && styles.cycleBtnActive, disabled && styles.disabled]}
       >
-        <Text style={[styles.cycleText, custom && styles.cycleTextActive]}>{formatSpeechRate(rate)}</Text>
+        <Text style={[styles.cycleText, custom && styles.cycleTextActive]}>
+          {formatSpeechRate(rate)}
+        </Text>
       </TouchableOpacity>
     );
   }
@@ -74,58 +76,57 @@ export function SpeechRateControl({
 
 const styles = StyleSheet.create({
   cycleBtn: {
-    minHeight: 36,
-    minWidth: 48,
-    paddingHorizontal: space.sm + 2,
-    borderRadius: radius.full,
+    minHeight: 38,
+    minWidth: 50,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surfaceSubtle,
+    borderColor: colors.border,
+    backgroundColor: colors.bgSurface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   cycleBtnActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
+    backgroundColor: colors.brandPrimarySoft,
+    borderColor: colors.brandPrimary,
   },
   cycleText: {
-    ...type.caption,
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.ink,
+    ...typography.label,
+    fontSize: 13,
+    color: colors.textPrimary,
     fontVariant: ['tabular-nums'],
   },
   cycleTextActive: {
-    color: colors.surface,
+    color: colors.brandPrimary,
+    fontWeight: '700',
   },
   segment: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.soft,
+    backgroundColor: colors.bgTrack,
     borderRadius: radius.full,
     padding: 3,
     gap: 2,
   },
   segmentBtn: {
-    minHeight: 30,
-    minWidth: 44,
-    paddingHorizontal: space.sm,
+    minHeight: 32,
+    minWidth: 46,
+    paddingHorizontal: spacing.sm,
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
   segmentBtnActive: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.bgSurface,
+    ...shadows.pill,
   },
   segmentText: {
-    ...type.caption,
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.muted,
+    ...typography.micro,
+    color: colors.textMuted,
     fontVariant: ['tabular-nums'],
   },
   segmentTextActive: {
-    color: colors.surface,
+    color: colors.textPrimary,
     fontWeight: '700',
   },
   disabled: {

@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {ActivityIndicator,Alert,AppState,Modal,StyleSheet,Text,TextInput,TouchableOpacity,View} from 'react-native';
+import {Alert,AppState,Modal,StyleSheet,Text,TextInput,TouchableOpacity,View} from 'react-native';
+import {BrandLoader} from '../../components/ui/BrandLoader';
 import type {ScrollView} from 'react-native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import type {AccountExperienceHandle} from '../../accounts/accountExperience';
@@ -138,7 +139,7 @@ export function AdminMonitorSection({experience,accountAccess}:{experience?:Acco
    <Modal visible={open} animationType="slide" onRequestClose={close} testID="operations-dialog"><SafeAreaProvider><SafeWindow><Screen focus>
     <ScreenHeader title="운영 현황" onBack={close} actions={view?<TouchableOpacity testID="operations-info-toggle" accessibilityRole="button" accessibilityLabel="운영 현황 도움말" accessibilityState={{expanded:info}} style={ui.iconButton} onPress={()=>setInfo(v=>!v)}><Icon name="help-circle" size={22} color={info?colors.primary:colors.muted}/></TouchableOpacity>:null}/>
     <PageScroll scrollRef={scrollRef} contentContainerStyle={{gap:space.lg}}>
-     {busy&&!view?<ActivityIndicator accessibilityLabel="운영 현황 확인 중"/>:null}
+     {busy&&!view?<BrandLoader centered accessibilityLabel="운영 현황 확인 중"/>:null}
       {error?<Text accessibilityRole="alert" style={ui.body}>{error}</Text>:null}
       {reauthNeeded?<View testID="operations-reauth" style={styles.card}><Text style={styles.title}>관리자 로그인을 다시 확인해 주세요</Text><Text style={ui.body}>확인 후 운영 현황을 다시 열고 원하는 변경을 눌러 주세요. 이전 변경은 자동 실행하지 않아요.</Text>
        {accountAccess?.state.account?.providers?.includes('google.com')?<ActionButton testID="operations-reauth-google" label="Google 로그인 다시 확인" busy={busy} onPress={()=>void reauthenticate('google')}/>:null}

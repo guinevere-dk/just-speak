@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {ActivityIndicator,NativeModules,Text,TouchableOpacity,View} from 'react-native';
+import {NativeModules,Text,TouchableOpacity,View} from 'react-native';
+import {BrandLoader} from '../components/ui/BrandLoader';
 import {SafeAreaProvider,initialWindowMetrics} from 'react-native-safe-area-context';
 import {SafeWindow} from '../ui/primitives';
 import {getDatabase} from '../data/database';
@@ -66,6 +67,6 @@ export function LocalDevelopmentApp(){
       {allowed&&session&&!syntheticPreview?<TouchableOpacity accessibilityRole="button" testID="dev-preview-synthetic" onPress={()=>{setLoginPreview(false);setAccountPreview(false);setSyntheticPreview(true);}} style={{paddingVertical:8}}><Text>QA SYNTHETIC 미리보기</Text></TouchableOpacity>:null}
     </View>
     {!allowed?<Text>개발 전용 앱에서만 열 수 있어요.</Text>:failed?<Text>개발 자료를 열지 못했어요. 자료는 유지됩니다.</Text>:
-      session?syntheticPreview&&SyntheticPreview?<SyntheticPreview onClose={()=>setSyntheticPreview(false)}/>:accountPreview&&AccountPreview?<AccountPreview vault={session}/>:loginPreview&&LoginPreview&&LoginAccount?<LoginPreview accountSection={<LoginAccount mode="welcome"/>}/>:<AppContent key={revision} vault={session} localOnly/>:<ActivityIndicator/>}
+      session?syntheticPreview&&SyntheticPreview?<SyntheticPreview onClose={()=>setSyntheticPreview(false)}/>:accountPreview&&AccountPreview?<AccountPreview vault={session}/>:loginPreview&&LoginPreview&&LoginAccount?<LoginPreview accountSection={<LoginAccount mode="welcome"/>}/>:<AppContent key={revision} vault={session} localOnly/>:<BrandLoader centered size="large"/>}
   </SafeWindow></SafeAreaProvider>;
 }

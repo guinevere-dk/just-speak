@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Keyboard, Modal, Text, TextInput, View } from 'react-native';
+import { Keyboard, Modal, Text, TextInput, View } from 'react-native';
+import { BrandLoader } from '../../components/ui/BrandLoader';
 import { ActionButton, ModalSafeAreaProvider, PageScroll, SafeWindow, Screen, ui } from '../../ui/primitives';
 import { colors, radius, space } from '../../ui/theme';
 import type { AccountViewState, VaultAccountController } from '../../accounts/vaultAccountController';
@@ -47,7 +48,7 @@ export function AccountSection({controller,state}:{controller?:VaultAccountContr
   return <View style={ui.section} testID="account-section">
     <Text style={ui.heading}>계정</Text><Text testID="account-email-display" style={[ui.body,{minWidth:0,flexShrink:1}]}>{account?.email??(account?'로그인됨':'게스트로 사용 중')}</Text>
     <Text style={ui.muted}>{DEVICE_ONLY_ACCOUNT_COPY}</Text>
-    {busy&&!mode?<View style={{flexDirection:'row',alignItems:'center',gap:space.sm}} accessibilityLiveRegion="polite"><ActivityIndicator size="small"/><Text style={[ui.body,{flex:1}]}>계정을 확인하고 있어요.</Text></View>:null}
+    {busy&&!mode?<View style={{flexDirection:'row',alignItems:'center',gap:space.sm}} accessibilityLiveRegion="polite"><BrandLoader size="small"/><Text style={[ui.body,{flex:1}]}>계정을 확인하고 있어요.</Text></View>:null}
     {!configured?<Text accessibilityRole="alert" style={ui.muted}>이 빌드는 로그인 설정 승인을 기다리고 있어요. 이메일 화면을 확인할 수 있으며 가입·메일 발송·Google 로그인은 아직 실행되지 않습니다.</Text>:null}
     {configured&&!googleConfigured?<Text accessibilityRole="alert" style={ui.muted}>Google 로그인 설정을 기다리고 있어요. 이메일로 로그인하거나 가입할 수 있어요.</Text>:null}
     {account?<>

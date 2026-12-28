@@ -46,7 +46,7 @@ export function ProfileApp({services}:{services?:AccountExperienceConfiguration}
 
   const [transfer,setTransfer]=useState(false);
 
-  const [tab,setTab]=useState<'speaking'|'notes'|'vocabulary'|'profile'>('speaking');
+  const [tab,setTab]=useState<'speaking'|'notes'|'cram'|'vocabulary'|'profile'>('speaking');
 
   if(!isSupportedAccountPlatform()||!transferWorkspaceAllowed(getNativeBuildInfo(),ios))return <Text>이 빌드에서는 계정 자료를 열 수 없어요.</Text>;
 

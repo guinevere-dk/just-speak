@@ -6,15 +6,14 @@ import {
   normalizeMeterLevel,
   RecordingPacingTone,
 } from '../domain/recordingFeedback';
-import { colors, radius, space, type } from './theme';
+import { colors, radius, spacing, typography } from '../theme/tokens';
 
 const BAR_COUNT = 16;
 
 function toneColor(tone: RecordingPacingTone): string {
-  if (tone === 'success') return colors.success;
-  if (tone === 'accent') return colors.accent;
-  if (tone === 'warning') return colors.warning;
-  return colors.primary;
+  if (tone === 'success') return colors.brandPrimary;
+  if (tone === 'accent' || tone === 'warning') return colors.warning;
+  return colors.brandMuted;
 }
 
 export function formatRecordingClock(seconds: number): string {
@@ -31,6 +30,7 @@ export function RecordingFeedbackBar({
   compact = false,
   statusText,
   showTimer = true,
+  headerRight,
   testIDPrefix = 'recording-feedback',
   infoRowTestID,
 }: {
@@ -42,11 +42,13 @@ export function RecordingFeedbackBar({
   compact?: boolean;
   statusText?: string;
   showTimer?: boolean;
+  headerRight?: React.ReactNode;
   testIDPrefix?: string;
   infoRowTestID?: string;
 }) {
-  const normalizedLevel = recording && !paused ? normalizeMeterLevel(metering) : null;
-  const fallbackPulseActive = recording && !paused && normalizedLevel === null;
+  const activeRecording = recording && !paused;
+  const normalizedLevel = activeRecording ? normalizeMeterLevel(metering) : null;
+  const fallbackPulseActive = activeRecording && normalizedLevel === null;
   const historyRef = useRef<number[]>(Array(BAR_COUNT).fill(0));
   const pulse = useRef(new Animated.Value(0.35)).current;
 
@@ -57,7 +59,7 @@ export function RecordingFeedbackBar({
   }
 
   useEffect(() => {
-    if (!fallbackPulseActive) {
+    if (!activeRecording) {
       pulse.stopAnimation();
       pulse.setValue(0.35);
       return;
@@ -90,9 +92,9 @@ export function RecordingFeedbackBar({
       pulse.stopAnimation();
       sub?.remove?.();
     };
-  }, [fallbackPulseActive, pulse]);
+  }, [activeRecording, pulse]);
 
-  const barMaxHeight = compact ? 18 : 24;
+  const barMaxHeight = compact ? 20 : 28;
   const barScales = normalizedLevel !== null
     ? computeWaveformBarScales(normalizedLevel, BAR_COUNT, historyRef.current)
     : computeWaveformBarScales(paused ? 0 : 0.25, BAR_COUNT);
@@ -102,71 +104,91 @@ export function RecordingFeedbackBar({
 
   return (
     <View style={[styles.wrap, compact && styles.wrapCompact]}>
-      <View style={styles.infoRow} testID={infoRowTestID}>
-        {showTimer ? (
-          <Text style={[styles.timer, compact && styles.timerCompact]} accessibilityLabel={`녹음 시간 ${clock}`}>
-            {clock}
-          </Text>
-        ) : null}
-        <View
-          testID={`${testIDPrefix}-meter`}
-          accessibilityLabel={paused ? '녹음 일시정지' : fallbackPulseActive ? '마이크 녹음 진행 중' : '실제 마이크 입력 크기'}
-          style={[styles.meterRow, { height: barMaxHeight + 2 }]}
-        >
-          {fallbackPulseActive ? (
-            <View testID={`${testIDPrefix}-pulse`} style={styles.pulseRow}>
-              {Array.from({ length: BAR_COUNT }, (_, i) => {
-                const env = 0.5 + Math.sin((i / (BAR_COUNT - 1)) * Math.PI) * 0.5;
-                return (
-                  <Animated.View
-                    key={i}
-                    style={[
-                      styles.meterBar,
-                      {
-                        height: barMaxHeight,
-                        backgroundColor: colors.accent,
-                        opacity: pulse.interpolate({
-                          inputRange: [0.35, 0.9],
-                          outputRange: [0.35, 0.95],
-                        }),
-                        transform: [
-                          {
-                            scaleY: pulse.interpolate({
-                              inputRange: [0.35, 0.9],
-                              outputRange: [0.22 * env, 0.9 * env],
-                            }),
-                          },
-                        ],
-                      },
-                    ]}
-                  />
-                );
-              })}
-            </View>
-          ) : (
-            barScales.map((scale, i) => {
-              const lit = recording && !paused && scale > 0.2;
+      <View style={styles.headerRow} testID={infoRowTestID}>
+        <View style={styles.timerGroup}>
+          <Animated.View
+            testID={`${testIDPrefix}-dot`}
+            accessible={false}
+            style={[
+              styles.recordingDot,
+              activeRecording
+                ? {
+                  backgroundColor: colors.recordingCoral,
+                  opacity: pulse.interpolate({
+                    inputRange: [0.35, 0.9],
+                    outputRange: [0.35, 1],
+                  }),
+                }
+                : styles.recordingDotPaused,
+            ]}
+          />
+          {showTimer ? (
+            <Text style={[styles.timer, compact && styles.timerCompact]} accessibilityLabel={`녹음 시간 ${clock}`}>
+              {clock}
+            </Text>
+          ) : null}
+          {statusText ? (
+            <Text style={styles.inlineStatus} numberOfLines={1}>
+              {statusText}
+            </Text>
+          ) : null}
+        </View>
+        {headerRight ? <View style={styles.headerRight}>{headerRight}</View> : null}
+      </View>
+
+      <View
+        testID={`${testIDPrefix}-meter`}
+        accessibilityLabel={paused ? '녹음 일시정지' : fallbackPulseActive ? '마이크 녹음 진행 중' : '실제 마이크 입력 크기'}
+        style={[styles.meterRow, { height: barMaxHeight + 2 }]}
+      >
+        {fallbackPulseActive ? (
+          <View testID={`${testIDPrefix}-pulse`} style={styles.pulseRow}>
+            {Array.from({ length: BAR_COUNT }, (_, i) => {
+              const env = 0.5 + Math.sin((i / (BAR_COUNT - 1)) * Math.PI) * 0.5;
               return (
-                <View
+                <Animated.View
                   key={i}
                   style={[
                     styles.meterBar,
                     {
                       height: barMaxHeight,
-                      backgroundColor: lit ? colors.accent : colors.line,
-                      transform: [{ scaleY: paused ? 0.2 : scale }],
+                      backgroundColor: colors.recordingCoral,
+                      opacity: pulse.interpolate({
+                        inputRange: [0.35, 0.9],
+                        outputRange: [0.35, 0.95],
+                      }),
+                      transform: [
+                        {
+                          scaleY: pulse.interpolate({
+                            inputRange: [0.35, 0.9],
+                            outputRange: [0.22 * env, 0.9 * env],
+                          }),
+                        },
+                      ],
                     },
                   ]}
                 />
               );
-            })
-          )}
-        </View>
-        {statusText ? (
-          <Text style={styles.inlineStatus} numberOfLines={1}>
-            {statusText}
-          </Text>
-        ) : null}
+            })}
+          </View>
+        ) : (
+          barScales.map((scale, i) => {
+            const lit = activeRecording && scale > 0.2;
+            return (
+              <View
+                key={i}
+                style={[
+                  styles.meterBar,
+                  {
+                    height: barMaxHeight,
+                    backgroundColor: lit ? colors.recordingCoral : colors.border,
+                    transform: [{ scaleY: paused ? 0.2 : scale }],
+                  },
+                ]}
+              />
+            );
+          })
+        )}
       </View>
 
       <View style={styles.pacingWrap}>
@@ -198,7 +220,7 @@ export function RecordingFeedbackBar({
         </View>
         <View style={styles.pacingScaleRow}>
           <Text style={styles.scaleText}>0:00</Text>
-          <Text style={styles.scaleRecommended}>1:00~1:30 권장</Text>
+          <Text style={styles.scaleRecommended}>권장 1:00~1:30 · 최대 3분</Text>
           <Text style={styles.scaleText}>2:00+</Text>
         </View>
         <Text
@@ -216,74 +238,90 @@ export function RecordingFeedbackBar({
 const styles = StyleSheet.create({
   wrap: {
     width: '100%',
-    gap: space.sm,
+    gap: spacing.sm,
   },
   wrapCompact: {
-    gap: space.xs,
+    gap: spacing.xs,
   },
-  infoRow: {
+  headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     width: '100%',
-    gap: space.sm,
+    gap: spacing.sm,
+  },
+  timerGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minWidth: 0,
+    flexShrink: 1,
+  },
+  headerRight: {
+    flexShrink: 0,
+  },
+  recordingDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  recordingDotPaused: {
+    backgroundColor: colors.textMuted,
+    opacity: 0.6,
   },
   timer: {
-    fontSize: 20,
-    lineHeight: 28,
-    color: colors.ink,
-    fontWeight: '700',
-    fontVariant: ['tabular-nums'],
+    ...typography.timer,
+    color: colors.textPrimary,
   },
   timerCompact: {
-    fontSize: 17,
+    fontSize: 18,
     lineHeight: 24,
   },
   meterRow: {
-    flex: 1,
-    minWidth: 0,
+    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
+    gap: 4,
   },
   pulseRow: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
+    gap: 4,
   },
   meterBar: {
     flex: 1,
-    minWidth: 2,
+    minWidth: 3,
     maxWidth: 6,
     borderRadius: radius.full,
   },
   inlineStatus: {
-    ...type.caption,
-    color: colors.muted,
-    flexShrink: 0,
+    ...typography.caption,
+    color: colors.textMuted,
+    flexShrink: 1,
   },
   pacingWrap: {
     width: '100%',
-    gap: 3,
+    gap: 4,
   },
   pacingTrack: {
     position: 'relative',
     width: '100%',
-    height: 8,
+    height: 6,
     borderRadius: radius.full,
-    backgroundColor: colors.lineSubtle,
+    backgroundColor: colors.bgTrack,
     overflow: 'hidden',
   },
   pacingTrackCompact: {
-    height: 6,
+    height: 5,
   },
   recommendedZone: {
     position: 'absolute',
     top: 0,
     bottom: 0,
-    backgroundColor: '#DCEFE0',
+    backgroundColor: colors.brandPrimarySoft,
   },
   pacingFill: {
     position: 'absolute',
@@ -298,23 +336,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   scaleText: {
-    fontSize: 10,
+    fontSize: 11,
     lineHeight: 14,
-    color: colors.muted,
+    color: colors.textMuted,
     fontVariant: ['tabular-nums'],
   },
   scaleRecommended: {
-    fontSize: 10,
+    fontSize: 11,
     lineHeight: 14,
-    color: colors.success,
-    fontWeight: '700',
+    color: colors.brandPrimary,
+    fontWeight: '600',
     fontVariant: ['tabular-nums'],
   },
   pacingLabel: {
-    ...type.caption,
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: '600',
+    ...typography.micro,
     textAlign: 'center',
   },
 });

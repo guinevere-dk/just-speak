@@ -97,7 +97,9 @@ test('hint is opt-in; button and Android Back close it without dispatching feedb
   expect(id('answer-flow-hint-modal').props.visible).toBe(false);
   id('answer-flow-hint-open').props.onPress(); draw(AnswerFlowHint, props);
   expect(id('answer-flow-hint-modal').props.visible).toBe(true);
-  expect(id('answer-flow-hint-open').props.accessibilityState.expanded).toBe(true);
+  expect(id('answer-flow-hint-open').props.expanded).toBe(true);
+  const renderedTrigger = id('answer-flow-hint-open').type.render(id('answer-flow-hint-open').props, null);
+  expect(renderedTrigger.props.accessibilityState.expanded).toBe(true);
   id('answer-flow-hint-close').props.onPress(); draw(AnswerFlowHint, props);
   expect(id('answer-flow-hint-modal').props.visible).toBe(false);
   id('answer-flow-hint-open').props.onPress(); draw(AnswerFlowHint, props);
@@ -155,7 +157,7 @@ test.each([
   const hint = nodes(tree).find(node => node.type === AnswerFlowHint);
   expect(hint.props.available).toBe(available);
   const recorder = nodes(tree).find(node => node.type === 'RecorderPanel');
-  expect(recorder.props.readyPrompt).toBe('한국어를 섞어도 괜찮아요.\n내 이야기로 편하게 말해보세요.');
+  expect(recorder.props.readyPrompt).toBe('영어로 막히면 한국어로 말해도 돼요.');
   expect(draft.start).not.toHaveBeenCalled(); expect(draft.pause).not.toHaveBeenCalled();
   expect(draft.resume).not.toHaveBeenCalled(); expect(draft.showScript).not.toHaveBeenCalled();
   expect(draft.markCommitted).not.toHaveBeenCalled(); expect(props.onStorySaved).not.toHaveBeenCalled();

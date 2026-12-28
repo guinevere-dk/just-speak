@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { X } from 'lucide-react-native';
 import type { IDatabase } from '../../data/databaseInterface';
 import { getDailyStudySummary, setExamTargetDate } from '../../data/dailyStudy';
 import {
@@ -9,8 +10,9 @@ import {
   toLocalDateKey,
   type DailyStudySummary,
 } from '../../domain/dailyStudy';
-import { ActionButton, Icon, ModalSafeAreaProvider, ui } from '../../ui/primitives';
-import { colors, radius, space, type } from '../../ui/theme';
+import { AppButton, FilterChip, MetaDotLine, NavTrigger } from '../../components/ui';
+import { colors, iconSpec, radius, shadows, spacing, typography } from '../../theme/tokens';
+import { ModalSafeAreaProvider } from '../../ui/primitives';
 
 const EMPTY_SUMMARY: DailyStudySummary = {
   examDate: null,
@@ -31,15 +33,11 @@ export function DailyRetentionStrip({
   userId,
   active,
   refreshKey,
-  onOpenCramGuide,
-  cramDisabled = false,
 }: {
   db: IDatabase;
   userId: string;
   active: boolean;
   refreshKey: number;
-  onOpenCramGuide?: () => void;
-  cramDisabled?: boolean;
 }) {
   const dims = typeof useWindowDimensions === 'function' ? useWindowDimensions() : { width: 400 };
   const narrow = (dims?.width ?? 400) < 360;
@@ -116,64 +114,30 @@ export function DailyRetentionStrip({
   };
 
   const streakLabel = summary.streakDays > 0
-    ? (narrow ? `🔥 ${summary.streakDays}일` : `🔥 ${summary.streakDays}일 연속`)
-    : '🔥 0일';
-  const todayLabel = summary.completedToday
-    ? (narrow ? '✓ 완료' : '✓ 오늘 완료')
-    : (narrow ? '오늘 1문제' : '오늘 1문제 말하기');
-  const ddayLabel = summary.dDay
-    ? summary.dDay.label
-    : (narrow ? '시험일' : '시험일 설정');
+    ? (narrow ? `${summary.streakDays}일` : `${summary.streakDays}일 연속`)
+    : '0일';
+  const todayLabel = summary.completedToday ? '오늘 완료' : '오늘 1문제';
+  const ddayLabel = summary.dDay ? summary.dDay.label : '시험일 설정';
 
   return (
     <>
       <View testID="daily-retention-strip" style={styles.strip}>
-        <View style={styles.leftGroup}>
-          <Text testID="daily-streak-text" numberOfLines={1} style={styles.streakText}>
-            {streakLabel}
-          </Text>
-          <View
-            testID="daily-today-status"
-            style={[styles.statusChip, summary.completedToday ? styles.statusChipDone : styles.statusChipTodo]}
-          >
-            <Text
-              numberOfLines={1}
-              ellipsizeMode="tail"
-              style={[styles.statusText, summary.completedToday ? styles.statusTextDone : styles.statusTextTodo]}
-            >
-              {todayLabel}
-            </Text>
-          </View>
-        </View>
-        <View style={styles.rightActions}>
-          {onOpenCramGuide ? (
-            <TouchableOpacity
-              testID="home-open-cram-guide"
-              accessibilityRole="button"
-              accessibilityLabel="벼락치기 가이드 열기"
-              disabled={cramDisabled}
-              onPress={onOpenCramGuide}
-              style={[styles.cramChip, cramDisabled && styles.cramChipDisabled]}
-            >
-              <Icon name="zap" size={12} color={colors.accentButton} />
-              <Text numberOfLines={1} style={styles.cramChipText}>벼락치기</Text>
-            </TouchableOpacity>
-          ) : null}
-          <TouchableOpacity
-            testID="daily-dday-chip"
-            accessibilityRole="button"
-            accessibilityLabel={summary.dDay ? `목표 시험일 ${summary.dDay.label}, 변경하기` : '목표 시험일 설정하기'}
-            onPress={openModal}
-            style={[styles.ddayChip, summary.dDay ? styles.ddayChipSet : styles.ddayChipUnset]}
-          >
-            <Text
-              numberOfLines={1}
-              style={[styles.ddayText, summary.dDay ? styles.ddayTextSet : styles.ddayTextUnset]}
-            >
-              {ddayLabel}
-            </Text>
-          </TouchableOpacity>
-        </View>
+        <MetaDotLine
+          testID="daily-streak-text"
+          items={[streakLabel, todayLabel]}
+          numberOfLines={1}
+          style={styles.metaText}
+        />
+        <NavTrigger
+          kind="push"
+          testID="daily-dday-chip"
+          label={ddayLabel}
+          active={Boolean(summary.dDay)}
+          accessibilityLabel={summary.dDay ? `목표 시험일 ${summary.dDay.label}, 변경하기` : '목표 시험일 설정하기'}
+          onPress={openModal}
+          style={styles.ddayTrigger}
+          textStyle={[styles.ddayText, summary.dDay && styles.ddayTextSet]}
+        />
       </View>
 
       <Modal
@@ -183,96 +147,104 @@ export function DailyRetentionStrip({
         animationType="fade"
         onRequestClose={() => setModalOpen(false)}
       >
-        <ModalSafeAreaProvider><View style={styles.scrim}>
-          <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.sheet}>
-            <ScrollView contentContainerStyle={styles.sheetBody} keyboardShouldPersistTaps="handled">
-              <Text accessibilityRole="header" style={styles.sheetTitle}>목표 시험일 설정</Text>
-              <Text style={ui.muted}>시험일까지 남은 날짜를 홈 상단에서 바로 확인할 수 있어요.</Text>
-
-              <View style={styles.presetRow}>
-                {[7, 14, 30].map(days => {
-                  const target = shiftDateKey(todayKey, days);
-                  const selected = draftDate === target;
-                  return (
-                    <TouchableOpacity
-                      key={days}
-                      testID={`dday-preset-${days}`}
-                      accessibilityRole="button"
-                      onPress={() => {
-                        setError(null);
-                        setDraftDate(target);
-                      }}
-                      style={[styles.presetChip, selected && styles.presetChipSelected]}
-                    >
-                      <Text style={[styles.presetText, selected && styles.presetTextSelected]}>+{days}일</Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-
-              <View style={styles.dateRow}>
+        <ModalSafeAreaProvider>
+          <View style={styles.scrim}>
+            <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.sheet}>
+              <View style={styles.sheetHeader}>
+                <Text accessibilityRole="header" style={styles.sheetTitle}>목표 시험일 설정</Text>
                 <TouchableOpacity
-                  testID="dday-step-minus"
+                  testID="dday-close-btn"
                   accessibilityRole="button"
-                  accessibilityLabel="하루 앞당기기"
-                  onPress={() => stepDraft(-1)}
-                  style={styles.stepBtn}
-                >
-                  <Text style={styles.stepBtnText}>-1일</Text>
-                </TouchableOpacity>
-                <TextInput
-                  testID="dday-date-input"
-                  value={draftDate}
-                  onChangeText={text => {
-                    setError(null);
-                    setDraftDate(text.trim());
-                  }}
-                  placeholder="YYYY-MM-DD"
-                  placeholderTextColor={colors.muted}
-                  maxLength={10}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  keyboardType="numbers-and-punctuation"
-                  style={styles.dateInput}
-                />
-                <TouchableOpacity
-                  testID="dday-step-plus"
-                  accessibilityRole="button"
-                  accessibilityLabel="하루 미루기"
-                  onPress={() => stepDraft(1)}
-                  style={styles.stepBtn}
-                >
-                  <Text style={styles.stepBtnText}>+1일</Text>
-                </TouchableOpacity>
-              </View>
-
-              {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
-
-              <ActionButton
-                testID="dday-save-btn"
-                label="저장하기"
-                busy={saving}
-                onPress={() => void applyDate(draftDate.trim())}
-              />
-              {summary.examDate ? (
-                <ActionButton
-                  testID="dday-clear-btn"
-                  label="시험일 해제"
-                  variant="quiet"
+                  accessibilityLabel="닫기"
                   disabled={saving}
-                  onPress={() => void applyDate(null)}
+                  onPress={() => setModalOpen(false)}
+                  style={styles.closeBtn}
+                >
+                  <X size={20} strokeWidth={iconSpec.strokeWidth} color={colors.textMuted} accessible={false} />
+                </TouchableOpacity>
+              </View>
+              <ScrollView contentContainerStyle={styles.sheetBody} keyboardShouldPersistTaps="handled">
+                <Text style={styles.sheetHint}>시험일까지 남은 날짜를 말하기 화면 상단에서 바로 확인할 수 있어요.</Text>
+
+                <View style={styles.presetRow}>
+                  {[7, 14, 30].map(days => {
+                    const target = shiftDateKey(todayKey, days);
+                    const selected = draftDate === target;
+                    return (
+                      <FilterChip
+                        key={days}
+                        testID={`dday-preset-${days}`}
+                        label={`+${days}일`}
+                        selected={selected}
+                        onPress={() => {
+                          setError(null);
+                          setDraftDate(target);
+                        }}
+                        style={styles.presetChip}
+                      />
+                    );
+                  })}
+                </View>
+
+                <View style={styles.dateRow}>
+                  <TouchableOpacity
+                    testID="dday-step-minus"
+                    accessibilityRole="button"
+                    accessibilityLabel="하루 앞당기기"
+                    onPress={() => stepDraft(-1)}
+                    style={styles.stepBtn}
+                  >
+                    <Text style={styles.stepBtnText}>-1일</Text>
+                  </TouchableOpacity>
+                  <TextInput
+                    testID="dday-date-input"
+                    value={draftDate}
+                    onChangeText={text => {
+                      setError(null);
+                      setDraftDate(text.trim());
+                    }}
+                    placeholder="YYYY-MM-DD"
+                    placeholderTextColor={colors.textMuted}
+                    maxLength={10}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    keyboardType="numbers-and-punctuation"
+                    style={styles.dateInput}
+                  />
+                  <TouchableOpacity
+                    testID="dday-step-plus"
+                    accessibilityRole="button"
+                    accessibilityLabel="하루 미루기"
+                    onPress={() => stepDraft(1)}
+                    style={styles.stepBtn}
+                  >
+                    <Text style={styles.stepBtnText}>+1일</Text>
+                  </TouchableOpacity>
+                </View>
+
+                {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
+
+                <AppButton
+                  testID="dday-save-btn"
+                  label="저장하기"
+                  variant="primary"
+                  fullWidth
+                  busy={saving}
+                  onPress={() => void applyDate(draftDate.trim())}
                 />
-              ) : null}
-              <ActionButton
-                testID="dday-cancel-btn"
-                label="닫기"
-                variant="secondary"
-                disabled={saving}
-                onPress={() => setModalOpen(false)}
-              />
-            </ScrollView>
-          </SafeAreaView>
-        </View></ModalSafeAreaProvider>
+                {summary.examDate ? (
+                  <AppButton
+                    testID="dday-clear-btn"
+                    label="시험일 해제"
+                    variant="dangerText"
+                    disabled={saving}
+                    onPress={() => void applyDate(null)}
+                  />
+                ) : null}
+              </ScrollView>
+            </SafeAreaView>
+          </View>
+        </ModalSafeAreaProvider>
       </Modal>
     </>
   );
@@ -283,145 +255,121 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: 40,
-    paddingHorizontal: space.md,
-    paddingVertical: 6,
-    marginBottom: 4,
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.line,
-    gap: space.xs,
+    minHeight: 36,
+    paddingVertical: 2,
+    marginBottom: spacing.xs,
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    gap: spacing.sm,
   },
-  leftGroup: {
-    flex: 1,
-    minWidth: 0,
+  metaText: {
+    ...typography.caption,
+    color: colors.textSecondary,
     flexShrink: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
   },
-  rightActions: {
+  ddayTrigger: {
+    minHeight: 36,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
     flexShrink: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
   },
-  cramChip: {
-    flexShrink: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: radius.full,
-    backgroundColor: colors.accentSoft,
-    borderWidth: 1,
-    borderColor: colors.accent,
-  },
-  cramChipDisabled: {
-    opacity: 0.5,
-  },
-  cramChipText: {
-    fontSize: 11,
-    lineHeight: 15,
-    fontWeight: '700',
-    color: colors.accentButton,
-    includeFontPadding: false,
-  },
-  streakText: {
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: '700',
-    color: colors.ink,
-    flexShrink: 0,
-    includeFontPadding: false,
-  },
-  statusChip: {
-    flexShrink: 1,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: radius.full,
-  },
-  statusChipDone: { backgroundColor: colors.successSoft },
-  statusChipTodo: { backgroundColor: colors.accentSoft },
-  statusText: {
-    fontSize: 11,
-    lineHeight: 15,
-    fontWeight: '700',
-    includeFontPadding: false,
-  },
-  statusTextDone: { color: colors.success },
-  statusTextTodo: { color: colors.accentButton },
-  ddayChip: {
-    flexShrink: 0,
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: radius.full,
-    borderWidth: 1,
-  },
-  ddayChipSet: { backgroundColor: colors.ink, borderColor: colors.ink },
-  ddayChipUnset: { backgroundColor: colors.surfaceSubtle, borderColor: colors.line },
   ddayText: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: '700',
+    ...typography.caption,
+    color: colors.textSecondary,
     fontVariant: ['tabular-nums'],
-    includeFontPadding: false,
   },
-  ddayTextSet: { color: colors.surface },
-  ddayTextUnset: { color: colors.ink },
-  scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
+  ddayTextSet: {
+    color: colors.brandPrimary,
+    fontWeight: '700',
+  },
+  scrim: {
+    flex: 1,
+    backgroundColor: colors.scrim,
+    justifyContent: 'flex-end',
+  },
   sheet: {
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.bgSurface,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
     width: '100%',
     maxWidth: 520,
     alignSelf: 'center',
+    ...shadows.sheet,
   },
-  sheetBody: { padding: space.xl, gap: space.md },
-  sheetTitle: { ...type.heading, fontSize: 19, color: colors.ink },
-  presetRow: { flexDirection: 'row', gap: space.sm },
-  presetChip: {
+  sheetHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingLeft: spacing.xl,
+    paddingRight: spacing.sm,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xs,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.divider,
+  },
+  sheetTitle: {
+    ...typography.sectionTitle,
+    color: colors.textPrimary,
     flex: 1,
-    minHeight: 40,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+  },
+  closeBtn: {
+    minWidth: 44,
+    minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  presetChipSelected: { borderColor: colors.ink, backgroundColor: colors.ink },
-  presetText: { fontSize: 13, lineHeight: 18, fontWeight: '700', color: colors.ink },
-  presetTextSelected: { color: colors.surface },
-  dateRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  sheetBody: {
+    padding: spacing.xl,
+    gap: spacing.md,
+  },
+  sheetHint: {
+    ...typography.caption,
+    color: colors.textSecondary,
+  },
+  presetRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  presetChip: {
+    flex: 1,
+  },
+  dateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
   stepBtn: {
     minWidth: 54,
     minHeight: 46,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    backgroundColor: colors.bgSurface,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: space.sm,
+    paddingHorizontal: spacing.sm,
   },
-  stepBtnText: { fontSize: 13, fontWeight: '700', color: colors.ink },
+  stepBtnText: {
+    ...typography.caption,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
   dateInput: {
     flex: 1,
     minHeight: 46,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-    paddingHorizontal: space.md,
+    borderColor: colors.border,
+    backgroundColor: colors.bgSurface,
+    paddingHorizontal: spacing.md,
     fontSize: 16,
     fontWeight: '600',
-    color: colors.ink,
+    color: colors.textPrimary,
     textAlign: 'center',
     fontVariant: ['tabular-nums'],
   },
-  errorText: { ...type.caption, color: colors.danger },
+  errorText: {
+    ...typography.caption,
+    color: colors.danger,
+  },
 });

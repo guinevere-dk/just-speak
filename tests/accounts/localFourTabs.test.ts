@@ -11,7 +11,7 @@ import {getVaultSession} from '../../src/accounts/learningAccess';
 import {vaultFixture,accountA} from './fixture';
 const mockForbidden=jest.fn((..._args:any[])=>{throw Error('REMOTE_OR_LEGACY_STARTUP_FORBIDDEN');});
 jest.mock('react',()=>({...jest.requireActual('react'),useState:jest.fn(),useRef:jest.fn(),useEffect:jest.fn(),useMemo:(fn:any)=>fn(),useCallback:(fn:any)=>fn}));
-jest.mock('react-native',()=>({Platform:{OS:'android'},NativeModules:{},Text:'Text',View:'View',TouchableOpacity:'TouchableOpacity',StatusBar:'StatusBar',ActivityIndicator:'Spinner',BackHandler:{addEventListener:jest.fn(()=>({remove:jest.fn()})),exitApp:jest.fn()}}));
+jest.mock('react-native',()=>({Platform:{OS:'android'},NativeModules:{},StyleSheet:{create:(s:any)=>s},Text:'Text',View:'View',TouchableOpacity:'TouchableOpacity',StatusBar:'StatusBar',ActivityIndicator:'Spinner',BackHandler:{addEventListener:jest.fn(()=>({remove:jest.fn()})),exitApp:jest.fn()}}));
 jest.mock('react-native-safe-area-context',()=>({SafeAreaProvider:'SafeAreaProvider'}));
 jest.mock('expo-font',()=>({useFonts:()=>[true,null]}));
 jest.mock('@expo/vector-icons/Feather',()=>({font:{}}));
@@ -30,6 +30,7 @@ jest.mock('../../src/features/exam/MockExamScreen',()=>({MockExamScreen:'MockExa
 jest.mock('../../src/features/profile/CreditPackMembershipSection',()=>({CreditPackMembershipSection:'CreditPackMembershipSection'}));
 jest.mock('../../src/features/story/SpeakingFeedbackRevealModal',()=>({SpeakingFeedbackRevealModal:'SpeakingFeedbackRevealModal'}));
 jest.mock('../../src/features/notes/NotesListScreen',()=>({NotesListScreen:'NotesListScreen'}));
+jest.mock('../../src/features/guide/CramBoostGuideScreen',()=>({CramBoostGuideScreen:'CramBoostGuideScreen'}));
 jest.mock('../../src/features/notes/NoteDetailScreen',()=>({NoteDetailScreen:'NoteDetailScreen'}));
 jest.mock('../../src/features/expressions/ExpressionsScreen',()=>({ExpressionsScreen:'ExpressionsScreen'}));
 jest.mock('../../src/features/profile/ProfileScreen',()=>({ProfileScreen:'ProfileScreen'}));
@@ -59,7 +60,7 @@ const selected=(h:Harness)=>h.nodes().filter(n=>n.props?.accessibilityRole==='ta
 test('same restored scope opens all four ordinary tabs with no legacy/global account bootstrap and no learning changes',async()=>{
  const vault=await f.claim(accountA),before=await f.snapshot(),hash=f.hash();const h=await app(()=>AppContent({vault,localOnly:true})).render().settle();
  expect(selected(h)).toEqual(['tab-notes']);
- for(const id of ['speaking','notes','vocabulary','profile']){h.id('tab-'+id).props.onPress();await h.settle();expect(selected(h)).toEqual(['tab-'+id]);}
+ for(const id of ['speaking','notes','cram','vocabulary','profile']){h.id('tab-'+id).props.onPress();await h.settle();expect(selected(h)).toEqual(['tab-'+id]);}
  h.type('ProfileScreen').props.onSettings();await h.settle();
  for(const type of ['InitialStoryScreen','NotesListScreen','ExpressionsScreen','SettingsScreen'])expect(getVaultSession(h.type(type).props.db)).toBe(vault);
  expect(h.type('InitialStoryScreen').props.localOnly).toBe(true);expect(h.type('SettingsScreen').props.localOnly).toBe(true);
@@ -211,12 +212,22 @@ test('speaking login uses the existing leave guard and never displays SDK identi
 });
 
 
-test('visible learning tabs share one fixed header, read status once and preserve original learning data',async()=>{
+test('visible learning tabs share one fixed header, show AI badge only on speaking and profile, read status once and preserve original learning data',async()=>{
  const vault=await f.claim(accountA),before=await f.snapshot(),hash=f.hash(),identity={displayName:'Synthetic learner',email:'synthetic@example.invalid'};
  let state:any={phase:'idle',busy:false,allowance:null};const controller:any={connect:jest.fn(async()=>{state={phase:'ready',busy:false,allowance:{plan:'free',remaining:3,total:3,exhausted:false}};})};
  const h=await app(()=>AppContent({vault,localOnly:true,accountIdentity:identity,accountExperience:{controller,state}})).render().settle();expect(controller.connect).toHaveBeenCalledTimes(1);
- for(const tab of ['notes','vocabulary','speaking']){h.id('tab-'+tab).props.onPress();await h.settle();const headers=h.nodes().filter(n=>n.type==='AccountStatusHeader');expect(headers).toHaveLength(1);expect(headers[0].props.identity).toBe(identity);expect(headers[0].props.allowance.remaining).toBe(3);expect(h.tree.props.children.props.children.includes(headers[0])).toBe(true);expect(h.type('InitialStoryScreen').props.showAccountHeader).toBe(false);}
- expect(controller.connect).toHaveBeenCalledTimes(1);h.id('tab-profile').props.onPress();await h.settle();expect(h.type('AccountStatusHeader')).toBeUndefined();h.type('ProfileScreen').props.onSettings();await h.settle();expect(h.type('AccountStatusHeader')).toBeUndefined();expect(await f.snapshot()).toBe(before);expect(f.hash()).toBe(hash);h.close();
+ for(const tab of ['notes','cram','vocabulary','speaking','profile']){
+   h.id('tab-'+tab).props.onPress();await h.settle();
+   const headers=h.nodes().filter(n=>n.type==='AccountStatusHeader');
+   expect(headers).toHaveLength(1);
+   expect(headers[0].props.identity).toBe(identity);
+   expect(headers[0].props.allowance.remaining).toBe(3);
+   expect(headers[0].props.showAllowanceBadge).toBe(tab==='speaking'||tab==='profile');
+   expect(h.tree.props.children.props.children.includes(headers[0])).toBe(true);
+   expect(h.type('InitialStoryScreen').props.showAccountHeader).toBe(false);
+ }
+ expect(controller.connect).toHaveBeenCalledTimes(1);
+ h.type('ProfileScreen').props.onSettings();await h.settle();expect(h.type('AccountStatusHeader')).toBeUndefined();expect(await f.snapshot()).toBe(before);expect(f.hash()).toBe(hash);h.close();
 });
 
 test('failed header status does not auto-retry, explicit retry recovers, and cached hidden callbacks are inert',async()=>{

@@ -1,5 +1,6 @@
 import React,{useEffect,useMemo,useState} from 'react';
-import {ActivityIndicator,BackHandler,Text,View} from 'react-native';
+import {BackHandler,Text,View} from 'react-native';
+import {BrandLoader} from '../../components/ui/BrandLoader';
 import {useFonts} from 'expo-font';
 import Feather from '@expo/vector-icons/Feather';
 import type {VaultSession} from '../../accounts/localVaultCoordinator';
@@ -31,7 +32,7 @@ export function TransferLearningReview({session,onBack}:{session:VaultSession;on
   if(revoked)return <Screen><Text style={ui.body}>계정 인증 상태가 바뀌었어요. 백업 화면에서 다시 확인해 주세요.</Text><ActionButton label="백업 화면으로 돌아가기" onPress={onBack}/></Screen>;
   return <Screen testID="transfer-learning-review">
     <ActionButton testID="transfer-review-back" label={selected?'답변노트 목록으로 돌아가기':'백업 화면으로 돌아가기'} variant="quiet" onPress={back}/>
-    {!fontsLoaded&&!fontError?<ActivityIndicator/>:selected?
+    {!fontsLoaded&&!fontError?<BrandLoader centered size="small"/>:selected?
       <TransferReviewDetail key={selected.noteId+':'+selected.recordId} session={session} selection={selected} db={db}/>:
       <NotesListScreen db={db} userId={session.snapshot.profileId} active refresh={0}
         onSelectNote={(noteId,recordId)=>{AudioService.stopPlayback();setSelected({noteId,recordId});}} onGoHome={onBack}/>}
@@ -46,7 +47,7 @@ export function TransferReviewDetail({session,selection,db}:{session:VaultSessio
     return()=>{alive=false;};
   },[session,selection.noteId,selection.recordId]);
   if(failed)return <Text style={ui.body}>답변을 불러오지 못했어요. 목록에서 다시 열어 주세요.</Text>;
-  if(!data)return <ActivityIndicator/>;
+  if(!data)return <BrandLoader centered size="small"/>;
   return <PageScroll testID="transfer-review-detail"><View style={ui.section}>
     <Text style={ui.heading}>{data.answer?.title_ko??'이전 질문노트'}</Text>
     {data.answer?<>

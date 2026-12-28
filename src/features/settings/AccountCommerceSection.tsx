@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
-import { ActivityIndicator, AppState, Text, TouchableOpacity, View } from 'react-native';
+import { AppState, Text, TouchableOpacity, View } from 'react-native';
+import { BrandLoader } from '../../components/ui/BrandLoader';
 import type { VaultAccountController, AccountViewState } from '../../accounts/vaultAccountController';
 import { AccountServerConnection } from '../../accounts/accountServerConnection';
 import type { ServerAccountClientDependencies } from '../../accounts/serverAccountClient';
@@ -51,7 +52,7 @@ export function AccountCommerceSection({controller,state,render,serverEndpoint,b
   };
   const retry=()=>{if(retryLocked.current)return;retryLocked.current=true;setConnecting(true);setAttempt(v=>v+1);};
   const section=<View style={ui.section} testID="account-commerce-section">
-    {connecting?<View style={{flexDirection:'row',alignItems:'center',gap:space.sm}} accessibilityLiveRegion="polite"><ActivityIndicator size="small"/><Text style={[ui.body,{flex:1}]}>이용 횟수와 계정 상태를 확인하고 있어요.</Text></View>:null}
+    {connecting?<View style={{flexDirection:'row',alignItems:'center',gap:space.sm}} accessibilityLiveRegion="polite"><BrandLoader size="small"/><Text style={[ui.body,{flex:1}]}>이용 횟수와 계정 상태를 확인하고 있어요.</Text></View>:null}
     {service&&!service.accepted?<View testID="account-service-consent">
       <Text style={ui.heading}>계정 서비스 이용 안내</Text><Text style={ui.body}>{ACCOUNT_SERVICE_COPY}</Text>
       <TouchableOpacity testID="account-service-check" style={{minHeight:48,paddingVertical:space.md,flexDirection:'row',gap:space.sm,alignItems:'flex-start'}} accessibilityRole="checkbox" accessibilityState={{checked,disabled:accepting}} disabled={accepting} onPress={()=>setChecked(v=>!v)}><Icon name={checked?'check-square':'square'}/><Text style={[ui.body,{flex:1,minWidth:0}]}>서비스 이용 안내를 확인했어요 (연구 참여와 별개)</Text></TouchableOpacity>

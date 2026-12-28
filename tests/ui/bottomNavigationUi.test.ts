@@ -48,6 +48,10 @@ jest.mock('../../src/features/settings/useBetaActivation',()=>({useBetaActivatio
 jest.mock('../../src/services/feedbackRevealService',()=>({getFeedbackRevealState:(...args:any[])=>mockForbidden(...args),getPendingFeedbackRevealAnswer:(...args:any[])=>mockForbidden(...args)}));
 jest.mock('../../src/features/story/InitialStoryScreen',()=>({InitialStoryScreen:'InitialStoryScreen'}));
 jest.mock('../../src/features/story/SpeakingFeedbackRevealModal',()=>({SpeakingFeedbackRevealModal:'SpeakingFeedbackRevealModal'}));
+jest.mock('../../src/features/guide/CramBoostGuideScreen',()=>({CramBoostGuideScreen:'CramBoostGuideScreen'}));
+jest.mock('../../src/features/exam/MockExamScreen',()=>({MockExamScreen:'MockExamScreen'}));
+jest.mock('../../src/features/profile/CreditPackMembershipSection',()=>({CreditPackMembershipSection:'CreditPackMembershipSection'}));
+jest.mock('../../src/features/profile/AccountStatusHeader',()=>({AccountStatusHeader:'AccountStatusHeader'}));
 jest.mock('../../src/features/notes/NotesListScreen',()=>({NotesListScreen:'NotesListScreen'}));
 jest.mock('../../src/features/notes/NoteDetailScreen',()=>({NoteDetailScreen:'NoteDetailScreen'}));
 jest.mock('../../src/features/expressions/ExpressionsScreen',()=>({ExpressionsScreen:'ExpressionsScreen'}));
@@ -67,15 +71,15 @@ beforeEach(()=>{
  mockSlots=[];mockCursor=0;mockEffects=[];mockRootEffects=[];mockKeyboardListeners={};mockRemoved=[];mockKeyboard=false;mockWindow={width:320,height:640,fontScale:1};jest.clearAllMocks();
  // Only synthetic preloaded readiness. App initialization effects are deliberately never run.
  mockSlots[0]={syntheticDatabase:true};mockSlots[1]={id:'synthetic-profile'};
- mockSlots[10]={kind:'selected',family:{id:'synthetic-family'},variant:{id:'synthetic-variant'},hasAlternative:false};
+ mockSlots[12]={kind:'selected',family:{id:'synthetic-family'},variant:{id:'synthetic-variant'},hasAlternative:false};
 });
 afterEach(()=>expect(mockForbidden).not.toHaveBeenCalled());
 
-test.each([[320,640,1],[360,690,1],[840,690,1],[320,260,2],[360,640,2]] as const)('current four tabs at %s×%s scale%s have equal targets, bounded labels and selected semantics',(width,height,fontScale)=>{
+test.each([[320,640,1],[360,690,1],[840,690,1],[320,260,2],[360,640,2]] as const)('current five tabs at %s×%s scale%s have equal targets, bounded labels and selected semantics',(width,height,fontScale)=>{
  mockWindow={width,height,fontScale};render();
  const bar=find('primary-navigation'),tabs=nodes(bar).filter(n=>n.props?.accessibilityRole==='tab');
- expect(tabs.map(n=>n.props.testID)).toEqual(['tab-speaking','tab-notes','tab-vocabulary','tab-profile']);
- expect(tabs.map(n=>n.props.accessibilityLabel)).toEqual(['말하기 탭','답변노트 탭','단어장 탭','내 정보 탭']);
+ expect(tabs.map(n=>n.props.testID)).toEqual(['tab-speaking','tab-notes','tab-cram','tab-vocabulary','tab-profile']);
+ expect(tabs.map(n=>n.props.accessibilityLabel)).toEqual(['말하기 탭','답변노트 탭','벼락치기 탭','단어장 탭','내 정보 탭']);
  expect(selected()).toEqual(['tab-speaking']);
  expect(flatten(bar.props.style)).toMatchObject({width:'100%',maxWidth:680,alignSelf:'center',flexDirection:'row'});
  expect(flatten(bar.props.style).height).toBeUndefined();expect(flatten(bar.props.style).minHeight).toBeGreaterThanOrEqual(60);
@@ -92,12 +96,12 @@ test.each([[320,640,1],[360,690,1],[840,690,1],[320,260,2],[360,640,2]] as const
  expect(flatten(content.props.children.props.contentContainerStyle).paddingHorizontal).toBe(width<360?16:24);
 });
 
-test('all four tab presses select exactly one tab and window/font changes preserve the selected panel',async()=>{
+test('all five tab presses select exactly one tab and window/font changes preserve the selected panel',async()=>{
  render();find('tab-speaking').props.onPress();expect(QuestionSpeechService.stopQuestionSpeech).not.toHaveBeenCalled();
- for(const id of ['notes','vocabulary','profile','speaking']){
+ for(const id of ['notes','cram','vocabulary','profile','speaking']){
    find('tab-'+id).props.onPress();await settle();expect(selected()).toEqual(['tab-'+id]);
  }
- expect(QuestionSpeechService.stopQuestionSpeech).toHaveBeenCalledTimes(4);expect(AudioService.stopPlayback).toHaveBeenCalledTimes(4);
+ expect(QuestionSpeechService.stopQuestionSpeech).toHaveBeenCalledTimes(5);expect(AudioService.stopPlayback).toHaveBeenCalledTimes(5);
  find('tab-profile').props.onPress();await settle();type('ProfileScreen').props.onSettings();render();const originalDb=type('SettingsScreen').props.db;
  for(const dimensions of [{width:840,height:690,fontScale:1},{width:320,height:260,fontScale:2},{width:360,height:640,fontScale:1}]){
    mockWindow=dimensions;render();expect(selected()).toEqual(['tab-profile']);expect(type('SettingsScreen').props.db).toBe(originalDb);expect(type('SettingsScreen').props.active).toBe(true);
@@ -116,7 +120,7 @@ test('pending leave guard rejects duplicate presses and denied leave retains the
 test('feedback reveal modal holds its host and blocks all other tab transitions',async()=>{
  mockSlots[7]={noteId:'synthetic-note',recordId:'synthetic-record'};render();
  expect(type('SpeakingFeedbackRevealModal')).toBeDefined();
- for(const id of ['notes','vocabulary','profile'])find('tab-'+id).props.onPress();
+ for(const id of ['notes','cram','vocabulary','profile'])find('tab-'+id).props.onPress();
  await settle();expect(selected()).toEqual(['tab-speaking']);expect(QuestionSpeechService.stopQuestionSpeech).not.toHaveBeenCalled();expect(AudioService.stopPlayback).not.toHaveBeenCalled();
 });
 
@@ -125,9 +129,9 @@ test('real SafeWindow listener lifecycle removes only bottom inset for keyboard,
  const child=render();mockSlots=[];
  let value=root(child);const cleanup=mockRootEffects[0]();
  expect(value.props.edges).toEqual(['top','left','right','bottom']);expect(value.props.children.props.behavior).toBe('height');
- expect(nodes(value).filter(n=>n.props?.accessibilityRole==='tab')).toHaveLength(4);
+ expect(nodes(value).filter(n=>n.props?.accessibilityRole==='tab')).toHaveLength(5);
  mockKeyboardListeners.keyboardDidShow();value=root(child);expect(value.props.edges).toEqual(['top','left','right']);
- expect(value.props.children.props.children).toBe(child);expect(nodes(value).filter(n=>n.props?.accessibilityRole==='tab')).toHaveLength(4);
+ expect(value.props.children.props.children).toBe(child);expect(nodes(value).filter(n=>n.props?.accessibilityRole==='tab')).toHaveLength(5);
  mockKeyboardListeners.keyboardDidHide();value=root(child);expect(value.props.edges).toEqual(['top','left','right','bottom']);
  cleanup();expect(mockRemoved.sort()).toEqual(['keyboardDidHide','keyboardDidShow']);expect(Object.keys(mockKeyboardListeners)).toEqual([]);
  expect(Keyboard.addListener).toHaveBeenCalledTimes(2);

@@ -1,6 +1,7 @@
 import React from 'react';
 import { FeedbackCarousel, CompactExpressionsList } from '../src/features/notes/FeedbackContent';
 import { RecorderPanel } from '../src/ui/RecorderPanel';
+import { RecordingFeedbackBar } from '../src/ui/RecordingFeedbackBar';
 import { AudioPlayback } from '../src/ui/AudioPlayback';
 import { AnswerPractice } from '../src/features/practice/AnswerPractice';
 import { VocabularyRow, ExpressionsScreen } from '../src/features/expressions/ExpressionsScreen';
@@ -46,6 +47,19 @@ jest.mock('react-native', () => ({
   ActivityIndicator: 'ActivityIndicator',
   ScrollView: 'ScrollView',
   FlatList: 'FlatList',
+  Animated: {
+    View: 'AnimatedView',
+    Value: class {
+      value: number;
+      constructor(v: number) { this.value = v; }
+      setValue(v: number) { this.value = v; }
+      interpolate(cfg: any) { return cfg; }
+      stopAnimation() {}
+    },
+    sequence: (items: any[]) => ({ start: jest.fn(), stop: jest.fn(), items }),
+    loop: (item: any) => ({ start: jest.fn(), stop: jest.fn(), item }),
+    timing: (_value: any, _config: any) => ({ start: jest.fn(), stop: jest.fn() }),
+  },
 }));
 jest.mock('expo-file-system', () => ({ Paths: {}, File: jest.fn(), Directory: jest.fn() }));
 jest.mock('expo-audio', () => ({
@@ -273,11 +287,15 @@ describe('RecorderPanel simultaneous controls and state flow', () => {
     expect(stopBtn).toBeDefined();
     expect(stopBtn?.props.label).toBe('녹음 마치기');
 
-    const info = findByTestId(element, 'recorder-info-row');
+    const feedbackEl = collectNodes(element).find(n => n.type === RecordingFeedbackBar)!;
+    expect(feedbackEl).toBeDefined();
+    mockHookCursor = 0;
+    const feedbackTree = RecordingFeedbackBar({ ...feedbackEl.props, metering: -25 } as any) as React.ReactElement;
+    const info = findByTestId(feedbackTree, 'recorder-info-row');
     expect(info).toBeDefined();
-    expect(collectNodes(info).some(n => n.props.accessibilityLabel === '실제 마이크 입력 크기')).toBe(true);
+    expect(collectNodes(feedbackTree).some(n => n.props.accessibilityLabel === '실제 마이크 입력 크기')).toBe(true);
     expect(collectNodes(info).some(n => n.props.accessibilityLabel === '녹음 시간 00:00')).toBe(true);
-    const allText = collectNodes(element).map(n => React.Children.toArray(n.props.children).join('')).join(' ');
+    const allText = renderedText(info!);
     expect(allText).toContain('말하기 중');
     expect(allText.match(/말하기 중/g)).toHaveLength(1);
   });
@@ -302,9 +320,12 @@ describe('RecorderPanel simultaneous controls and state flow', () => {
     expect(pauseResumeBtn?.props.label).toBe('계속하기');
     expect(stopBtn).toBeDefined();
 
-    const info = findByTestId(element, 'recorder-info-row');
-    expect(collectNodes(info).some(n => n.props.accessibilityLabel === '녹음 일시정지')).toBe(true);
-    expect(renderedText(element)).not.toContain('일시정지됨');
+    const feedbackEl = collectNodes(element).find(n => n.type === RecordingFeedbackBar)!;
+    expect(feedbackEl).toBeDefined();
+    mockHookCursor = 0;
+    const feedbackTree = RecordingFeedbackBar({ ...feedbackEl.props, metering: -25 } as any) as React.ReactElement;
+    expect(collectNodes(feedbackTree).some(n => n.props.accessibilityLabel === '녹음 일시정지')).toBe(true);
+    expect(renderedText(feedbackTree)).not.toContain('일시정지됨');
   });
 
   test('script visible during recording displays 읽기 중 status', () => {
@@ -322,8 +343,11 @@ describe('RecorderPanel simultaneous controls and state flow', () => {
       statusText: '읽기 중',
     }) as React.ReactElement;
 
-    const allText = collectNodes(element).map(n => React.Children.toArray(n.props.children).join('')).join(' ');
-    expect(allText).toContain('읽기 중');
+    const feedbackEl = collectNodes(element).find(n => n.type === RecordingFeedbackBar)!;
+    expect(feedbackEl).toBeDefined();
+    mockHookCursor = 0;
+    const feedbackTree = RecordingFeedbackBar({ ...feedbackEl.props, metering: -25 } as any) as React.ReactElement;
+    expect(renderedText(feedbackTree)).toContain('읽기 중');
   });
 
   test('completed speaking keeps playback, re-record and submit in one compact action row', async () => {
@@ -338,7 +362,7 @@ describe('RecorderPanel simultaneous controls and state flow', () => {
     expect(playback?.props.compactActions).toBeDefined();
     const actions = collectNodes(playback?.props.compactActions);
     expect(actions.find(n => n.props.testID === 'record-start')?.props.label).toBe('다시 녹음');
-    expect(actions.find(n => n.props.testID === 'speaking-submit')?.props.accessibilityLabel).toBe('AI 코칭 받기');
+    expect(actions.find(n => n.props.testID === 'speaking-submit')?.props.accessibilityLabel).toBe('AI 코칭');
     actions.find(n => n.props.testID === 'speaking-submit')?.props.onPress?.();
     expect(submit).toHaveBeenCalledTimes(1);
     actions.find(n => n.props.testID === 'record-start')?.props.onPress?.();

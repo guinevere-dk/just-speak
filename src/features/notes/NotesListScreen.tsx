@@ -1,15 +1,14 @@
 import type {SubmissionSummary} from '../../services/submissionJournal';
 import { getVaultLearning } from '../../accounts/learningAccess';
-import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import type {RegisterLeaveGuard} from '../../services/recordingDraft';
 import { IDatabase } from '../../data/databaseInterface';
 import { AnswerItem, AnswerSort, getAnswerItems, topicLabel } from '../../data/answerLearning';
 import { AnswerFamilyGroup, LegacyFamilyNote, answerFamilySelection, browseAnswerFamilies, groupAnswerFamilies, mergePendingSubmissions, topicSummaries } from '../../data/answerFamilyGroups';
 import { getUnreadCoachedRecordIds } from '../../data/noteIndicators';
-import type { AccountExperienceHandle } from '../../accounts/accountExperience';
+import { BrandLoader } from '../../components/ui/BrandLoader';
 import { ActionButton, Icon, Screen } from '../../ui/primitives';
-import { CramBoostGuideScreen } from '../guide/CramBoostGuideScreen';
 import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 
 const SORT_OPTIONS: { id: AnswerSort; label: string; short: string }[] = [
@@ -18,13 +17,10 @@ const SORT_OPTIONS: { id: AnswerSort; label: string; short: string }[] = [
   { id: 'most', label: '연습 많은 순', short: '연습 많은순' },
 ];
 
-export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onGoHome, registerBackHandler, storedSubmissions=[], onOpenSubmission, onSavedVocabularyChange, isAdmin = false, accountExperience, accountOwnerKey, onOpenStore, openCramRequest = 0, onPracticeQuestion }: {
+export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onGoHome, registerBackHandler, storedSubmissions=[], onOpenSubmission }: {
   db: IDatabase; userId: string; active: boolean; refresh: number;
   storedSubmissions?:SubmissionSummary[];onOpenSubmission?:(job:string)=>void;
   onSelectNote: (noteId: string, recordId: string | null, contextIds?: string[]) => void; onGoHome: () => void; registerBackHandler?: RegisterLeaveGuard;
-  onSavedVocabularyChange?: () => void; isAdmin?: boolean;
-  accountExperience?: AccountExperienceHandle; accountOwnerKey?: string | null; onOpenStore?: () => void;
-  openCramRequest?: number; onPracticeQuestion?: (familyId: string, variantId: string) => void;
 }) {
   const [items, setItems] = useState<AnswerItem[]>([]), [loading, setLoading] = useState(true), [error, setError] = useState(false);
   const [search, setSearch] = useState('');
@@ -34,12 +30,6 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
   const [topic, setTopic] = useState<string | null>(null);
   const [legacy, setLegacy] = useState<LegacyFamilyNote[]>([]);
   const [unreadIds, setUnreadIds] = useState<Set<string>>(() => new Set());
-  const [section, setSection] = useState<'answers' | 'cram'>(openCramRequest > 0 ? 'cram' : 'answers');
-  const lastCramReq = useRef(openCramRequest);
-  if (openCramRequest > 0 && openCramRequest !== lastCramReq.current) {
-    lastCramReq.current = openCramRequest;
-    if (section !== 'cram') setSection('cram');
-  }
   const {width,fontScale}=useWindowDimensions();
   const layout=layoutForWindow(width,fontScale);
   const gutter=layout.gutter;
@@ -68,14 +58,13 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
   useEffect(()=>{
     if(!active||!registerBackHandler)return;
     registerBackHandler(async()=>{
-      if(section==='cram'){setSection('answers');return true;}
       if(sortOpen){setSortOpen(false);return true;}
       if(search.trim()){setSearch('');return true;}
       if(mode==='topic'&&topic){setTopic(null);return true;}
       return false;
     });
     return()=>registerBackHandler(null);
-  },[active,registerBackHandler,section,sortOpen,search,mode,topic]);
+  },[active,registerBackHandler,sortOpen,search,mode,topic]);
   const openFamily = (family: AnswerFamilyGroup) => {
     const selected=answerFamilySelection(family,search);
     onSelectNote(selected.noteId,selected.recordId,selected.contextIds);
@@ -84,37 +73,17 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
   const headerTopRow = (
     <View style={[styles.topRow,layout.stack&&{flexWrap:'wrap',gap:space.xs}]}>
       <View style={styles.titleSegmentRow}>
-        <Text style={styles.title}>답변노트</Text>
-        <View style={styles.sectionPills}>
-          <TouchableOpacity
-            testID="notes-section-answers"
-            accessibilityRole="tab"
-            accessibilityState={{ selected: section === 'answers' }}
-            onPress={() => setSection('answers')}
-            style={[styles.sectionPill, section === 'answers' && styles.sectionPillActive]}
-          >
-            <Text style={[styles.sectionPillText, section === 'answers' && styles.sectionPillTextActive]}>내 답변</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            testID="notes-section-cram"
-            accessibilityRole="tab"
-            accessibilityState={{ selected: section === 'cram' }}
-            onPress={() => setSection('cram')}
-            style={[styles.sectionPill, section === 'cram' && styles.sectionPillActive]}
-          >
-            <Text style={[styles.sectionPillText, section === 'cram' && styles.sectionPillTextActive]}>벼락치기</Text>
-          </TouchableOpacity>
-        </View>
+        <Text style={styles.title} accessibilityRole="header">답변노트</Text>
       </View>
       <View
-        style={[styles.headerRightControls, (grouping || section === 'cram') && styles.hiddenSortControls]}
-        pointerEvents={(grouping || section === 'cram') ? 'none' : 'auto'}
-        accessibilityElementsHidden={grouping || section === 'cram'}
-        importantForAccessibility={(grouping || section === 'cram') ? 'no-hide-descendants' : 'auto'}
+        style={[styles.headerRightControls, grouping && styles.hiddenSortControls]}
+        pointerEvents={grouping ? 'none' : 'auto'}
+        accessibilityElementsHidden={grouping}
+        importantForAccessibility={grouping ? 'no-hide-descendants' : 'auto'}
       >
         <TouchableOpacity
           style={styles.sortToggle}
-          disabled={grouping || section === 'cram'}
+          disabled={grouping}
           onPress={() => setSortOpen(open => !open)}
           accessibilityRole="button"
           accessibilityLabel={`정렬 방식: ${currentSortConfig.label}. 정렬 메뉴 ${sortOpen ? '닫기' : '열기'}`}
@@ -126,17 +95,6 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
       </View>
     </View>
   );
-
-  if (section === 'cram') {
-    return (
-      <Screen>
-        <View style={{ paddingHorizontal: gutter, paddingTop: space.sm }}>
-          {headerTopRow}
-        </View>
-        <CramBoostGuideScreen db={db} userId={userId} active={active} isAdmin={isAdmin} accountExperience={accountExperience} accountOwnerKey={accountOwnerKey} onOpenStore={onOpenStore} onSavedChange={onSavedVocabularyChange} onPracticeQuestion={onPracticeQuestion} />
-      </Screen>
-    );
-  }
 
   return (
     <Screen>
@@ -225,7 +183,7 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
             {error ? <ActionButton testID="notes-retry" label="답변노트 다시 불러오기" onPress={() => void load()} /> : null}
             {loading && !items.length ? (
               <View style={styles.loadingContainer}>
-                <ActivityIndicator color={colors.primary} />
+                <BrandLoader centered size="small" />
               </View>
             ) : null}
 
@@ -337,34 +295,6 @@ const styles = StyleSheet.create({
     gap: space.sm,
     flex: 1,
     minWidth: 0,
-  },
-  sectionPills: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.soft,
-    borderRadius: radius.full,
-    padding: 3,
-    gap: 2,
-  },
-  sectionPill: {
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    minHeight: 36,
-    justifyContent: 'center',
-    borderRadius: radius.full,
-  },
-  sectionPillActive: {
-    backgroundColor: colors.primary,
-  },
-  sectionPillText: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: '600',
-    color: colors.muted,
-  },
-  sectionPillTextActive: {
-    color: colors.surface,
-    fontWeight: '700',
   },
   title: {
     flexShrink:1,

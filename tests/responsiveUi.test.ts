@@ -66,7 +66,9 @@ test('busy primary actions prevent press and communicate state', () => {
 });
 
 test('production screens have no decorative pictographic emoji or core safe-area imports', () => {
-  const files = ['App.tsx', ...['home/HomeScreen', 'story/InitialStoryScreen', 'notes/NotesListScreen',
+  const uiDir = path.resolve(__dirname, '../src/components/ui');
+  const uiFiles = fs.readdirSync(uiDir).filter(f => f.endsWith('.tsx')).map(f => `src/components/ui/${f}`);
+  const files = ['App.tsx', ...uiFiles, ...['home/HomeScreen', 'home/DailyRetentionStrip', 'story/InitialStoryScreen', 'notes/NotesListScreen',
     'notes/NoteDetailScreen', 'practice/TenReadScreen', 'practice/RecallSpeakingScreen',
     'settings/SettingsScreen', 'settings/AiDataDisclosure', 'expressions/ExpressionsScreen'].map(f => `src/features/${f}.tsx`)];
   for (const file of files) {
@@ -81,7 +83,15 @@ test('QuestionMetadata keeps topic and task badges untruncated and tightens sour
   const family = { id: `fam_${entry.key}`, topic: entry.topic, title_ko: '과거와 현재 교통수단의 차이', task_type: entry.type, version: 1 } as any;
   const variant = { id: `var_${entry.key}_1`, family_id: family.id, variant_version: 1, prompt_en: entry.prompt, meaning_ko: '...' } as any;
   const el = QuestionMetadata({ family, variant, title: family.title_ko, compact: true });
-  const flatten = (v: any): any[] => (!v || typeof v !== 'object' ? [] : Array.isArray(v) ? v.flatMap(flatten) : [v, ...flatten(v.props?.children)]);
+  const flatten = (v: any): any[] => {
+    if (!v || typeof v !== 'object') return [];
+    if (Array.isArray(v)) return v.flatMap(flatten);
+    if (typeof v.type === 'function') return [v, ...flatten(v.type(v.props))];
+    if (v.type && typeof v.type === 'object' && typeof v.type.render === 'function') {
+      return [v, ...flatten(v.type.render(v.props, v.ref))];
+    }
+    return [v, ...flatten(v.props?.children)];
+  };
   const all = flatten(el);
   const taskBadge = all.find(n => n.type === 'Text' && n.props?.children === '시간에 따른 변화');
   expect(taskBadge).toBeDefined();

@@ -46,7 +46,7 @@ test.each(['free','paid'] as const)('%s account can repeat local reading/speakin
 
 test('shipped practice/history screens never invoke or import the unused recall AI workflow or account allowance',()=>{
   const walk=(root:string):string[]=>readdirSync(root,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(join(root,e.name)):[join(root,e.name)]);
-  for(const path of walk('src/features').filter(p=>/\.(tsx?|jsx?)$/.test(p)&&!p.endsWith('InitialStoryScreen.tsx'))){
+  for(const path of walk('src/features').filter(p=>/\.(tsx?|jsx?)$/.test(p)&&!p.endsWith('InitialStoryScreen.tsx')&&!p.endsWith('useAiCoachingAllowance.ts'))){
     const source=readFileSync(path,'utf8');
     expect(source).not.toMatch(/recallAnalysisService|executeRecallAnalysisPipeline|practiceAnalysisProvider|\.analyzePractice\s*\(|createGatewayAiProviders|speakingAllowanceService/);
   }

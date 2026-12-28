@@ -9,6 +9,9 @@ module.exports = {
   transform: {
     '^.+\\.tsx?$': ['ts-jest', { tsconfig: 'tsconfig.json' }]
   },
-  moduleNameMapper: {'\\.png$': '<rootDir>/tests/helpers/assetMock.cjs'},
+  moduleNameMapper: {
+    '\\.png$': '<rootDir>/tests/helpers/assetMock.cjs',
+    '^lucide-react-native$': '<rootDir>/tests/helpers/lucideMock.cjs',
+  },
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node']
 };

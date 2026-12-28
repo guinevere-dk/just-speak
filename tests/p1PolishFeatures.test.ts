@@ -466,17 +466,18 @@ describe('VocabularyCard shadowing button event isolation', () => {
   });
 });
 
-describe('1.1.44 UX: above-the-fold cram chip and sticky cram segment tabs', () => {
-  test('moves home-open-cram-guide into DailyRetentionStrip and uses sticky segment tabs with preserved view cache', () => {
+describe('Phase 1 IA: cram promoted to dedicated tab and clean utility bar', () => {
+  test('removes cram chip and flame emoji from DailyRetentionStrip, uses single save CTA, and promotes cram tab in AppMain', () => {
     const stripSrc = readFileSync(join(__dirname, '../src/features/home/DailyRetentionStrip.tsx'), 'utf8');
-    const storySrc = readFileSync(join(__dirname, '../src/features/story/InitialStoryScreen.tsx'), 'utf8');
+    const appMainSrc = readFileSync(join(__dirname, '../AppMain.tsx'), 'utf8');
     const cramSrc = readFileSync(join(__dirname, '../src/features/guide/CramBoostGuideScreen.tsx'), 'utf8');
 
-    expect(stripSrc).toContain('testID="home-open-cram-guide"');
-    expect(stripSrc).toContain('dims?.width ?? 400) < 360');
-    expect(stripSrc).toContain('flexShrink: 0');
-    expect(storySrc).not.toContain('testID="home-open-cram-guide"');
-    expect(storySrc).toContain('onOpenCramGuide=');
+    expect(stripSrc).not.toContain('home-open-cram-guide');
+    expect(stripSrc).not.toContain('🔥');
+    expect(stripSrc).not.toContain('dday-cancel-btn');
+    expect(stripSrc).toContain('dday-close-btn');
+    expect(stripSrc).toContain('dday-save-btn');
+    expect(appMainSrc).toContain("id: 'cram', label: '벼락치기'");
 
     expect(cramSrc).toContain('testID="cram-step-tabs"');
     expect(cramSrc).toContain('lastCramViewState');

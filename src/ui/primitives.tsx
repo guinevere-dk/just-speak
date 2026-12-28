@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, ScrollView, ScrollViewProps,
+import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, ScrollViewProps,
   StyleSheet, Text, TouchableOpacity, TouchableOpacityProps, useWindowDimensions, View, ViewProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
+import { BrandLoader } from '../components/ui/BrandLoader';
 import { colors, layoutForWindow, radius, space, type } from './theme';
 
 export type IconName = React.ComponentProps<typeof Feather>['name'];
@@ -75,7 +76,7 @@ export function ActionButton({ label, icon, variant = 'primary', busy = false, d
     accessibilityState={{ ...props.accessibilityState, disabled: Boolean(inactive), busy }} disabled={inactive}
     style={[ui.action, variant === 'accent' ? ui.accent : variant === 'primary' ? ui.primary : variant === 'secondary' ? ui.secondary : ui.quiet,
       inactive && (variant === 'primary' || variant === 'accent') && ui.disabled, style]}>
-    {busy ? <ActivityIndicator size="small" color={color} /> : icon ? <Icon name={icon} color={color} size={18} /> : null}
+    {busy ? <BrandLoader size="small" color={color} /> : icon ? <Icon name={icon} color={color} size={18} /> : null}
     <Text style={[ui.actionText, { color }]}>{label}</Text>
   </TouchableOpacity>;
 }
@@ -94,7 +95,7 @@ export function RecordingControl({ recording, paused = false, ready = false, bus
     <TouchableOpacity onPress={onPress} disabled={busy} testID={testID} accessibilityRole="button"
       accessibilityLabel={label} accessibilityState={{ disabled: busy, busy }}
       style={[ui.recordButton, ready && ui.recordReady, recording && ui.recordActive, busy && ui.disabled]}>
-      {busy ? <ActivityIndicator color={colors.primary} /> :
+      {busy ? <BrandLoader color={colors.primary} /> :
           <Icon name={recording ? 'square' : ready ? 'rotate-ccw' : 'mic'} size={32} color={recording ? colors.surface : ready ? colors.primary : colors.surface} />}
     </TouchableOpacity>
     <Text style={ui.recordLabel}>{label}</Text>
