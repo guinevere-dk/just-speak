@@ -326,4 +326,26 @@ test('iOS AVAudioRecorder CoreAudio quirks (8-byte wide, tkhd 0x0f, mhlr, prol s
   const overCumulativeFree=Buffer.concat([base,box('free',Buffer.alloc(140_000)),box('free',Buffer.alloc(140_000))]);
   expect(()=>inspectM4aContainer(overCumulativeFree,signal,s=>{stage=s;})).toThrow();
   expect(stage).toBe('asr_m4a_free_size');
+
+  // ISO 14496-12 mp4a.channelcount=2 default with mono AudioSpecificConfig (channelConfig=1) passes.
+  const mp4aOff=locate(base,'mp4a');
+  const ch2Default=Buffer.from(base);
+  ch2Default.writeUInt16BE(2,mp4aOff+16);
+  expect(inspect(ch2Default).sampleCount).toBe(13);
+
+  // Invalid ascChannels (0 or 3, or mp4a=1 with ascChannels=2) fails closed with asr_m4a_esds_asc_ch.
+  for (const badAscCh of [0, 3]) {
+    stage='';
+    const bad=Buffer.from(base);
+    const ascPos=bad.indexOf(Buffer.from('118856e500','hex'));
+    bad.writeUInt16BE((bad.readUInt16BE(ascPos) & ~(15 << 3)) | (badAscCh << 3), ascPos);
+    expect(()=>inspectM4aContainer(bad,signal,s=>{stage=s;})).toThrow();
+    expect(stage).toBe('asr_m4a_esds_asc_ch');
+  }
+  stage='';
+  const monoMp4aStereoAsc=Buffer.from(base);
+  const ascPos=monoMp4aStereoAsc.indexOf(Buffer.from('118856e500','hex'));
+  monoMp4aStereoAsc.writeUInt16BE((monoMp4aStereoAsc.readUInt16BE(ascPos) & ~(15 << 3)) | (2 << 3), ascPos);
+  expect(()=>inspectM4aContainer(monoMp4aStereoAsc,signal,s=>{stage=s;})).toThrow();
+  expect(stage).toBe('asr_m4a_esds_asc_ch');
 });
