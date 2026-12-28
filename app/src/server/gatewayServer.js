@@ -57,6 +57,7 @@ const accountRoutes_1 = require("./accounts/accountRoutes");
 const accountBillingRoutes_1 = require("./billing/accountBillingRoutes");
 const maintenanceWork_1 = require("./accounts/maintenanceWork");
 const accountDeletionPage_1 = require("./accounts/accountDeletionPage");
+const supportPage_1 = require("./accounts/supportPage");
 async function mockBetaUpstream(operation, request, signal) {
     if (signal.aborted)
         throw new gatewayError_1.GatewayError('UPSTREAM_TIMEOUT');
@@ -155,6 +156,11 @@ function createGatewayServer(options) {
             if (req.method === 'GET' && path === '/account-deletion') {
                 res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'" });
                 res.end((0, accountDeletionPage_1.accountDeletionPage)());
+                return;
+            }
+            if (req.method === 'GET' && path === '/support') {
+                res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'" });
+                res.end((0, supportPage_1.supportPage)());
                 return;
             }
             if (req.method === 'GET' && ['/health', '/api/v1/health'].includes(path)) {
@@ -740,7 +746,7 @@ function createGatewayServer(options) {
     // Do not release admission on response finish/close: raced provider work and
     // the handler's catch/finally can still commit after the socket has gone.
     const dispatch = (req, res) => {
-        const readOnly = req.method === 'GET' && ['/health', '/readiness', '/privacy-policy', '/account-deletion', appUpdate_1.APP_UPDATE_POLICY_PATH].includes(req.url ?? '');
+        const readOnly = req.method === 'GET' && ['/health', '/readiness', '/privacy-policy', '/account-deletion', '/support', appUpdate_1.APP_UPDATE_POLICY_PATH].includes(req.url ?? '');
         if (!options.quiescence || readOnly) {
             void handle(req, res);
             return;
