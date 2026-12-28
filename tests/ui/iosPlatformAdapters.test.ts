@@ -81,8 +81,14 @@ describe('iOS platform copy, adapters, and native bridge fallbacks', () => {
     const { readFileSync } = require('fs') as typeof import('fs');
     const membershipSrc = readFileSync('src/features/profile/CreditPackMembershipSection.tsx', 'utf8');
     expect(membershipSrc).toContain('testID="ios-restore-purchases"');
+    expect(membershipSrc).toContain('syncBillingOnResume');
+    expect(membershipSrc).toContain('◀ 매일 오픽');
     expect(membershipSrc).toContain('storeCopy.ordersUrl');
     expect(membershipSrc).toContain('storeCopy.refundUrl');
+
+    const storeKitSwift = readFileSync('modules/verory-ios-native/ios/VeroryStoreKitModule.swift', 'utf8');
+    expect(storeKitSwift).toContain('var items = await self.collectLocalTransactions()');
+    expect(storeKitSwift).toContain('if sync && items.isEmpty');
 
     const profileAccountSrc = readFileSync('src/features/profile/ProfileAccountSection.tsx', 'utf8');
     expect(profileAccountSrc).toContain("Apple로 연결됨");

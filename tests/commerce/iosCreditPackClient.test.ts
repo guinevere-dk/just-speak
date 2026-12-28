@@ -321,4 +321,28 @@ describe('iOS StoreKit 2 CreditPackClient adapter', () => {
     expect(formatTierSubtitle(mockHalf3, undefined, true)).toBe('6문항 × 3회');
     expect(formatTierSubtitle(coaching5, undefined, false)).toBe('AI 코칭 5회 · 회당 580원');
   });
+
+  test('silent foreground reconcile (load(true, false)) passes sync=false and preserves lastRestoreOutcome', async () => {
+    const account: BillingAccountClient = {
+      sessionKey: () => 'sess-silent-resume',
+      request: async <T>(path: '/api/v1/billing/status' | '/api/v1/billing/verify'): Promise<T> => {
+        if (path === '/api/v1/billing/status') return makeStatus(true) as T;
+        throw Error('UNEXPECTED_VERIFY');
+      },
+    };
+    const queryCreditPacks = jest.fn(async () => []);
+    const store: CreditPackStoreClient = {
+      platform: 'ios',
+      getCreditPackOffers: async () => [usdOffer],
+      queryCreditPacks,
+      purchaseCreditPack: async () => [],
+      finishPurchase: async () => {},
+      cancelPendingPurchase: () => {},
+      subscribe: () => ({ remove: () => {} }),
+    };
+    const client = new CreditPackClient(account, store);
+    const view = await client.load(true, false);
+    expect(queryCreditPacks).toHaveBeenCalledWith(false);
+    expect(view.lastRestoreOutcome).toBeUndefined();
+  });
 });

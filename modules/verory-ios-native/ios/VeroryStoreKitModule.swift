@@ -191,41 +191,11 @@ public class VeroryStoreKitModule: Module {
     AsyncFunction("queryCreditPacks") { (sync: Bool, promise: Promise) in
       Task {
         do {
-          if sync {
+          var items = await self.collectLocalTransactions()
+          if sync && items.isEmpty {
             try await AppStore.sync()
+            items = await self.collectLocalTransactions()
           }
-          var seen = Set<String>()
-          var items: [[String: Any]] = []
-
-          for await result in StoreKit.Transaction.unfinished {
-            if case .verified(let tx) = result {
-              let txId = String(tx.id)
-              if seen.insert(txId).inserted {
-                await self.txStore.put(tx)
-                items.append([
-                  "productIds": [tx.productID],
-                  "purchaseToken": result.jwsRepresentation,
-                  "transactionId": txId,
-                  "state": "purchased",
-                ])
-              }
-            }
-          }
-
-          for await result in StoreKit.Transaction.currentEntitlements {
-            if case .verified(let tx) = result {
-              let txId = String(tx.id)
-              if seen.insert(txId).inserted {
-                items.append([
-                  "productIds": [tx.productID],
-                  "purchaseToken": result.jwsRepresentation,
-                  "transactionId": txId,
-                  "state": "purchased",
-                ])
-              }
-            }
-          }
-
           promise.resolve(items)
         } catch StoreKitError.userCancelled {
           promise.reject("PURCHASE_CANCELED", "PURCHASE_CANCELED")
@@ -234,5 +204,41 @@ public class VeroryStoreKitModule: Module {
         }
       }
     }
+  }
+
+  private func collectLocalTransactions() async -> [[String: Any]] {
+    var seen = Set<String>()
+    var items: [[String: Any]] = []
+
+    for await result in StoreKit.Transaction.unfinished {
+      if case .verified(let tx) = result {
+        let txId = String(tx.id)
+        if seen.insert(txId).inserted {
+          await self.txStore.put(tx)
+          items.append([
+            "productIds": [tx.productID],
+            "purchaseToken": result.jwsRepresentation,
+            "transactionId": txId,
+            "state": "purchased",
+          ])
+        }
+      }
+    }
+
+    for await result in StoreKit.Transaction.currentEntitlements {
+      if case .verified(let tx) = result {
+        let txId = String(tx.id)
+        if seen.insert(txId).inserted {
+          items.append([
+            "productIds": [tx.productID],
+            "purchaseToken": result.jwsRepresentation,
+            "transactionId": txId,
+            "state": "purchased",
+          ])
+        }
+      }
+    }
+
+    return items
   }
 }

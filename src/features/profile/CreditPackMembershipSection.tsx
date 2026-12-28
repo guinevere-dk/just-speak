@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {ActivityIndicator,Alert,Linking,Modal,ScrollView,Text,TouchableOpacity,useWindowDimensions,View} from 'react-native';
+import {ActivityIndicator,Alert,AppState,Linking,Modal,ScrollView,Text,TouchableOpacity,useWindowDimensions,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import type {AccountExperienceHandle,AccountExperienceState} from '../../accounts/accountExperience';
 import {buildStoreCatalogPresentation,CREDIT_PACK_TERMS,CreditPackOffer,formatTierPriceSubline,formatTierSubtitle,sameCreditOffer,StoreCategoryId,storeProduct,StoreTierItem} from '../../commerce/billing/creditPacks';
@@ -65,7 +65,7 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
         }else if(outcome==='account_mismatch'){
           notifyRestore('error','이 Apple ID의 구매 내역이 이미 다른 매일 오픽 계정에 연결되어 있어요. 처음 구매했던 계정으로 로그인해 주세요.');
         }else if(outcome==='failed'){
-          notifyRestore('error','구매 복원에 실패했어요. 잠시 후 다시 시도해 주세요.');
+          notifyRestore('error','구매 복원에 실패했어요. 설정에서 로그인·확인을 마친 뒤 상단 ◀ 매일 오픽으로 돌아와 다시 확인해 주세요.');
         }else{
           notifyRestore('info','복원할 구매 내역이 없어요.');
         }
@@ -73,11 +73,11 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
         if(!alive.current||live.current.experience!==experience)return;
         const code=(e as {code?:unknown})?.code??(e instanceof Error?e.message:'');
         if(code==='PURCHASE_CANCELED'){
-          notifyRestore('info','구매 복원이 취소됐어요.');
+          notifyRestore('info','구매 복원이 취소됐어요. 설정에서 로그인·확인을 마친 뒤 상단 ◀ 매일 오픽으로 돌아와 다시 확인해 주세요.');
         }else if(code==='PURCHASE_ACCOUNT_MISMATCH'){
           notifyRestore('error','이 Apple ID의 구매 내역이 이미 다른 매일 오픽 계정에 연결되어 있어요. 처음 구매했던 계정으로 로그인해 주세요.');
         }else{
-          notifyRestore('error','구매 복원에 실패했어요. 잠시 후 다시 시도해 주세요.');
+          notifyRestore('error','구매 복원에 실패했어요. 설정에서 로그인·확인을 마친 뒤 상단 ◀ 매일 오픽으로 돌아와 다시 확인해 주세요.');
         }
       }
     })();
@@ -104,6 +104,19 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
   useEffect(()=>{if(active&&authenticated&&experience&&state?.phase==='idle'&&!state.busy)void run(()=>experience.controller.connect());},[active,authenticated,experience?.controller,state?.phase]);
   // Opening during a balance read loads the catalog once after that read ends (never loops).
   useEffect(()=>{if(!open){autoLoadAttempted.current=false;return;}if(active&&authenticated&&experience&&state?.phase==='ready'&&!state.busy&&!state.creditBilling&&!state.billingError&&!autoLoadAttempted.current){autoLoadAttempted.current=true;void run(()=>experience.controller.loadBilling());}},[open,active,authenticated,experience?.controller,state?.phase,state?.busy,state?.creditBilling,state?.billingError]);
+  useEffect(()=>{
+    if(!ios||!open||!active||!authenticated||!experience)return;
+    if(typeof AppState?.addEventListener!=='function')return;
+    let previous=AppState.currentState;
+    const subscription=AppState.addEventListener('change',next=>{
+      const returned=next==='active'&&previous!=='active';
+      previous=next;
+      if(returned&&panelOpen.current&&!checkoutRunning.current&&live.current.experience===experience){
+        void experience.controller.syncBillingOnResume().catch(()=>{});
+      }
+    });
+    return()=>subscription.remove();
+  },[ios,open,active,authenticated,experience]);
   const buy=(offer:CreditPackOffer)=>{
     const current=live.current;
     if(!panelOpen.current||!current.canBuy||checkoutRunning.current||!current.experience||!current.offers.some(o=>sameCreditOffer(o,offer)))return;

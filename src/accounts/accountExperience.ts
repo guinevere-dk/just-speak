@@ -173,6 +173,17 @@ export class AccountExperience {
     const now=(this.config.endpoint.now??Date.now)();if(this.#lastStatusAt!==null&&now>=this.#lastStatusAt&&now-this.#lastStatusAt<60000)return Promise.resolve();
     return this.#run('resume',async()=>{await this.connection.refresh();});
   }
+  /** Silent foreground reconcile (never triggers AppStore.sync login prompt). */
+  syncBillingOnResume(){
+    this.#assert();
+    if(this.#pending||this.#review||this.#creditReview||this.connection.snapshot().phase!=='ready'||!this.#purchase||this.config.billingModel!=='credit-packs'||!this.#credit)return Promise.resolve();
+    return this.#run('resume',async()=>{
+      this.#creditView=await this.#credit!.load(true,false);
+      this.#assert();
+      if(this.#creditView.status?.entitlements)this.#entitlements=this.#creditView.status.entitlements;
+      await this.connection.refresh();
+    });
+  }
   /** Administrative reads share the account operation slot, including any
    * expired-session renewal. Their failure cannot revoke feedback readiness or
    * make an old allowance appear freshly verified. No background polling. */
