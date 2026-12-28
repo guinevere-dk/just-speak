@@ -377,8 +377,18 @@ export function formatOfferUnitPrice(offer: CreditPackOffer | undefined, unitCou
   }
 }
 
-export function formatTierSubtitle(item: StoreTierItem, offer: CreditPackOffer | undefined): string {
-  if (!offer || offer.currencyCode === 'KRW') return item.subtitle;
+export function formatTierSubtitle(item: StoreTierItem, offer: CreditPackOffer | undefined, ios = false): string {
+  if (!offer) {
+    if (!ios) return item.subtitle;
+    if (item.productId === 'verory_coaching_5' || item.productId === 'verory_coaching_15' || item.productId === 'verory_coaching_30') {
+      const credits = item.credits ?? 0;
+      return item.subtitle.startsWith('회당 ') ? '' : `AI 코칭 ${credits}회`;
+    }
+    if (item.productId === 'verory_mock_half_3') return '6문항 × 3회';
+    if (item.productId === 'verory_mock_full_3') return '12·15문항 × 3회';
+    return item.subtitle;
+  }
+  if (offer.currencyCode === 'KRW') return item.subtitle;
   if (item.productId === 'verory_coaching_5' || item.productId === 'verory_coaching_15' || item.productId === 'verory_coaching_30') {
     const credits = item.credits ?? 0;
     const unit = formatOfferUnitPrice(offer, credits);

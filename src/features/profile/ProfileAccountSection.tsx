@@ -62,16 +62,17 @@ export function ProfileAccountSection({controller,state,mode='summary',loginRequ
   </>:null;
   return <View style={mode==='welcome'?{gap:space.lg}:styles.card} testID="profile-account">
     {mode==='welcome'&&!account?<View testID="welcome-login-options" style={{gap:space.lg}}>
-      {apple?<TouchableOpacity testID="welcome-apple-login" accessibilityRole="button" accessibilityLabel="Apple로 로그인" accessibilityState={{disabled:!apple||busy,busy}} disabled={!apple||busy} onPress={()=>welcomeProvider('apple')} style={[styles.appleButton,(!apple||busy)&&{opacity:0.45}]}>
-        <Text style={styles.appleButtonGlyph} accessible={false}>{'\uF8FF'}</Text>
-        <Text style={styles.appleButtonText}>Apple로 로그인</Text>
-      </TouchableOpacity>:null}
       <ActionButton testID="welcome-email-login" label="메일로 로그인" icon="mail" disabled={!configured} busy={busy} onPress={()=>welcomeProvider('email')}/>
       <View style={{alignItems:'center',gap:space.md,paddingTop:space.sm}}>
         <Text testID="welcome-simple-login-label" style={ui.muted}>간편 로그인</Text>
-        <TouchableOpacity testID="welcome-google-login" accessibilityRole="button" accessibilityLabel="Google로 로그인" accessibilityState={{disabled:!google||busy,busy}} disabled={!google||busy} onPress={()=>welcomeProvider('google')} style={[styles.googleButton,(!google||busy)&&{opacity:0.45}]}>
-          <Image source={require('../../../assets/auth/google-g.png')} style={{width:28,height:28}} resizeMode="contain" accessible={false}/>
-        </TouchableOpacity>
+        <View testID="welcome-simple-login-row" style={styles.simpleLoginRow}>
+          {apple?<TouchableOpacity testID="welcome-apple-login" accessibilityRole="button" accessibilityLabel="Apple로 로그인" accessibilityState={{disabled:!apple||busy,busy}} disabled={!apple||busy} onPress={()=>welcomeProvider('apple')} style={[styles.appleCircleButton,(!apple||busy)&&{opacity:0.45}]}>
+            <Text style={styles.appleCircleGlyph} accessible={false}>{'\uF8FF'}</Text>
+          </TouchableOpacity>:null}
+          <TouchableOpacity testID="welcome-google-login" accessibilityRole="button" accessibilityLabel="Google로 로그인" accessibilityState={{disabled:!google||busy,busy}} disabled={!google||busy} onPress={()=>welcomeProvider('google')} style={[styles.googleButton,(!google||busy)&&{opacity:0.45}]}>
+            <Image source={require('../../../assets/auth/google-g.png')} style={{width:28,height:28}} resizeMode="contain" accessible={false}/>
+          </TouchableOpacity>
+        </View>
       </View>
     </View>:<View style={styles.identity}>
       <View style={{flex:1,minWidth:0,gap:space.xs}}>
@@ -95,10 +96,10 @@ export function ProfileAccountSection({controller,state,mode='summary',loginRequ
 }
 const styles={
   ageCheck:{minHeight:44,flexDirection:'row' as const,alignItems:'center' as const,gap:space.sm},
+  simpleLoginRow:{flexDirection:'row' as const,alignItems:'center' as const,justifyContent:'center' as const,gap:space.lg},
   googleButton:{width:64,height:64,borderRadius:radius.full,borderWidth:1,borderColor:colors.line,backgroundColor:colors.surface,alignItems:'center' as const,justifyContent:'center' as const},
-  appleButton:{minHeight:50,borderRadius:radius.md,paddingHorizontal:space.lg,paddingVertical:space.md,backgroundColor:'#000000',flexDirection:'row' as const,alignItems:'center' as const,justifyContent:'center' as const,gap:space.sm},
-  appleButtonGlyph:{color:'#FFFFFF',fontSize:18,lineHeight:20},
-  appleButtonText:{color:'#FFFFFF',fontSize:15,lineHeight:22,fontWeight:'600' as const},
+  appleCircleButton:{width:64,height:64,borderRadius:radius.full,backgroundColor:'#000000',alignItems:'center' as const,justifyContent:'center' as const},
+  appleCircleGlyph:{color:'#FFFFFF',fontSize:28,lineHeight:32},
   appleGlyph:{color:'#000000',fontSize:26,lineHeight:28},
   card:{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.lineSubtle,borderRadius:radius.lg,padding:space.xl,gap:space.lg},
   identity:{flexDirection:'row' as const,alignItems:'center' as const,gap:space.lg},

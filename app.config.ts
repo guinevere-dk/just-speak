@@ -7,7 +7,7 @@ const baseAppJson = require('./app.json') as { expo: ExpoConfig };
 export default ({ config }: ConfigContext): ExpoConfig => {
   const base = baseAppJson.expo;
   const androidVersionCode = base.android?.versionCode ?? 1;
-  const iosBuildNumber = String(Math.max(androidVersionCode, 129));
+  const iosBuildNumber = String(Math.max(androidVersionCode, 130));
   const googleServicesPath =
     process.env.GOOGLE_SERVICE_INFO_PLIST ||
     path.resolve(__dirname, 'GoogleService-Info.plist');

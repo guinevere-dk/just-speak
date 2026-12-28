@@ -10,7 +10,8 @@ export interface CreditPackStoreClient {
   finishPurchase?(purchaseToken:string,transactionId?:string):Promise<void>;
   cancelPendingPurchase():void;subscribe(listener:()=>void):{remove():void};
 }
-export interface CreditPackClientState {status:CreditPackStatus|null;offers:CreditPackOffer[];pending:boolean;}
+export type CreditPackRestoreOutcome = 'restored' | 'account_mismatch' | 'empty' | 'failed';
+export interface CreditPackClientState {status:CreditPackStatus|null;offers:CreditPackOffer[];pending:boolean;lastRestoreOutcome?:CreditPackRestoreOutcome|null;}
 const empty=():CreditPackClientState=>({status:null,offers:[],pending:false});
 const OFFER_CACHE_TTL_MS=15*60*1000;
 function validPurchase(p:any):p is CreditPackPurchase{return !!p&&/^(?:play|apple)_[a-f0-9]{64}$/.test(p.purchaseRef)&&!!storeProduct(p.productId)&&['purchased','pending','canceled'].includes(p.state)&&typeof p.consumptionPending==='boolean';}
@@ -55,10 +56,11 @@ export class CreditPackClient {
   private generation=0;private session:string|null=null;private state=empty();private operation:object|null=null;private queued=false;
   private offerCache:{key:string;fetchedAtMs:number;offers:CreditPackOffer[]}|null=null;
   private verifiedTokens=new Set<string>();
+  private lastRestoreOutcome:CreditPackRestoreOutcome|null=null;
   constructor(private readonly account:BillingAccountClient,private readonly store:CreditPackStoreClient){}
   get isMultiCurrency():boolean{return this.store.platform==='ios';}
-  clearAccount(){this.generation++;this.session=null;this.state=empty();this.operation=null;this.queued=false;this.offerCache=null;this.verifiedTokens.clear();this.store.cancelPendingPurchase();}
-  view(){if(this.session!==this.account.sessionKey())this.clearAccount();return {status:this.state.status&&status(this.state.status),offers:this.state.offers.map(o=>({...o})),pending:this.state.pending};}
+  clearAccount(){this.generation++;this.session=null;this.state=empty();this.operation=null;this.queued=false;this.offerCache=null;this.verifiedTokens.clear();this.lastRestoreOutcome=null;this.store.cancelPendingPurchase();}
+  view(){if(this.session!==this.account.sessionKey())this.clearAccount();return {status:this.state.status&&status(this.state.status),offers:this.state.offers.map(o=>({...o})),pending:this.state.pending,...(this.lastRestoreOutcome!==null?{lastRestoreOutcome:this.lastRestoreOutcome}:{})};}
   private begin(){const session=this.account.sessionKey();if(!session)throw Error('ACCOUNT_REQUIRED');if(session!==this.session)this.clearAccount();if(this.operation)throw Error('PURCHASE_IN_PROGRESS');this.session=session;const t={generation:this.generation,session};this.operation=t;return t;}
   private current(t:{generation:number;session:string}){if(t.generation!==this.generation||t.session!==this.account.sessionKey())throw Error('ACCOUNT_CHANGED');}
   private async refresh(t:{generation:number;session:string},forceOffers=false){
@@ -80,7 +82,7 @@ export class CreditPackClient {
     this.offerCache={key:cacheKey,fetchedAtMs:Date.now(),offers:approved.map(o=>({...o}))};
     this.state.offers=approved;
   }
-  private async verify(purchases:StorePurchase[],t:{generation:number;session:string},bestEffort=false){this.current(t);if(!Array.isArray(purchases)||purchases.length>100)throw Error('BILLING_UNAVAILABLE');const seen=new Set<string>();let verified=0;
+  private async verify(purchases:StorePurchase[],t:{generation:number;session:string},bestEffort=false):Promise<{verified:number;alreadyOwned:number;accountMismatch:boolean;failed:boolean}>{this.current(t);if(!Array.isArray(purchases)||purchases.length>100)throw Error('BILLING_UNAVAILABLE');const seen=new Set<string>();let verified=0,alreadyOwned=0,accountMismatch=false,failed=false;
     const ios=this.store.platform==='ios';
     const confirmedNonConsumableIds=new Set<string>();
     if(bestEffort&&this.state.status){
@@ -101,6 +103,7 @@ export class CreditPackClient {
       if(p.state!=='purchased'){this.state.pending=true;continue;}
       if(bestEffort&&(this.verifiedTokens.has(p.purchaseToken)||matchedIds.every(id=>storeProduct(id)?.consumable===false&&confirmedNonConsumableIds.has(id)))){
         this.verifiedTokens.add(p.purchaseToken);
+        alreadyOwned++;
         continue;
       }
       try{
@@ -113,11 +116,17 @@ export class CreditPackClient {
           await this.store.finishPurchase(p.purchaseToken,p.transactionId).catch(()=>{});
         }
         verified++;
-      }catch(e){this.current(t);if(!bestEffort)throw e;}
+      }catch(e){
+        this.current(t);
+        if(!bestEffort)throw e;
+        const code=(e as {code?:unknown})?.code??(e instanceof Error?e.message:'');
+        if(code==='PURCHASE_ACCOUNT_MISMATCH')accountMismatch=true;
+        else failed=true;
+      }
     }
-    return verified;
+    return {verified,alreadyOwned,accountMismatch,failed};
   }
-  async load(restore=false,syncStore=restore){const t=this.begin();try{await this.refresh(t);if(restore){const purchases=await this.store.queryCreditPacks(syncStore);this.current(t);const verified=await this.verify(purchases,t,true);if(verified>0||(this.store.platform==='ios'&&syncStore)){const pending=this.state.pending;await this.refresh(t);this.state.pending=this.state.pending||pending;}}return this.view();}catch(e){if(this.generation===t.generation)this.state=empty();throw e;}finally{if(this.operation===t)this.operation=null;}}
+  async load(restore=false,syncStore=restore){const t=this.begin();try{await this.refresh(t);if(restore){const purchases=await this.store.queryCreditPacks(syncStore);this.current(t);const summary=await this.verify(purchases,t,true);if(summary.verified>0||(this.store.platform==='ios'&&syncStore)){const pending=this.state.pending;await this.refresh(t);this.state.pending=this.state.pending||pending;}if(syncStore){this.lastRestoreOutcome=(summary.verified>0||summary.alreadyOwned>0||Boolean(this.state.status?.entitlements?.cramBoostUnlocked))?'restored':summary.accountMismatch?'account_mismatch':summary.failed?'failed':'empty';}}return this.view();}catch(e){if(this.generation===t.generation)this.state=empty();throw e;}finally{if(this.operation===t)this.operation=null;}}
   async purchase(selected:CreditPackOffer){const copy={...selected},t=this.begin();try{await this.refresh(t);const s=this.state.status,offer=this.state.offers.find(o=>sameCreditOffer(o,copy));
     const ios=this.store.platform==='ios';
     const binding=ios?s?.appleAccountToken:s?.obfuscatedAccountId;

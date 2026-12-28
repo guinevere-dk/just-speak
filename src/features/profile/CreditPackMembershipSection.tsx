@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {ActivityIndicator,Linking,Modal,ScrollView,Text,TouchableOpacity,useWindowDimensions,View} from 'react-native';
+import {ActivityIndicator,Alert,Linking,Modal,ScrollView,Text,TouchableOpacity,useWindowDimensions,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import type {AccountExperienceHandle,AccountExperienceState} from '../../accounts/accountExperience';
 import {buildStoreCatalogPresentation,CREDIT_PACK_TERMS,CreditPackOffer,formatTierPriceSubline,formatTierSubtitle,sameCreditOffer,StoreCategoryId,storeProduct,StoreTierItem} from '../../commerce/billing/creditPacks';
@@ -38,7 +38,7 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
     if(typeof sac?.useSafeAreaInsets==='function')topInset=sac.useSafeAreaInsets()?.top??0;
   }catch{/* minimal test mocks */}
   const sheetMaxHeight=Math.min(height*0.92,Math.max(240,height-topInset-16));
-  const [open,setOpen]=useState(false),[details,setDetails]=useState(false),[moreOpen,setMoreOpen]=useState(false),[error,setError]=useState(false);
+  const [open,setOpen]=useState(false),[details,setDetails]=useState(false),[moreOpen,setMoreOpen]=useState(false),[error,setError]=useState(false),[restoreFeedback,setRestoreFeedback]=useState<{tone:'info'|'error';text:string}|null>(null);
   const panelOpen=useRef(false),autoLoadAttempted=useRef(false),checkoutRunning=useRef(false),handled=useRef(0),alive=useRef(true);
   const state=experience?.state,balance=state?.allowance?.model==='credit-packs'?state.allowance:null,offers=state?.creditBilling?.offers??[];
   const entitlements=state?.creditBilling?.status?.entitlements??state?.entitlements??null;
@@ -46,11 +46,45 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
   const isCramBoostBundle=(productId:string)=>productId!=='verory_cram_boost_pack'&&Boolean(storeProduct(productId)?.grants.cramBoost);
   const canBuy=!!(open&&active&&authenticated&&experience&&state?.phase==='ready'&&!state.busy&&state.purchaseReady&&state.service?.ageDeclaration?.band==='19_plus'&&!state.creditBilling?.pending);
   const live=useRef({canBuy,offers,experience,hasCramBoostGuide});live.current={canBuy,offers,experience,hasCramBoostGuide};
-  const close=()=>{panelOpen.current=false;autoLoadAttempted.current=false;live.current.canBuy=false;experience?.controller.cancelPurchaseReview();setOpen(false);onDismiss?.();};
+  const close=()=>{panelOpen.current=false;autoLoadAttempted.current=false;live.current.canBuy=false;experience?.controller.cancelPurchaseReview();setRestoreFeedback(null);setOpen(false);onDismiss?.();};
   const run=async(action:()=>Promise<unknown>)=>{setError(false);try{await action();}catch{if(alive.current&&live.current.experience===experience)setError(true);}};
+  const notifyRestore=(tone:'info'|'error',text:string)=>{
+    if(alive.current)setRestoreFeedback({tone,text});
+    if(typeof Alert?.alert==='function')Alert.alert('구매 복원',text);
+  };
+  const handleRestore=()=>{
+    if(!experience)return;
+    setError(false);setRestoreFeedback(null);
+    void (async()=>{
+      try{
+        await experience.controller.restore();
+        if(!alive.current||live.current.experience!==experience)return;
+        const outcome=experience.controller.snapshot().creditBilling?.lastRestoreOutcome??'empty';
+        if(outcome==='restored'){
+          notifyRestore('info','구매 내역을 복원했어요. 보유 중인 이용권이 반영됐어요.');
+        }else if(outcome==='account_mismatch'){
+          notifyRestore('error','이 Apple ID의 구매 내역이 이미 다른 매일 오픽 계정에 연결되어 있어요. 처음 구매했던 계정으로 로그인해 주세요.');
+        }else if(outcome==='failed'){
+          notifyRestore('error','구매 복원에 실패했어요. 잠시 후 다시 시도해 주세요.');
+        }else{
+          notifyRestore('info','복원할 구매 내역이 없어요.');
+        }
+      }catch(e){
+        if(!alive.current||live.current.experience!==experience)return;
+        const code=(e as {code?:unknown})?.code??(e instanceof Error?e.message:'');
+        if(code==='PURCHASE_CANCELED'){
+          notifyRestore('info','구매 복원이 취소됐어요.');
+        }else if(code==='PURCHASE_ACCOUNT_MISMATCH'){
+          notifyRestore('error','이 Apple ID의 구매 내역이 이미 다른 매일 오픽 계정에 연결되어 있어요. 처음 구매했던 계정으로 로그인해 주세요.');
+        }else{
+          notifyRestore('error','구매 복원에 실패했어요. 잠시 후 다시 시도해 주세요.');
+        }
+      }
+    })();
+  };
   const show=(_cat:StoreCategoryId='single')=>{
     if(!active)return;if(!authenticated){onRequestLogin?.();return;}
-    experience?.controller.cancelPurchaseReview();panelOpen.current=true;autoLoadAttempted.current=false;setDetails(false);setMoreOpen(false);setError(false);setOpen(true);
+    experience?.controller.cancelPurchaseReview();panelOpen.current=true;autoLoadAttempted.current=false;setDetails(false);setMoreOpen(false);setError(false);setRestoreFeedback(null);setOpen(true);
     const current=experience?.controller.snapshot();
     const hasLoadedOffers=!!(current?.phase==='ready'&&current.creditBilling?.status?.available&&current.creditBilling.offers.length>0&&!current.billingError);
     if(hasLoadedOffers&&!ios){autoLoadAttempted.current=true;return;}
@@ -89,7 +123,7 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
     const blockedByOwnedGuide=hasCramBoostGuide&&Boolean(storeProduct(item.productId)?.grants.cramBoost);
     const disabled=!canBuy||!offer||owned||blockedByOwnedGuide;
     const isAccent=item.emphasis==='accent',isPrimary=item.emphasis==='primary';
-    const subtitle=formatTierSubtitle(item,offer);
+    const subtitle=formatTierSubtitle(item,offer,ios);
     const fallbackPrice=ios?'가격 확인 중':item.priceKrw.toLocaleString('ko-KR')+'원';
     const priceLabel=owned?'보유 중':(offer?.formattedPrice??fallbackPrice);
     const priceSubline=formatTierPriceSubline(item,offer,owned);
@@ -163,13 +197,14 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
               <Text style={ui.muted}>남은 횟수는 구매한 앱 계정으로 로그인하면 자동으로 불러와요.</Text>
               <View style={styles.supportLinks}>
                 <ActionButton label="거래내역" variant="quiet" style={styles.supportLink} onPress={()=>link(storeCopy.ordersUrl)}/><ActionButton label="환불 요청" variant="quiet" style={styles.supportLink} onPress={()=>link(storeCopy.refundUrl)}/><ActionButton label="결제 문의" variant="quiet" style={styles.supportLink} onPress={()=>link(subscriptionSupportMailto())}/>
-                <ActionButton label="구매 복원" variant="quiet" style={styles.supportLink} disabled={!experience||state?.busy||state?.phase!=='ready'} onPress={()=>{if(experience)void run(()=>experience.controller.restore());}}/>
+                <ActionButton label="구매 복원" variant="quiet" style={styles.supportLink} disabled={!experience||state?.busy||state?.phase!=='ready'} onPress={handleRestore}/>
               </View>
             </View>:null}
           </View>
         </ScrollView>
         <View style={styles.footer}>
-          {ios?<ActionButton testID="ios-restore-purchases" label="구매 복원" variant="quiet" disabled={!experience||state?.busy||state?.phase!=='ready'} onPress={()=>{if(experience)void run(()=>experience.controller.restore());}}/>:null}
+          {state?.busy&&state.operation==='restore'?<Text accessibilityLiveRegion="polite" style={ui.muted}>구매 내역을 확인하고 있어요...</Text>:restoreFeedback?<Text testID="restore-feedback" accessibilityRole="alert" style={restoreFeedback.tone==='error'?styles.error:ui.muted}>{restoreFeedback.text}</Text>:issue?<Text accessibilityRole="alert" style={styles.error}>{issue}</Text>:null}
+          {ios?<ActionButton testID="ios-restore-purchases" label="구매 복원" variant="quiet" disabled={!experience||state?.busy||state?.phase!=='ready'} onPress={handleRestore}/>:null}
           <ActionButton label="닫기" variant="secondary" onPress={close}/>
         </View>
       </SafeAreaView></View></ModalSafeAreaProvider>

@@ -261,4 +261,64 @@ describe('iOS StoreKit 2 CreditPackClient adapter', () => {
       'verory_exam_all_in_one',
     ]);
   });
+
+  test('explicit restore reports restored, account_mismatch, and empty outcomes without hanging', async () => {
+    const account: BillingAccountClient = {
+      sessionKey: () => 'sess-restore-outcomes',
+      request: async <T>(
+        path: '/api/v1/billing/status' | '/api/v1/billing/verify',
+        body?: { purchaseToken: string; platform?: 'ios' }
+      ): Promise<T> => {
+        if (path === '/api/v1/billing/status') return makeStatus(false) as T;
+        if (body?.purchaseToken === APPLE_JWS) {
+          return { purchaseRef: APPLE_REF, productId: 'verory_cram_boost_pack', state: 'purchased', consumptionPending: false } as T;
+        }
+        const err = Error('PURCHASE_ACCOUNT_MISMATCH') as Error & { code?: string };
+        err.code = 'PURCHASE_ACCOUNT_MISMATCH';
+        throw err;
+      },
+    };
+    const queryCreditPacks = jest.fn()
+      .mockResolvedValueOnce([{ purchaseToken: APPLE_JWS, productIds: ['verory_cram_boost_pack'], transactionId: 'tx_r1', state: 'purchased' as const }])
+      .mockResolvedValueOnce([{ purchaseToken: APPLE_JWS.replace('tx_1', 'tx_2') + 'x', productIds: ['verory_cram_boost_pack'], transactionId: 'tx_r2', state: 'purchased' as const }])
+      .mockResolvedValueOnce([]);
+    const store: CreditPackStoreClient = {
+      platform: 'ios',
+      getCreditPackOffers: async () => [usdOffer],
+      queryCreditPacks,
+      purchaseCreditPack: async () => [],
+      finishPurchase: async () => {},
+      cancelPendingPurchase: () => {},
+      subscribe: () => ({ remove: () => {} }),
+    };
+
+    const client = new CreditPackClient(account, store);
+    await expect(client.load(true, true)).resolves.toMatchObject({ lastRestoreOutcome: 'restored' });
+
+    const mismatchClient = new CreditPackClient(account, {
+      ...store,
+      queryCreditPacks: jest.fn(async () => [
+        { purchaseToken: APPLE_JWS + 'a', productIds: ['verory_cram_boost_pack'], transactionId: 'tx_r2', state: 'purchased' as const },
+      ]),
+    });
+    await expect(mismatchClient.load(true, true)).resolves.toMatchObject({ lastRestoreOutcome: 'account_mismatch' });
+
+    const emptyClient = new CreditPackClient(account, {
+      ...store,
+      queryCreditPacks: jest.fn(async () => []),
+    });
+    await expect(emptyClient.load(true, true)).resolves.toMatchObject({ lastRestoreOutcome: 'empty' });
+  });
+
+  test('formatTierSubtitle omits hardcoded KRW "원" while iOS StoreKit offers are loading', () => {
+    const catalog = buildStoreCatalogPresentation(false);
+    const coaching5 = catalog.recommended.find((item) => item.productId === 'verory_coaching_5')!;
+    const mockHalf3 = catalog.accordionGroups
+      .flatMap((group) => group.items)
+      .find((item) => item.productId === 'verory_mock_half_3')!;
+
+    expect(formatTierSubtitle(coaching5, undefined, true)).toBe('AI 코칭 5회');
+    expect(formatTierSubtitle(mockHalf3, undefined, true)).toBe('6문항 × 3회');
+    expect(formatTierSubtitle(coaching5, undefined, false)).toBe('AI 코칭 5회 · 회당 580원');
+  });
 });

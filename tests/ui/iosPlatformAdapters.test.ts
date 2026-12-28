@@ -86,7 +86,10 @@ describe('iOS platform copy, adapters, and native bridge fallbacks', () => {
 
     const profileAccountSrc = readFileSync('src/features/profile/ProfileAccountSection.tsx', 'utf8');
     expect(profileAccountSrc).toContain("Apple로 연결됨");
+    expect(profileAccountSrc).toContain('testID="welcome-simple-login-row"');
     expect(profileAccountSrc).toContain('testID="welcome-apple-login"');
+    expect(profileAccountSrc).toContain('accessibilityLabel="Apple로 로그인"');
+    expect(profileAccountSrc).toContain('styles.appleCircleButton');
 
     const deletionSrc = readFileSync('src/features/settings/AccountDeletionSection.tsx', 'utf8');
     expect(deletionSrc).toContain('onReauthenticateApple');

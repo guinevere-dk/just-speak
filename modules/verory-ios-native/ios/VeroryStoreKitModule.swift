@@ -227,6 +227,8 @@ public class VeroryStoreKitModule: Module {
           }
 
           promise.resolve(items)
+        } catch StoreKitError.userCancelled {
+          promise.reject("PURCHASE_CANCELED", "PURCHASE_CANCELED")
         } catch {
           promise.reject("BILLING_UNAVAILABLE", "BILLING_UNAVAILABLE")
         }
