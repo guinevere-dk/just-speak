@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Linking,Modal,ScrollView,Text,TouchableOpacity,useWindowDimensions,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import type {AccountExperienceHandle,AccountExperienceState} from '../../accounts/accountExperience';
-import {buildStoreCatalogPresentation,CREDIT_PACK_TERMS,CreditPackOffer,sameCreditOffer,StoreCategoryId,storeProduct,StoreTierItem} from '../../commerce/billing/creditPacks';
+import {buildStoreCatalogPresentation,CREDIT_PACK_TERMS,CreditPackOffer,formatTierPriceSubline,formatTierSubtitle,sameCreditOffer,StoreCategoryId,storeProduct,StoreTierItem} from '../../commerce/billing/creditPacks';
 import {getNativeBuildInfo} from '../../config/platformBuildInfo';
 import {SUBSCRIPTION_TERMS,subscriptionSupportMailto} from '../../config/subscriptionTerms';
 import {getStorePlatformCopy,isIosPlatform} from '../../config/storePlatformCopy';
@@ -53,14 +53,14 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
     experience?.controller.cancelPurchaseReview();panelOpen.current=true;autoLoadAttempted.current=false;setDetails(false);setMoreOpen(false);setError(false);setOpen(true);
     const current=experience?.controller.snapshot();
     const hasLoadedOffers=!!(current?.phase==='ready'&&current.creditBilling?.status?.available&&current.creditBilling.offers.length>0&&!current.billingError);
-    if(hasLoadedOffers){autoLoadAttempted.current=true;return;}
+    if(hasLoadedOffers&&!ios){autoLoadAttempted.current=true;return;}
     if(experience&&!current?.busy){
       autoLoadAttempted.current=true;
       void run(async()=>{
         if(experience.controller.snapshot().phase!=='ready')await experience.controller.connect();
         const next=experience.controller.snapshot();
         const readyWithOffers=!!(next.creditBilling?.status?.available&&next.creditBilling.offers.length>0&&!next.billingError);
-        if(panelOpen.current&&live.current.experience===experience&&next.phase==='ready'&&!readyWithOffers)await experience.controller.loadBilling();
+        if(panelOpen.current&&live.current.experience===experience&&next.phase==='ready'&&(!readyWithOffers||ios))await experience.controller.loadBilling();
       });
     }
   };
@@ -89,21 +89,25 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
     const blockedByOwnedGuide=hasCramBoostGuide&&Boolean(storeProduct(item.productId)?.grants.cramBoost);
     const disabled=!canBuy||!offer||owned||blockedByOwnedGuide;
     const isAccent=item.emphasis==='accent',isPrimary=item.emphasis==='primary';
-    return <TouchableOpacity key={item.productId} testID={item.testID} accessibilityRole="button" accessibilityLabel={`${item.tierTitle} ${offer?.formattedPrice??item.priceKrw.toLocaleString('ko-KR')+'원'} 구매하기`} accessibilityState={{disabled}} disabled={disabled} onPress={()=>{if(offer&&!owned&&!blockedByOwnedGuide)buy(offer);}} style={[styles.packCard,isAccent&&styles.packCardAccent,isPrimary&&styles.packCardPrimary,disabled&&styles.packDisabled]}>
+    const subtitle=formatTierSubtitle(item,offer);
+    const fallbackPrice=ios?'가격 확인 중':item.priceKrw.toLocaleString('ko-KR')+'원';
+    const priceLabel=owned?'보유 중':(offer?.formattedPrice??fallbackPrice);
+    const priceSubline=formatTierPriceSubline(item,offer,owned);
+    return <TouchableOpacity key={item.productId} testID={item.testID} accessibilityRole="button" accessibilityLabel={`${item.tierTitle} ${priceLabel} 구매하기`} accessibilityState={{disabled}} disabled={disabled} onPress={()=>{if(offer&&!owned&&!blockedByOwnedGuide)buy(offer);}} style={[styles.packCard,isAccent&&styles.packCardAccent,isPrimary&&styles.packCardPrimary,disabled&&styles.packDisabled]}>
       {item.credits!==undefined?(
-        <View style={styles.packIdentity}><Text style={styles.packCount}>{item.credits}<Text style={styles.packUnit}>회</Text></Text><View style={{flex:1,gap:2}}><Text style={styles.plannedTitle}>{item.tierTitle}</Text><Text style={styles.unitPrice}>{item.subtitle}</Text></View></View>
+        <View style={styles.packIdentity}><Text style={styles.packCount}>{item.credits}<Text style={styles.packUnit}>회</Text></Text><View style={{flex:1,gap:2}}><Text style={styles.plannedTitle}>{item.tierTitle}</Text>{subtitle?<Text style={styles.unitPrice}>{subtitle}</Text>:null}</View></View>
       ):(
         <View style={{flex:1,gap:2}}>
           <View style={{flexDirection:'row',alignItems:'center',gap:6,flexWrap:'wrap'}}>
             <Text style={styles.plannedTitle}>{item.tierTitle}</Text>
             {item.badge?<Text style={[styles.freeChip,isAccent&&styles.accentBadge,isPrimary&&styles.primaryBadge]}>{item.badge}</Text>:null}
           </View>
-          <Text style={styles.unitPrice}>{item.subtitle}</Text>
+          <Text style={styles.unitPrice}>{subtitle}</Text>
         </View>
       )}
       <View style={styles.packPrice}>
-        <Text style={styles.price}>{owned?'보유 중':(offer?.formattedPrice??item.priceKrw.toLocaleString('ko-KR')+'원')}</Text>
-        <Text style={styles.unitPrice}>{owned?'평생 소장':item.unitPrice?`회당 ${item.unitPrice}`:offer?'바로 결제':'상품 확인 중'}</Text>
+        <Text style={styles.price}>{priceLabel}</Text>
+        <Text style={styles.unitPrice}>{priceSubline}</Text>
       </View>
       <Icon name={owned?'check':'chevron-right'} size={18} color={owned?colors.primary:isAccent?colors.accentButton:colors.muted}/>
     </TouchableOpacity>;

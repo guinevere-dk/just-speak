@@ -356,3 +356,57 @@ export function approvedCreditOffer(o:CreditPackOffer,options?:{multiCurrency?:b
     :(o.currencyCode===p.currencyCode&&o.priceAmountMicros===p.priceAmountMicros);
   return priceOk&&typeof o.offerToken==='string'&&o.offerToken.length>0&&o.offerToken.length<=4096&&!/[\x00-\x1f]/.test(o.offerToken)&&typeof o.purchaseOptionId==='string'&&/^[a-z0-9][a-z0-9-]{0,62}$/.test(o.purchaseOptionId)&&typeof o.formattedPrice==='string'&&o.formattedPrice.length>0&&o.formattedPrice.length<=128&&!/[\x00-\x1f]/.test(o.formattedPrice);
 }
+
+/**
+ * Formats per-unit price in the offer's live currency so foreign StoreKit storefronts
+ * never display hardcoded KRW ('원') unit prices alongside non-KRW totals.
+ */
+export function formatOfferUnitPrice(offer: CreditPackOffer | undefined, unitCount: number): string | null {
+  if (!offer || !Number.isFinite(unitCount) || unitCount <= 0) return null;
+  const micros = Number(offer.priceAmountMicros);
+  if (!Number.isFinite(micros) || micros <= 0) return null;
+  const unitValue = micros / 1_000_000 / unitCount;
+  if (!Number.isFinite(unitValue) || unitValue <= 0) return null;
+  try {
+    return new Intl.NumberFormat('ko-KR', {
+      style: 'currency',
+      currency: offer.currencyCode,
+    }).format(unitValue);
+  } catch {
+    return null;
+  }
+}
+
+export function formatTierSubtitle(item: StoreTierItem, offer: CreditPackOffer | undefined): string {
+  if (!offer || offer.currencyCode === 'KRW') return item.subtitle;
+  if (item.productId === 'verory_coaching_5' || item.productId === 'verory_coaching_15' || item.productId === 'verory_coaching_30') {
+    const credits = item.credits ?? 0;
+    const unit = formatOfferUnitPrice(offer, credits);
+    if (item.subtitle.startsWith('회당 ')) {
+      return unit ? `회당 ${unit}` : '';
+    }
+    return unit ? `AI 코칭 ${credits}회 · 회당 ${unit}` : `AI 코칭 ${credits}회`;
+  }
+  if (item.productId === 'verory_mock_half_3') {
+    const unit = formatOfferUnitPrice(offer, 3);
+    return unit ? `6문항 × 3회 · 회당 ${unit}` : '6문항 × 3회';
+  }
+  if (item.productId === 'verory_mock_full_3') {
+    const unit = formatOfferUnitPrice(offer, 3);
+    return unit ? `12·15문항 × 3회 · 회당 ${unit}` : '12·15문항 × 3회';
+  }
+  return item.subtitle;
+}
+
+export function formatTierPriceSubline(item: StoreTierItem, offer: CreditPackOffer | undefined, owned: boolean): string {
+  if (owned) return '평생 소장';
+  if (!offer) return '상품 확인 중';
+  if (offer.currencyCode === 'KRW') {
+    return item.unitPrice ? `회당 ${item.unitPrice}` : '바로 결제';
+  }
+  if (item.credits && item.credits > 0) {
+    const unit = formatOfferUnitPrice(offer, item.credits);
+    return unit ? `회당 ${unit}` : '바로 결제';
+  }
+  return '바로 결제';
+}

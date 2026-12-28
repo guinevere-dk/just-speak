@@ -1,5 +1,5 @@
 import { CreditPackClient, CreditPackStoreClient } from '../../src/commerce/billing/creditPackClient';
-import { approvedCreditOffer, CreditPackOffer, CreditPackStatus } from '../../src/commerce/billing/creditPacks';
+import { approvedCreditOffer, buildStoreCatalogPresentation, CreditPackOffer, CreditPackStatus, formatTierPriceSubline, formatTierSubtitle } from '../../src/commerce/billing/creditPacks';
 import type { BillingAccountClient } from '../../src/commerce/billing/subscriptionClient';
 
 const APPLE_JWS =
@@ -171,5 +171,94 @@ describe('iOS StoreKit 2 CreditPackClient adapter', () => {
       jest.useRealTimers();
       jest.dontMock('../../modules/verory-ios-native/src');
     }
+  });
+
+  test('iOS bypasses 15-minute offerCache so storefront changes (USD -> KRW) update immediately on reload', async () => {
+    const account: BillingAccountClient = {
+      sessionKey: () => 'sess-ios-storefront',
+      request: async <T>(path: '/api/v1/billing/status' | '/api/v1/billing/verify'): Promise<T> => {
+        if (path === '/api/v1/billing/status') return makeStatus(false) as T;
+        throw Error('UNEXPECTED_VERIFY');
+      },
+    };
+    const krwOffer: CreditPackOffer = {
+      productId: 'verory_coaching_5',
+      offerToken: 'storekit2',
+      formattedPrice: '₩2,900',
+      priceAmountMicros: '2900000000',
+      currencyCode: 'KRW',
+      purchaseOptionId: 'buy',
+    };
+    const getCreditPackOffers = jest.fn()
+      .mockResolvedValueOnce([usdOffer])
+      .mockResolvedValueOnce([krwOffer]);
+    const store: CreditPackStoreClient = {
+      platform: 'ios',
+      getCreditPackOffers,
+      queryCreditPacks: async () => [],
+      purchaseCreditPack: async () => [],
+      cancelPendingPurchase: () => {},
+      subscribe: () => ({ remove: () => {} }),
+    };
+    const client = new CreditPackClient(account, store);
+    await client.load();
+    expect(client.view().offers[0]?.formattedPrice).toBe('$1.99');
+    await client.load();
+    expect(getCreditPackOffers).toHaveBeenCalledTimes(2);
+    expect(client.view().offers[0]?.formattedPrice).toBe('₩2,900');
+  });
+
+  test('foreign-currency offers never mix hardcoded KRW "원" unit prices and keep KRW unchanged', () => {
+    const catalog = buildStoreCatalogPresentation(false);
+    const coaching5 = catalog.recommended.find((item) => item.productId === 'verory_coaching_5')!;
+    const mockHalf3 = catalog.accordionGroups
+      .flatMap((group) => group.items)
+      .find((item) => item.productId === 'verory_mock_half_3')!;
+
+    const usdHalf3: CreditPackOffer = {
+      productId: 'verory_mock_half_3',
+      offerToken: 'storekit2',
+      formattedPrice: 'US$5.99',
+      priceAmountMicros: '5990000',
+      currencyCode: 'USD',
+      purchaseOptionId: 'buy',
+    };
+
+    const usdCoachingSubtitle = formatTierSubtitle(coaching5, usdOffer);
+    const usdCoachingSubline = formatTierPriceSubline(coaching5, usdOffer, false);
+    const usdHalf3Subtitle = formatTierSubtitle(mockHalf3, usdHalf3);
+
+    expect(usdCoachingSubtitle).not.toContain('원');
+    expect(usdCoachingSubline).not.toContain('원');
+    expect(usdHalf3Subtitle).not.toContain('원');
+    expect(usdCoachingSubtitle).toContain('$');
+
+    const krwOffer: CreditPackOffer = {
+      productId: 'verory_coaching_5',
+      offerToken: 'storekit2',
+      formattedPrice: '₩2,900',
+      priceAmountMicros: '2900000000',
+      currencyCode: 'KRW',
+      purchaseOptionId: 'buy',
+    };
+    expect(formatTierSubtitle(coaching5, krwOffer)).toBe('AI 코칭 5회 · 회당 580원');
+    expect(formatTierPriceSubline(coaching5, krwOffer, false)).toBe('회당 580원');
+  });
+
+  test('buildStoreCatalogPresentation promotes half/master exam packs to top 3 when cramBoost is unlocked', () => {
+    const unlocked = buildStoreCatalogPresentation(true);
+    const recommendedIds = unlocked.recommended.map((item) => item.productId);
+    expect(recommendedIds).toEqual([
+      'verory_coaching_5',
+      'verory_exam_half_pack',
+      'verory_exam_master_pack',
+    ]);
+    const guideAccordion = unlocked.accordionGroups.find((g) => g.id === 'guide_and_bundles');
+    expect(guideAccordion?.items.map((item) => item.productId)).toEqual([
+      'verory_cram_boost_pack',
+      'verory_beginner_starter',
+      'verory_beginner_focus',
+      'verory_exam_all_in_one',
+    ]);
   });
 });

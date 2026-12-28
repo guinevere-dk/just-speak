@@ -21,6 +21,7 @@ private actor VeroryTransactionStore {
 public class VeroryStoreKitModule: Module {
   private let txStore = VeroryTransactionStore()
   private var updatesTask: Task<Void, Never>?
+  private var storefrontTask: Task<Void, Never>?
 
   private static func decimalToMicrosString(_ decimal: Decimal) -> String {
     let scaled = NSDecimalNumber(decimal: decimal).multiplying(byPowerOf10: 6)
@@ -36,17 +37,30 @@ public class VeroryStoreKitModule: Module {
   }
 
   private func startUpdatesListener() {
-    guard updatesTask == nil else { return }
-    updatesTask = Task.detached { [weak self] in
-      for await result in StoreKit.Transaction.updates {
-        if Task.isCancelled { break }
-        guard let self else { break }
-        if case .verified(let tx) = result {
-          // Never auto-finish here; JS calls finishTransaction only after server 200 verification.
-          await self.txStore.put(tx)
+    if updatesTask == nil {
+      updatesTask = Task.detached { [weak self] in
+        for await result in StoreKit.Transaction.updates {
+          if Task.isCancelled { break }
+          guard let self else { break }
+          if case .verified(let tx) = result {
+            // Never auto-finish here; JS calls finishTransaction only after server 200 verification.
+            await self.txStore.put(tx)
+            self.emit(event: "StoreKitTransactionsChanged", payload: [
+              "transactionId": String(tx.id),
+              "productId": tx.productID,
+            ])
+          }
+        }
+      }
+    }
+    if storefrontTask == nil {
+      storefrontTask = Task.detached { [weak self] in
+        for await _ in Storefront.updates {
+          if Task.isCancelled { break }
+          guard let self else { break }
           self.emit(event: "StoreKitTransactionsChanged", payload: [
-            "transactionId": String(tx.id),
-            "productId": tx.productID,
+            "transactionId": "",
+            "productId": "",
           ])
         }
       }
@@ -56,6 +70,8 @@ public class VeroryStoreKitModule: Module {
   private func stopUpdatesListener() {
     updatesTask?.cancel()
     updatesTask = nil
+    storefrontTask?.cancel()
+    storefrontTask = nil
   }
 
   public func definition() -> ModuleDefinition {

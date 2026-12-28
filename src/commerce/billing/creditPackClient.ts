@@ -71,7 +71,7 @@ export class CreditPackClient {
     const allProductIds=[...new Set([...s.products,...(s.storeProducts??[])].map(p=>p.productId))];
     const cacheKey=allProductIds.join(',');
     const nowMs=Date.now();
-    if(!forceOffers&&this.offerCache&&this.offerCache.key===cacheKey&&nowMs-this.offerCache.fetchedAtMs<OFFER_CACHE_TTL_MS){
+    if(this.store.platform!=='ios'&&!forceOffers&&this.offerCache&&this.offerCache.key===cacheKey&&nowMs-this.offerCache.fetchedAtMs<OFFER_CACHE_TTL_MS){
       this.state.offers=this.offerCache.offers.map(o=>({...o}));
       return;
     }
