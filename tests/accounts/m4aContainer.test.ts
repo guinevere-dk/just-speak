@@ -66,7 +66,7 @@ const mutations: Mutation[]=[
   ['unmapped mdat',b=>rewrite(b,'mdat',p=>Buffer.concat([p,Buffer.from([0])]))],
   ['roll mapping mismatch',b=>{b.writeUInt32BE(14,locate(b,'sbgp')+12);return b;}],
   ['unknown metadata',b=>{b.write('covr',locate(b,'©too')-4);return b;}],
-  ['oversize padding',b=>Buffer.concat([b,box('free',Buffer.alloc(16384))])],
+  ['oversize padding',b=>Buffer.concat([b,box('free',Buffer.alloc(262_144))])],
   ['unsafe co64',b=>rewrite(b,'stco',()=>Buffer.concat([u32s(0,1),Buffer.from('ffffffffffffffff','hex')]),'co64')],
   ['both offset tables',b=>rewrite(b,'stbl',p=>Buffer.concat([p,box('co64',Buffer.concat([u32s(0,1),Buffer.alloc(8)]))]))],
   ['duplicate overlapping chunks',b=>rewrite(b,'stco',()=>u32s(0,2,44,44))],
@@ -318,4 +318,12 @@ test('iOS AVAudioRecorder CoreAudio quirks (8-byte wide, tkhd 0x0f, mhlr, prol s
   const mismatch=rewrite(b,'sbgp',()=>u32s(0,0x726f6c6c,1,13,1));
   expect(()=>inspectM4aContainer(mismatch,signal,s=>{stage=s;})).toThrow();
   expect(stage).toBe('asr_m4a_sbgp');
+
+  // CoreAudio 64KB free reservation placeholder passes; cumulative >256KB fails with asr_m4a_free_size.
+  const with64kFree=Buffer.concat([base,box('free',Buffer.alloc(65_536))]);
+  expect(inspect(with64kFree).sampleCount).toBe(13);
+  stage='';
+  const overCumulativeFree=Buffer.concat([base,box('free',Buffer.alloc(140_000)),box('free',Buffer.alloc(140_000))]);
+  expect(()=>inspectM4aContainer(overCumulativeFree,signal,s=>{stage=s;})).toThrow();
+  expect(stage).toBe('asr_m4a_free_size');
 });

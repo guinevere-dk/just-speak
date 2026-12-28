@@ -5,6 +5,7 @@ import {MAX_DECODED_RECORDING_SECONDS} from '../../config/recordingLimits';
 // No filesystem, URL, process, provider or package access. This is a structural
 // prerequisite only; production duration authority requires complete decoding.
 const MAX_BYTES = 16 * 1024 * 1024;
+const MAX_FREE_BYTES = 262_144;
 const MAX_ENTRIES = 65_536;
 type Box = {kind: string; start: number; body: number; end: number};
 export type M4aContainerInspection = Readonly<{
@@ -30,6 +31,7 @@ export function inspectM4aContainer(
   }
   check(Buffer.isBuffer(bytes) && bytes.length > 0 && bytes.length <= MAX_BYTES, 'asr_m4a_buffer');
   let boxCount = 0;
+  let totalFreeBytes = 0;
   function alive() {if (signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');}
   function boxes(start: number, end: number, allowed: readonly string[], allowLargeMdat = false, stage = 'asr_m4a_box_kind'): Box[] {
     const out: Box[] = [];
@@ -50,7 +52,10 @@ export function inspectM4aContainer(
         check(rawSize >= 8 && rawSize <= end - p, 'asr_m4a_box_size');
       }
       const b = {kind, start: p, body: p + headerBytes, end: p + size};
-      if (kind === 'free') check(size <= 16_384, 'asr_m4a_free_size');
+      if (kind === 'free') {
+        totalFreeBytes += size;
+        check(size <= MAX_FREE_BYTES && totalFreeBytes <= MAX_FREE_BYTES, 'asr_m4a_free_size');
+      }
       if (kind === 'wide') check(size === 8, 'asr_m4a_wide');
       out.push(b); p += size;
     }
