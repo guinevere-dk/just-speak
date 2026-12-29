@@ -96,12 +96,12 @@ export const NavTrigger = React.forwardRef<
   );
 });
 
-const styles = StyleSheet.create({
+const rawStyles = {
   trigger: {
     minHeight: 40,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     gap: spacing.xs,
     borderWidth: 0,
     backgroundColor: 'transparent',
@@ -113,6 +113,8 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   labelActive: {
-    fontWeight: '700',
+    fontWeight: '700' as const,
   },
-});
+};
+
+const styles = typeof StyleSheet?.create === 'function' ? StyleSheet.create(rawStyles) : rawStyles;

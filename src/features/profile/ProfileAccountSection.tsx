@@ -2,13 +2,15 @@ import {EmailLoginDialog} from './EmailLoginDialog';
 import {PracticeClassPicker} from '../goals/PracticeClassPicker';
 import React,{useEffect,useRef,useState} from 'react';
 import {Alert,Image,Text,TouchableOpacity,View} from 'react-native';
+import {LogOut} from 'lucide-react-native';
 import {ActionButton,Icon,ui} from '../../ui/primitives';
+import {AppButton,SurfaceCard} from '../../components/ui';
 import type {AccountViewState,VaultAccountController} from '../../accounts/vaultAccountController';
 import {getAccountDevelopmentFlags} from '../../config/accountDevelopment';
 import {isIosPlatform} from '../../config/storePlatformCopy';
+import {colors as designColors,iconSpec,spacing} from '../../theme/tokens';
 import {colors,radius,space,type} from '../../ui/theme';
 import {LoginProviderDialog} from './LoginProviderDialog';
-import {SettingsMenuRow} from '../settings/SettingsMenu';
 import {authErrorCopy} from '../settings/AccountSection';
 
 /** Login UI only. Legacy unowned-record compatibility stays inside the registry. */
@@ -56,11 +58,11 @@ export function ProfileAccountSection({controller,state,mode='summary',loginRequ
   const emailProviderOption={id:'email',label:'이메일로 로그인',disabled:!configured||busy,
     icon:()=> <Icon name="mail" size={28} color={colors.ink}/>,
     onPress:()=>{if(configured&&loginVisible.current&&current()&&!lock.current){closeLogin();setEmailOpen(true);}}};
-  if(mode==='settings')return account?<>
-    <SettingsMenuRow testID="profile-logout" label="로그아웃" icon="log-out" disabled={!controller} busy={busy} onPress={logout}/>
+  if(mode==='settings')return account?<View testID="settings-logout-section" style={styles.logoutSection}>
+    <AppButton testID="profile-logout" label="로그아웃" variant="ghost" size="md" leftIcon={<LogOut size={18} strokeWidth={iconSpec.strokeWidth} color={designColors.textSecondary} accessible={false}/>} disabled={!controller} busy={busy} onPress={logout} style={styles.logoutButton}/>
     {message?<Text accessibilityRole="alert" style={ui.body}>{message}</Text>:null}
-  </>:null;
-  return <View style={mode==='welcome'?{gap:space.lg}:styles.card} testID="profile-account">
+  </View>:null;
+  const content=<>
     {mode==='welcome'&&!account?<View testID="welcome-login-options" style={{gap:space.lg}}>
       {apple?<TouchableOpacity testID="welcome-apple-login" accessibilityRole="button" accessibilityLabel="Apple로 로그인" accessibilityState={{disabled:!apple||busy,busy}} disabled={!apple||busy} onPress={()=>welcomeProvider('apple')} style={[styles.appleButton,(!apple||busy)&&{opacity:0.45}]}>
         <Text style={styles.appleButtonGlyph} accessible={false}>{'\uF8FF'}</Text>
@@ -77,7 +79,7 @@ export function ProfileAccountSection({controller,state,mode='summary',loginRequ
       <View style={{flex:1,minWidth:0,gap:space.xs}}>
         {account?<><View style={{flexDirection:'row',alignItems:'center',gap:space.sm}}><Text testID="profile-account-display" style={[styles.name,{flex:1,minWidth:0}]}>{account.email||'로그인된 계정'}</Text><PracticeClassPicker/></View>
           <Text testID="profile-account-method" style={styles.email}>{account.providers?.includes('apple.com')?'Apple로 연결됨':account.providers?.includes('google.com')?'Google로 연결됨':account.providers?.includes('password')?'이메일로 연결됨':'로그인됨'}</Text>
-        </>:<ActionButton testID="profile-login-open" label="로그인" style={{alignSelf:'flex-end',minWidth:104,paddingHorizontal:space.xl,maxWidth:'100%'}} busy={busy} onPress={()=>{if(!lock.current){loginVisible.current=true;setLoginOpen(true);}}}/>}
+        </>:<AppButton testID="profile-login-open" label="로그인" variant="secondary" style={{alignSelf:'flex-end',minWidth:104,paddingHorizontal:space.xl,maxWidth:'100%'}} busy={busy} onPress={()=>{if(!lock.current){loginVisible.current=true;setLoginOpen(true);}}}/>}
       </View>
     </View>}
     <LoginProviderDialog visible={loginOpen&&!account} onClose={closeLogin} providers={apple?[appleProviderOption,googleProviderOption,emailProviderOption]:[googleProviderOption,emailProviderOption]}/>
@@ -91,7 +93,8 @@ export function ProfileAccountSection({controller,state,mode='summary',loginRequ
     {state?.phase==='error'?<><Text accessibilityRole="alert" style={ui.body}>계정을 확인하지 못했어요.</Text><ActionButton testID="profile-auth-retry" label="다시 확인" variant="secondary" disabled={!controller} busy={busy} onPress={()=>void run(()=>controller!.restore())}/></>:null}
     {mode==='recovery'?<><Text style={ui.muted}>기록은 기기에 보존돼요. 다른 계정을 사용하려면 로그아웃한 뒤 다시 로그인해 주세요.</Text>{logoutButton}</>:null}
     {message||state?.authError?<Text accessibilityRole="alert" style={ui.body}>{message||authErrorCopy({code:state?.authError})}</Text>:null}
-  </View>;
+  </>;
+  return mode==='welcome'?<View style={{gap:space.lg}} testID="profile-account">{content}</View>:<SurfaceCard style={styles.card} testID="profile-account">{content}</SurfaceCard>;
 }
 const styles={
   ageCheck:{minHeight:44,flexDirection:'row' as const,alignItems:'center' as const,gap:space.sm},
@@ -100,7 +103,9 @@ const styles={
   appleButtonGlyph:{color:'#FFFFFF',fontSize:18,lineHeight:20},
   appleButtonText:{color:'#FFFFFF',fontSize:15,lineHeight:22,fontWeight:'600' as const},
   appleGlyph:{color:'#000000',fontSize:26,lineHeight:28},
-  card:{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.lineSubtle,borderRadius:radius.lg,padding:space.xl,gap:space.lg},
+  card:{padding:spacing.xl,gap:spacing.lg},
+  logoutSection:{alignItems:'center' as const,gap:spacing.xs,paddingTop:spacing.xs},
+  logoutButton:{alignSelf:'center' as const},
   identity:{flexDirection:'row' as const,alignItems:'center' as const,gap:space.lg},
   name:{...type.body,fontWeight:'600' as const,color:colors.ink,flexShrink:1},
   email:{...type.small,color:colors.muted,flexShrink:1},

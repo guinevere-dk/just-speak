@@ -68,10 +68,10 @@ export function UnderlineTabs<T extends string>({
   );
 }
 
-const styles = StyleSheet.create({
+const rawStyles = {
   container: {
-    flexDirection: 'row',
-    alignItems: 'stretch',
+    flexDirection: 'row' as const,
+    alignItems: 'stretch' as const,
     borderBottomWidth: 1,
     borderBottomColor: colors.divider,
     gap: spacing.lg,
@@ -81,8 +81,8 @@ const styles = StyleSheet.create({
   },
   tab: {
     minHeight: 42,
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    justifyContent: 'space-between' as const,
+    alignItems: 'center' as const,
     paddingTop: spacing.sm,
   },
   equalTab: {
@@ -93,12 +93,12 @@ const styles = StyleSheet.create({
     opacity: 0.72,
   },
   labelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     gap: 3,
     paddingBottom: spacing.sm,
-    maxWidth: '100%',
+    maxWidth: '100%' as const,
   },
   label: {
     ...typography.label,
@@ -107,14 +107,16 @@ const styles = StyleSheet.create({
   },
   labelActive: {
     color: colors.brandPrimary,
-    fontWeight: '700',
+    fontWeight: '700' as const,
   },
   indicator: {
     height: 2,
-    width: '100%',
+    width: '100%' as const,
     backgroundColor: 'transparent',
   },
   indicatorActive: {
     backgroundColor: colors.brandPrimary,
   },
-});
+};
+
+const styles = typeof StyleSheet?.create === 'function' ? StyleSheet.create(rawStyles) : rawStyles;

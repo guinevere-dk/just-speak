@@ -54,10 +54,10 @@ export function SegmentedToggle<T extends string>({
   );
 }
 
-const styles = StyleSheet.create({
+const rawStyles = {
   track: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     backgroundColor: colors.bgTrack,
     borderRadius: radius.full,
     padding: 3,
@@ -68,8 +68,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md + 2,
     paddingVertical: 7,
     borderRadius: radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
   pillSm: {
     minHeight: 30,
@@ -89,6 +89,8 @@ const styles = StyleSheet.create({
   },
   labelActive: {
     color: colors.textPrimary,
-    fontWeight: '700',
+    fontWeight: '700' as const,
   },
-});
+};
+
+const styles = typeof StyleSheet?.create === 'function' ? StyleSheet.create(rawStyles) : rawStyles;

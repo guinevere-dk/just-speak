@@ -28,7 +28,7 @@ export function SurfaceCard({
   );
 }
 
-const styles = StyleSheet.create({
+const rawStyles = {
   card: {
     backgroundColor: colors.bgSurface,
     borderRadius: radius.lg,
@@ -41,4 +41,6 @@ const styles = StyleSheet.create({
   compactPadding: {
     padding: spacing.md,
   },
-});
+};
+
+const styles = typeof StyleSheet?.create === 'function' ? StyleSheet.create(rawStyles) : rawStyles;

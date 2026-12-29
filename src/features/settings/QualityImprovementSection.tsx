@@ -4,6 +4,7 @@ import type {IDatabase} from '../../data/databaseInterface';
 import {QualityConsentState,qualityConsentStatusCopy} from '../../config/qualitySignal';
 import {getQualityConsent,setQualityConsent} from '../../services/qualitySignalService';
 import {ActionButton,Icon,ui} from '../../ui/primitives';
+import {colors as designColors,shadows} from '../../theme/tokens';
 import {colors,radius,space} from '../../ui/theme';
 
 export function QualityImprovementSection({db,userId,active}:{db:IDatabase;userId:string;active?:boolean}){
@@ -40,5 +41,5 @@ export function QualityImprovementSection({db,userId,active}:{db:IDatabase;userI
   {state&&state.remote_status!=='local_only'?<ActionButton testID="quality-consent-retry" label="현재 선택 서버 반영 재시도" variant="quiet" disabled={disabled} onPress={()=>void change(true)}/>:null}
  </View>;
 }
-const styles=StyleSheet.create({card:{backgroundColor:colors.surface,borderRadius:radius.lg,borderWidth:1,borderColor:colors.line,padding:space.lg,marginVertical:space.xs,gap:space.md},
+const styles=StyleSheet.create({card:{backgroundColor:designColors.bgSurface,borderRadius:radius.lg,borderWidth:0,padding:space.lg,marginVertical:space.xs,gap:space.md,...shadows.card},
  option:{minHeight:54,flexDirection:'row',alignItems:'center',gap:space.md},copy:{flex:1,gap:2},label:{fontSize:15,fontWeight:'600',color:colors.ink}});

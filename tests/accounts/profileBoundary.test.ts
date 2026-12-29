@@ -107,19 +107,19 @@ test('ordinary account settings omit enrollment diagnostics and retain only acco
  mockCursor=0;const app=profileRoot();const state:any={phase:'ready',generation:1,session:{snapshot:{ownerKey:'account-a'}},account:{emailVerified:true}};
  const access:any={controller:{},state,requestLogin:jest.fn()};const services:any=app.props.render(state.session,null,1,'account-actions',access);
  const content=services.props.children(undefined);const sections=content.props.settingsSection(jest.fn()).props.children;
- expect(sections).toHaveLength(4);expect(sections[2].type).toBe('AdminMonitorSection');expect(sections[0]).toBe('account-actions');expect(sections[1].props.menuRow).toBe(true);
+ expect(sections).toHaveLength(4);expect(sections[1].type).toBe('AdminMonitorSection');expect(sections[2]).toBe('account-actions');expect(sections[3].props.menuRow).toBe(true);
 });
 
 test('deletion backup shortcut opens only the same active account backup route and ignores an old generation',()=>{
  const session:any={snapshot:{ownerKey:'account-a'}},state:any={phase:'ready',generation:1,session,account:{emailVerified:true}};let now=state;const controller:any={snapshot:()=>now};const access:any={controller,state,requestLogin:jest.fn()};
- mockCursor=0;let app=profileRoot();let services:any=app.props.render(session,null,1,null,access);let content=services.props.children(undefined);const shortcut=content.props.settingsSection(jest.fn()).props.children[1].props.onOpenBackup;shortcut();
+ mockCursor=0;let app=profileRoot();let services:any=app.props.render(session,null,1,null,access);let content=services.props.children(undefined);const shortcut=content.props.settingsSection(jest.fn()).props.children[3].props.onOpenBackup;shortcut();
  mockCursor=0;app=profileRoot();services=app.props.render(session,null,1,null,access);const backup=services.props.children(undefined);expect(backup.type.name).toBe('AccountBackupScreen');expect(backup.props.controller).toBe(controller);expect(backup.props.state.session).toBe(session);backup.props.onBack();
  now={...state,generation:2,session:{}};shortcut();mockCursor=0;app=profileRoot();services=app.props.render(session,null,1,null,access);content=services.props.children(undefined);expect(content.type).toBe('AppContent');
 });
 
 test('deletion subscription shortcut routes only the current account to billing settings without a server call',()=>{
  const session:any={snapshot:{ownerKey:'account-a'}},state:any={phase:'ready',generation:1,session,account:{emailVerified:true}};let now=state;const controller:any={snapshot:()=>now},access:any={controller,state,requestLogin:jest.fn()},openBilling=jest.fn();
- mockCursor=0;const app=profileRoot(),services=app.props.render(session,null,1,null,access),content=services.props.children(undefined),action=content.props.settingsSection(openBilling).props.children[1].props.onOpenBilling;
+ mockCursor=0;const app=profileRoot(),services=app.props.render(session,null,1,null,access),content=services.props.children(undefined),action=content.props.settingsSection(openBilling).props.children[3].props.onOpenBilling;
  expect(openBilling).not.toHaveBeenCalled();action();expect(openBilling).toHaveBeenCalledTimes(1);now={...state,generation:2,session:{}};action();expect(openBilling).toHaveBeenCalledTimes(1);
 });
 

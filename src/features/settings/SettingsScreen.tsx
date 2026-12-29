@@ -4,7 +4,9 @@ import {SubscriptionSupport} from '../billing/SubscriptionTerms';
 import {AccountServiceNotice} from '../profile/AccountServiceNotice';
 import React, { useEffect, useRef, useState } from 'react';
 import { BackHandler, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Icon, PageScroll, Screen, ScreenHeader, ui } from '../../ui/primitives';
+import { ChevronRight, CreditCard, Info, LayoutGrid, Shield, User } from 'lucide-react-native';
+import { PageScroll, Screen, ScreenHeader, ui } from '../../ui/primitives';
+import { colors as designColors, iconSpec, radius as designRadius, shadows, spacing } from '../../theme/tokens';
 import { colors, radius, space, type } from '../../ui/theme';
 import { CatalogFamily } from '../../domain/questionCatalog';
 import { TopicPreferences } from '../../domain/topicPreferences';
@@ -17,6 +19,7 @@ import { IDatabase } from '../../data/databaseInterface';
 import { QualityImprovementSection } from './QualityImprovementSection';
 
 interface SettingsScreenProps {
+  initialDetail?:'topics'|'privacy'|'billing'|'account'|'about'|null;
   onOpenSurvey?:()=>void;
   surveySection?:React.ReactNode;
   updates?:AppUpdates;
@@ -33,31 +36,50 @@ interface SettingsScreenProps {
   onPreferenceChange: (next: TopicPreferences) => Promise<void>;
 }
 
-export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onOpenSurvey,surveySection,updates,onUpdate,updateBlocked=false,localOnly=false,accountSection, active, db, userId, onBack, preferences, activeFamilies, onPreferenceChange }) => {
+const MENU_ICONS = {
+  topics: LayoutGrid,
+  privacy: Shield,
+  billing: CreditCard,
+  account: User,
+  about: Info,
+} as const;
+
+export const SettingsScreen: React.FC<SettingsScreenProps> = ({ initialDetail = null, onOpenSurvey,surveySection,updates,onUpdate,updateBlocked=false,localOnly=false,accountSection, active, db, userId, onBack, preferences, activeFamilies, onPreferenceChange }) => {
   const saving = false;
-  const [detail,setDetail]=useState<'topics'|'privacy'|'billing'|'account'|'about'|null>(null);
-  const titles={topics:'내 오픽 서베이',privacy:'개인정보·데이터',billing:'횟수권·결제',account:'계정·백업',about:'앱 정보·업데이트'};
+  const [detail,setDetail]=useState<'topics'|'privacy'|'billing'|'account'|'about'|null>(initialDetail??null);
+  const titles={topics:'내 오픽 서베이',privacy:'개인정보·데이터',billing:'횟수권·결제',account:'계정 관리',about:'앱 정보·업데이트'};
+  useEffect(()=>{setDetail(initialDetail??null);},[initialDetail]);
+  const handleBack=()=>{
+    if(saving)return;
+    if(detail&&detail!==initialDetail)setDetail(null);
+    else onBack();
+  };
   useEffect(()=>{
-    if(!detail||active===false)return;
+    if(!detail||detail===initialDetail||active===false)return;
     const back=BackHandler.addEventListener('hardwareBackPress',()=>{if(!saving)setDetail(null);return true;});
     return()=>back.remove();
-  },[detail,active,saving]);
+  },[detail,initialDetail,active,saving]);
   const [developerTools, setDeveloperTools] = useState(false);
   const versionTaps = useRef({ count: 0, time: 0 });
   const disclosure = useAiDisclosure(true);
+  const menuKeys=['topics','privacy','billing','account','about'] as const;
 
   return (
     <Screen>
       {disclosure.notice}
-      <ScreenHeader title={detail?titles[detail]:"설정"} onBack={()=>detail?setDetail(null):onBack()} disabled={saving} backLabel={detail?"설정으로 돌아가기":"내 정보로 돌아가기"} testID="settings-back-home" />
+      <ScreenHeader title={detail?titles[detail]:"설정"} onBack={handleBack} disabled={saving} backLabel={detail&&detail!==initialDetail?"설정으로 돌아가기":"내 정보로 돌아가기"} testID="settings-back-home" />
       <PageScroll>
         {!detail?<View style={styles.menu}>
-          {(['topics','privacy','billing','account','about'] as const).map(key=><TouchableOpacity key={key} testID={'settings-section-'+key} accessibilityRole="button" accessibilityLabel={titles[key]} style={styles.menuRow} onPress={()=>key==='topics'&&onOpenSurvey?onOpenSurvey():setDetail(key)}>
-            <Icon name={key==='topics'?'grid':key==='privacy'?'shield':key==='billing'?'credit-card':key==='account'?'user':'info'} size={20} color={colors.ink}/>
-            <Text style={[styles.rowTitle,{fontWeight:'500'}]}>{titles[key]}</Text>
-            {key==='topics'?<Text style={styles.description}>{preferences.surveyFamilyIds?'적용 중':'선택 사항'}</Text>:null}
-            <Icon name="chevron-right" size={18} color={colors.muted}/>
-          </TouchableOpacity>)}
+          {menuKeys.map((key,index)=>{
+            const RowIcon=MENU_ICONS[key];
+            const isLast=index===menuKeys.length-1;
+            return <TouchableOpacity key={key} testID={'settings-section-'+key} accessibilityRole="button" accessibilityLabel={titles[key]} style={[styles.menuRow,isLast&&styles.menuRowLast]} onPress={()=>key==='topics'&&onOpenSurvey?onOpenSurvey():setDetail(key)}>
+              <RowIcon size={20} strokeWidth={iconSpec.strokeWidth} color={designColors.textPrimary} accessible={false}/>
+              <Text style={[styles.rowTitle,{fontWeight:'500'}]}>{titles[key]}</Text>
+              {key==='topics'?<Text style={styles.description}>{preferences.surveyFamilyIds?'적용 중':'선택 사항'}</Text>:null}
+              <ChevronRight size={18} strokeWidth={iconSpec.strokeWidth} color={designColors.textMuted} accessible={false}/>
+            </TouchableOpacity>;
+          })}
         </View>:null}
         {detail==='account'?(typeof accountSection==='function'?accountSection(()=>setDetail('billing')):accountSection):null}
         {detail==='topics'?surveySection:null}
@@ -76,7 +98,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onOpenSurvey,sur
         >
           <View style={styles.row}>
             <Text style={styles.rowTitle}>AI 데이터 처리 안내</Text>
-            <Icon name="chevron-right" size={20} color={colors.muted} />
+            <ChevronRight size={20} strokeWidth={iconSpec.strokeWidth} color={designColors.textMuted} accessible={false} />
           </View>
         </TouchableOpacity>
 
@@ -116,11 +138,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onOpenSurvey,sur
 };
 
 const styles = StyleSheet.create({
-  menu: { backgroundColor:colors.surface,borderWidth:1,borderColor:colors.line,borderRadius:radius.lg,overflow:'hidden' },
-  menuRow: { minHeight:64,paddingHorizontal:space.lg,paddingVertical:space.md,flexDirection:'row',alignItems:'center',gap:space.md,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:colors.lineSubtle },
+  menu: { backgroundColor: designColors.bgSurface, borderWidth: 0, borderRadius: designRadius.lg, overflow: 'hidden', ...shadows.card },
+  menuRow: { minHeight: 60, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderBottomWidth: 1, borderBottomColor: designColors.divider },
+  menuRowLast: { borderBottomWidth: 0 },
   groupTitle: {
     ...type.caption,
-    color: colors.primary,
+    color: designColors.brandPrimary,
     fontWeight: '700',
     marginTop: space.lg,
     marginBottom: space.xs,
@@ -128,13 +151,13 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space.lg,
-    marginVertical: space.xs,
-    gap: space.xs,
+    backgroundColor: designColors.bgSurface,
+    borderRadius: designRadius.lg,
+    borderWidth: 0,
+    padding: spacing.lg,
+    marginVertical: spacing.xs,
+    gap: spacing.xs,
+    ...shadows.card,
   },
   row: {
     flexDirection: 'row',
@@ -148,75 +171,11 @@ const styles = StyleSheet.create({
     color: colors.ink,
     flex: 1,
   },
-  sectionTitle: {
-    ...type.heading,
-    fontSize: 16,
-    color: colors.ink,
-    marginBottom: 4,
-  },
   description: {
     ...type.body,
     fontSize: 14,
     lineHeight: 22,
     color: colors.muted,
-  },
-  allOption: {
-    minHeight: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.md,
-    paddingHorizontal: space.md,
-    marginTop: space.sm,
-    backgroundColor: colors.surface,
-  },
-  selectedOption: {
-    borderColor: colors.primary,
-    backgroundColor: colors.soft,
-  },
-  optionText: {
-    ...type.body,
-    fontSize: 15,
-    fontWeight: '600',
-    color: colors.ink,
-  },
-  hint: {
-    ...type.caption,
-    color: colors.muted,
-    marginTop: space.sm,
-    marginBottom: space.xs,
-  },
-  topicGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    gap: space.sm,
-  },
-  topicOption: {
-    width: '48%',
-    minHeight: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.md,
-    paddingHorizontal: space.md,
-    backgroundColor: colors.surface,
-  },
-  topicText: {
-    ...type.body,
-    fontSize: 14,
-    color: colors.ink,
-    flex: 1,
-    paddingRight: space.xs,
-  },
-  message: {
-    ...type.small,
-    color: colors.danger,
-    marginTop: space.xs,
   },
   devSection: {
     marginTop: space.md,

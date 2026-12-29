@@ -4,6 +4,7 @@ import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, ScrollViewProps,
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import { BrandLoader } from '../components/ui/BrandLoader';
+import { shadows } from '../theme/tokens';
 import { colors, layoutForWindow, radius, space, type } from './theme';
 
 export type IconName = React.ComponentProps<typeof Feather>['name'];
@@ -117,7 +118,7 @@ export const ui = StyleSheet.create({
   disabled: { backgroundColor: colors.disabled },
   actionText: { fontSize: 15, lineHeight: 22, fontWeight: '700', textAlign: 'center', flexShrink: 1 },
   section: { paddingVertical: space.lg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, gap: space.sm },
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: space.lg, marginVertical: space.xs, gap: space.sm },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 0, padding: space.lg, marginVertical: space.xs, gap: space.sm, ...shadows.card },
   heading: { ...type.heading, color: colors.ink },
   body: { ...type.body, color: colors.ink },
   muted: { ...type.small, color: colors.muted },

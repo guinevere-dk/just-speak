@@ -48,14 +48,14 @@ export function MetaTag({
   );
 }
 
-const styles = StyleSheet.create({
+const rawStyles = {
   tag: {
     borderWidth: 0,
     borderRadius: radius.xs,
     paddingHorizontal: spacing.sm,
     paddingVertical: 3,
-    maxWidth: '100%',
-    alignSelf: 'flex-start',
+    maxWidth: '100%' as const,
+    alignSelf: 'flex-start' as const,
   },
   defaultTag: {
     backgroundColor: colors.bgSurfaceSubtle,
@@ -75,4 +75,6 @@ const styles = StyleSheet.create({
   truncate: {
     flexShrink: 1,
   },
-});
+};
+
+const styles = typeof StyleSheet?.create === 'function' ? StyleSheet.create(rawStyles) : rawStyles;

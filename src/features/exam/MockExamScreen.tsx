@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, AppState, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { Alert, AppState, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { BrandLoader } from '../../components/ui';
+import { colors as designColors, shadows } from '../../theme/tokens';
 import type { AccountExperienceHandle } from '../../accounts/accountExperience';
 import { getScopedRecording, getVaultSession } from '../../accounts/learningAccess';
 import type { IDatabase } from '../../data/databaseInterface';
@@ -842,7 +844,7 @@ export function MockExamScreen({
 
           {inProgressCount > 0 || retryingAi ? (
             <View testID="mock-exam-analyzing-banner" style={styles.analyzingBanner}>
-              <ActivityIndicator size="small" color={colors.primary} />
+              <BrandLoader size="small" color={designColors.brandPrimary} />
               <Text style={styles.analyzingText}>
                 전 문항 AI 코칭 분석 중 ({summary.analyzedCount}/{summary.answeredCount} 완료)
               </Text>
@@ -1419,7 +1421,7 @@ export function MockExamScreen({
             <View style={styles.stageCenter}>
               <View style={[styles.audioOrb, (runnerStage === 'listening' || runnerStage === 'replay_wait') && styles.audioOrbListening, runnerStage !== 'submitting' && state.phase === 'recording' && styles.audioOrbRecording]}>
               {runnerStage === 'submitting' ? (
-                <ActivityIndicator size="large" color={colors.primary} />
+                <BrandLoader size="large" color={designColors.brandPrimary} />
               ) : (
                 <Icon
                   name={runnerStage === 'listening' ? 'volume-2' : runnerStage === 'replay_wait' ? 'clock' : runnerStage === 'ready_fallback' ? 'circle' : 'mic'}
@@ -1520,7 +1522,7 @@ export function MockExamScreen({
                 style={[styles.nextBtn, { marginTop: space.xs, minWidth: 160 }, busy && styles.btnDisabled]}
               >
                 {busy ? (
-                  <ActivityIndicator size="small" color={colors.surface} />
+                  <BrandLoader size="small" color={designColors.textInverse} />
                 ) : (
                   <Text style={styles.nextBtnText}>{isLast ? 'Finish' : 'Next >'}</Text>
                 )}
@@ -1826,12 +1828,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: space.sm,
-    backgroundColor: colors.surface,
+    backgroundColor: designColors.bgSurface,
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderWidth: 0,
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
+    ...shadows.card,
   },
   ticketTitle: { fontSize: 12, lineHeight: 16, fontWeight: '600', color: colors.muted },
   ticketMeta: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.ink },
@@ -1839,32 +1841,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: radius.full,
-    backgroundColor: colors.ink,
+    backgroundColor: designColors.brandPrimarySoft,
   },
-  ticketBuyText: { fontSize: 12, lineHeight: 16, fontWeight: '700', color: colors.surface },
+  ticketBuyText: { fontSize: 12, lineHeight: 16, fontWeight: '700', color: designColors.brandPrimary },
   card: {
-    backgroundColor: colors.surface,
+    backgroundColor: designColors.bgSurface,
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderWidth: 0,
     padding: space.md,
     gap: space.sm,
+    ...shadows.card,
   },
   resumeCard: {
-    backgroundColor: colors.soft,
+    backgroundColor: designColors.brandPrimarySoft,
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.primary,
+    borderWidth: 0,
     padding: space.md,
     gap: space.sm,
+    ...shadows.card,
   },
   trialHeroCard: {
-    backgroundColor: colors.surface,
+    backgroundColor: designColors.bgSurface,
     borderRadius: radius.md,
-    borderWidth: 1.5,
-    borderColor: colors.accent,
+    borderWidth: 0,
     padding: space.md,
     gap: space.sm,
+    ...shadows.card,
   },
   trialPill: {
     fontSize: 12,
@@ -1881,19 +1883,17 @@ const styles = StyleSheet.create({
     lineHeight: 17,
     fontWeight: '700',
     color: colors.inkSubtle,
-    backgroundColor: colors.canvas,
-    borderWidth: 1,
-    borderColor: colors.line,
+    backgroundColor: designColors.bgSurfaceSubtle,
+    borderWidth: 0,
     borderRadius: radius.sm,
     paddingHorizontal: space.sm,
     paddingVertical: 6,
     alignSelf: 'flex-start',
   },
   silentNoticeBox: {
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: designColors.bgSurfaceSubtle,
     borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderWidth: 0,
     paddingHorizontal: space.sm,
     paddingVertical: space.xs,
     marginTop: space.xs,
@@ -1911,12 +1911,12 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   trialUpgradeCard: {
-    backgroundColor: colors.accentSoft,
+    backgroundColor: designColors.warningSoft,
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.accent,
+    borderWidth: 0,
     padding: space.md,
     gap: space.sm,
+    ...shadows.card,
   },
   trialUpgradeTitle: {
     fontSize: 15,
@@ -1967,9 +1967,9 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     backgroundColor: colors.surfaceSubtle,
   },
-  diffPillActive: { backgroundColor: colors.ink, borderColor: colors.ink },
+  diffPillActive: { backgroundColor: designColors.brandPrimarySoft, borderColor: designColors.brandPrimary },
   diffPillText: { fontSize: 12, lineHeight: 16, fontWeight: '600', color: colors.ink },
-  diffPillTextActive: { color: colors.surface },
+  diffPillTextActive: { color: designColors.brandPrimary, fontWeight: '700' },
   briefRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm },
   briefValue: { fontSize: 14, lineHeight: 20, fontWeight: '600', color: colors.ink },
   linkText: { fontSize: 13, lineHeight: 18, fontWeight: '700', color: colors.primary },
@@ -2003,11 +2003,11 @@ const styles = StyleSheet.create({
   pauseBtnText: { fontSize: 12, lineHeight: 16, fontWeight: '600', color: colors.ink },
   examStageCard: {
     flex: 1,
-    backgroundColor: colors.surface,
+    backgroundColor: designColors.bgSurface,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderWidth: 0,
     padding: space.lg,
+    ...shadows.card,
   },
   stageCenter: {
     flex: 1,
@@ -2021,14 +2021,13 @@ const styles = StyleSheet.create({
     width: 84,
     height: 84,
     borderRadius: 42,
-    backgroundColor: colors.surfaceSubtle,
-    borderWidth: 2,
-    borderColor: colors.line,
+    backgroundColor: designColors.bgSurfaceSubtle,
+    borderWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  audioOrbListening: { borderColor: colors.primary, backgroundColor: colors.soft },
-  audioOrbRecording: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+  audioOrbListening: { backgroundColor: designColors.brandPrimarySoft },
+  audioOrbRecording: { backgroundColor: designColors.dangerSoft },
   stageTitle: { fontSize: 18, lineHeight: 26, fontWeight: '700', color: colors.ink, textAlign: 'center' },
   meterTrack: { width: '100%', height: 6, borderRadius: 3, backgroundColor: colors.surfaceSubtle, overflow: 'hidden' },
   meterFill: { height: '100%', backgroundColor: colors.accent, borderRadius: 3 },
@@ -2050,7 +2049,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: radius.md,
-    backgroundColor: colors.ink,
+    backgroundColor: designColors.brandPrimary,
     minHeight: 48,
     minWidth: 112,
     alignItems: 'center',
@@ -2069,10 +2068,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm,
-    backgroundColor: colors.soft,
+    backgroundColor: designColors.brandPrimarySoft,
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.primary,
+    borderWidth: 0,
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
   },

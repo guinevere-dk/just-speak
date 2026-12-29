@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { colors as designColors, shadows } from '../../theme/tokens';
 import { colors, radius, space, type } from '../../ui/theme';
 import { TranscriptMatch } from './atomicFeedback';
 import { FeedbackAnchorMode } from './feedbackRevealAnchors';
@@ -207,10 +208,10 @@ const styles = StyleSheet.create({
   },
   transcriptPanel: {
     flex: 1,
-    borderWidth: 1,
-    borderColor: colors.lineSubtle,
+    borderWidth: 0,
     borderRadius: radius.xl,
-    backgroundColor: colors.surface,
+    backgroundColor: designColors.bgSurface,
+    ...shadows.card,
   },
   plainPanel: {borderWidth:0,borderRadius:0,backgroundColor: 'transparent'},
   transcriptContent: {

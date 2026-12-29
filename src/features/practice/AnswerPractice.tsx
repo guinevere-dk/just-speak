@@ -11,6 +11,7 @@ import { RecorderPanel } from '../../ui/RecorderPanel';
 import { AudioPlayback } from '../../ui/AudioPlayback';
 import { PracticeGoalLabel } from '../goals/PracticeGoalLabel';
 import { ActionButton, Icon } from '../../ui/primitives';
+import { colors as designColors, shadows } from '../../theme/tokens';
 import { colors, radius, space, type } from '../../ui/theme';
 
 export function AnswerPractice({ initialMode='speaking',readingProgress,localOnly=false,db, userId, recordId, script, active, registerLeaveGuard, onSaved, onExit, readingCount = 0, speakingCount = 0 }: {
@@ -146,14 +147,14 @@ export function AnswerPractice({ initialMode='speaking',readingProgress,localOnl
 
 const styles = StyleSheet.create({
   scriptCard: {
-    backgroundColor: colors.surface,
+    backgroundColor: designColors.bgSurface,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderWidth: 0,
     padding: space.lg,
     gap: space.sm,
     position: 'relative',
     overflow: 'hidden',
+    ...shadows.card,
   },
   exitButton: { minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center' },
   hiddenScriptArea: { height:96,maxHeight:96,overflow:'hidden' },

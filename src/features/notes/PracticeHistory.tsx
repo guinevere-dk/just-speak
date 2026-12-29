@@ -8,6 +8,7 @@ import { IDatabase } from '../../data/databaseInterface';
 import { AudioAsset, PracticeAttempt, PracticeAttemptAnalysis, AnswerVersion, InitialStory } from '../../domain/types';
 import { AudioPlayback } from '../../ui/AudioPlayback';
 import { ActionButton, ui } from '../../ui/primitives';
+import { colors as designColors, shadows } from '../../theme/tokens';
 import { colors, radius, space, type } from '../../ui/theme';
 import { AnalysisContent, parseStored } from './FeedbackContent';
 
@@ -176,12 +177,12 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   attemptCard: {
-    backgroundColor: colors.surface,
+    backgroundColor: designColors.bgSurface,
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderWidth: 0,
     padding: space.md,
     gap: space.sm,
+    ...shadows.card,
   },
   attemptHeader: {
     flexDirection: 'row',

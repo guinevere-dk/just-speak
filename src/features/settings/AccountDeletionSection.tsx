@@ -2,8 +2,9 @@ import React,{useEffect,useRef,useState} from 'react';
 import {Linking,Modal,Text,TouchableOpacity,View} from 'react-native';
 import {SafeAreaProvider,SafeAreaView} from 'react-native-safe-area-context';
 import {ActionButton,Icon,PageScroll,Screen,ScreenHeader,ui} from '../../ui/primitives';
+import {AppButton} from '../../components/ui';
+import {colors as designColors,spacing} from '../../theme/tokens';
 import {colors,space} from '../../ui/theme';
-import {SettingsMenuRow} from './SettingsMenu';
 import type {AccountExperienceHandle} from '../../accounts/accountExperience';
 import {ACCOUNT_DELETION_COPY as copy,accountDeletionMailto} from '../../config/accountDeletion';
 import {isIosPlatform} from '../../config/storePlatformCopy';
@@ -44,8 +45,8 @@ export function AccountDeletionSection({experience,menuRow=false,onOpenBackup,on
   }catch{if(alive.current&&captured===current.current)setMessage(email?'이메일 앱을 열지 못했어요. 아래 주소로 직접 요청해 주세요.':'요청 접수 여부를 확인하지 못했어요. 다시 확인하거나 이메일로 문의해 주세요.');}
   finally{pending.current=false;if(alive.current)setBusy(false);}
  };
- return <View style={menuRow?undefined:ui.section}>
-  {menuRow?<SettingsMenuRow testID="account-deletion-open" label="계정 삭제 요청" icon="user-x" last onPress={openDialog}/>:<ActionButton testID="account-deletion-open" label="계정 삭제 요청" variant="quiet" onPress={openDialog}/>}
+ return <View testID="account-deletion-danger-zone" style={styles.dangerZone}>
+  <AppButton testID="account-deletion-open" label="계정 삭제 요청" variant="dangerText" size="md" onPress={openDialog} style={styles.dangerButton}/>
   <Modal testID="account-deletion-dialog" visible={open} animationType="slide" onRequestClose={closeDialog}>
    <SafeAreaProvider><SafeAreaView testID="account-deletion-safe-area" style={ui.fill} edges={['top','bottom','left','right']}>
     <Screen focus>
@@ -85,5 +86,10 @@ export function AccountDeletionSection({experience,menuRow=false,onOpenBackup,on
   </Modal>
  </View>;
 }
+
+const styles={
+ dangerZone:{marginTop:spacing.lg,paddingTop:spacing.lg,borderTopWidth:1,borderTopColor:designColors.divider,alignItems:'center' as const},
+ dangerButton:{alignSelf:'center' as const},
+};
 
 

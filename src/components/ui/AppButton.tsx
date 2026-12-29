@@ -102,16 +102,16 @@ export function AppButton({
   );
 }
 
-const styles = StyleSheet.create({
+const rawStyles = {
   base: {
     borderRadius: radius.md,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     gap: spacing.xs + 2,
   },
   fullWidth: {
-    width: '100%',
+    width: '100%' as const,
   },
   primaryDisabled: {
     backgroundColor: colors.disabledBg,
@@ -121,15 +121,15 @@ const styles = StyleSheet.create({
   },
   label: {
     ...typography.bodyStrong,
-    textAlign: 'center',
+    textAlign: 'center' as const,
     flexShrink: 1,
   },
   labelSm: {
     ...typography.label,
   },
-});
+};
 
-const sizeStyles = StyleSheet.create({
+const rawSizeStyles = {
   sm: {
     minHeight: 38,
     paddingHorizontal: spacing.md,
@@ -145,9 +145,9 @@ const sizeStyles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
   },
-});
+};
 
-const variantStyles = StyleSheet.create({
+const rawVariantStyles = {
   primary: {
     backgroundColor: colors.brandPrimary,
     borderWidth: 0,
@@ -165,4 +165,9 @@ const variantStyles = StyleSheet.create({
     backgroundColor: 'transparent',
     borderWidth: 0,
   },
-});
+};
+
+const createStyles = typeof StyleSheet?.create === 'function' ? StyleSheet.create : <T,>(x: T) => x;
+const styles = createStyles(rawStyles);
+const sizeStyles = createStyles(rawSizeStyles);
+const variantStyles = createStyles(rawVariantStyles);

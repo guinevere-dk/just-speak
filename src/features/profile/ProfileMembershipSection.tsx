@@ -8,10 +8,14 @@ import type {AccountExperienceHandle} from '../../accounts/accountExperience';
 import {isApprovedMonthlyOffer} from '../../commerce/billing/approvedProduct';
 import {AccountServiceGate} from './AccountServiceGate';
 import React,{useEffect,useRef,useState} from 'react';
-import {ActivityIndicator,Linking,Modal,ScrollView,Text,TouchableOpacity,View} from 'react-native';
+import {Linking,Modal,ScrollView,Text,TouchableOpacity,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import {Layers,RefreshCw} from 'lucide-react-native';
 import {ActionButton,Icon,ModalSafeAreaProvider,ui} from '../../ui/primitives';
+import {BrandLoader} from '../../components/ui';
+import {colors as designColors,iconSpec,shadows} from '../../theme/tokens';
 import {colors,radius,space,type} from '../../ui/theme';
+import {resolveAccountAllowanceState} from './useAiCoachingAllowance';
 
 /** Opening the plan loads the store catalog on demand, without checkout.
  * Balances always come from the separately verified server allowance. */
@@ -30,7 +34,8 @@ export function ProfileMembershipSection({planLabel,experience,active=false,auth
   },[subscriptionRequest,authenticated,active]);
   useEffect(()=>{if(!active)closePlan();},[active]);
   useEffect(()=>{if(!authenticated)closePlan();},[authenticated]);
-  const state=experience?.state,allowance=state?.allowance;
+  const allowanceState=experience?resolveAccountAllowanceState(experience,authenticated):null;
+  const state=experience?.state,allowance=allowanceState?.allowance??null;
   // Opening Profile is the explicit status-read action. Hidden tabs and mounting
   // remain inert; failures require a deliberate retry and never loop.
   useEffect(()=>{
@@ -60,13 +65,13 @@ export function ProfileMembershipSection({planLabel,experience,active=false,auth
   return <View testID="profile-service-status" style={{gap:space.lg}}>
     <View testID="profile-summary-cards" style={styles.cards}>
       <View testID="profile-plan-card" style={styles.card}>
-        <Icon name="layers" size={22} color={colors.muted}/>
+        <Layers size={22} strokeWidth={iconSpec.strokeWidth} color={designColors.textMuted} accessible={false}/>
         <Text testID="profile-subscription-status" accessibilityLabel={allowance?`요금제 ${label}`:"요금제 확인 전"} style={styles.plan}>{label}</Text>
       </View>
       <View testID="profile-usage-card" style={styles.card}>
         <View style={styles.usageHeading}><Text style={styles.label}>피드백</Text>
           {authenticated&&experience&&state?.phase!=='consent'?<TouchableOpacity testID="profile-feedback-refresh" accessibilityRole="button" accessibilityLabel="피드백 횟수 다시 확인" accessibilityState={{disabled:!!state?.busy,busy:!!state?.busy}} disabled={!!state?.busy} style={[ui.iconButton,ui.secondary]} onPress={()=>{if(state?.busy)return;cancelReview();void run(()=>state?.phase==='ready'?experience.controller.refresh():experience.controller.connect());}}>
-            {state?.busy&&state.operation!=='resume'?<ActivityIndicator size="small" color={colors.muted}/>:<Icon name="refresh-cw" size={20} color={colors.ink}/>}
+            {state?.busy&&state.operation!=='resume'?<BrandLoader size="small" color={designColors.brandPrimary}/>:<RefreshCw size={20} strokeWidth={iconSpec.strokeWidth} color={designColors.textPrimary} accessible={false}/>}
           </TouchableOpacity>:null}
         </View>
         <Text testID="profile-ai-balance" accessibilityLabel={allowance?`피드백 ${allowance.remaining} / ${allowance.total}회 남음`:"피드백 횟수 확인 전"} style={styles.balance}>{allowance?.remaining??'—'} <Text style={styles.total}>/ {allowance?.total??'—'}</Text></Text>
@@ -138,15 +143,15 @@ export function ProfileMembershipSection({planLabel,experience,active=false,auth
 }
 const styles={
   cards:{flexDirection:'row' as const,alignItems:'stretch' as const,gap:space.md},
-  card:{flex:1,minWidth:0,minHeight:132,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.lineSubtle,borderRadius:radius.lg,padding:space.lg,gap:space.md,justifyContent:'space-between' as const},
+  card:{flex:1,minWidth:0,minHeight:132,backgroundColor:designColors.bgSurface,borderWidth:0,borderRadius:radius.lg,padding:space.lg,gap:space.md,justifyContent:'space-between' as const,...shadows.card},
   plan:{...type.title,color:colors.ink,flexShrink:1},
   row:{flexDirection:'row' as const,alignItems:'center' as const,justifyContent:'space-between' as const,gap:space.md,flexWrap:'wrap' as const},
   usageHeading:{flexDirection:'row' as const,alignItems:'center' as const,justifyContent:'space-between' as const,flexWrap:'wrap' as const,gap:space.xs},
   label:{...type.small,color:colors.inkSubtle,flexShrink:1},
   balance:{fontSize:28,lineHeight:36,fontWeight:'700' as const,color:colors.ink},
   total:{...type.small,color:colors.muted,fontWeight:'400' as const},
-  offerCard:{borderWidth:1,borderColor:colors.line,borderRadius:radius.lg,backgroundColor:colors.surface,padding:space.lg,gap:space.sm},
-  selectedCard:{borderWidth:2,borderColor:colors.ink,padding:space.lg-1,backgroundColor:colors.surfaceSubtle},
+  offerCard:{borderWidth:0,borderRadius:radius.lg,backgroundColor:designColors.bgSurface,padding:space.lg,gap:space.sm,...shadows.card},
+  selectedCard:{borderWidth:1,borderColor:designColors.brandPrimary,backgroundColor:designColors.brandPrimarySoft},
   badge:{...type.small,color:colors.ink,backgroundColor:colors.soft,paddingHorizontal:space.sm,borderRadius:radius.sm},
   offerBenefit:{...type.title,color:colors.ink},
   summaryText:{...type.small,color:colors.inkSubtle},

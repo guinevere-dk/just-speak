@@ -2,6 +2,8 @@ import { getVaultSession, authorizeVaultAudio, isVaultDatabaseActive } from '../
 import type { RecordingPort } from '../../services/recordingDraft';
 import { ActionButton, Icon, PageScroll, SafeWindow, Screen, ScreenHeader, ui } from '../../ui/primitives';
 import { colors, radius, space, type } from '../../ui/theme';
+import { BrandLoader } from '../../components/ui';
+import { colors as designColors } from '../../theme/tokens';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   StyleSheet,
@@ -9,7 +11,6 @@ import {
   View,
   TouchableOpacity,
   Alert,
-  ActivityIndicator,
   AppState,
 } from 'react-native';
 import { IDatabase } from '../../data/databaseInterface';
@@ -223,7 +224,7 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
   if (loading) {
     return (
       <Screen style={styles.centerContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
+        <BrandLoader size="large" color={designColors.brandPrimary} />
       </Screen>
     );
   }
@@ -339,7 +340,7 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
                 accessibilityState={{ disabled: isRecordingStarting, busy: isRecordingStarting }}
                 testID="recall-start-recording"
               >
-                {isRecordingStarting ? <ActivityIndicator color={colors.primary} /> : <View style={ui.recordButton}><Icon name="mic" size={32} color={colors.surface} /></View>}
+                {isRecordingStarting ? <BrandLoader size="small" color={designColors.brandPrimary} /> : <View style={ui.recordButton}><Icon name="mic" size={32} color={colors.surface} /></View>}
                 <Text style={styles.startBtnTitle}>{isRecordingStarting ? '녹음을 준비하고 있어요...' : '녹음 시작'}</Text>
 
               </TouchableOpacity>
@@ -359,7 +360,7 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
             testID="recall-save-attempt"
           >
             {isSaving ? (
-              <ActivityIndicator color={colors.surface} />
+              <BrandLoader size="small" color={designColors.textInverse} />
             ) : isSaved ? (
               <Text style={styles.saveAttemptBtnText}>답변노트에 저장됨</Text>
             ) : (

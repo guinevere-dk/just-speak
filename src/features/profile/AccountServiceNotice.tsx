@@ -4,6 +4,7 @@ import {SafeAreaProvider} from 'react-native-safe-area-context';
 import {AGE_COPY} from '../../config/accountAge';
 import {ACCOUNT_SERVICE_COPY} from '../../config/accountService';
 import {Icon,PageScroll,SafeWindow,Screen,ScreenHeader,ui} from '../../ui/primitives';
+import {colors as designColors,shadows} from '../../theme/tokens';
 import {colors,radius,space,type} from '../../ui/theme';
 
 /** Read-only guidance. Opening or closing it never accepts service terms. */
@@ -29,6 +30,6 @@ export function AccountServiceNotice({card=false}:{card?:boolean}={}){
 const styles={
  link:{minHeight:48,flexDirection:'row' as const,alignItems:'center' as const,gap:space.sm,paddingVertical:space.sm},
  linkText:{...type.small,flex:1},
- card:{paddingHorizontal:space.lg,paddingVertical:space.lg,borderWidth:1,borderColor:colors.line,borderRadius:radius.lg,backgroundColor:colors.surface,marginVertical:space.xs},
+ card:{paddingHorizontal:space.lg,paddingVertical:space.lg,borderWidth:0,borderRadius:radius.lg,backgroundColor:designColors.bgSurface,marginVertical:space.xs,...shadows.card},
  section:{gap:space.sm},
 };

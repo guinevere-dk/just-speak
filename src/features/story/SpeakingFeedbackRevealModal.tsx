@@ -2,7 +2,9 @@ import {FeedbackBugReport} from './FeedbackBugReport';
 import {AiResultSafety} from '../notes/AiResultSafety';
 import type {AiReporter} from '../../config/aiSafety';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Animated, Modal, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, Animated, Modal, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { BrandLoader } from '../../components/ui';
+import { colors as designColors, shadows } from '../../theme/tokens';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnswerGenerationOutput } from '../../ai/contracts';
 import { IDatabase } from '../../data/databaseInterface';
@@ -276,7 +278,7 @@ export function SpeakingFeedbackRevealModal({ reporter,db, userId, pending, onCo
           {onDefer?<ActionButton testID="feedback-read-defer" label="답변노트에서 확인" variant="secondary" onPress={onDefer}/>:null}
           <FeedbackBugReport reporter={reporter} screen="result-display" code={displayFailureCode} contextKey={pending.recordId}/>
         </ScrollView> : <View style={styles.center}>
-          <ActivityIndicator color={colors.primary} />
+          <BrandLoader size="small" color={designColors.brandPrimary} />
           <Text style={styles.loadingText}>말한 내용을 불러오고 있어요...</Text>
         </View>}
       </Animated.View>
@@ -294,15 +296,10 @@ const styles = StyleSheet.create({
   transcriptPopup: {
     position: 'relative',
     maxWidth: 620,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderWidth: 0,
     borderRadius: radius.xl,
-    backgroundColor: colors.surface,
-    elevation: 4,
-    shadowColor: '#000000',
-    shadowOpacity: 0.06,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 8 },
+    backgroundColor: designColors.bgSurface,
+    ...shadows.sheet,
     overflow: 'hidden',
   },
   center: {

@@ -32,10 +32,12 @@ export function MetaDotLine({
   );
 }
 
-const styles = StyleSheet.create({
+const rawStyles = {
   text: {
     ...typography.caption,
     color: colors.textSecondary,
     includeFontPadding: false,
   },
-});
+};
+
+const styles = typeof StyleSheet?.create === 'function' ? StyleSheet.create(rawStyles) : rawStyles;

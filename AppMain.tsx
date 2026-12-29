@@ -166,6 +166,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
   const guards = useRef<Partial<Record<Tab, LeaveGuard | null>>>({});
   const navigating = useRef(false);
   const [settingsOpen,setSettingsOpen]=useState(false);
+  const [settingsInitialDetail,setSettingsInitialDetail]=useState<'account'|null>(null);
   const [surveyOpen,setSurveyOpen]=useState(false);
   const [surveyState,setSurveyState]=useState<SurveyState>(emptySurveyState);
   const [surveyPromptBusy,setSurveyPromptBusy]=useState(false);
@@ -274,17 +275,17 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
   updateBlockedRef.current=updateBlocked;
   const installUpdate=()=>{if(updateBlocked)return;void navigate(async()=>{
     if(updateBlockedRef.current)return;
-    setSettingsOpen(false);setTab('profile');onTabChange?.('profile');await updates.service.update();
+    setSettingsOpen(false);setSettingsInitialDetail(null);setTab('profile');onTabChange?.('profile');await updates.service.update();
   });};
   const changeTab = (next: Tab) => {
     if (surveyOpen||feedbackBlocking||updates.state.phase==='updating') return;
-    if (next !== tab) void navigate(() => { setWordbookReturn(false); setSettingsOpen(false); if(next!=='notes'){setShowSubmissionArchive(false);setSelectedSubmission(null);} setTab(next);onTabChange?.(next); });
+    if (next !== tab) void navigate(() => { setWordbookReturn(false); setSettingsOpen(false); setSettingsInitialDetail(null); if(next!=='notes'){setShowSubmissionArchive(false);setSelectedSubmission(null);} setTab(next);onTabChange?.(next); });
   };
   const openSubscription = (category?: 'single' | 'beginner' | 'exam') => {
     if(feedbackBlocking||updates.state.phase==='updating')return;
     const nextCategory=typeof category==='string'&&['single','beginner','exam'].includes(category)?category:'single';
     void navigate(()=>{
-      setWordbookReturn(false);setSettingsOpen(false);setStoreCategoryRequest(nextCategory);setTab('profile');onTabChange?.('profile');
+      setWordbookReturn(false);setSettingsOpen(false);setSettingsInitialDetail(null);setStoreCategoryRequest(nextCategory);setTab('profile');onTabChange?.('profile');
       setSubscriptionRequest(n=>n+1);
     });
   };
@@ -292,7 +293,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     if(feedbackBlocking||updates.state.phase==='updating')return;
     const nextCategory=typeof category==='string'&&['single','beginner','exam'].includes(category)?category:'single';
     if(!authenticated){
-      void navigate(()=>{setSettingsOpen(false);setTab('profile');onTabChange?.('profile');onRequestLogin?.();});
+      void navigate(()=>{setSettingsOpen(false);setSettingsInitialDetail(null);setTab('profile');onTabChange?.('profile');onRequestLogin?.();});
       return;
     }
     setOverlayStoreCategory(nextCategory);
@@ -304,7 +305,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
       if (feedbackBlocking) return true;
       if (updates.state.phase==='updating') return true;
       if(showSubmissionArchive){void navigate(()=>{setShowSubmissionArchive(false);setSelectedSubmission(null);});return true;}
-      if (tab === 'profile' && settingsOpen) {setSettingsOpen(false);return true;}
+      if (tab === 'profile' && settingsOpen) {setSettingsOpen(false);setSettingsInitialDetail(null);return true;}
       if (tab === 'notes' && note) { void navigate(() => { setNote(null); if (wordbookReturn) { setTab('vocabulary'); setWordbookReturn(false); } }); return true; }
       if(tab==='notes'&&!note&&notesBack.current){
         void navigate(async()=>{if(!await notesBack.current?.()){setTab('speaking');onTabChange?.('speaking');}});return true;
@@ -567,8 +568,8 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     <View style={panel('vocabulary')}><ExpressionsScreen db={db} userId={profile.id} active={!surveyOpen && tab === 'vocabulary'} refresh={refresh} onOpenSource={source => void openWordbookSource(source)} sourceError={sourceError} /></View>
     {accountExperience && accountExperience.state.billingModel==='credit-packs' && tab!=='profile' ? <CreditPackMembershipSection modalOnly active={!surveyOpen && authenticated} authenticated={authenticated} experience={accountExperience} subscriptionRequest={overlayStoreRequest} initialStoreCategory={overlayStoreCategory} onRequestLogin={onRequestLogin}/> : null}
     <View style={panel('profile')}>
-      <View style={{flex:1,display:settingsOpen?'none':'flex'}}><ProfileScreen surveySection={<SurveyEntry state={surveyState} onOpen={openSurvey}/>} active={!surveyOpen&&tab==='profile'&&!settingsOpen} experience={accountExperience} authenticated={!!vault&&vault.snapshot.ownerKey!=='guest'} onRequestLogin={onRequestLogin} subscriptionRequest={subscriptionRequest} initialStoreCategory={storeCategoryRequest} accountSection={accountSection??<ProfileAccountSection/>} onSettings={()=>setSettingsOpen(true)}/></View>
-      {settingsOpen?<SettingsScreen onOpenSurvey={openSurvey} surveySection={<SurveyEntry state={surveyState} onOpen={openSurvey}/>} updates={updates} onUpdate={installUpdate} updateBlocked={updateBlocked} localOnly={localOnly} accountSection={openBilling=><SettingsMenu testID="settings-account-menu">{onOpenTransfer?<SettingsMenuRow testID="settings-open-transfer" label="백업·복원" icon="folder" onPress={onOpenTransfer}/>:null}{submissions.length>0?<SettingsMenuRow testID="settings-submission-archive" label="보관한 제출 녹음" icon="archive" onPress={()=>{setSelectedSubmission(null);setSubmissionFailure(null);setNote(null);setShowSubmissionArchive(true);setSettingsOpen(false);setTab('notes');onTabChange?.('notes');}}/>:null}{typeof settingsAccountSection==='function'?settingsAccountSection(openBilling):settingsAccountSection}</SettingsMenu>} active={tab==='profile'} db={db} userId={profile.id} onBack={()=>setSettingsOpen(false)} preferences={preferences} activeFamilies={ACTIVE_QUESTION_FAMILIES} onPreferenceChange={applyPreferences}/>:null}
+      <View style={{flex:1,display:settingsOpen?'none':'flex'}}><ProfileScreen surveySection={<SurveyEntry state={surveyState} onOpen={openSurvey}/>} active={!surveyOpen&&tab==='profile'&&!settingsOpen} experience={accountExperience} authenticated={!!vault&&vault.snapshot.ownerKey!=='guest'} onRequestLogin={onRequestLogin} subscriptionRequest={subscriptionRequest} initialStoreCategory={storeCategoryRequest} accountSection={accountSection??<ProfileAccountSection/>} onSettings={()=>{setSettingsInitialDetail(null);setSettingsOpen(true);}} onOpenAccountManagement={()=>{setSettingsInitialDetail('account');setSettingsOpen(true);}}/></View>
+      {settingsOpen?<SettingsScreen initialDetail={settingsInitialDetail} onOpenSurvey={openSurvey} surveySection={<SurveyEntry state={surveyState} onOpen={openSurvey}/>} updates={updates} onUpdate={installUpdate} updateBlocked={updateBlocked} localOnly={localOnly} accountSection={openBilling=><View style={{gap:spacing.lg}}>{onOpenTransfer||submissions.length>0?<SettingsMenu testID="settings-account-menu">{onOpenTransfer?<SettingsMenuRow testID="settings-open-transfer" label="백업·복원" icon="folder" last={submissions.length===0} onPress={onOpenTransfer}/>:null}{submissions.length>0?<SettingsMenuRow testID="settings-submission-archive" label="보관한 제출 녹음" icon="archive" last onPress={()=>{setSelectedSubmission(null);setSubmissionFailure(null);setNote(null);setShowSubmissionArchive(true);setSettingsOpen(false);setSettingsInitialDetail(null);setTab('notes');onTabChange?.('notes');}}/>:null}</SettingsMenu>:null}{typeof settingsAccountSection==='function'?settingsAccountSection(openBilling):settingsAccountSection}</View>} active={tab==='profile'} db={db} userId={profile.id} onBack={()=>{setSettingsOpen(false);setSettingsInitialDetail(null);}} preferences={preferences} activeFamilies={ACTIVE_QUESTION_FAMILIES} onPreferenceChange={applyPreferences}/>:null}
     </View>
     <View testID="primary-navigation" style={styles.tabBar}>
       {destinations.map(destination => {

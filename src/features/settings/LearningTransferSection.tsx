@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {Keyboard,KeyboardAvoidingView,Modal,Platform,ScrollView,Text,TextInput,TouchableOpacity,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {ActionButton,Icon,ModalSafeAreaProvider,ui} from '../../ui/primitives';
+import {colors as designColors,shadows} from '../../theme/tokens';
 import {colors,radius,space,type} from '../../ui/theme';
 import type {AccountViewState} from '../../accounts/vaultAccountController';
 import type {LearningFileSelection,LearningTransferController} from '../../accounts/learningTransferService';
@@ -112,7 +113,7 @@ export function LearningTransferSection({controller,state,mode,requireConsent=fa
 }
 const styles={
  actions:{flexDirection:'row' as const,flexWrap:'wrap' as const,gap:space.md},
- tile:{flexGrow:1,flexBasis:'44%' as const,minWidth:128,minHeight:128,borderRadius:radius.lg,borderWidth:1,borderColor:colors.lineSubtle,backgroundColor:colors.surface,padding:space.xl,gap:space.lg,alignItems:'flex-start' as const,justifyContent:'center' as const},
+ tile:{flexGrow:1,flexBasis:'44%' as const,minWidth:128,minHeight:128,borderRadius:radius.lg,borderWidth:0,backgroundColor:designColors.bgSurface,padding:space.xl,gap:space.lg,alignItems:'flex-start' as const,justifyContent:'center' as const,...shadows.card},
  tileTitle:{...type.subheading,color:colors.ink,flexShrink:1},smallAction:{alignSelf:'flex-start' as const,paddingHorizontal:space.sm},
  overlay:{flex:1,backgroundColor:'#00000055',padding:space.lg,alignItems:'center' as const,justifyContent:'center' as const},
  dialog:{backgroundColor:colors.surface,borderRadius:radius.xl,overflow:'hidden' as const},

@@ -1,6 +1,8 @@
 import { getVaultLearning } from '../../accounts/learningAccess';
 import { ActionButton, Icon, PageScroll, SafeWindow, Screen, ScreenHeader, ui } from '../../ui/primitives';
 import { colors, radius, space, type } from '../../ui/theme';
+import { BrandLoader } from '../../components/ui';
+import { colors as designColors } from '../../theme/tokens';
 import React, { useState, useEffect } from 'react';
 import {
   StyleSheet,
@@ -8,7 +10,6 @@ import {
   View,
   TouchableOpacity,
   Alert,
-  ActivityIndicator,
 } from 'react-native';
 import { IDatabase } from '../../data/databaseInterface';
 import {
@@ -133,7 +134,7 @@ export const TenReadScreen: React.FC<TenReadScreenProps> = ({
   if (loading) {
     return (
       <Screen style={styles.centerContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
+        <BrandLoader size="large" color={designColors.brandPrimary} />
       </Screen>
     );
   }
@@ -220,7 +221,7 @@ export const TenReadScreen: React.FC<TenReadScreenProps> = ({
               testID="reading-complete-round"
             >
               {isSubmitting ? (
-                <ActivityIndicator color={colors.surface} />
+                <BrandLoader size="small" color={designColors.textInverse} />
               ) : (
                 <>
                   <Icon name="check" color={colors.surface} />

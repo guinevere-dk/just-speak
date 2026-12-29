@@ -7,6 +7,7 @@ import { QUALITY_SIGNAL_REASONS, QualitySignalReason } from '../../config/qualit
 import { dismissQualityConsentPrompt, getQualityConsent, getQualitySignal, isRealAiResult, saveQualitySignal,
   setQualityConsent, uploadQualityCaseIfConsented } from '../../services/qualitySignalService';
 import { ActionButton, Icon, ModalSafeAreaProvider, SafeWindow, ui } from '../../ui/primitives';
+import { colors as designColors, shadows } from '../../theme/tokens';
 import { colors, radius, space, type } from '../../ui/theme';
 
 function SavedSignalSummary({ helpful, reason, animateKey }: { helpful: boolean; reason: QualitySignalReason | null; animateKey: number }) {
@@ -125,14 +126,14 @@ export function FeedbackSignal({db,userId,recordId,answer}:{db:IDatabase;userId:
 
 const styles=StyleSheet.create({
   wrap:{gap:space.sm},actions:{flexDirection:'row',flexWrap:'wrap',gap:space.sm},
-  lockedCard:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:space.sm,borderWidth:1,borderColor:colors.line,
-    borderRadius:radius.md,paddingHorizontal:space.md,paddingVertical:space.sm,backgroundColor:colors.surface},
+  lockedCard:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:space.sm,borderWidth:0,
+    borderRadius:radius.md,paddingHorizontal:space.md,paddingVertical:space.sm,backgroundColor:designColors.bgSurface,...shadows.card},
   savedRow:{flex:1,flexDirection:'row',alignItems:'center',gap:space.sm,minHeight:32},savedText:{...type.small,color:colors.ink,flexShrink:1},
   changeButton:{minHeight:44,justifyContent:'center',paddingHorizontal:space.xs},changeText:{...type.caption,fontWeight:'700',color:colors.ink,textDecorationLine:'underline'},
   shine:{position:'absolute',width:5,height:5,borderRadius:3,backgroundColor:colors.muted,top:-2,right:-3},
-  consentCard:{gap:space.sm,borderWidth:1,borderColor:colors.line,borderRadius:radius.md,padding:space.md,backgroundColor:colors.surface},
+  consentCard:{gap:space.sm,borderWidth:0,borderRadius:radius.md,padding:space.md,backgroundColor:designColors.bgSurface,...shadows.card},
   modalBackdrop:{flex:1,backgroundColor:'rgba(0,0,0,0.28)',justifyContent:'flex-end',padding:space.md},
-  reasonSheet:{maxHeight:'78%',gap:space.sm,backgroundColor:colors.surface,borderRadius:radius.lg,padding:space.lg,borderWidth:1,borderColor:colors.line},
+  reasonSheet:{maxHeight:'78%',gap:space.sm,backgroundColor:designColors.bgSurface,borderRadius:radius.lg,padding:space.lg,borderWidth:0,...shadows.sheet},
   reasonHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:space.sm},reasonTitle:{...type.subheading,color:colors.ink},
   closeButton:{width:44,height:44,alignItems:'center',justifyContent:'center'},reasonScroll:{flexGrow:0},reasonList:{gap:space.xs,paddingBottom:space.sm},
   reasonOption:{minHeight:48,justifyContent:'center',paddingHorizontal:space.md,paddingVertical:space.sm,borderRadius:radius.md,backgroundColor:colors.surfaceSubtle},

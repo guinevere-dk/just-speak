@@ -560,7 +560,7 @@ const styles = StyleSheet.create({
   },
   viewport: {
     flex: 1,
-    minHeight: 260,
+    minHeight: 160,
     maxHeight: 360,
     width: '100%',
     overflow: 'hidden',

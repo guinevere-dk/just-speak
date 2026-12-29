@@ -52,16 +52,16 @@ export function FilterChip({
   );
 }
 
-const styles = StyleSheet.create({
+const rawStyles = {
   chip: {
     minHeight: 38,
     borderRadius: radius.full,
     borderWidth: 1,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs + 2,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     gap: spacing.xs + 2,
   },
   unselected: {
@@ -80,10 +80,12 @@ const styles = StyleSheet.create({
   },
   labelUnselected: {
     color: colors.textSecondary,
-    fontWeight: '600',
+    fontWeight: '600' as const,
   },
   labelSelected: {
     color: colors.brandPrimary,
-    fontWeight: '700',
+    fontWeight: '700' as const,
   },
-});
+};
+
+const styles = typeof StyleSheet?.create === 'function' ? StyleSheet.create(rawStyles) : rawStyles;
