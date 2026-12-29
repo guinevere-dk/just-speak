@@ -3,8 +3,8 @@ import {StyleSheet,Text,TouchableOpacity,View} from 'react-native';
 import type {IDatabase} from '../../data/databaseInterface';
 import {QualityConsentState,qualityConsentStatusCopy} from '../../config/qualitySignal';
 import {getQualityConsent,setQualityConsent} from '../../services/qualitySignalService';
-import {ActionButton,Icon,ui} from '../../ui/primitives';
-import {colors as designColors,shadows} from '../../theme/tokens';
+import {ActionButton,ui} from '../../ui/primitives';
+import {colors as designColors,radius as designRadius,shadows} from '../../theme/tokens';
 import {colors,radius,space} from '../../ui/theme';
 
 export function QualityImprovementSection({db,userId,active}:{db:IDatabase;userId:string;active?:boolean}){
@@ -28,10 +28,12 @@ export function QualityImprovementSection({db,userId,active}:{db:IDatabase;userI
  const text=Boolean(state?.text_allowed),disabled=busy||!state||active===false;
  return <View style={styles.card} testID="quality-improvement-settings">
   <Text style={ui.heading}>매일 오픽 품질 개선</Text>
-  <TouchableOpacity style={styles.option} accessibilityRole="checkbox" accessibilityState={{checked:text,disabled}}
+  <TouchableOpacity style={styles.option} accessibilityRole="switch" accessibilityState={{checked:text,disabled}}
    onPress={()=>void change()} disabled={disabled} testID="quality-text-consent">
    <View style={styles.copy}><Text style={styles.label}>학습 데이터 사용 허용</Text><Text style={ui.muted}>질문·전사·AI 결과·평가 사본을 품질 개선에 사용합니다. 내용에 개인정보가 남을 수 있습니다.</Text></View>
-   <Icon name={text?'check-square':'square'} size={20} color={text?colors.primary:colors.muted}/>
+   <View style={[styles.switchTrack,text&&styles.switchTrackActive,disabled&&styles.switchTrackDisabled]} accessible={false}>
+    <View style={[styles.switchThumb,text&&styles.switchThumbActive]}/>
+   </View>
   </TouchableOpacity>
   <Text style={ui.muted}>음성 원본은 품질 개선 자료로 수집하지 않습니다.</Text>
   <Text style={ui.muted}>선택 사항이며 허용하지 않아도 AI 기능을 사용할 수 있어요. 연결된 베타의 평가 사본은 기본 180일 보관하며, 서버가 철회를 확인하면 정리합니다.</Text>
@@ -42,4 +44,9 @@ export function QualityImprovementSection({db,userId,active}:{db:IDatabase;userI
  </View>;
 }
 const styles=StyleSheet.create({card:{backgroundColor:designColors.bgSurface,borderRadius:radius.lg,borderWidth:0,padding:space.lg,marginVertical:space.xs,gap:space.md,...shadows.card},
- option:{minHeight:54,flexDirection:'row',alignItems:'center',gap:space.md},copy:{flex:1,gap:2},label:{fontSize:15,fontWeight:'600',color:colors.ink}});
+ option:{minHeight:54,flexDirection:'row',alignItems:'center',gap:space.md},copy:{flex:1,gap:2},label:{fontSize:15,fontWeight:'600',color:colors.ink},
+ switchTrack:{width:46,height:26,borderRadius:designRadius.full,backgroundColor:designColors.border,padding:2,justifyContent:'center',alignItems:'flex-start'},
+ switchTrackActive:{backgroundColor:designColors.brandPrimary,alignItems:'flex-end'},
+ switchTrackDisabled:{opacity:0.5},
+ switchThumb:{width:22,height:22,borderRadius:designRadius.full,backgroundColor:designColors.bgSurface,...shadows.pill},
+ switchThumbActive:{}});

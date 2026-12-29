@@ -1,8 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Linking,Modal,Text,TouchableOpacity,View} from 'react-native';
 import {SafeAreaProvider,SafeAreaView} from 'react-native-safe-area-context';
-import {ActionButton,Icon,PageScroll,Screen,ScreenHeader,ui} from '../../ui/primitives';
-import {AppButton} from '../../components/ui';
+import {ActionButton,Icon,PageScroll,Screen,ui} from '../../ui/primitives';
+import {AppButton,DocumentHeader} from '../../components/ui';
 import {colors as designColors,spacing} from '../../theme/tokens';
 import {colors,space} from '../../ui/theme';
 import type {AccountExperienceHandle} from '../../accounts/accountExperience';
@@ -50,7 +50,7 @@ export function AccountDeletionSection({experience,menuRow=false,onOpenBackup,on
   <Modal testID="account-deletion-dialog" visible={open} animationType="slide" onRequestClose={closeDialog}>
    <SafeAreaProvider><SafeAreaView testID="account-deletion-safe-area" style={ui.fill} edges={['top','bottom','left','right']}>
     <Screen focus>
-     <ScreenHeader title={copy.title} onBack={closeDialog} testID="account-deletion-close" backLabel="계정 설정으로 돌아가기"/>
+     <DocumentHeader safeAreaTop={false} title={copy.title} onBack={closeDialog} testID="account-deletion-close" backLabel="계정 설정으로 돌아가기"/>
      <PageScroll testID="account-deletion-scroll" contentContainerStyle={{gap:space.lg}}>
       <Text style={ui.body}>계정과 연결된 서버 자료의 삭제를 요청해요.</Text>
       <View testID="account-deletion-summary" style={[ui.card,{gap:space.md}]}>

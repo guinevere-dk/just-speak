@@ -16,6 +16,7 @@ export interface SegmentedToggleProps<T extends string> {
   disabled?: boolean;
   role?: 'button' | 'tab';
   size?: 'sm' | 'md';
+  fullWidth?: boolean;
   testID?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -27,12 +28,13 @@ export function SegmentedToggle<T extends string>({
   disabled = false,
   role = 'button',
   size = 'md',
+  fullWidth = false,
   testID,
   style,
 }: SegmentedToggleProps<T>) {
   const isSm = size === 'sm';
   return (
-    <View testID={testID} style={[styles.track, style]}>
+    <View testID={testID} style={[styles.track, fullWidth && styles.trackFullWidth, style]}>
       {options.map(option => {
         const selected = option.value === value;
         return (
@@ -44,7 +46,7 @@ export function SegmentedToggle<T extends string>({
             accessibilityState={{ selected, disabled }}
             disabled={disabled}
             onPress={() => onChange(option.value)}
-            style={[styles.pill, isSm && styles.pillSm, selected && styles.pillActive]}
+            style={[styles.pill, isSm && styles.pillSm, fullWidth && styles.pillFullWidth, selected && styles.pillActive]}
           >
             <Text style={[styles.label, isSm && styles.labelSm, selected && styles.labelActive]}>{option.label}</Text>
           </TouchableOpacity>
@@ -63,6 +65,9 @@ const rawStyles = {
     padding: 3,
     gap: 2,
   },
+  trackFullWidth: {
+    width: '100%' as const,
+  },
   pill: {
     minHeight: 36,
     paddingHorizontal: spacing.md + 2,
@@ -70,6 +75,9 @@ const rawStyles = {
     borderRadius: radius.full,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
+  },
+  pillFullWidth: {
+    flex: 1,
   },
   pillSm: {
     minHeight: 30,

@@ -1,22 +1,31 @@
 import React,{useState} from 'react';
 import {Modal,Text,TouchableOpacity,View} from 'react-native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {ChevronRight} from 'lucide-react-native';
 import {AGE_COPY} from '../../config/accountAge';
 import {ACCOUNT_SERVICE_COPY} from '../../config/accountService';
-import {Icon,PageScroll,SafeWindow,Screen,ScreenHeader,ui} from '../../ui/primitives';
-import {colors as designColors,shadows} from '../../theme/tokens';
+import {DocumentHeader} from '../../components/ui';
+import {colors as designColors,iconSpec,shadows,spacing,typography} from '../../theme/tokens';
+import {Icon,PageScroll,SafeWindow,Screen,ui} from '../../ui/primitives';
 import {colors,radius,space,type} from '../../ui/theme';
 
 /** Read-only guidance. Opening or closing it never accepts service terms. */
-export function AccountServiceNotice({card=false}:{card?:boolean}={}){
+export function AccountServiceNotice({card=false,listRow=false}:{card?:boolean;listRow?:boolean}={}){
  const [open,setOpen]=useState(false);
  return <>
-  <TouchableOpacity testID="account-service-notice-open" accessibilityRole="button" accessibilityLabel="서비스 이용 안내 보기" onPress={()=>setOpen(true)} style={[styles.link,card&&styles.card]}>
-   <Icon name="info" size={18} color={colors.muted}/><Text style={[styles.linkText,card&&{color:colors.ink}]}>서비스 이용 안내</Text><Icon name="chevron-right" size={18} color={colors.muted}/>
-  </TouchableOpacity>
+  {listRow?(
+   <TouchableOpacity testID="account-service-notice-open" accessibilityRole="button" accessibilityLabel="서비스 이용 안내 보기" onPress={()=>setOpen(true)} style={styles.listRow}>
+    <Text style={styles.listRowText}>서비스 이용 안내</Text>
+    <ChevronRight size={18} strokeWidth={iconSpec.strokeWidth} color={designColors.textMuted} accessible={false}/>
+   </TouchableOpacity>
+  ):(
+   <TouchableOpacity testID="account-service-notice-open" accessibilityRole="button" accessibilityLabel="서비스 이용 안내 보기" onPress={()=>setOpen(true)} style={[styles.link,card&&styles.card]}>
+    <Icon name="info" size={18} color={colors.muted}/><Text style={[styles.linkText,card&&{color:colors.ink}]}>서비스 이용 안내</Text><Icon name="chevron-right" size={18} color={colors.muted}/>
+   </TouchableOpacity>
+  )}
   <Modal testID="account-service-notice" visible={open} animationType="slide" onRequestClose={()=>setOpen(false)}>
    <SafeAreaProvider><SafeWindow><Screen>
-    <ScreenHeader title="서비스 이용 안내" backLabel="이용 안내 닫기" testID="account-service-notice-close" onBack={()=>setOpen(false)}/>
+    <DocumentHeader safeAreaTop={false} title="서비스 이용 안내" backLabel="이용 안내 닫기" testID="account-service-notice-close" onBack={()=>setOpen(false)}/>
     <PageScroll contentContainerStyle={{gap:space.xl}}>
      <View style={styles.section}><Text style={ui.heading}>AI 코칭 이용</Text><Text style={ui.body}>{ACCOUNT_SERVICE_COPY}</Text></View>
      <View style={styles.section}><Text style={ui.heading}>연령 확인</Text><Text style={ui.body}>{AGE_COPY.explanation}</Text><Text style={ui.body}>{AGE_COPY.child}</Text></View>
@@ -30,6 +39,8 @@ export function AccountServiceNotice({card=false}:{card?:boolean}={}){
 const styles={
  link:{minHeight:48,flexDirection:'row' as const,alignItems:'center' as const,gap:space.sm,paddingVertical:space.sm},
  linkText:{...type.small,flex:1},
+ listRow:{minHeight:56,paddingHorizontal:spacing.lg,paddingVertical:spacing.md,flexDirection:'row' as const,alignItems:'center' as const,justifyContent:'space-between' as const,gap:spacing.sm},
+ listRowText:{...typography.cardTitle,color:designColors.textPrimary,flex:1},
  card:{paddingHorizontal:space.lg,paddingVertical:space.lg,borderWidth:0,borderRadius:radius.lg,backgroundColor:designColors.bgSurface,marginVertical:space.xs,...shadows.card},
  section:{gap:space.sm},
 };

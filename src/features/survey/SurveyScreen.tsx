@@ -6,8 +6,8 @@ import { BACKGROUND_GROUPS, SURVEY_GROUPS } from '../../data/opicSurveyOptions';
 import { loadSurvey, mutateSurvey, SurveyMutation } from '../../data/opicSurvey';
 import { BackgroundKey, emptySurveyAnswers, SurveyAnswers, surveyErrors, surveyInterestCount, SurveyState } from '../../domain/opicSurvey';
 import { isVaultDatabaseActive } from '../../accounts/learningAccess';
-import { PageScroll, Screen, ScreenHeader } from '../../ui/primitives';
-import { AppButton, NavTrigger, SurfaceCard, UnderlineTabs } from '../../components/ui';
+import { PageScroll, Screen } from '../../ui/primitives';
+import { AppButton, DocumentHeader, NavTrigger, SurfaceCard, UnderlineTabs } from '../../components/ui';
 import { colors as designColors, iconSpec, radius as designRadius, shadows, spacing, typography } from '../../theme/tokens';
 
 const STEP_ITEMS = [
@@ -109,7 +109,7 @@ export function SurveyScreen({ db, userId, initial, onChanged, onApplied, onClos
   };
   const stepDisabled = busy || needsRetry;
   return <Screen testID="survey-screen">
-    <ScreenHeader title="내 오픽 서베이" onBack={() => close.current()} disabled={stepDisabled} backLabel="서베이 닫기" />
+    <DocumentHeader safeAreaTop={false} title="내 오픽 서베이" onBack={() => close.current()} disabled={stepDisabled} backLabel="서베이 닫기" />
     {!keyboardOpen ? <View style={styles.progress}>
       <Text testID="survey-step-caption" style={styles.stepCaption}>{stepCaption}</Text>
       <View testID="survey-progress-bar" style={styles.progressTrack} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 6, now: step + 1 }}>
@@ -185,7 +185,7 @@ export function SurveyScreen({ db, userId, initial, onChanged, onApplied, onClos
         {totalInterests > 12 ? <Text style={styles.tipText}>현재 관심 활동 {totalInterests}개 선택됨 · 12개에 맞추면 출제 주제를 더 좁힐 수 있어요.</Text> : null}
         {errors.map(message => <Text style={styles.mutedText} key={message}>{message}</Text>)}
         <Text style={styles.mutedText}>인터넷에 공개된 서베이 정리 항목을 참고했어요. 실제 시험의 항목과 다를 수 있어요.</Text>
-        {state.applied ? <AppButton label="전체 주제로 연습하기" variant="ghost" disabled={busy} onPress={() => void (async () => {
+        {state.applied ? <AppButton label="전체 주제로 연습하기" variant="secondary" size="sm" disabled={busy} onPress={() => void (async () => {
           const saved = await persist({ kind: 'deactivate' }); if (saved) { try { await onApplied(saved); } catch { if (alive.current) setError('연습 범위를 다시 불러와 주세요.'); } }
         })()} /> : null}
       </>}

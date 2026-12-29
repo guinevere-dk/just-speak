@@ -19,18 +19,20 @@ beforeEach(()=>{
  mockSlots=[];mockCursor=0;mockEffects=[];
  experience={controller:{cancelPurchaseReview:jest.fn(),reviewCreditPurchase:jest.fn(()=>({kind:'credit_pack_purchase_review'})),purchaseCreditPack:jest.fn(async()=>{}),connect:jest.fn(async()=>{}),loadBilling:jest.fn(async()=>{}),restore:jest.fn(async()=>{}),refresh:jest.fn(async()=>{}),snapshot:()=>experience.state},state:{billingModel:'credit-packs',phase:'ready',busy:false,purchaseReady:true,service:{ageDeclaration:{band:'19_plus'}},allowance:{model:'credit-packs',remaining:7,freeRemaining:2,purchasedRemaining:5,renewsAtMs:Date.UTC(2026,10,25),reserved:0},creditBilling:{status:{available:true},pending:false,offers:CREDIT_PACKS.map(p=>({...p,purchaseOptionId:'buy',offerToken:'synthetic-'+p.credits,formattedPrice:p.priceKrw.toLocaleString('ko-KR')+'원'}))}}};props={experience,active:true,authenticated:true};
 });
-test('compact cards have prices and unit prices, collapsed terms, product brand and bottom close',()=>{
+test('compact cards have prices and unit prices, collapsed terms, product brand and pinned DocumentHeader without bottom close',()=>{
  open();expect(text(tree)).toContain('무료 2회');expect(text(tree)).toContain('구매 5회');expect(find('profile-credit-packs').props.label).toBe('AI 코칭 구매하기');
  expect(find('store-more-options')).toBeUndefined();
  openMore();expect(find('store-more-options')).toBeDefined();
  for(const p of CREDIT_PACKS){expect(text(find('buy-pack-'+p.credits))).toContain(p.credits+'회');expect(text(tree)).toContain(p.priceKrw.toLocaleString('ko-KR')+'원');expect(text(tree)).toContain(p.unitPrice);}
  expect(text(tree)).toContain('매일 오픽');expect(text(tree)).not.toContain('VERORY');expect(text(tree)).not.toContain('무료 · 0원');expect(find('credit-pack-terms')).toBeUndefined();expect(find('purchase-credit-pack')).toBeUndefined();expect(text(tree)).not.toContain('계정 서비스를 확인하고 있어요.');
- const modal=nodes(tree).find(n=>n.type==='Modal');expect(nodes(modal).filter(n=>n.type==='ActionButton').at(-1).props.label).toBe('닫기');
+ const modal=nodes(tree).find(n=>n.type==='Modal');
+ expect(find('credit-pack-close')).toBeDefined();
+ expect(nodes(modal).some(n=>n.type==='ActionButton'&&n.props?.label==='닫기')).toBe(false);
 });
 test('one card tap launches one reviewed checkout without selection and another purchase button',()=>{
  open();openMore();const tap=find('buy-pack-15').props.onPress;tap();tap();expect(experience.controller.reviewCreditPurchase).toHaveBeenCalledTimes(1);expect(experience.controller.purchaseCreditPack).toHaveBeenCalledTimes(1);expect(experience.controller.purchaseCreditPack.mock.calls[0][0].productId).toBe(CREDIT_PACKS[1].productId);expect(text(tree)).not.toContain('선택됨');
 });
-test('closing immediately fences a captured card callback',()=>{open();const tap=find('buy-pack-5').props.onPress;button('닫기').props.onPress();tap();expect(experience.controller.purchaseCreditPack).not.toHaveBeenCalled();});
+test('closing immediately fences a captured card callback',()=>{open();const tap=find('buy-pack-5').props.onPress;find('credit-pack-close').props.onBack();tap();expect(experience.controller.purchaseCreditPack).not.toHaveBeenCalled();});
 test.each(['pending','teen','not-ready','hidden','busy'])('%s cannot launch checkout',mode=>{
  if(mode==='pending')experience.state.creditBilling.pending=true;if(mode==='teen')experience.state.service.ageDeclaration.band='16_18';if(mode==='not-ready')experience.state.purchaseReady=false;if(mode==='busy')experience.state.busy=true;open();if(mode==='hidden'){props.active=false;draw();expect(find('buy-pack-5')).toBeUndefined();return;}expect(find('buy-pack-5').props.disabled).toBe(true);find('buy-pack-5').props.onPress();expect(experience.controller.reviewCreditPurchase).not.toHaveBeenCalled();
 });
@@ -56,7 +58,7 @@ test('hides 3 cram-boost bundles in accordion and blocks purchase when cramBoost
  expect(find('store-pack-verory_exam_all_in_one')).toBeDefined();
  expect(find('store-pack-verory_cram_boost_pack')).toBeDefined();
 
- button('닫기').props.onPress();draw();
+ button('닫기')?.props.onPress?.();find('credit-pack-close').props.onBack();draw();
  experience.state.creditBilling.status={available:true,entitlements:{cramBoostUnlocked:true,halfExamCredits:1,fullExamCredits:0}};
  open();openMore();
  for(const id of bundleIds){expect(find('store-pack-'+id)).toBeUndefined();}

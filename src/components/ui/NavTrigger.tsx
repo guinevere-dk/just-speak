@@ -25,6 +25,7 @@ export interface NavTriggerProps {
   hitSlop?: Insets;
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
+  iconColor?: string;
 }
 
 const DEFAULT_HIT_SLOP: Insets = { top: 6, bottom: 6, left: 6, right: 6 };
@@ -47,6 +48,7 @@ export const NavTrigger = React.forwardRef<
     hitSlop = DEFAULT_HIT_SLOP,
     style,
     textStyle,
+    iconColor,
   },
   ref,
 ) {
@@ -55,6 +57,7 @@ export const NavTrigger = React.forwardRef<
     : active
       ? colors.brandPrimary
       : colors.textSecondary;
+  const resolvedIconColor = disabled ? colors.disabledText : (iconColor ?? tint);
 
   const TrailingIcon =
     kind === 'push' ? ChevronRight : kind === 'jump' ? ArrowUpRight : ChevronDown;
@@ -88,7 +91,7 @@ export const NavTrigger = React.forwardRef<
       <TrailingIcon
         size={15}
         strokeWidth={iconSpec.strokeWidth}
-        color={tint}
+        color={resolvedIconColor}
         accessible={false}
         importantForAccessibility="no-hide-descendants"
       />

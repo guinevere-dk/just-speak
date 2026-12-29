@@ -1,7 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Alert,Modal,Text,View} from 'react-native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
-import {ActionButton,PageScroll,SafeWindow,Screen,ScreenHeader,ui} from '../../ui/primitives';
+import {DocumentHeader} from '../../components/ui';
+import {ActionButton,PageScroll,SafeWindow,Screen,ui} from '../../ui/primitives';
 import {space,type} from '../../ui/theme';
 import {AGE_COPY,AccountAgeChoice,AccountAgeDeclaration,eligibleAgeDeclaration} from '../../config/accountAge';
 import {ACCOUNT_SERVICE_COPY} from '../../config/accountService';
@@ -31,7 +32,7 @@ export function AccountAgeForm({onSubmit,onUnder16,disabled=false,busy=false,ini
   <View><AccountServiceNotice/><Text style={type.caption}>계속하면 서비스 이용 안내에 동의합니다.</Text></View>
   <ActionButton testID={submitTestID} label={choice?.band==='16_18'?'이용 안내 확인':submitLabel} disabled={!choice||disabled||busy} busy={busy} onPress={proceed}/>
   <Modal testID="teen-terms-dialog" visible={teenOpen} animationType="slide" onRequestClose={close}>
-   <SafeAreaProvider><SafeWindow><Screen focus><ScreenHeader title="청소년 이용 안내" onBack={close} testID="teen-terms-close"/>
+   <SafeAreaProvider><SafeWindow><Screen focus><DocumentHeader safeAreaTop={false} title="청소년 이용 안내" onBack={close} testID="teen-terms-close"/>
     <PageScroll contentContainerStyle={{gap:space.xl}}>
      <Text style={ui.heading}>보호자와 함께 확인해 주세요</Text><Text style={ui.body}>{ACCOUNT_SERVICE_COPY}</Text><Text style={ui.body}>{AGE_COPY.teen}</Text>
      <ActionButton testID="teen-terms-confirm" label="보호자와 확인하고 이용 허락을 받았어요" disabled={disabled||busy} busy={busy} onPress={()=>{if(!noticeOpen.current||selected.current?.band!=='16_18')return;close();void publish({band:'16_18',guardianPermission:true});}}/>

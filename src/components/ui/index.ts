@@ -2,6 +2,8 @@ export { AppButton } from './AppButton';
 export type { AppButtonProps, AppButtonSize, AppButtonVariant } from './AppButton';
 export { BrandLoader } from './BrandLoader';
 export type { BrandLoaderProps } from './BrandLoader';
+export { DocumentHeader } from './DocumentHeader';
+export type { DocumentHeaderProps } from './DocumentHeader';
 export { FilterChip } from './FilterChip';
 export type { FilterChipProps } from './FilterChip';
 export { MetaDotLine } from './MetaDotLine';

@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Alert,AppState,Modal,StyleSheet,Text,TextInput,TouchableOpacity,View} from 'react-native';
 import {BrandLoader} from '../../components/ui/BrandLoader';
+import {DocumentHeader} from '../../components/ui/DocumentHeader';
 import {colors as designColors,shadows} from '../../theme/tokens';
 import type {ScrollView} from 'react-native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
@@ -8,7 +9,7 @@ import type {AccountExperienceHandle} from '../../accounts/accountExperience';
 import type {AccountViewState,VaultAccountController} from '../../accounts/vaultAccountController';
 import {AdminOperationsError} from '../../config/adminMonitor';
 import type {AdminMonitorView,AdminMonitorViewV2,AdminBudgetReason,AdminBudgetAlertCode} from '../../config/adminMonitor';
-import {ActionButton,Icon,PageScroll,SafeWindow,Screen,ScreenHeader,ui} from '../../ui/primitives';
+import {ActionButton,Icon,PageScroll,SafeWindow,Screen,ui} from '../../ui/primitives';
 import {colors,radius,space,type} from '../../ui/theme';
 import {SettingsMenu,SettingsMenuRow} from './SettingsMenu';
 const stamp=(ms:number|null)=>ms===null?'기록 없음':new Date(ms).toLocaleString('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
@@ -138,7 +139,7 @@ export function AdminMonitorSection({experience,accountAccess}:{experience?:Acco
   return <>
    <SettingsMenu><SettingsMenuRow label="운영 현황" icon="bar-chart-2" testID="settings-operations" last onPress={()=>{setOpen(true);void load(true);}}/></SettingsMenu>
    <Modal visible={open} animationType="slide" onRequestClose={close} testID="operations-dialog"><SafeAreaProvider><SafeWindow><Screen focus>
-    <ScreenHeader title="운영 현황" onBack={close} actions={view?<TouchableOpacity testID="operations-info-toggle" accessibilityRole="button" accessibilityLabel="운영 현황 도움말" accessibilityState={{expanded:info}} style={ui.iconButton} onPress={()=>setInfo(v=>!v)}><Icon name="help-circle" size={22} color={info?colors.primary:colors.muted}/></TouchableOpacity>:null}/>
+    <DocumentHeader safeAreaTop={false} title="운영 현황" onBack={close} actions={view?<TouchableOpacity testID="operations-info-toggle" accessibilityRole="button" accessibilityLabel="운영 현황 도움말" accessibilityState={{expanded:info}} style={ui.iconButton} onPress={()=>setInfo(v=>!v)}><Icon name="help-circle" size={22} color={info?colors.primary:colors.muted}/></TouchableOpacity>:null}/>
     <PageScroll scrollRef={scrollRef} contentContainerStyle={{gap:space.lg}}>
      {busy&&!view?<BrandLoader centered accessibilityLabel="운영 현황 확인 중"/>:null}
       {error?<Text accessibilityRole="alert" style={ui.body}>{error}</Text>:null}

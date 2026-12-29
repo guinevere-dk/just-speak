@@ -824,7 +824,10 @@ const styles = StyleSheet.create({
   },
   carouselWrap: {
     gap: spacing.md,
-    marginTop: spacing.xs,
+    marginTop: spacing.md,
+    paddingTop: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.divider,
   },
   historyWrap: {
     marginTop: spacing.lg,

@@ -1,20 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, Modal, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { ActionButton, PageScroll, SafeWindow, ui } from '../../ui/primitives';
+import { DocumentHeader } from '../../components/ui';
+import { ActionButton, PageScroll, SafeWindow, Screen, ui } from '../../ui/primitives';
 import { BETA_PARTICIPATION_NOTICE, BETA_TERMS_VERSION, BetaParticipationStatus } from '../../config/closedBeta';
 import { acceptBetaParticipation, getBetaParticipation, onBetaChange, withdrawBetaParticipation } from '../../services/betaParticipationService';
 import { findGatewayError } from '../../ai/contracts/gatewayError';
 
 export function BetaConsentNotice({visible,busy,onAccept,onDecline}:{visible:boolean;busy:boolean;onAccept:()=>void;onDecline:()=>void}) {
   return <Modal visible={visible} onRequestClose={()=>{if(!busy)onDecline();}} animationType="slide">
-    <SafeAreaProvider><SafeWindow><PageScroll>
+    <SafeAreaProvider><SafeWindow><Screen><DocumentHeader safeAreaTop={false} title="무료 베타 참여 안내" onBack={()=>{if(!busy)onDecline();}} disabled={busy}/><PageScroll>
       <Text style={ui.heading}>무료 베타에 참여해 주세요</Text>
       <Text style={ui.body}>{BETA_PARTICIPATION_NOTICE}</Text>
       <Text style={ui.muted}>참여 약관 버전 {BETA_TERMS_VERSION} · AI 서비스 처리 안내는 첫 전송 전에 별도로 확인합니다.</Text>
       <ActionButton label="동의하고 베타 시작" onPress={onAccept} busy={busy} testID="beta-consent-accept" />
       <ActionButton label="참여하지 않기" variant="quiet" onPress={onDecline} testID="beta-consent-decline" />
-    </PageScroll></SafeWindow></SafeAreaProvider>
+    </PageScroll></Screen></SafeWindow></SafeAreaProvider>
   </Modal>;
 }
 export function BetaParticipationSection({active=true}:{active?:boolean}) {

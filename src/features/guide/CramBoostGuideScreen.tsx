@@ -22,7 +22,7 @@ import {
   setCachedCramUnlocked,
   subscribeCramEntitlementCache,
 } from '../../services/cramEntitlementCache';
-import { AppButton, FilterChip, MetaTag, NavTrigger, SurfaceCard, UnderlineTabs } from '../../components/ui';
+import { AppButton, FilterChip, MetaTag, NavTrigger, SegmentedToggle, SurfaceCard, UnderlineTabs } from '../../components/ui';
 import { colors, iconSpec, radius, spacing, typography } from '../../theme/tokens';
 import { SpeechRateControl } from '../../ui/SpeechRateControl';
 import { ModalSafeAreaProvider } from '../../ui/primitives';
@@ -71,6 +71,7 @@ export function CramBoostGuideScreen({
   const [expandedTranslations, setExpandedTranslations] = useState<Record<string, boolean>>({});
   const mounted = useRef(true);
   const lastUserId = useRef(userId);
+  const lastStepIdxRef = useRef(initialStepIdx < 4 ? initialStepIdx : 0);
   const bodyScrollRef = useRef<ScrollView>(null);
   const { width, height } = useWindowDimensions();
   const gutter = layoutForWindow(width).gutter;
@@ -188,6 +189,9 @@ export function CramBoostGuideScreen({
   }, [userId, selectedId, selectedStepIdx]);
 
   const selectStep = (nextIdx: number) => {
+    if (nextIdx < selected.steps.length) {
+      lastStepIdxRef.current = nextIdx;
+    }
     setSelectedStepIdx(nextIdx);
     lastCramViewState = { userId, guideId: selectedId, stepIdx: nextIdx };
     bodyScrollRef.current?.scrollTo({ y: 0, animated: false });
@@ -322,26 +326,15 @@ export function CramBoostGuideScreen({
   };
 
   const questionsLocked = !canViewAll && !isCheckingEntitlement;
+  const isQuestionsMode = canViewAll && activeStepIdx === QUESTIONS_STEP_IDX;
   const activeStepTabValue = activeStepIdx < selected.steps.length ? String(activeStepIdx) : '';
 
   return (
     <View testID="cram-boost-screen" style={styles.root}>
-      {/* Layer 1: Header row with separated 기출 N문제 › trigger */}
+      {/* Layer 1: Header row */}
       <View testID="cram-header-row" style={[styles.headerRow, { paddingHorizontal: gutter }]}>
         <Text style={styles.pageTitle} accessibilityRole="header">벼락치기</Text>
-        <NavTrigger
-          testID="cram-flow-step-questions"
-          kind="push"
-          label={`기출 ${allQuestions.length}문제`}
-          active={canViewAll && activeStepIdx === QUESTIONS_STEP_IDX}
-          leftIcon={questionsLocked ? <Lock size={13} strokeWidth={iconSpec.strokeWidth} color={colors.textMuted} /> : undefined}
-          accessibilityLabel={`기출 문제 ${allQuestions.length}개`}
-          onPress={() => {
-            if (isCheckingEntitlement && !canViewAll) return;
-            if (questionsLocked) { setBuyOpen(true); return; }
-            selectStep(QUESTIONS_STEP_IDX);
-          }}
-        />
+        <SpeechRateControl compact testIDPrefix="cram-speech-rate" />
       </View>
 
       {/* Layer 2: Horizontal FilterChip category row with subtle right-edge fade */}
@@ -373,6 +366,7 @@ export function CramBoostGuideScreen({
                 }
                 onPress={() => {
                   setSelectedId(guide.id);
+                  lastStepIdxRef.current = 0;
                   setSelectedStepIdx(0);
                   lastCramViewState = { userId, guideId: guide.id, stepIdx: 0 };
                   bodyScrollRef.current?.scrollTo({ y: 0, animated: false });
@@ -395,42 +389,74 @@ export function CramBoostGuideScreen({
         </View>
       </View>
 
-      {/* Layer 3: Section title + status tag + speech rate + 1~4 UnderlineTabs */}
+      {/* Layer 2.5: Full-width mode toggle [4단계 공략 | 기출 N문제] */}
+      <View testID="cram-mode-bar" style={[styles.modeBar, { paddingHorizontal: gutter }]}>
+        <SegmentedToggle
+          testID="cram-mode-toggle"
+          fullWidth
+          role="tab"
+          value={isQuestionsMode ? 'questions' : 'steps'}
+          onChange={nextMode => {
+            if (nextMode === 'questions') {
+              if (isCheckingEntitlement && !canViewAll) return;
+              if (questionsLocked) { setBuyOpen(true); return; }
+              selectStep(QUESTIONS_STEP_IDX);
+            } else {
+              const targetIdx = lastStepIdxRef.current < selected.steps.length ? lastStepIdxRef.current : 0;
+              selectStep(targetIdx);
+            }
+          }}
+          options={[
+            { value: 'steps', label: '4단계 공략', testID: 'cram-mode-steps' },
+            {
+              value: 'questions',
+              label: `기출 ${allQuestions.length}문제`,
+              testID: 'cram-flow-step-questions',
+              accessibilityLabel: `기출 문제 ${allQuestions.length}개`,
+            },
+          ]}
+        />
+      </View>
+
+      {/* Layer 3: Section title + status tag + conditional 1~4 UnderlineTabs */}
       <View testID="cram-flow-overview" style={[styles.stickyOverview, { paddingHorizontal: gutter }]}>
         <View style={styles.heroHeader}>
           <View style={styles.heroTitleGroup}>
-            <Text numberOfLines={1} style={styles.heroTitle}>{selected.titleKo} 공략</Text>
+            <Text numberOfLines={1} style={styles.heroTitle}>
+              {isQuestionsMode ? `${selected.titleKo} 기출` : `${selected.titleKo} 공략`}
+            </Text>
             <MetaTag
               label={statusLabel}
               tone={effectiveUnlocked || selected.freePreview ? 'sage' : 'neutral'}
             />
           </View>
-          <SpeechRateControl compact testIDPrefix="cram-speech-rate" />
         </View>
 
-        <UnderlineTabs
-          testID="cram-step-tabs"
-          equalWidth
-          value={activeStepTabValue}
-          onChange={val => {
-            const idx = Number(val);
-            const stepLocked = !canViewAll && !isCheckingEntitlement && idx > 0;
-            if (isCheckingEntitlement && !canViewAll && idx > 0) return;
-            if (stepLocked) { setBuyOpen(true); return; }
-            selectStep(idx);
-          }}
-          tabs={selected.steps.map((step, idx) => {
-            const stepLocked = !canViewAll && !isCheckingEntitlement && idx > 0;
-            const shortTitle = step.shortLabel || step.label.replace(/^\d+\.\s*/, '');
-            return {
-              value: String(idx),
-              label: `${idx + 1} ${shortTitle}`,
-              testID: `cram-flow-step-${idx}`,
-              accessibilityLabel: step.label,
-              locked: stepLocked,
-            };
-          })}
-        />
+        {!isQuestionsMode ? (
+          <UnderlineTabs
+            testID="cram-step-tabs"
+            equalWidth
+            value={activeStepTabValue}
+            onChange={val => {
+              const idx = Number(val);
+              const stepLocked = !canViewAll && !isCheckingEntitlement && idx > 0;
+              if (isCheckingEntitlement && !canViewAll && idx > 0) return;
+              if (stepLocked) { setBuyOpen(true); return; }
+              selectStep(idx);
+            }}
+            tabs={selected.steps.map((step, idx) => {
+              const stepLocked = !canViewAll && !isCheckingEntitlement && idx > 0;
+              const shortTitle = step.shortLabel || step.label.replace(/^\d+\.\s*/, '');
+              return {
+                value: String(idx),
+                label: `${idx + 1} ${shortTitle}`,
+                testID: `cram-flow-step-${idx}`,
+                accessibilityLabel: step.label,
+                locked: stepLocked,
+              };
+            })}
+          />
+        ) : null}
       </View>
 
       <ScrollView ref={bodyScrollRef} style={styles.bodyScroll} contentContainerStyle={[styles.body, { paddingHorizontal: gutter }]}>
@@ -696,6 +722,12 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     width: 32,
+  },
+  modeBar: {
+    flexGrow: 0,
+    flexShrink: 0,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.xs,
   },
   stickyOverview: {
     flexGrow: 0,

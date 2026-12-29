@@ -1,19 +1,37 @@
 import React,{useState} from 'react';
 import {Linking,Text,View} from 'react-native';
-import {ActionButton,ui} from '../../ui/primitives';
+import {NavTrigger,SurfaceCard} from '../../components/ui';
+import {colors as designColors,spacing,typography} from '../../theme/tokens';
+import {ui} from '../../ui/primitives';
 import {space} from '../../ui/theme';
 import {PLAY_SUBSCRIPTIONS_URL,PLAY_REFUND_URL,PLAY_ORDERS_URL,SUBSCRIPTION_TERMS,SubscriptionSeller,subscriptionSupportMailto} from '../../config/subscriptionTerms';
 /** Inert until a user presses a public link. No app login, billing SDK or acknowledgement required. */
 export function SubscriptionSupport({creditPacks=false}:{creditPacks?:boolean}={}){
  const [failed,setFailed]=useState(false);
  const open=(url:string)=>{setFailed(false);void Linking.openURL(url).catch(()=>setFailed(true));};
+ const items=[
+  {id:'subscription-public-manage',label:'Google Play 구독 관리·취소',url:PLAY_SUBSCRIPTIONS_URL},
+  {id:'subscription-refund-request',label:'환불·청약철회 요청',url:PLAY_REFUND_URL},
+  {id:'subscription-order-history',label:'Google Play 거래내역',url:PLAY_ORDERS_URL},
+  {id:'subscription-support-email',label:'결제 문의',url:subscriptionSupportMailto()},
+ ].filter(item=>!creditPacks||item.id!=='subscription-public-manage');
  return <View testID="subscription-support" style={{gap:space.sm}}>
-  {[
-   {id:'subscription-public-manage',label:'Google Play 구독 관리·취소',url:PLAY_SUBSCRIPTIONS_URL},
-   {id:'subscription-refund-request',label:'환불·청약철회 요청',url:PLAY_REFUND_URL},
-   {id:'subscription-order-history',label:'Google Play 거래내역',url:PLAY_ORDERS_URL},
-   {id:'subscription-support-email',label:'결제 문의',url:subscriptionSupportMailto()},
-  ].filter(item=>!creditPacks||item.id!=='subscription-public-manage').map(item=><ActionButton key={item.id} testID={item.id} label={item.label} variant="secondary" icon="arrow-up-right" onPress={()=>open(item.url)}/>)}
+  <SurfaceCard padded={false} style={styles.listCard}>
+   {items.map((item,index)=>(
+    <View key={item.id} style={[styles.rowWrap,index<items.length-1&&styles.rowDivider]}>
+     <NavTrigger
+      testID={item.id}
+      kind="jump"
+      label={item.label}
+      accessibilityRole="link"
+      onPress={()=>open(item.url)}
+      style={styles.rowTrigger}
+      textStyle={styles.rowLabel}
+      iconColor={designColors.textMuted}
+     />
+    </View>
+   ))}
+  </SurfaceCard>
   {failed?<Text accessibilityRole="alert" style={ui.body}>연결하지 못했어요. {SUBSCRIPTION_TERMS.support}</Text>:null}
  </View>;
 }
@@ -25,3 +43,10 @@ export function SubscriptionTermsDetails({seller}:{seller?:Readonly<Subscription
   <SubscriptionSupport/>
  </View>;
 }
+const styles={
+ listCard:{overflow:'hidden' as const},
+ rowWrap:{backgroundColor:designColors.bgSurface},
+ rowDivider:{borderBottomWidth:1,borderBottomColor:designColors.divider},
+ rowTrigger:{minHeight:54,paddingHorizontal:spacing.lg,paddingVertical:spacing.sm,justifyContent:'space-between' as const},
+ rowLabel:{flex:1,...typography.bodyStrong,color:designColors.textPrimary},
+};

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Keyboard, Modal, Text, TextInput, View } from 'react-native';
 import { BrandLoader } from '../../components/ui/BrandLoader';
+import { DocumentHeader } from '../../components/ui/DocumentHeader';
 import { ActionButton, ModalSafeAreaProvider, PageScroll, SafeWindow, Screen, ui } from '../../ui/primitives';
 import { colors, radius, space } from '../../ui/theme';
 import type { AccountViewState, VaultAccountController } from '../../accounts/vaultAccountController';
@@ -73,8 +74,7 @@ export function AccountSection({controller,state}:{controller?:VaultAccountContr
     {state?.authError&&!message?<Text accessibilityRole="alert" style={ui.body}>{authErrorCopy({code:state.authError})}</Text>:null}
     {state?.phase==='error'?<><Text accessibilityRole="alert" style={ui.body}>계정 기록을 안전하게 열지 못했어요. 기록은 삭제하지 않았어요. 로그인 상태와 저장 공간을 다시 확인해 주세요.</Text><ActionButton label="로그인 상태 다시 확인" variant="quiet" busy={busy} disabled={!controller} onPress={()=>void run(()=>controller!.restore())}/></>:null}
     <Modal visible={mode!==null} transparent={false} onRequestClose={()=>choose(null)}>
-      <ModalSafeAreaProvider><SafeWindow><Screen focus><PageScroll testID="account-form-scroll"><View style={ui.section}>
-        <Text accessibilityRole="header" style={ui.heading}>{title}</Text>
+      <ModalSafeAreaProvider><SafeWindow><Screen focus><DocumentHeader safeAreaTop={false} title={title} onBack={()=>choose(null)} testID="account-form-cancel"/><PageScroll testID="account-form-scroll"><View style={ui.section}>
         {!configured?<Text accessibilityRole="alert" style={ui.body}>로그인 설정 대기 중 · 이 화면에서는 실제 가입이나 메일 발송을 실행할 수 없어요.</Text>:null}
         {mode==='signup'?<Text style={ui.body}>가입 후 이메일을 인증해 주세요. 인증 메일은 다음 화면에서 직접 요청합니다. 연구 참여는 별도의 선택 사항입니다.</Text>:null}
         {mode!=='reauth'?<TextInput testID="account-email" accessibilityLabel="이메일" placeholder="이메일" style={inputStyle} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} textContentType="emailAddress" returnKeyType={mode==='reset'?'done':'next'} onSubmitEditing={()=>{if(mode==='reset')submit();else passwordInput.current?.focus();}} maxLength={320} editable={!busy}/>:null}
@@ -83,7 +83,6 @@ export function AccountSection({controller,state}:{controller?:VaultAccountContr
         {message?<Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={ui.body}>{message}</Text>:null}
         {busy?<Text style={ui.muted} accessibilityLiveRegion="polite">계정을 확인하고 있어요. 창을 닫아도 진행 중인 요청은 완료될 수 있어요.</Text>:null}
         <ActionButton testID={`account-email-${mode??'login'}`} label={mode==='reset'?'재설정 안내 받기':mode==='signup'?'가입하고 이메일 인증하기':mode==='reauth'?'비밀번호 확인':'로그인'} busy={busy} disabled={!configured||(mode!=='reauth'&&!email.trim())||(mode!=='reset'&&(!secret||(mode==='signup'&&!!emailPasswordIssue(secret))))} onPress={submit}/>
-        <ActionButton testID="account-form-cancel" label="닫기" variant="quiet" onPress={()=>choose(null)}/>
       </View></PageScroll></Screen></SafeWindow></ModalSafeAreaProvider>
     </Modal>
   </View>;

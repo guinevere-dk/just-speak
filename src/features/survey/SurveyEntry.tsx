@@ -15,6 +15,7 @@ export function SurveyEntry({ state, onOpen }: { state: SurveyState; onOpen: () 
         testID="survey-open"
         kind="push"
         label={summary.button}
+        iconColor={colors.textMuted}
         onPress={onOpen}
         style={styles.navRow}
         textStyle={styles.navLabel}

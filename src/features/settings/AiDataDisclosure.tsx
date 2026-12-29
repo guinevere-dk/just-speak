@@ -2,6 +2,7 @@ import { colors } from '../../ui/theme';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { DocumentHeader } from '../../components/ui';
 import { ActionButton, PageScroll, SafeWindow, Screen } from '../../ui/primitives';
 import { AI_DISCLOSURE_COPY as copy, disclosureSections } from '../../config/aiDataDisclosure';
 import { aiDataDisclosure, DisclosureActionGate, DisclosureState } from '../../services/aiDataDisclosure';
@@ -14,8 +15,8 @@ export function AiDataDisclosureNotice({ visible, reviewOnly = false, saving = f
   useEffect(() => { if (visible) setDetails(reviewOnly); }, [visible, reviewOnly]);
   return <Modal visible={visible} animationType="slide" onRequestClose={onCancel} statusBarTranslucent navigationBarTranslucent>
     <SafeAreaProvider><SafeWindow><Screen>
+      <DocumentHeader safeAreaTop={false} title={details ? 'AI 데이터 처리 안내' : copy.title} onBack={onCancel} testID="ai-disclosure-close" />
       <PageScroll>
-        <Text accessibilityRole="header" style={styles.title}>{details ? 'AI 데이터 처리 안내' : copy.title}</Text>
         {details ? disclosureSections().map(section => <View key={section.title} style={styles.section}>
           <Text accessibilityRole="header" style={styles.heading}>{section.title}</Text>
           <Text style={styles.body}>{section.body}</Text>
@@ -27,7 +28,7 @@ export function AiDataDisclosureNotice({ visible, reviewOnly = false, saving = f
         {!reviewOnly && <ActionButton label={details ? '간단히 보기' : copy.details} variant="secondary" onPress={() => setDetails(!details)}/>}
         {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
         {onConfirm && <ActionButton testID="ai-disclosure-confirm" label={saving ? '확인 내용 저장 중' : copy.confirm} busy={saving} onPress={onConfirm}/>}
-        <ActionButton testID="ai-disclosure-cancel" label={reviewOnly ? '닫기' : copy.cancel} variant="secondary" onPress={onCancel}/>
+        {!reviewOnly && <ActionButton testID="ai-disclosure-cancel" label={copy.cancel} variant="secondary" onPress={onCancel}/>}
         </View>
 
       </PageScroll>

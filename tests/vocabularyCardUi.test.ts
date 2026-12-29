@@ -56,12 +56,18 @@ beforeEach(() => {
 });
 afterEach(() => mockCleanups.splice(0).reverse().forEach(cleanup => cleanup()));
 
-test('question hides the translation and assessment actions; answer exposes both choices only after the turn', async () => {
+test('question hides the translation and keeps rating actions disabled at 0.35 opacity; answer enables both choices after the turn', async () => {
   render(); await settle(); render();
   expect(text(tree)).toContain('My home is close to work.'); expect(text(tree)).not.toContain('직장에서 가까운');
-  expect(find('vocabulary-rating-actions')).toBeUndefined(); expect(text(tree)).not.toContain('눌러서 정답');
+  expect(find('vocabulary-rating-actions')).toBeDefined();
+  expect(find('vocabulary-rating-actions').props.style).toEqual(expect.arrayContaining([expect.objectContaining({ opacity: 0.35 })]));
+  expect(find('vocabulary-rate-hard').props.disabled).toBe(true);
+  expect(find('vocabulary-rate-easy').props.disabled).toBe(true);
+  expect(text(tree)).not.toContain('눌러서 정답');
   find('vocabulary-card-flip').props.onPress(); render();
   expect(text(tree)).toContain('우리 집은 직장에서 가깝다.'); expect(text(tree)).not.toContain('My home is close to work.');
+  expect(find('vocabulary-rate-hard').props.disabled).toBe(false);
+  expect(find('vocabulary-rate-easy').props.disabled).toBe(false);
   expect(text(find('vocabulary-rate-hard'))).toContain('헷갈려요');
   expect(text(find('vocabulary-rate-hard'))).toContain('곧 다시');
   expect(text(find('vocabulary-rate-easy'))).toContain('외웠어요');
@@ -80,7 +86,7 @@ test('one answer has one vote while saving, and a successful assessment advances
   const click = find('vocabulary-rate-easy').props.onPress; click(); click(); render();
   expect(props.onRate).toHaveBeenCalledTimes(1); expect(find('vocabulary-rate-easy').props.disabled).toBe(true);
   expect(props.onNext).not.toHaveBeenCalled(); finish(); await settle(); render();
-  expect(props.onNext).toHaveBeenCalledTimes(1); expect(find('vocabulary-rating-actions')).toBeUndefined();
+  expect(props.onNext).toHaveBeenCalledTimes(1); expect(find('vocabulary-rate-easy').props.disabled).toBe(true);
 });
 
 test('failed save keeps the same answer and only permits retrying the original assessment', async () => {

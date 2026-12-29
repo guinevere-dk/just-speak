@@ -301,7 +301,7 @@ export function FeedbackCarousel({
     return (
       <View style={styles.feedbackContainer}>
         <View style={styles.carouselHeader}>
-          <Text style={styles.sectionHeaderTitle}>코칭</Text>
+          <Text style={styles.sectionHeaderTitle}>AI 코칭</Text>
         </View>
         <SurfaceCard style={styles.carouselCard}>
           <Text style={styles.emptyText}>저장된 코칭이 없어요.</Text>
@@ -331,7 +331,7 @@ export function FeedbackCarousel({
         <Text style={styles.mockBadge}>예시 코칭이며 실제 음성 분석 결과가 아닙니다.</Text>
       ) : null}
       <View style={styles.carouselHeader}>
-        <Text style={styles.sectionHeaderTitle}>코칭</Text>
+        <Text style={styles.sectionHeaderTitle}>AI 코칭</Text>
         <View style={styles.carouselNavRow}>
           <TouchableOpacity
             onPress={goPrev}

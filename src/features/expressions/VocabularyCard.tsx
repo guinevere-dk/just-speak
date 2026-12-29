@@ -392,8 +392,11 @@ export function VocabularyCard({
   const easyMain = '외웠어요';
   const easySub = remaining <= 1 ? '외움 완료' : `${remaining}회 뒤`;
   const ratio = parseProgressRatio(progressText, progressCurrent, progressTotal);
-  const hardDisabled = busy || (error && pendingRating.current !== 'hard');
-  const easyDisabled = busy || (error && pendingRating.current !== 'easy');
+  const frontLocked = !answer;
+  const hardDisabled = frontLocked || busy || (error && pendingRating.current !== 'hard');
+  const easyDisabled = frontLocked || busy || (error && pendingRating.current !== 'easy');
+  const saveDisabledHard = answer && (busy || (error && pendingRating.current !== 'hard'));
+  const saveDisabledEasy = answer && (busy || (error && pendingRating.current !== 'easy'));
 
   return (
     <View style={styles.book}>
@@ -477,8 +480,8 @@ export function VocabularyCard({
         style={[styles.actionDock, { minHeight: Math.max(60, Math.ceil(38 * (fontScale ?? 1)) + 20) }]}
         testID="vocabulary-action-dock"
       >
-        {answer && item ? (
-          <View style={styles.actions} testID="vocabulary-rating-actions">
+        {item ? (
+          <View style={[styles.actions, frontLocked && styles.actionsFrontLocked]} testID="vocabulary-rating-actions">
             <TouchableOpacity
               testID="vocabulary-rate-hard"
               accessibilityRole="button"
@@ -486,7 +489,7 @@ export function VocabularyCard({
               accessibilityState={{ disabled: hardDisabled }}
               disabled={hardDisabled}
               onPress={() => void rate('hard')}
-              style={[styles.ratingBtn, styles.ratingBtnHard, hardDisabled && styles.ratingBtnDisabled]}
+              style={[styles.ratingBtn, styles.ratingBtnHard, saveDisabledHard && styles.ratingBtnDisabled]}
             >
               <Text style={styles.ratingMainHard}>{hardMain}</Text>
               <Text style={styles.ratingSubHard}>{hardSub}</Text>
@@ -499,15 +502,15 @@ export function VocabularyCard({
               accessibilityState={{ disabled: easyDisabled }}
               disabled={easyDisabled}
               onPress={() => void rate('easy')}
-              style={[styles.ratingBtn, styles.ratingBtnEasy, easyDisabled && styles.ratingBtnEasyDisabled]}
+              style={[styles.ratingBtn, styles.ratingBtnEasy, saveDisabledEasy && styles.ratingBtnEasyDisabled]}
             >
               <Text style={styles.ratingMainEasy}>{easyMain}</Text>
               <Text style={styles.ratingSubEasy}>{easySub}</Text>
             </TouchableOpacity>
           </View>
-        ) : !item ? (
+        ) : (
           <AppButton label="외운 표현 보기" variant="secondary" fullWidth onPress={onShowMastered} />
-        ) : null}
+        )}
       </View>
 
       {error ? (
@@ -725,6 +728,9 @@ const styles = StyleSheet.create({
   actions: {
     flexDirection: 'row',
     gap: spacing.sm,
+  },
+  actionsFrontLocked: {
+    opacity: 0.35,
   },
   ratingBtn: {
     flex: 1,

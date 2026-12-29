@@ -1,7 +1,8 @@
 import type {RegisterLeaveGuard} from '../../services/recordingDraft';
 import React,{useEffect,useRef,useState} from 'react';
 import {Alert,Text,View} from 'react-native';
-import {ActionButton,PageScroll,Screen,ScreenHeader,ui} from '../../ui/primitives';
+import {DocumentHeader} from '../../components/ui';
+import {ActionButton,PageScroll,Screen,ui} from '../../ui/primitives';
 import {AudioPlayback} from '../../ui/AudioPlayback';
 import type {VaultSession} from '../../accounts/localVaultCoordinator';
 import type {AccountExperienceHandle} from '../../accounts/accountExperience';
@@ -65,8 +66,9 @@ export function SubmissionRecoveryPanel({vault,items,experience,active=true,inNo
    }},
   ]);
  };
- return <Screen focus testID="submission-recovery"><PageScroll>
-  <ScreenHeader title={failure?'코칭 확인':'보관된 답변'} onBack={onBack} disabled={busy}/>
+ return <Screen focus testID="submission-recovery">
+  <DocumentHeader safeAreaTop={false} title={failure?'코칭 확인':'보관된 답변'} onBack={onBack} disabled={busy}/>
+  <PageScroll>
   {items.map(item=>{
    const checked=Boolean(checkedEmpty[item.jobId]);
    const showResume=!item.archived&&(item.readyToSave||(!checked&&(!failure||failure.action==='recover')));

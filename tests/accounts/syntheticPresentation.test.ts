@@ -51,7 +51,7 @@ test('real paid renderer: automatic load rejects, repeated/captured purchase and
  for(const credits of [5,15,30]){const b=find(tree,'buy-pack-'+credits);expect(b.props.disabled).toBe(true);b.props.onPress();b.props.onPress();}
  find(tree,'credit-pack-guide-toggle').props.onPress();tree=draw(render);
  for(const label of ['거래내역','환불 요청','결제 문의','구매 복원']){const b=button(tree,label);expect(b.props.disabled).toBe(true);b.props.onPress();b.props.onPress();}
- const captured=find(tree,'buy-pack-15').props.onPress;button(tree,'닫기').props.onPress();captured();tree=draw(render);expect(find(tree,'credit-pack-sheet')).toBeDefined();
+ const captured=find(tree,'buy-pack-15').props.onPress;find(tree,'credit-pack-close').props.onBack();captured();tree=draw(render);expect(find(tree,'credit-pack-sheet')).toBeDefined();
  expect(nodes(tree).some(n=>n.props?.testID==='buy-pack-5')).toBe(false);expect(Linking.openURL).not.toHaveBeenCalled();
  expect(blocked.mock.calls.every(([method])=>method==='loadBilling')).toBe(true);
 });
@@ -72,8 +72,9 @@ test.each([true,false])('real AI notice reviewOnly=%s allows cancel but never ac
  const screen=nodes(tree).find(n=>n.type==='Screen'),scroll=nodes(tree).find(n=>n.type==='PageScroll');
  expect(nodes(screen.props.children).some(n=>n.type===SyntheticLabel)).toBe(true);
  expect(nodes(scroll.props.children).some(n=>n.type===SyntheticLabel)).toBe(false);
- if(!reviewOnly){const b=find(tree,'ai-disclosure-confirm');expect(b.props.disabled).toBe(true);b.props.onPress();b.props.onPress();}
- find(tree,'ai-disclosure-cancel').props.onPress();expect(cancel).toHaveBeenCalled();expect(confirm).not.toHaveBeenCalled();
+ if(!reviewOnly){const b=find(tree,'ai-disclosure-confirm');expect(b.props.disabled).toBe(true);b.props.onPress();b.props.onPress();find(tree,'ai-disclosure-cancel').props.onPress();}
+ else{expect(find(tree,'ai-disclosure-cancel')).toBeUndefined();find(tree,'ai-disclosure-close').props.onBack();}
+ expect(cancel).toHaveBeenCalled();expect(confirm).not.toHaveBeenCalled();
 });
 test('age dialog replaces nested form with sealed real form: adult submit and teen guardian submission disabled',()=>{
  const submit=jest.fn(),tree=draw(()=>LoginAgeDialog({visible:true,onClose:jest.fn(),onContinue:submit}));

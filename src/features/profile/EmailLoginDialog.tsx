@@ -2,7 +2,8 @@ import React,{useEffect,useRef,useState} from 'react';
 import {AppState,Keyboard,Modal,Text,TextInput,View} from 'react-native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import type {AccountViewState,VaultAccountController} from '../../accounts/vaultAccountController';
-import {ActionButton,PageScroll,SafeWindow,Screen,ScreenHeader,ui} from '../../ui/primitives';
+import {DocumentHeader} from '../../components/ui';
+import {ActionButton,PageScroll,SafeWindow,Screen,ui} from '../../ui/primitives';
 import {colors,radius,space} from '../../ui/theme';
 import {authErrorCopy} from '../settings/AccountSection';
 
@@ -44,7 +45,7 @@ export function EmailLoginDialog({visible,controller,state,onClose}:{visible:boo
  };
  const title=mode==='signup'?'이메일로 가입':mode==='reset'?'비밀번호 찾기':'이메일로 로그인';
  return <Modal testID="profile-email-dialog" visible={visible} animationType="slide" onRequestClose={close}>
-  <SafeAreaProvider><SafeWindow><Screen focus><ScreenHeader title={title} onBack={close} testID="profile-email-close"/>
+  <SafeAreaProvider><SafeWindow><Screen focus><DocumentHeader safeAreaTop={false} title={title} onBack={close} testID="profile-email-close"/>
    <PageScroll contentContainerStyle={{gap:space.lg}}>
     <TextInput testID="profile-email-address" accessibilityLabel="이메일" placeholder="이메일" style={inputStyle} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} textContentType="username" autoComplete="username" returnKeyType={mode==='reset'?'done':'next'} onSubmitEditing={()=>{if(mode==='reset')void submit();else password.current?.focus();}} maxLength={320} editable={!busy}/>
     {mode!=='reset'?<View style={{gap:space.xs}}><TextInput ref={password} testID="profile-email-secret" accessibilityLabel="매일 오픽 비밀번호" placeholder={mode==='signup'?'비밀번호':'매일 오픽 비밀번호'} style={inputStyle} value={secret} onChangeText={setSecret} secureTextEntry autoCapitalize="none" autoCorrect={false} textContentType={mode==='signup'?'newPassword':'password'} autoComplete={mode==='signup'?'new-password':'current-password'} returnKeyType={mode==='signup'?'next':'done'} onSubmitEditing={()=>{if(mode==='signup')confirmPassword.current?.focus();else void submit();}} maxLength={mode==='signup'?4096:128} editable={!busy}/>{mode==='signup'?<Text testID="profile-email-password-guidance" accessibilityRole={secret&&passwordIssue?'alert':undefined} accessibilityLiveRegion="polite" style={[ui.muted,secret&&passwordIssue?{color:colors.danger}:undefined]}>{secret&&passwordIssue?passwordIssue:EMAIL_PASSWORD_GUIDANCE}</Text>:null}</View>:null}

@@ -1537,6 +1537,7 @@ export function MockExamScreen({
   }
 
   const answeredInActive = activeExam?.items.filter(i => ['recorded', 'analyzing', 'analyzed', 'retry_pending'].includes(i.status)).length ?? 0;
+  const freeTrialCtaShown = !activeExam && !completedFreeTrial;
 
   return (
     <Screen>
@@ -1686,6 +1687,7 @@ export function MockExamScreen({
             <ActionButton
               testID="mock-exam-open-survey"
               label="내 오픽 서베이 설정하기"
+              variant={freeTrialCtaShown ? 'secondary' : 'primary'}
               onPress={() => onOpenSurvey?.()}
             />
           </View>
@@ -1701,7 +1703,7 @@ export function MockExamScreen({
                 onPress={() => setMode('half')}
                 style={[styles.modeOption, mode === 'half' && styles.modeOptionActive]}
               >
-                <Text style={styles.modeTitle}>하프 모의시험</Text>
+                <Text style={[styles.modeTitle, mode === 'half' && styles.modeTitleActive]}>하프 모의시험</Text>
                 <Text style={styles.modeMeta}>6문항 · 15분</Text>
                 {hasServerBilling ? <Text style={styles.modeCredit}>보유 {halfCredits}회</Text> : null}
               </TouchableOpacity>
@@ -1712,7 +1714,7 @@ export function MockExamScreen({
                 onPress={() => setMode('full')}
                 style={[styles.modeOption, mode === 'full' && styles.modeOptionActive]}
               >
-                <Text style={styles.modeTitle}>실전 모의시험</Text>
+                <Text style={[styles.modeTitle, mode === 'full' && styles.modeTitleActive]}>실전 모의시험</Text>
                 <Text style={styles.modeMeta}>{mockExamQuestionCount('full', difficulty)}문항 · 40분</Text>
                 {hasServerBilling ? <Text style={styles.modeCredit}>보유 {fullCredits}회</Text> : null}
               </TouchableOpacity>
@@ -1757,6 +1759,7 @@ export function MockExamScreen({
                 <ActionButton
                   testID="mock-exam-buy-cta"
                   label={`${mode === 'half' ? '하프' : '실전'} 모의시험권 구매하기`}
+                  variant={freeTrialCtaShown ? 'secondary' : 'primary'}
                   onPress={() => onOpenStore?.()}
                 />
                 {hasServerBilling && isAdmin ? (
@@ -1773,7 +1776,7 @@ export function MockExamScreen({
               <ActionButton
                 testID="mock-exam-start"
                 label={`${mockExamQuestionCount(mode, difficulty)}문항 모의시험 준비하기`}
-                variant="accent"
+                variant={freeTrialCtaShown ? 'secondary' : 'accent'}
                 busy={busy}
                 disabled={busy || entitlementsLoading || !goalContext.ready}
                 onPress={prepareBriefing}
@@ -1942,14 +1945,15 @@ const styles = StyleSheet.create({
   modeOption: {
     flex: 1,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: designColors.border,
     borderRadius: radius.md,
     padding: space.md,
     gap: 2,
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: designColors.bgSurface,
   },
-  modeOptionActive: { borderColor: colors.primary, backgroundColor: colors.soft },
+  modeOptionActive: { borderColor: designColors.brandPrimary, backgroundColor: designColors.brandPrimarySoft },
   modeTitle: { fontSize: 15, lineHeight: 20, fontWeight: '700', color: colors.ink },
+  modeTitleActive: { color: designColors.brandPrimary },
   modeMeta: { fontSize: 12, lineHeight: 18, color: colors.muted },
   modeCredit: { fontSize: 12, lineHeight: 18, fontWeight: '700', color: colors.primary, marginTop: 2 },
   diffBox: { gap: space.xs },

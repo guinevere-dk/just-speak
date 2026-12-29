@@ -5,7 +5,8 @@ import {AccountServiceNotice} from '../profile/AccountServiceNotice';
 import React, { useEffect, useRef, useState } from 'react';
 import { BackHandler, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ChevronRight, CreditCard, Info, LayoutGrid, Shield, User } from 'lucide-react-native';
-import { PageScroll, Screen, ScreenHeader, ui } from '../../ui/primitives';
+import { PageScroll, Screen, ui } from '../../ui/primitives';
+import { DocumentHeader, SurfaceCard } from '../../components/ui';
 import { colors as designColors, iconSpec, radius as designRadius, shadows, spacing } from '../../theme/tokens';
 import { colors, radius, space, type } from '../../ui/theme';
 import { CatalogFamily } from '../../domain/questionCatalog';
@@ -67,7 +68,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ initialDetail = 
   return (
     <Screen>
       {disclosure.notice}
-      <ScreenHeader title={detail?titles[detail]:"설정"} onBack={handleBack} disabled={saving} backLabel={detail&&detail!==initialDetail?"설정으로 돌아가기":"내 정보로 돌아가기"} testID="settings-back-home" />
+      <DocumentHeader safeAreaTop={false} title={detail?titles[detail]:"설정"} onBack={handleBack} disabled={saving} backLabel={detail&&detail!==initialDetail?"설정으로 돌아가기":"내 정보로 돌아가기"} testID="settings-back-home" />
       <PageScroll>
         {!detail?<View style={styles.menu}>
           {menuKeys.map((key,index)=>{
@@ -85,8 +86,11 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ initialDetail = 
         {detail==='topics'?surveySection:null}
 
         {detail==='privacy'?<>
-        <PrivacyPolicyNotice/>
-        <AccountServiceNotice card/>
+        <SurfaceCard padded={false} style={styles.policyGroupCard}>
+          <PrivacyPolicyNotice listRow/>
+          <View style={styles.policyDivider}/>
+          <AccountServiceNotice listRow/>
+        </SurfaceCard>
         {!localOnly?<BetaParticipationSection active={active} />:null}
         <QualityImprovementSection key={userId} db={db} userId={userId} active={active} />
         <TouchableOpacity
@@ -98,12 +102,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ initialDetail = 
         >
           <View style={styles.row}>
             <Text style={styles.rowTitle}>AI 데이터 처리 안내</Text>
-            <ChevronRight size={20} strokeWidth={iconSpec.strokeWidth} color={designColors.textMuted} accessible={false} />
+            <ChevronRight size={18} strokeWidth={iconSpec.strokeWidth} color={designColors.textMuted} accessible={false} />
           </View>
         </TouchableOpacity>
 
         </>:null}
-        {detail==='billing'?<View style={styles.card}><Text style={ui.body}>자동 결제 없이 AI 코칭 횟수권을 구매할 수 있어요. 남은 구매 횟수는 로그인 계정에 유지돼요. 내 정보에서 잔액과 횟수권을 확인해 주세요.</Text><SubscriptionSupport creditPacks/></View>:null}
+        {detail==='billing'?<View style={styles.billingWrap}><SurfaceCard style={styles.card}><Text style={ui.body}>자동 결제 없이 AI 코칭 횟수권을 구매할 수 있어요. 남은 구매 횟수는 로그인 계정에 유지돼요. 내 정보에서 잔액과 횟수권을 확인해 주세요.</Text></SurfaceCard><SubscriptionSupport creditPacks/></View>:null}
         {!detail?<Text testID="settings-installed-version" style={[styles.description,{textAlign:'center',marginTop:space.lg}]}>{BRAND_NAME} · {formatAppBuildInfo(getAppBuildInfo())}</Text>:null}
         {detail==='about'?<>
         <TouchableOpacity
@@ -141,6 +145,9 @@ const styles = StyleSheet.create({
   menu: { backgroundColor: designColors.bgSurface, borderWidth: 0, borderRadius: designRadius.lg, overflow: 'hidden', ...shadows.card },
   menuRow: { minHeight: 60, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderBottomWidth: 1, borderBottomColor: designColors.divider },
   menuRowLast: { borderBottomWidth: 0 },
+  policyGroupCard: { overflow: 'hidden', marginVertical: spacing.xs },
+  policyDivider: { height: 1, backgroundColor: designColors.divider },
+  billingWrap: { gap: spacing.md },
   groupTitle: {
     ...type.caption,
     color: designColors.brandPrimary,

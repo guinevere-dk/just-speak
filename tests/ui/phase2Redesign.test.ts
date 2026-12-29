@@ -89,13 +89,17 @@ describe('Phase 2 UI/UX redesign static & contract verification', () => {
     ]);
   });
 
-  test('CramBoostGuideScreen separates 기출 N문제 › into top header, uses FilterChip with SVG fade, and 1~4 UnderlineTabs', () => {
+  test('CramBoostGuideScreen places fullWidth [4단계 공략 | 기출 N문제] SegmentedToggle below FilterChip and hides 1~4 UnderlineTabs in 기출 mode', () => {
     const cram = read('src/features/guide/CramBoostGuideScreen.tsx');
     expect(cram).toContain('cram-header-row');
+    expect(cram).toContain('cram-mode-toggle');
+    expect(cram).toContain('SegmentedToggle');
+    expect(cram).toContain("label: '4단계 공략'");
     expect(cram).toContain('기출 ${allQuestions.length}문제');
     expect(cram).toContain('cram-category-fade');
     expect(cram).toContain('LinearGradient');
     expect(cram).toContain('FilterChip');
+    expect(cram).toContain('{!isQuestionsMode ? (');
     expect(cram).toContain('UnderlineTabs');
     // UnderlineTabs only renders selected.steps (1..4), never 기출(77)
     const tabsBlock = cram.slice(cram.indexOf('testID="cram-step-tabs"'), cram.indexOf('/>', cram.indexOf('testID="cram-step-tabs"')));
@@ -129,6 +133,8 @@ describe('Phase 2 UI/UX redesign static & contract verification', () => {
     expect(card).toContain("const hardSub = '곧 다시'");
     expect(card).toContain("const easyMain = '외웠어요'");
     expect(card).toContain('`${remaining}회 뒤`');
+    expect(card).toContain('actionsFrontLocked');
+    expect(card).toContain('opacity: 0.35');
     expect(colors.bgTrack).toBe('#EFEAE0');
     expect(colors.brandPrimary).toBe('#2F6652');
     expect(colors.brandPrimarySoft).toBe('#E7F1EC');

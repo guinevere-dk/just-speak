@@ -1,14 +1,14 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {Linking,Modal,ScrollView,Text,TouchableOpacity,useWindowDimensions,View} from 'react-native';
+import {Linking,Modal,ScrollView,Text,TouchableOpacity,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {RefreshCw} from 'lucide-react-native';
+import {Check,ChevronRight,RefreshCw} from 'lucide-react-native';
 import type {AccountExperienceHandle,AccountExperienceState} from '../../accounts/accountExperience';
 import {buildStoreCatalogPresentation,CREDIT_PACK_TERMS,CreditPackOffer,sameCreditOffer,StoreCategoryId,storeProduct,StoreTierItem} from '../../commerce/billing/creditPacks';
 import {getNativeBuildInfo} from '../../config/platformBuildInfo';
 import {SUBSCRIPTION_TERMS,subscriptionSupportMailto} from '../../config/subscriptionTerms';
 import {getStorePlatformCopy,isIosPlatform} from '../../config/storePlatformCopy';
 import {ActionButton,Icon,ModalSafeAreaProvider,ui} from '../../ui/primitives';
-import {AppButton,BrandLoader,SurfaceCard} from '../../components/ui';
+import {AppButton,BrandLoader,DocumentHeader,NavTrigger,SurfaceCard} from '../../components/ui';
 import {colors as designColors,iconSpec,radius as designRadius,shadows,spacing,typography} from '../../theme/tokens';
 import {colors,radius,space} from '../../ui/theme';
 import {resolveAccountAllowanceState} from './useAiCoachingAllowance';
@@ -32,16 +32,9 @@ export function formatPreviewBillingDiagnostic(
 
 export interface MembershipProps {planLabel?:string|null;experience?:AccountExperienceHandle;active?:boolean;authenticated?:boolean;onRequestLogin?:()=>void;subscriptionRequest?:number;initialStoreCategory?:StoreCategoryId;modalOnly?:boolean;onDismiss?:()=>void;}
 export function CreditPackMembershipSection({experience,active=false,authenticated=false,onRequestLogin,subscriptionRequest=0,initialStoreCategory='single',modalOnly=false,onDismiss}:MembershipProps){
-  const {height}=useWindowDimensions();
   const ios=isIosPlatform();
   const isIosPreview=ios&&getNativeBuildInfo()?.buildProfile==='preview';
   const storeCopy=getStorePlatformCopy(ios);
-  let topInset=0;
-  try{
-    const sac=require('react-native-safe-area-context') as {useSafeAreaInsets?:()=>{top?:number}};
-    if(typeof sac?.useSafeAreaInsets==='function')topInset=sac.useSafeAreaInsets()?.top??0;
-  }catch{/* minimal test mocks */}
-  const sheetMaxHeight=Math.min(height*0.92,Math.max(240,height-topInset-16));
   const [open,setOpen]=useState(false),[details,setDetails]=useState(false),[moreOpen,setMoreOpen]=useState(false),[error,setError]=useState(false);
   const panelOpen=useRef(false),autoLoadAttempted=useRef(false),checkoutRunning=useRef(false),handled=useRef(0),alive=useRef(true);
   const allowanceState=experience?resolveAccountAllowanceState(experience,authenticated):null;
@@ -110,14 +103,19 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
         <Text style={styles.price}>{owned?'보유 중':(offer?.formattedPrice??item.priceKrw.toLocaleString('ko-KR')+'원')}</Text>
         <Text style={styles.unitPrice}>{owned?'평생 소장':item.unitPrice?`회당 ${item.unitPrice}`:offer?'바로 결제':'상품 확인 중'}</Text>
       </View>
-      <Icon name={owned?'check':'chevron-right'} size={18} color={owned?colors.primary:isAccent?colors.accentButton:colors.muted}/>
+      {owned?(
+        <Check size={18} strokeWidth={iconSpec.strokeWidth} color={designColors.brandPrimary} accessible={false}/>
+      ):(
+        <ChevronRight size={18} strokeWidth={iconSpec.strokeWidth} color={designColors.textMuted} accessible={false}/>
+      )}
     </TouchableOpacity>;
   };
 
-  const modalNode=<Modal testID={modalOnly?'overlay-credit-pack-sheet':'credit-pack-sheet'} visible={open&&active&&authenticated} transparent animationType="slide" onRequestClose={close}>
-      <ModalSafeAreaProvider><View style={styles.scrim}><SafeAreaView edges={['bottom','left','right']} style={[styles.sheet,{maxHeight:sheetMaxHeight}]}>
-        <ScrollView style={{flexShrink:1,minHeight:0}} contentContainerStyle={styles.content}>
-          <View style={styles.titleBlock}><Text style={styles.brand}>매일 오픽</Text><Text accessibilityRole="header" style={styles.title}>이용권 · 패스 구매하기</Text></View>
+  const modalNode=<Modal testID={modalOnly?'overlay-credit-pack-sheet':'credit-pack-sheet'} visible={open&&active&&authenticated} transparent={false} animationType="slide" onRequestClose={close}>
+      <ModalSafeAreaProvider><SafeAreaView edges={['bottom','left','right']} style={styles.fullSheet}>
+        <DocumentHeader title="이용권 · 패스 구매하기" onBack={close} testID="credit-pack-close"/>
+        <ScrollView style={{flex:1,minHeight:0}} contentContainerStyle={styles.content}>
+          <Text style={styles.brand}>매일 오픽</Text>
           <View style={styles.sheetBalance}>
             <Text style={ui.muted}>AI 코칭 {balance?`${balance.remaining}회`:'—'}{entitlements?` · 하프 ${entitlements.halfExamCredits}회 · 실전 ${entitlements.fullExamCredits}회`:''}</Text>
             <Text style={styles.sheetBalanceNumber}>{balance?`${balance.remaining}회`:'—'}</Text>
@@ -163,17 +161,18 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
               {state?.seller?<Text style={ui.muted}>{state.seller.name} · 대표 {state.seller.representative}{'\n'}{state.seller.address}{'\n'}{state.seller.phone} · {state.seller.email}{'\n'}사업자등록 {state.seller.businessRegistration}{'\n'}통신판매업 {state.seller.mailOrderRegistration} · {state.seller.mailOrderAuthority}</Text>:null}
               <Text style={ui.muted}>남은 횟수는 구매한 앱 계정으로 로그인하면 자동으로 불러와요.</Text>
               <View style={styles.supportLinks}>
-                <ActionButton label="거래내역" variant="quiet" style={styles.supportLink} onPress={()=>link(storeCopy.ordersUrl)}/><ActionButton label="환불 요청" variant="quiet" style={styles.supportLink} onPress={()=>link(storeCopy.refundUrl)}/><ActionButton label="결제 문의" variant="quiet" style={styles.supportLink} onPress={()=>link(subscriptionSupportMailto())}/>
-                <ActionButton label="구매 복원" variant="quiet" style={styles.supportLink} disabled={!experience||state?.busy||state?.phase!=='ready'} onPress={()=>{if(experience)void run(()=>experience.controller.restore());}}/>
+                <NavTrigger kind="jump" label="거래내역" style={styles.supportLink} onPress={()=>link(storeCopy.ordersUrl)}/>
+                <NavTrigger kind="jump" label="환불 요청" style={styles.supportLink} onPress={()=>link(storeCopy.refundUrl)}/>
+                <NavTrigger kind="jump" label="결제 문의" style={styles.supportLink} onPress={()=>link(subscriptionSupportMailto())}/>
+                <NavTrigger kind="push" label="구매 복원" style={styles.supportLink} disabled={!experience||state?.busy||state?.phase!=='ready'} onPress={()=>{if(experience)void run(()=>experience.controller.restore());}}/>
               </View>
             </View>:null}
           </View>
         </ScrollView>
-        <View style={styles.footer}>
-          {ios?<ActionButton testID="ios-restore-purchases" label="구매 복원" variant="quiet" disabled={!experience||state?.busy||state?.phase!=='ready'} onPress={()=>{if(experience)void run(()=>experience.controller.restore());}}/>:null}
-          <ActionButton label="닫기" variant="secondary" onPress={close}/>
-        </View>
-      </SafeAreaView></View></ModalSafeAreaProvider>
+        {ios?<View style={styles.footer}>
+          <ActionButton testID="ios-restore-purchases" label="구매 복원" variant="quiet" disabled={!experience||state?.busy||state?.phase!=='ready'} onPress={()=>{if(experience)void run(()=>experience.controller.restore());}}/>
+        </View>:null}
+      </SafeAreaView></ModalSafeAreaProvider>
     </Modal>;
   if(modalOnly)return modalNode;
   return <View testID="profile-service-status" style={{gap:spacing.md}}>
@@ -208,11 +207,11 @@ const styles={
   balanceRow:{flexDirection:'row' as const,alignItems:'center' as const,gap:spacing.sm},balanceInfo:{flex:1,gap:spacing.sm},
   chips:{flexDirection:'row' as const,flexWrap:'wrap' as const,gap:spacing.xs+2},freeChip:{fontSize:12,lineHeight:18,color:designColors.textSecondary,backgroundColor:designColors.bgSurfaceSubtle,paddingHorizontal:spacing.sm,paddingVertical:2,borderRadius:designRadius.xs},paidChip:{fontSize:12,lineHeight:18,color:designColors.brandPrimary,backgroundColor:designColors.brandPrimarySoft,paddingHorizontal:spacing.sm,paddingVertical:2,borderRadius:designRadius.xs,fontWeight:'600' as const},
   balance:{fontSize:30,lineHeight:40,color:designColors.textPrimary,fontWeight:'700' as const,fontVariant:['tabular-nums'] as 'tabular-nums'[]},balanceUnit:{fontSize:16,fontWeight:'500' as const},refresh:{width:44,minHeight:48,alignItems:'center' as const,justifyContent:'center' as const},
-  scrim:{flex:1,backgroundColor:designColors.scrim,justifyContent:'flex-end' as const},sheet:{backgroundColor:designColors.bgCanvas,borderTopLeftRadius:designRadius.xl,borderTopRightRadius:designRadius.xl,width:'100%' as const,maxWidth:560,alignSelf:'center' as const,...shadows.sheet},
-  content:{padding:space.xl,paddingBottom:space.sm,gap:space.lg},titleBlock:{gap:space.xs},brand:{fontSize:13,lineHeight:18,color:colors.muted},title:{fontSize:22,lineHeight:30,fontWeight:'700' as const,color:colors.ink},
+  fullSheet:{flex:1,backgroundColor:designColors.bgCanvas},
+  content:{padding:space.xl,paddingBottom:space.xxxl,gap:space.lg},brand:{fontSize:13,lineHeight:18,color:designColors.textMuted},
   sheetBalance:{flexDirection:'row' as const,justifyContent:'space-between' as const,alignItems:'center' as const,paddingVertical:space.xs},sheetBalanceNumber:{fontSize:20,lineHeight:28,fontWeight:'700' as const,color:colors.ink},
   plannedTitle:{fontSize:15,lineHeight:20,fontWeight:'700' as const,color:colors.ink},
   loadingBox:{minHeight:140,alignItems:'center' as const,justifyContent:'center' as const,gap:space.sm,paddingVertical:space.xl},
-  packCard:{flexDirection:'row' as const,alignItems:'center' as const,gap:spacing.sm,paddingHorizontal:spacing.lg,paddingVertical:spacing.lg,borderWidth:0,borderRadius:designRadius.lg,backgroundColor:designColors.bgSurface,minHeight:82,...shadows.card},packCardAccent:{backgroundColor:designColors.warningSoft},packCardPrimary:{backgroundColor:designColors.brandPrimarySoft},accentBadge:{backgroundColor:designColors.warning,color:designColors.textInverse,fontWeight:'700' as const},primaryBadge:{backgroundColor:designColors.brandPrimary,color:designColors.textInverse,fontWeight:'700' as const},moreWrap:{borderTopWidth:1,borderTopColor:designColors.divider,paddingTop:spacing.xs},moreToggle:{minHeight:46,flexDirection:'row' as const,alignItems:'center' as const,justifyContent:'space-between' as const},moreToggleText:{fontSize:14,lineHeight:20,fontWeight:'600' as const,color:designColors.textPrimary},groupHeader:{fontSize:12,lineHeight:18,fontWeight:'700' as const,color:designColors.textMuted,paddingTop:spacing.xs},packDisabled:{opacity:0.55},packIdentity:{flex:1,flexDirection:'row' as const,flexWrap:'wrap' as const,alignItems:'center' as const,gap:spacing.sm},packCount:{fontSize:26,lineHeight:34,fontWeight:'700' as const,color:designColors.textPrimary},packUnit:{fontSize:17},packName:{fontSize:13,lineHeight:20,color:designColors.textSecondary},packPrice:{alignItems:'flex-end' as const,gap:2},price:{fontSize:18,lineHeight:26,fontWeight:'700' as const,color:designColors.textPrimary},unitPrice:{fontSize:12,lineHeight:18,color:designColors.textMuted},
-  purchaseNote:{fontSize:12,lineHeight:20,color:colors.muted,textAlign:'center' as const},guide:{borderTopWidth:1,borderTopColor:designColors.divider},guideToggle:{minHeight:48,flexDirection:'row' as const,alignItems:'center' as const,justifyContent:'space-between' as const,gap:space.sm},guideLabel:{fontSize:14,lineHeight:22,color:colors.inkSubtle},guideBody:{gap:space.md,paddingBottom:space.sm},supportLinks:{flexDirection:'row' as const,flexWrap:'wrap' as const},supportLink:{width:'50%' as const,paddingHorizontal:space.sm},footer:{paddingHorizontal:space.xl,paddingBottom:space.md,paddingTop:space.sm},error:{fontSize:14,lineHeight:22,color:colors.danger},
+  packCard:{flexDirection:'row' as const,alignItems:'center' as const,gap:spacing.sm,paddingHorizontal:spacing.lg,paddingVertical:spacing.lg,borderWidth:0,borderRadius:designRadius.lg,backgroundColor:designColors.bgSurface,minHeight:82,...shadows.card},packCardAccent:{backgroundColor:designColors.bgSurface},packCardPrimary:{backgroundColor:designColors.brandPrimarySoft},accentBadge:{backgroundColor:designColors.brandPrimarySoft,color:designColors.brandPrimary,fontWeight:'700' as const},primaryBadge:{backgroundColor:designColors.brandPrimary,color:designColors.textInverse,fontWeight:'700' as const},moreWrap:{borderTopWidth:1,borderTopColor:designColors.divider,paddingTop:spacing.xs},moreToggle:{minHeight:46,flexDirection:'row' as const,alignItems:'center' as const,justifyContent:'space-between' as const},moreToggleText:{fontSize:14,lineHeight:20,fontWeight:'600' as const,color:designColors.textPrimary},groupHeader:{fontSize:12,lineHeight:18,fontWeight:'700' as const,color:designColors.textMuted,paddingTop:spacing.xs},packDisabled:{opacity:0.55},packIdentity:{flex:1,flexDirection:'row' as const,flexWrap:'wrap' as const,alignItems:'center' as const,gap:spacing.sm},packCount:{fontSize:26,lineHeight:34,fontWeight:'700' as const,color:designColors.textPrimary},packUnit:{fontSize:17},packName:{fontSize:13,lineHeight:20,color:designColors.textSecondary},packPrice:{alignItems:'flex-end' as const,gap:2},price:{fontSize:18,lineHeight:26,fontWeight:'700' as const,color:designColors.textPrimary},unitPrice:{fontSize:12,lineHeight:18,color:designColors.textMuted},
+  purchaseNote:{fontSize:12,lineHeight:20,color:colors.muted,textAlign:'center' as const},guide:{borderTopWidth:1,borderTopColor:designColors.divider},guideToggle:{minHeight:48,flexDirection:'row' as const,alignItems:'center' as const,justifyContent:'space-between' as const,gap:space.sm},guideLabel:{fontSize:14,lineHeight:22,color:colors.inkSubtle},guideBody:{gap:space.md,paddingBottom:space.sm},supportLinks:{flexDirection:'row' as const,flexWrap:'wrap' as const},supportLink:{width:'50%' as const,justifyContent:'flex-start' as const,paddingHorizontal:space.sm},footer:{paddingHorizontal:space.xl,paddingBottom:space.md,paddingTop:space.sm},error:{fontSize:14,lineHeight:22,color:colors.danger},
 };
