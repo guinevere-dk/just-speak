@@ -27,6 +27,7 @@ export function MetaTag({
       testID={testID}
       style={[
         styles.tag,
+        !truncate && styles.noShrink,
         isBrandTone ? styles.brandTag : styles.defaultTag,
         style,
       ]}
@@ -35,8 +36,10 @@ export function MetaTag({
         accessibilityLabel={accessibilityLabel ?? label}
         numberOfLines={truncate ? 1 : undefined}
         ellipsizeMode={truncate ? 'tail' : undefined}
+        textBreakStrategy="simple"
         style={[
           styles.label,
+          !truncate && styles.noShrink,
           isBrandTone ? styles.brandLabel : styles.defaultLabel,
           truncate && styles.truncate,
           textStyle,
@@ -52,10 +55,13 @@ const rawStyles = {
   tag: {
     borderWidth: 0,
     borderRadius: radius.xs,
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: spacing.sm + 2,
     paddingVertical: 3,
     maxWidth: '100%' as const,
     alignSelf: 'flex-start' as const,
+  },
+  noShrink: {
+    flexShrink: 0,
   },
   defaultTag: {
     backgroundColor: colors.bgSurfaceSubtle,
@@ -65,6 +71,8 @@ const rawStyles = {
   },
   label: {
     ...typography.micro,
+    includeFontPadding: false,
+    paddingHorizontal: 1,
   },
   defaultLabel: {
     color: colors.textSecondary,

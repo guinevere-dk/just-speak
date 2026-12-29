@@ -48,7 +48,18 @@ export function SegmentedToggle<T extends string>({
             onPress={() => onChange(option.value)}
             style={[styles.pill, isSm && styles.pillSm, fullWidth && styles.pillFullWidth, selected && styles.pillActive]}
           >
-            <Text style={[styles.label, isSm && styles.labelSm, selected && styles.labelActive]}>{option.label}</Text>
+            <Text
+              numberOfLines={1}
+              textBreakStrategy="simple"
+              style={[
+                styles.label,
+                isSm && styles.labelSm,
+                fullWidth ? styles.labelFullWidth : styles.labelAuto,
+                selected && styles.labelActive,
+              ]}
+            >
+              {option.label}
+            </Text>
           </TouchableOpacity>
         );
       })}
@@ -78,10 +89,11 @@ const rawStyles = {
   },
   pillFullWidth: {
     flex: 1,
+    paddingHorizontal: spacing.sm + 2,
   },
   pillSm: {
     minHeight: 30,
-    paddingHorizontal: spacing.sm + 2,
+    paddingHorizontal: spacing.sm + 4,
     paddingVertical: 4,
   },
   pillActive: {
@@ -90,10 +102,20 @@ const rawStyles = {
   },
   label: {
     ...typography.label,
+    fontWeight: '700' as const,
     color: colors.textMuted,
+    textAlign: 'center' as const,
+    includeFontPadding: false,
   },
   labelSm: {
     ...typography.micro,
+    fontWeight: '700' as const,
+  },
+  labelFullWidth: {
+    width: '100%' as const,
+  },
+  labelAuto: {
+    flexShrink: 0,
   },
   labelActive: {
     color: colors.textPrimary,
