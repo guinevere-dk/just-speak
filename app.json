@@ -8,7 +8,7 @@
     "userInterfaceStyle": "light",
     "android": {
       "package": "com.justspeak.app",
-      "versionCode": 127,
+      "versionCode": 128,
       "adaptiveIcon": {
         "backgroundColor": "#F3DABC",
         "foregroundImage": "./assets/android-icon-foreground.png",
