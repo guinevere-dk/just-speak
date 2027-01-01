@@ -78,6 +78,10 @@ test('pending reveal excludes its submitted Family but defers every discovery tr
   await db.runAsync('INSERT INTO feedback_reveal_state VALUES(?,?,NULL,NULL,?,?)', ['baseline', 0, t, t]);
   const saved = values.get(discoveryKey(userId));
   expect(await session().canRecord(ALL_TOPIC_PREFERENCES, fixture.variant.id)).toBe(false);
+  if (initial?.selection.kind === 'selected') {
+    expect(await session().canRecord(ALL_TOPIC_PREFERENCES, initial.selection.variant.id)).toBe(false);
+    expect(await session().canRecord(ALL_TOPIC_PREFERENCES, initial.selection.variant.id, { ignorePendingReveal: true })).toBe(true);
+  }
   expect((await session().transition(ALL_TOPIC_PREFERENCES, true))?.blockedByReveal).toBe(true);
   expect(values.get(discoveryKey(userId))).toBe(saved);
   expect(buildDiscoveryPool(QUESTION_CATALOG, ALL_TOPIC_PREFERENCES, await getSubmittedQuestions(db, userId)).some(p => p.family.id === fixture.variant.family_id)).toBe(false);

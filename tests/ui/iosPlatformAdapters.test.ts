@@ -136,6 +136,14 @@ describe('iOS platform copy, adapters, and native bridge fallbacks', () => {
     expect(vaultSwift).toContain('Darwin.free(resolved)');
     expect(vaultSwift).toContain('let err = errno');
     expect(vaultSwift).toContain('let err = ok ? 0 : errno');
+    expect(vaultSwift).toContain('if let stale = self.active');
+    expect(vaultSwift).toContain('try? FileManager.default.removeItem(at: inspected.url)');
+
+    const storySrc = readFileSync('src/features/story/InitialStoryScreen.tsx', 'utf8');
+    expect(storySrc).toContain('testID="speaking-cta-footer"');
+    expect(storySrc).toContain('maxFontSizeMultiplier={1.2}');
+    const recorderSrc = readFileSync('src/ui/RecorderPanel.tsx', 'utf8');
+    expect(recorderSrc).toContain('maxFontSizeMultiplier={1.15}');
   });
 
   test('formatPreviewStartupDiagnostic only emits sanitized codes for iOS preview', () => {

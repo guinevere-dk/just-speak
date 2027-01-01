@@ -158,7 +158,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
 
   return (
     <Screen focus>
-      <PageScroll contentContainerStyle={compactHeight ? styles.compactScroll : undefined}>
+      <PageScroll style={{ flex: 1 }} contentContainerStyle={compactHeight ? styles.compactScroll : undefined}>
         {showAccountHeader?<AccountStatusHeader inset={false} identity={accountIdentity} allowance={displayedAllowance} remaining={displayedRemaining} onRequestLogin={onRequestLogin}/>:null}
         {!onCancelAdditional ? (
           <DailyRetentionStrip
@@ -172,7 +172,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
         ) : null}
         {pinnedSourceLabel && onReturnToCram ? (
           <View testID="pinned-cram-banner" style={styles.pinnedBanner}>
-            <Text numberOfLines={1} style={styles.pinnedBannerText}>{pinnedSourceLabel}</Text>
+            <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.pinnedBannerText}>{pinnedSourceLabel}</Text>
             <TouchableOpacity
               testID="pinned-cram-back"
               accessibilityRole="button"
@@ -187,7 +187,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
 
         <View style={[styles.questionCard, compactHeight && styles.compactQuestionCard]}>
           <QuestionMetadata family={family} variant={variant} title={family.title_ko || '오늘의 질문'} compact={compactHeight}/>
-          <Text style={[styles.questionText, {
+          <Text maxFontSizeMultiplier={1.2} style={[styles.questionText, {
             fontSize: compactHeight ? Math.min(layout.questionSize, 22) : layout.questionSize,
             lineHeight: compactHeight ? Math.min(layout.questionLine, 30) : layout.questionLine,
           }]}>
@@ -247,6 +247,15 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
 
         {onCancelAdditional?<View style={ui.section}><Text style={ui.muted}>같은 질문에 새 답변을 남겨요.</Text><ActionButton testID="additional-answer-cancel" label="답변노트로 돌아가기" variant="quiet" onPress={onCancelAdditional}/></View>:null}
         {!accountExperience&&remaining===0&&!accountAllowance?<Text style={ui.muted}>무료 AI 코칭 횟수를 모두 사용했어요. 저장된 답변노트와 연습은 계속 무료로 이용할 수 있어요.</Text>:null}
+        {errorCopy ? (
+          <View style={styles.alertCard} accessibilityRole="alert">
+            <Text style={styles.alertTitle}>AI 코칭을 마치지 못했어요</Text>
+            <Text style={styles.alertMessage}>{errorCopy.message}</Text>
+            <FeedbackBugReport reporter={accountExperience?.controller} screen="recording-feedback" code={errorCopy.code} contextKey={state.asset?.id??variant.id}/>
+          </View>
+        ) : null}
+      </PageScroll>
+      <View testID="speaking-cta-footer" style={[styles.ctaFooter, compactHeight && styles.compactCtaFooter, { paddingHorizontal: layout.gutter }]}>
         {progress ? (() => {
           const activeStepIdx = progressStage === 'persisting' ? 2 : progressStage === 'generating_answer' || progressStage === 'analyzing_practice' ? 1 : 0;
           const progressSteps = ['1 음성 확인', '2 추천 답변', '3 노트 저장'];
@@ -299,40 +308,30 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
           {localSaveError?<Text accessibilityRole="alert" style={ui.body}>{localSaveError}</Text>:null}
         </View>:null}
         {state.phase === 'ready' && !progress ? (
-          <>
-            <View style={styles.discoveryRow}>
+          <View style={styles.discoveryRow}>
+            <ActionButton
+              label="다른 질문"
+              disabled={!editable || !hasAlternative}
+              testID="discovery-next"
+              icon="refresh-cw"
+              variant="quiet"
+              onPress={() => void nextQuestion()}
+              style={[styles.nextQuestionButton, compactHeight && styles.compactNextQuestionButton, onOpenSurvey ? { flex: 1 } : null]}
+            />
+            {onOpenSurvey ? (
               <ActionButton
-                label="다른 질문"
-                disabled={!editable || !hasAlternative}
-                testID="discovery-next"
-                icon="refresh-cw"
+                label="서베이·주제"
+                disabled={!editable}
+                testID="discovery-survey"
+                icon="sliders"
                 variant="quiet"
-                onPress={() => void nextQuestion()}
-                style={[styles.nextQuestionButton, compactHeight && styles.compactNextQuestionButton, onOpenSurvey ? { flex: 1 } : null]}
+                onPress={onOpenSurvey}
+                style={[styles.nextQuestionButton, compactHeight && styles.compactNextQuestionButton, { flex: 1 }]}
               />
-              {onOpenSurvey ? (
-                <ActionButton
-                  label="서베이·주제"
-                  disabled={!editable}
-                  testID="discovery-survey"
-                  icon="sliders"
-                  variant="quiet"
-                  onPress={onOpenSurvey}
-                  style={[styles.nextQuestionButton, compactHeight && styles.compactNextQuestionButton, { flex: 1 }]}
-                />
-              ) : null}
-            </View>
-          </>
-        ) : null}
-
-        {errorCopy ? (
-          <View style={styles.alertCard} accessibilityRole="alert">
-            <Text style={styles.alertTitle}>AI 코칭을 마치지 못했어요</Text>
-            <Text style={styles.alertMessage}>{errorCopy.message}</Text>
-            <FeedbackBugReport reporter={accountExperience?.controller} screen="recording-feedback" code={errorCopy.code} contextKey={state.asset?.id??variant.id}/>
+            ) : null}
           </View>
         ) : null}
-      </PageScroll>
+      </View>
       {active&&recordingExhausted&&quotaOpen?<Modal testID="speaking-quota-dialog" visible transparent animationType="none" onRequestClose={()=>setQuotaOpen(false)}>
         <ModalSafeAreaProvider><View style={styles.quotaScrim}>
           <View style={styles.quotaCard} accessibilityViewIsModal>
@@ -369,7 +368,20 @@ const styles = StyleSheet.create({
   },
   compactScroll: {
     paddingTop: space.xs,
+    paddingBottom: space.xs,
+  },
+  ctaFooter: {
+    borderTopWidth: 1,
+    borderTopColor: colors.lineSubtle,
+    backgroundColor: colors.canvas,
+    paddingTop: space.sm,
     paddingBottom: space.sm,
+    gap: space.xs,
+  },
+  compactCtaFooter: {
+    paddingTop: space.xs,
+    paddingBottom: space.xs,
+    gap: 2,
   },
   compactQuestionCard: {
     padding: space.md,

@@ -313,7 +313,11 @@ public class VeroryVaultModule: Module {
     #else
     options.insert(.allowBluetooth)
     #endif
-    try session.setCategory(.playAndRecord, mode: .default, options: options)
+    do {
+      try session.setCategory(.playAndRecord, mode: .default, options: options)
+    } catch {
+      try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+    }
     try session.setActive(true)
   }
 
@@ -533,6 +537,10 @@ public class VeroryVaultModule: Module {
         guard allocation.state == "allocated" else {
           throw VaultError(code: "VAULT_RECORDER_OWNER_USED")
         }
+        if let stale = self.active {
+          self.allocations[stale.ownerId]?.state = "cancelled"
+          _ = self.release(stale)
+        }
         let inspected = try self.inspectAudio(uri)
         guard !inspected.recorded,
               allocation.url?.path == inspected.url.path,
@@ -581,7 +589,12 @@ public class VeroryVaultModule: Module {
         } catch {
           allocation.state = "failed"
           self.allocations[ownerId] = allocation
-          self.restorePlaybackSession()
+          if let activeRecord = self.active, activeRecord.ownerId == ownerId {
+            _ = self.release(activeRecord)
+          } else {
+            self.restorePlaybackSession()
+          }
+          try? FileManager.default.removeItem(at: inspected.url)
           throw error
         }
       }

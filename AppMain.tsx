@@ -67,7 +67,7 @@ import {ProfileAccountSection} from './src/features/profile/ProfileAccountSectio
 import { SettingsScreen } from './src/features/settings/SettingsScreen';
 import { syncBetaCompletions } from './src/services/betaParticipationService';
 import { useBetaActivation } from './src/features/settings/useBetaActivation';
-import { getFeedbackRevealState, getPendingFeedbackRevealAnswer, PendingFeedbackRevealAnswer } from './src/services/feedbackRevealService';
+import { completeFeedbackReveal, getFeedbackRevealAnswerData, getFeedbackRevealState, getPendingFeedbackRevealAnswer, PendingFeedbackRevealAnswer } from './src/services/feedbackRevealService';
 import { SpeakingFeedbackRevealModal } from './src/features/story/SpeakingFeedbackRevealModal';
 
 type Tab = 'speaking' | 'notes' | 'vocabulary' | 'profile';
@@ -207,7 +207,14 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
         const user = await getOrCreateLocalProfile(database);
         const stored = await loadTopicPreferences(database, user.id);
         const storedSurvey = await loadSurvey(database,user.id);
-        const pendingReveal = await getPendingFeedbackRevealAnswer(database, user.id);
+        let pendingReveal = await getPendingFeedbackRevealAnswer(database, user.id);
+        if (pendingReveal) {
+          const revealData = await getFeedbackRevealAnswerData(database, user.id, pendingReveal.recordId);
+          if (!revealData) {
+            await completeFeedbackReveal(database, pendingReveal.recordId, 0).catch(() => {});
+            pendingReveal = null;
+          }
+        }
         let savedSubmissions:SubmissionSummary[]=[],submissionReadFailed=false;
         try{
           savedSubmissions=vault?await vault.learning.listSubmissions(true):[];
@@ -484,8 +491,8 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
         <Text style={ui.body}>질문을 저장하지 못했어요. 다시 시도해 주세요.</Text>
         <TouchableOpacity testID="discovery-retry" onPress={() => void updateDiscovery(discoveryRetry.current?.next ?? preferences, discoveryRetry.current?.skip ?? false, discoveryRetry.current?.persistPreferences ?? false).catch(() => {})} disabled={discoveryBusy}><Text style={ui.body}>다시 시도</Text></TouchableOpacity>
       </View> : null}
-      {selected && !feedbackDeferred && !submissionBlocked ? <InitialStoryScreen key={selected.variant.id + ':' + speakingGeneration} db={db} userId={profile.id} family={selected.family} variant={selected.variant}
-        active={!surveyOpen && tab === 'speaking' && !pendingFeedbackReveal} registerLeaveGuard={registerSpeaking} showAccountHeader={!commonAccountHeader}
+      {selected && (Platform.OS === 'ios' || !feedbackDeferred) && !submissionBlocked ? <InitialStoryScreen key={selected.variant.id + ':' + speakingGeneration} db={db} userId={profile.id} family={selected.family} variant={selected.variant}
+        active={!surveyOpen && tab === 'speaking' && (Platform.OS === 'ios' || !pendingFeedbackReveal)} registerLeaveGuard={registerSpeaking} showAccountHeader={!commonAccountHeader}
         onCancelAdditional={additionalAnswer?cancelAdditionalAnswer:undefined}
         onSubmissionSettled={(error,jobId)=>{
           setSubmissionRefresh(n=>n+1);
@@ -508,19 +515,20 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
         accountIdentity={vault?.snapshot.ownerKey==='guest'?null:accountIdentity} onOpenSubscription={openSubscription} onRequestLogin={onRequestLogin&&vault?.snapshot.ownerKey==='guest'?()=>void navigate(()=>{setSettingsOpen(false);setTab('profile');onTabChange?.('profile');onRequestLogin();}):undefined}
         discoveryBusy={discoveryBusy || discoveryError} hasAlternative={selected.hasAlternative}
         beforeRecord={async () => {
+          const blockForReveal = Platform.OS !== 'ios' && !!pendingFeedbackReveal;
           if(additionalAnswer){
-            if(pendingFeedbackReveal||submissionBlocked)throw Error('PENDING_LEARNING_WORK');
+            if(blockForReveal||submissionBlocked)throw Error('PENDING_LEARNING_WORK');
             const fresh=await getAnswerTaskContext(db,profile.id,additionalAnswer.recordId);
             if(fresh.noteId!==additionalAnswer.noteId||fresh.family.id!==additionalAnswer.family.id||fresh.variant.id!==additionalAnswer.variant.id||fresh.variant.variant_version!==additionalAnswer.variant.variant_version||fresh.variant.prompt_en!==additionalAnswer.variant.prompt_en)throw Error('ANSWER_TASK_CHANGED');
             return;
           }
           if(pinnedQuestion){
-            if(pendingFeedbackReveal||submissionBlocked)throw Error('PENDING_LEARNING_WORK');
+            if(blockForReveal||submissionBlocked)throw Error('PENDING_LEARNING_WORK');
             const fresh=getActiveCatalogQuestion(QUESTION_CATALOG,pinnedQuestion.variant.id);
             assertVariantFamily(pinnedQuestion.family.id,fresh.variant);
             return;
           }
-          if (discoveryTransition.current || pendingFeedbackReveal || submissionBlocked || !await discoverySession.current?.canRecord(preferences, selected.variant.id)) {
+          if (discoveryTransition.current || blockForReveal || submissionBlocked || !await discoverySession.current?.canRecord(preferences, selected.variant.id, { ignorePendingReveal: Platform.OS === 'ios' })) {
             await updateDiscovery(); throw new Error('QUESTION_NO_LONGER_DISCOVERABLE');
           }
         }}

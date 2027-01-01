@@ -38,7 +38,7 @@ export function createScopedRecordingPort(session: VaultSession,
   const cancel = async (owner: RecorderOwner) => {
     owner.state = 'cancelled'; stopPolling(owner);
     if (current === owner) { current = null; cached = idle(); }
-    try { await native.cancelRecording(owner.id); } finally { release(owner); }
+    try { await native.cancelRecording(owner.id); } catch { /* ensure JS recorder lock is always released */ } finally { release(owner); }
   };
   const poll = async (owner: RecorderOwner) => {
     if (owner.pollPending || current !== owner || !['recording', 'paused'].includes(owner.state)) return;

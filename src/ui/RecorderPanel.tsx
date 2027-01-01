@@ -234,7 +234,7 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
               {Array.from({ length: 16 }, (_, i) => <View key={i} style={[styles.meterBar, { height: 6 + Math.sin((i / 15) * Math.PI) * 16, backgroundColor: colors.line }]} />)}
             </View>
             {statusText ? <Text style={styles.inlineStatus} numberOfLines={1}>{statusText}</Text> : null}
-          </View> : <Text style={styles.readyPrompt}>{readyPrompt ?? statusText ?? '편하게 말해 보세요'}</Text>}
+          </View> : <Text maxFontSizeMultiplier={1.15} numberOfLines={2} style={styles.readyPrompt}>{readyPrompt ?? statusText ?? '편하게 말해 보세요'}</Text>}
           <ActionButton
             label={startLabel}
             icon="mic"

@@ -60,8 +60,9 @@ export class QuestionDiscoverySession {
       return { state: next, selection, blockedByReveal: false };
     } finally { this.busy = false; }
   }
-  async canRecord(preferences: TopicPreferences, variantId: string): Promise<boolean> {
-    if (this.busy || await getPendingFeedbackRevealAnswer(this.db, this.userId)) return false;
+  async canRecord(preferences: TopicPreferences, variantId: string, options?: { ignorePendingReveal?: boolean }): Promise<boolean> {
+    if (this.busy) return false;
+    if (options?.ignorePendingReveal !== true && await getPendingFeedbackRevealAnswer(this.db, this.userId)) return false;
     return currentDiscoverySelection(buildDiscoveryPool(this.catalog, preferences,
       await getSubmittedQuestions(this.db, this.userId)), variantId).kind === 'selected';
   }
