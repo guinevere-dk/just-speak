@@ -56,14 +56,14 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
   const sheetMaxHeight=Math.min(height*0.92,Math.max(240,height-topInset-16));
   const [open,setOpen]=useState(false),[details,setDetails]=useState(false),[moreOpen,setMoreOpen]=useState(false),[error,setError]=useState(false),[restoreFeedback,setRestoreFeedback]=useState<{tone:'info'|'error';text:string}|null>(null),[restoreDiagnostic,setRestoreDiagnostic]=useState<string|null>(null);
   const panelOpen=useRef(false),autoLoadAttempted=useRef(false),checkoutRunning=useRef(false),handled=useRef(0),alive=useRef(true);
-  const state=experience?.state,balance=state?.allowance?.model==='credit-packs'?state.allowance:null,offers=state?.creditBilling?.offers??[];
+  const controller=experience?.controller,state=experience?.state,balance=state?.allowance?.model==='credit-packs'?state.allowance:null,offers=state?.creditBilling?.offers??[];
   const entitlements=state?.creditBilling?.status?.entitlements??state?.entitlements??null;
   const hasCramBoostGuide=!!entitlements?.cramBoostUnlocked;
   const isCramBoostBundle=(productId:string)=>productId!=='verory_cram_boost_pack'&&Boolean(storeProduct(productId)?.grants.cramBoost);
   const canBuy=!!(open&&active&&authenticated&&experience&&state?.phase==='ready'&&!state.busy&&state.purchaseReady&&state.service?.ageDeclaration?.band==='19_plus'&&!state.creditBilling?.pending);
-  const live=useRef({canBuy,offers,experience,hasCramBoostGuide});live.current={canBuy,offers,experience,hasCramBoostGuide};
-  const close=()=>{panelOpen.current=false;autoLoadAttempted.current=false;live.current.canBuy=false;experience?.controller.cancelPurchaseReview();setRestoreFeedback(null);setRestoreDiagnostic(null);setOpen(false);onDismiss?.();};
-  const run=async(action:()=>Promise<unknown>)=>{setError(false);try{await action();}catch{if(alive.current&&live.current.experience===experience)setError(true);}};
+  const live=useRef({canBuy,offers,experience,controller,hasCramBoostGuide});live.current={canBuy,offers,experience,controller,hasCramBoostGuide};
+  const close=()=>{panelOpen.current=false;autoLoadAttempted.current=false;live.current.canBuy=false;controller?.cancelPurchaseReview();setRestoreFeedback(null);setRestoreDiagnostic(null);setOpen(false);onDismiss?.();};
+  const run=async(action:()=>Promise<unknown>)=>{setError(false);try{await action();}catch{if(alive.current&&live.current.controller===controller)setError(true);}};
   const notifyRestore=(tone:'info'|'error',text:string,outcomeCode:string)=>{
     if(alive.current)setRestoreFeedback({tone,text});
     if(isIosPreview){
@@ -80,13 +80,13 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
     if(typeof Alert?.alert==='function')setTimeout(()=>{if(alive.current&&panelOpen.current)Alert.alert('구매 복원',text);},350);
   };
   const handleRestore=()=>{
-    if(!experience)return;
+    if(!controller)return;
     setError(false);setRestoreFeedback(null);setRestoreDiagnostic(null);
     void (async()=>{
       try{
-        await experience.controller.restore();
-        if(!alive.current||live.current.experience!==experience)return;
-        const outcome=experience.controller.snapshot().creditBilling?.lastRestoreOutcome??'empty';
+        await controller.restore();
+        if(!alive.current||live.current.controller!==controller)return;
+        const outcome=controller.snapshot().creditBilling?.lastRestoreOutcome??'empty';
         if(outcome==='restored'){
           notifyRestore('info','구매 내역을 복원했어요. 보유 중인 이용권이 반영됐어요.',outcome);
         }else if(outcome==='account_mismatch'){
@@ -97,7 +97,7 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
           notifyRestore('info','복원할 구매 내역이 없어요.',outcome);
         }
       }catch(e){
-        if(!alive.current||live.current.experience!==experience)return;
+        if(!alive.current||live.current.controller!==controller)return;
         const code=(e as {code?:unknown})?.code??(e instanceof Error?e.message:'');
         const diagCode=typeof code==='string'&&code?code:'ERR';
         if(code==='PURCHASE_CANCELED'){
@@ -112,17 +112,17 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
   };
   const show=(_cat:StoreCategoryId='single')=>{
     if(!active)return;if(!authenticated){onRequestLogin?.();return;}
-    experience?.controller.cancelPurchaseReview();panelOpen.current=true;autoLoadAttempted.current=false;setDetails(false);setMoreOpen(false);setError(false);setRestoreFeedback(null);setRestoreDiagnostic(null);setOpen(true);
-    const current=experience?.controller.snapshot();
+    controller?.cancelPurchaseReview();panelOpen.current=true;autoLoadAttempted.current=false;setDetails(false);setMoreOpen(false);setError(false);setRestoreFeedback(null);setRestoreDiagnostic(null);setOpen(true);
+    const current=controller?.snapshot();
     const hasLoadedOffers=!!(current?.phase==='ready'&&current.creditBilling?.status?.available&&current.creditBilling.offers.length>0&&!current.billingError);
     if(hasLoadedOffers&&!ios){autoLoadAttempted.current=true;return;}
-    if(experience&&!current?.busy){
+    if(controller&&!current?.busy){
       autoLoadAttempted.current=true;
       void run(async()=>{
-        if(experience.controller.snapshot().phase!=='ready')await experience.controller.connect();
-        const next=experience.controller.snapshot();
+        if(controller.snapshot().phase!=='ready')await controller.connect();
+        const next=controller.snapshot();
         const readyWithOffers=!!(next.creditBilling?.status?.available&&next.creditBilling.offers.length>0&&!next.billingError);
-        if(panelOpen.current&&live.current.experience===experience&&next.phase==='ready'&&(!readyWithOffers||ios))await experience.controller.loadBilling();
+        if(panelOpen.current&&live.current.controller===controller&&next.phase==='ready'&&(!readyWithOffers||ios))await controller.loadBilling();
       });
     }
   };
@@ -133,18 +133,18 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
   // Opening during a balance read loads the catalog once after that read ends (never loops).
   useEffect(()=>{if(!open){autoLoadAttempted.current=false;return;}if(active&&authenticated&&experience&&state?.phase==='ready'&&!state.busy&&!state.creditBilling&&!state.billingError&&!autoLoadAttempted.current){autoLoadAttempted.current=true;void run(()=>experience.controller.loadBilling());}},[open,active,authenticated,experience?.controller,state?.phase,state?.busy,state?.creditBilling,state?.billingError]);
   useEffect(()=>{
-    if(!ios||!open||!active||!authenticated||!experience)return;
+    if(!ios||!open||!active||!authenticated||!controller)return;
     if(typeof AppState?.addEventListener!=='function')return;
     let previous=AppState.currentState;
     const subscription=AppState.addEventListener('change',next=>{
       const returned=next==='active'&&previous!=='active';
       previous=next;
-      if(returned&&panelOpen.current&&!checkoutRunning.current&&live.current.experience===experience){
-        void experience.controller.syncBillingOnResume().catch(()=>{});
+      if(returned&&panelOpen.current&&!checkoutRunning.current&&live.current.controller===controller){
+        void controller.syncBillingOnResume().catch(()=>{});
       }
     });
     return()=>subscription.remove();
-  },[ios,open,active,authenticated,experience]);
+  },[ios,open,active,authenticated,controller]);
   const buy=(offer:CreditPackOffer)=>{
     const current=live.current;
     if(!panelOpen.current||!current.canBuy||checkoutRunning.current||!current.experience||!current.offers.some(o=>sameCreditOffer(o,offer)))return;

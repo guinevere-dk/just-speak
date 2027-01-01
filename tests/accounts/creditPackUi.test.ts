@@ -38,6 +38,39 @@ test('changed offer fences a captured card; pending use is separate from final d
 test('policy, restore and support are available only after expanding the guide',()=>{open();find('credit-pack-guide-toggle').props.onPress();draw();expect(find('credit-pack-terms')).toBeDefined();expect(text(tree)).toContain('무료 횟수부터');expect(button('구매 복원')).toBeDefined();find('credit-pack-guide-toggle').props.onPress();draw();expect(find('credit-pack-terms')).toBeUndefined();expect(button('구매 복원')).toBeUndefined();});
 test('balance refresh is an accessible icon and retries after connection error',()=>{experience.state.phase='error';experience.state.allowance=null;draw();const refresh=find('credit-balance-refresh');expect(refresh.props.accessibilityLabel).toBe('AI 코칭 횟수 새로고침');refresh.props.onPress();expect(experience.controller.refresh).toHaveBeenCalledTimes(1);expect(text(tree)).not.toContain('확인 전');});
 test('opening while balance refresh is busy loads the catalog once the read finishes',()=>{experience.state.busy=true;experience.state.creditBilling=null;open();expect(experience.controller.loadBilling).not.toHaveBeenCalled();experience.state.busy=false;draw();expect(experience.controller.loadBilling).toHaveBeenCalledTimes(1);draw();expect(experience.controller.loadBilling).toHaveBeenCalledTimes(1);});
+test('handleRestore emits restore-feedback and Alert even when experience wrapper object re-renders mid-flight',async()=>{
+  jest.useFakeTimers();
+  const rn=require('react-native') as any;
+  const origPlatform=rn.Platform,origAlert=rn.Alert;
+  const alertMock=jest.fn();
+  rn.Platform={OS:'ios'};
+  rn.Alert={alert:alertMock};
+  let resolveRestore!:()=>void;
+  experience.controller.restore=jest.fn(()=>new Promise<void>(r=>{resolveRestore=r;}));
+  try{
+    open();
+    find('credit-pack-guide-toggle').props.onPress();
+    draw();
+    button('구매 복원').props.onPress();
+    // Simulate ProfileServices Connected re-render creating a brand new wrapper object while restore is in flight.
+    experience.state={...experience.state,busy:true,operation:'restore'};
+    props={...props,experience:{controller:experience.controller,state:experience.state}};
+    draw();
+    experience.state={...experience.state,busy:false,operation:null,creditBilling:{...experience.state.creditBilling,lastRestoreOutcome:'restored'}};
+    props={...props,experience:{controller:experience.controller,state:experience.state}};
+    resolveRestore();
+    await Promise.resolve();
+    await Promise.resolve();
+    draw();
+    expect(text(find('restore-feedback'))).toContain('구매 내역을 복원했어요');
+    jest.advanceTimersByTime(350);
+    expect(alertMock).toHaveBeenCalledWith('구매 복원',expect.stringContaining('구매 내역을 복원했어요'));
+  }finally{
+    rn.Platform=origPlatform;
+    rn.Alert=origAlert;
+    jest.useRealTimers();
+  }
+});
 test('unauthenticated purchase requests login without catalog or invented zero',()=>{props={active:true,authenticated:false,onRequestLogin:jest.fn()};draw();find('profile-credit-packs').props.onPress();expect(props.onRequestLogin).toHaveBeenCalledTimes(1);expect(find('buy-pack-5')).toBeUndefined();expect(text(find('profile-ai-balance'))).toBe('—회');});
 test('reopening with already-loaded offers avoids redundant loadBilling and disabled card flash',()=>{
  open();expect(experience.controller.loadBilling).not.toHaveBeenCalled();expect(find('buy-pack-5').props.disabled).toBe(false);
