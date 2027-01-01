@@ -126,7 +126,7 @@ export class CreditPackClient {
     }
     return {verified,alreadyOwned,accountMismatch,failed};
   }
-  async load(restore=false,syncStore=restore){const t=this.begin();try{await this.refresh(t);if(restore){const purchases=await this.store.queryCreditPacks(syncStore);this.current(t);const summary=await this.verify(purchases,t,true);if(summary.verified>0||(this.store.platform==='ios'&&syncStore)){const pending=this.state.pending;await this.refresh(t);this.state.pending=this.state.pending||pending;}if(syncStore){this.lastRestoreOutcome=(summary.verified>0||summary.alreadyOwned>0||Boolean(this.state.status?.entitlements?.cramBoostUnlocked))?'restored':summary.accountMismatch?'account_mismatch':summary.failed?'failed':'empty';}}return this.view();}catch(e){if(this.generation===t.generation)this.state=empty();throw e;}finally{if(this.operation===t)this.operation=null;}}
+  async load(restore=false,syncStore=restore){const t=this.begin();const prevState=restore?{status:this.state.status,offers:this.state.offers.map(o=>({...o})),pending:this.state.pending}:null;try{await this.refresh(t);if(restore){const purchases=await this.store.queryCreditPacks(syncStore);this.current(t);const summary=await this.verify(purchases,t,true);if(summary.verified>0||(this.store.platform==='ios'&&syncStore)){const pending=this.state.pending;await this.refresh(t);this.state.pending=this.state.pending||pending;}if(syncStore){this.lastRestoreOutcome=(summary.verified>0||summary.alreadyOwned>0||Boolean(this.state.status?.entitlements?.cramBoostUnlocked))?'restored':summary.accountMismatch?'account_mismatch':summary.failed?'failed':'empty';}}return this.view();}catch(e){if(this.generation===t.generation){this.state=(restore&&prevState?.status&&prevState.offers.length>0)?prevState:empty();}throw e;}finally{if(this.operation===t)this.operation=null;}}
   async purchase(selected:CreditPackOffer){const copy={...selected},t=this.begin();try{await this.refresh(t);const s=this.state.status,offer=this.state.offers.find(o=>sameCreditOffer(o,copy));
     const ios=this.store.platform==='ios';
     const binding=ios?s?.appleAccountToken:s?.obfuscatedAccountId;
@@ -159,7 +159,7 @@ export function iosCreditPackStore():CreditPackStoreClient{
   return {
     platform:'ios',
     getCreditPackOffers:ids=>withStoreKitTimeout(n.getCreditPackOffers(ids),10_000,'STOREKIT_OFFERS_TIMEOUT'),
-    queryCreditPacks:(sync=false)=>withStoreKitTimeout(n.queryCreditPacks(Boolean(sync)),10_000,'STOREKIT_QUERY_TIMEOUT'),
+    queryCreditPacks:(sync=false)=>sync?n.queryCreditPacks(true):withStoreKitTimeout(n.queryCreditPacks(false),10_000,'STOREKIT_QUERY_TIMEOUT'),
     purchaseCreditPack:(o,accountToken)=>n.purchaseCreditPack(o.productId,accountToken),
     finishPurchase:async(_jws,txId)=>{if(txId)await withStoreKitTimeout(n.finishTransaction(txId),8_000,'STOREKIT_FINISH_TIMEOUT');},
     cancelPendingPurchase:()=>{},

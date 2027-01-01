@@ -4,6 +4,7 @@ import StoreKit
 
 private actor VeroryTransactionStore {
   private var cache: [String: StoreKit.Transaction] = [:]
+  private var lastQueryStats: [String: Int] = ["ce": 0, "uf": 0, "unv": 0, "sync": 0]
 
   func put(_ transaction: StoreKit.Transaction) {
     cache[String(transaction.id)] = transaction
@@ -11,6 +12,14 @@ private actor VeroryTransactionStore {
 
   func take(_ transactionId: String) -> StoreKit.Transaction? {
     return cache.removeValue(forKey: transactionId)
+  }
+
+  func setLastQueryStats(ce: Int, uf: Int, unv: Int, sync: Int) {
+    lastQueryStats = ["ce": ce, "uf": uf, "unv": unv, "sync": sync]
+  }
+
+  func getLastQueryStats() -> [String: Int] {
+    return lastQueryStats
   }
 
   func clear() {
@@ -188,30 +197,55 @@ public class VeroryStoreKitModule: Module {
       }
     }
 
+    AsyncFunction("getLastQueryDiagnostics") { (promise: Promise) in
+      Task {
+        promise.resolve(await self.txStore.getLastQueryStats())
+      }
+    }
+
     AsyncFunction("queryCreditPacks") { (sync: Bool, promise: Promise) in
       Task {
+        var didSync = 0
+        var lastCe = 0
+        var lastUf = 0
+        var lastUnv = 0
         do {
-          var items = await self.collectLocalTransactions()
-          if sync && items.isEmpty {
+          var res = await self.collectLocalTransactions()
+          lastCe = res.ce
+          lastUf = res.uf
+          lastUnv = res.unv
+          if sync && res.items.isEmpty {
+            didSync = 1
             try await AppStore.sync()
-            items = await self.collectLocalTransactions()
+            res = await self.collectLocalTransactions()
+            lastCe = res.ce
+            lastUf = res.uf
+            lastUnv = res.unv
           }
-          promise.resolve(items)
+          await self.txStore.setLastQueryStats(ce: lastCe, uf: lastUf, unv: lastUnv, sync: didSync)
+          promise.resolve(res.items)
         } catch StoreKitError.userCancelled {
+          await self.txStore.setLastQueryStats(ce: lastCe, uf: lastUf, unv: lastUnv, sync: didSync)
           promise.reject("PURCHASE_CANCELED", "PURCHASE_CANCELED")
         } catch {
+          await self.txStore.setLastQueryStats(ce: lastCe, uf: lastUf, unv: lastUnv, sync: didSync)
           promise.reject("BILLING_UNAVAILABLE", "BILLING_UNAVAILABLE")
         }
       }
     }
   }
 
-  private func collectLocalTransactions() async -> [[String: Any]] {
+  private func collectLocalTransactions() async -> (items: [[String: Any]], ce: Int, uf: Int, unv: Int) {
     var seen = Set<String>()
     var items: [[String: Any]] = []
+    var ce = 0
+    var uf = 0
+    var unv = 0
 
     for await result in StoreKit.Transaction.unfinished {
-      if case .verified(let tx) = result {
+      switch result {
+      case .verified(let tx):
+        uf += 1
         let txId = String(tx.id)
         if seen.insert(txId).inserted {
           await self.txStore.put(tx)
@@ -222,11 +256,15 @@ public class VeroryStoreKitModule: Module {
             "state": "purchased",
           ])
         }
+      case .unverified:
+        unv += 1
       }
     }
 
     for await result in StoreKit.Transaction.currentEntitlements {
-      if case .verified(let tx) = result {
+      switch result {
+      case .verified(let tx):
+        ce += 1
         let txId = String(tx.id)
         if seen.insert(txId).inserted {
           items.append([
@@ -236,9 +274,11 @@ public class VeroryStoreKitModule: Module {
             "state": "purchased",
           ])
         }
+      case .unverified:
+        unv += 1
       }
     }
 
-    return items
+    return (items, ce, uf, unv)
   }
 }

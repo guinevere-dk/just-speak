@@ -112,6 +112,7 @@ export interface VeroryStoreKitNative {
   purchaseCreditPack(productId: string, appAccountToken: string): Promise<VeroryStoreKitPurchase[]>;
   finishTransaction(transactionId: string): Promise<void>;
   queryCreditPacks(sync: boolean): Promise<VeroryStoreKitPurchase[]>;
+  getLastQueryDiagnostics?: () => Promise<{ ce: number; uf: number; unv: number; sync: number }>;
   addListener(
     eventName: 'StoreKitTransactionsChanged',
     listener: (payload: { transactionId: string; productId: string }) => void

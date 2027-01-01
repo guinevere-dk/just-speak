@@ -26,11 +26,27 @@ export function formatPreviewBillingDiagnostic(
   return null;
 }
 
+const SAFE_RESTORE_OUTCOME=/^[a-zA-Z0-9_-]{1,32}$/;
+export function formatPreviewRestoreDiagnostic(
+  stats: { ce?: number; uf?: number; unv?: number; sync?: number } | null | undefined,
+  outcome: string,
+  isPreviewBuild: boolean
+): string | null {
+  if (!isPreviewBuild) return null;
+  const ce = typeof stats?.ce === 'number' && Number.isFinite(stats.ce) ? stats.ce : 0;
+  const uf = typeof stats?.uf === 'number' && Number.isFinite(stats.uf) ? stats.uf : 0;
+  const unv = typeof stats?.unv === 'number' && Number.isFinite(stats.unv) ? stats.unv : 0;
+  const sync = stats?.sync ? 1 : 0;
+  const safeOut = SAFE_RESTORE_OUTCOME.test(outcome) ? outcome : 'err';
+  return `restore:ce=${ce}/uf=${uf}/unv=${unv}/sync=${sync}/out=${safeOut}`;
+}
+
 export interface MembershipProps {planLabel?:string|null;experience?:AccountExperienceHandle;active?:boolean;authenticated?:boolean;onRequestLogin?:()=>void;subscriptionRequest?:number;initialStoreCategory?:StoreCategoryId;modalOnly?:boolean;onDismiss?:()=>void;}
 export function CreditPackMembershipSection({experience,active=false,authenticated=false,onRequestLogin,subscriptionRequest=0,initialStoreCategory='single',modalOnly=false,onDismiss}:MembershipProps){
   const {height}=useWindowDimensions();
   const ios=isIosPlatform();
-  const isIosPreview=ios&&getNativeBuildInfo()?.buildProfile==='preview';
+  const buildProfile=getNativeBuildInfo()?.buildProfile;
+  const isIosPreview=ios&&(buildProfile==='preview'||buildProfile==='development');
   const storeCopy=getStorePlatformCopy(ios);
   let topInset=0;
   try{
@@ -38,7 +54,7 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
     if(typeof sac?.useSafeAreaInsets==='function')topInset=sac.useSafeAreaInsets()?.top??0;
   }catch{/* minimal test mocks */}
   const sheetMaxHeight=Math.min(height*0.92,Math.max(240,height-topInset-16));
-  const [open,setOpen]=useState(false),[details,setDetails]=useState(false),[moreOpen,setMoreOpen]=useState(false),[error,setError]=useState(false),[restoreFeedback,setRestoreFeedback]=useState<{tone:'info'|'error';text:string}|null>(null);
+  const [open,setOpen]=useState(false),[details,setDetails]=useState(false),[moreOpen,setMoreOpen]=useState(false),[error,setError]=useState(false),[restoreFeedback,setRestoreFeedback]=useState<{tone:'info'|'error';text:string}|null>(null),[restoreDiagnostic,setRestoreDiagnostic]=useState<string|null>(null);
   const panelOpen=useRef(false),autoLoadAttempted=useRef(false),checkoutRunning=useRef(false),handled=useRef(0),alive=useRef(true);
   const state=experience?.state,balance=state?.allowance?.model==='credit-packs'?state.allowance:null,offers=state?.creditBilling?.offers??[];
   const entitlements=state?.creditBilling?.status?.entitlements??state?.entitlements??null;
@@ -46,45 +62,57 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
   const isCramBoostBundle=(productId:string)=>productId!=='verory_cram_boost_pack'&&Boolean(storeProduct(productId)?.grants.cramBoost);
   const canBuy=!!(open&&active&&authenticated&&experience&&state?.phase==='ready'&&!state.busy&&state.purchaseReady&&state.service?.ageDeclaration?.band==='19_plus'&&!state.creditBilling?.pending);
   const live=useRef({canBuy,offers,experience,hasCramBoostGuide});live.current={canBuy,offers,experience,hasCramBoostGuide};
-  const close=()=>{panelOpen.current=false;autoLoadAttempted.current=false;live.current.canBuy=false;experience?.controller.cancelPurchaseReview();setRestoreFeedback(null);setOpen(false);onDismiss?.();};
+  const close=()=>{panelOpen.current=false;autoLoadAttempted.current=false;live.current.canBuy=false;experience?.controller.cancelPurchaseReview();setRestoreFeedback(null);setRestoreDiagnostic(null);setOpen(false);onDismiss?.();};
   const run=async(action:()=>Promise<unknown>)=>{setError(false);try{await action();}catch{if(alive.current&&live.current.experience===experience)setError(true);}};
-  const notifyRestore=(tone:'info'|'error',text:string)=>{
+  const notifyRestore=(tone:'info'|'error',text:string,outcomeCode:string)=>{
     if(alive.current)setRestoreFeedback({tone,text});
-    if(typeof Alert?.alert==='function')Alert.alert('구매 복원',text);
+    if(isIosPreview){
+      void (async()=>{
+        try{
+          const {getVeroryStoreKit}=require('../../../modules/verory-ios-native/src') as typeof import('../../../modules/verory-ios-native/src');
+          const stats=await getVeroryStoreKit()?.getLastQueryDiagnostics?.();
+          if(alive.current)setRestoreDiagnostic(formatPreviewRestoreDiagnostic(stats,outcomeCode,isIosPreview));
+        }catch{
+          if(alive.current)setRestoreDiagnostic(formatPreviewRestoreDiagnostic(null,outcomeCode,isIosPreview));
+        }
+      })();
+    }
+    if(typeof Alert?.alert==='function')setTimeout(()=>{if(alive.current&&panelOpen.current)Alert.alert('구매 복원',text);},350);
   };
   const handleRestore=()=>{
     if(!experience)return;
-    setError(false);setRestoreFeedback(null);
+    setError(false);setRestoreFeedback(null);setRestoreDiagnostic(null);
     void (async()=>{
       try{
         await experience.controller.restore();
         if(!alive.current||live.current.experience!==experience)return;
         const outcome=experience.controller.snapshot().creditBilling?.lastRestoreOutcome??'empty';
         if(outcome==='restored'){
-          notifyRestore('info','구매 내역을 복원했어요. 보유 중인 이용권이 반영됐어요.');
+          notifyRestore('info','구매 내역을 복원했어요. 보유 중인 이용권이 반영됐어요.',outcome);
         }else if(outcome==='account_mismatch'){
-          notifyRestore('error','이 Apple ID의 구매 내역이 이미 다른 매일 오픽 계정에 연결되어 있어요. 처음 구매했던 계정으로 로그인해 주세요.');
+          notifyRestore('error','이 Apple ID의 구매 내역이 이미 다른 매일 오픽 계정에 연결되어 있어요. 처음 구매했던 계정으로 로그인해 주세요.',outcome);
         }else if(outcome==='failed'){
-          notifyRestore('error','구매 복원에 실패했어요. 설정에서 로그인·확인을 마친 뒤 상단 ◀ 매일 오픽으로 돌아와 다시 확인해 주세요.');
+          notifyRestore('error','구매 복원에 실패했어요. 설정에서 로그인·확인을 마친 뒤 상단 ◀ 매일 오픽으로 돌아와 다시 확인해 주세요.',outcome);
         }else{
-          notifyRestore('info','복원할 구매 내역이 없어요.');
+          notifyRestore('info','복원할 구매 내역이 없어요.',outcome);
         }
       }catch(e){
         if(!alive.current||live.current.experience!==experience)return;
         const code=(e as {code?:unknown})?.code??(e instanceof Error?e.message:'');
+        const diagCode=typeof code==='string'&&code?code:'ERR';
         if(code==='PURCHASE_CANCELED'){
-          notifyRestore('info','구매 복원이 취소됐어요. 설정에서 로그인·확인을 마친 뒤 상단 ◀ 매일 오픽으로 돌아와 다시 확인해 주세요.');
+          notifyRestore('info','구매 복원이 취소됐어요. 설정에서 로그인·확인을 마친 뒤 상단 ◀ 매일 오픽으로 돌아와 다시 확인해 주세요.',diagCode);
         }else if(code==='PURCHASE_ACCOUNT_MISMATCH'){
-          notifyRestore('error','이 Apple ID의 구매 내역이 이미 다른 매일 오픽 계정에 연결되어 있어요. 처음 구매했던 계정으로 로그인해 주세요.');
+          notifyRestore('error','이 Apple ID의 구매 내역이 이미 다른 매일 오픽 계정에 연결되어 있어요. 처음 구매했던 계정으로 로그인해 주세요.',diagCode);
         }else{
-          notifyRestore('error','구매 복원에 실패했어요. 설정에서 로그인·확인을 마친 뒤 상단 ◀ 매일 오픽으로 돌아와 다시 확인해 주세요.');
+          notifyRestore('error','구매 복원에 실패했어요. 설정에서 로그인·확인을 마친 뒤 상단 ◀ 매일 오픽으로 돌아와 다시 확인해 주세요.',diagCode);
         }
       }
     })();
   };
   const show=(_cat:StoreCategoryId='single')=>{
     if(!active)return;if(!authenticated){onRequestLogin?.();return;}
-    experience?.controller.cancelPurchaseReview();panelOpen.current=true;autoLoadAttempted.current=false;setDetails(false);setMoreOpen(false);setError(false);setRestoreFeedback(null);setOpen(true);
+    experience?.controller.cancelPurchaseReview();panelOpen.current=true;autoLoadAttempted.current=false;setDetails(false);setMoreOpen(false);setError(false);setRestoreFeedback(null);setRestoreDiagnostic(null);setOpen(true);
     const current=experience?.controller.snapshot();
     const hasLoadedOffers=!!(current?.phase==='ready'&&current.creditBilling?.status?.available&&current.creditBilling.offers.length>0&&!current.billingError);
     if(hasLoadedOffers&&!ios){autoLoadAttempted.current=true;return;}
@@ -217,6 +245,7 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
         </ScrollView>
         <View style={styles.footer}>
           {state?.busy&&state.operation==='restore'?<Text accessibilityLiveRegion="polite" style={ui.muted}>구매 내역을 확인하고 있어요...</Text>:restoreFeedback?<Text testID="restore-feedback" accessibilityRole="alert" style={restoreFeedback.tone==='error'?styles.error:ui.muted}>{restoreFeedback.text}</Text>:issue?<Text accessibilityRole="alert" style={styles.error}>{issue}</Text>:null}
+          {isIosPreview&&restoreDiagnostic?<Text testID="preview-restore-diagnostic" style={{fontSize:12,color:colors.muted}}>{restoreDiagnostic}</Text>:null}
           {ios?<ActionButton testID="ios-restore-purchases" label="구매 복원" variant="quiet" disabled={!experience||state?.busy||state?.phase!=='ready'} onPress={handleRestore}/>:null}
           <ActionButton label="닫기" variant="secondary" onPress={close}/>
         </View>

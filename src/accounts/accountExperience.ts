@@ -76,7 +76,7 @@ export class AccountExperience {
     let failed=false,message:string|null=null;
     const work=Promise.resolve().then(()=>{this.#assert();return action();}).catch(error=>{
       const code=(error as {code?:string})?.code??(error instanceof Error?error.message:'');
-      const canceledCreditCheckout=this.config.billingModel==='credit-packs'&&(kind==='purchase'||kind==='restore')&&code==='PURCHASE_CANCELED'&&this.connection.snapshot().phase==='ready';
+      const canceledCreditCheckout=this.config.billingModel==='credit-packs'&&((kind==='purchase'&&code==='PURCHASE_CANCELED')||(kind==='restore'&&(code==='PURCHASE_CANCELED'||(this.#creditView?.offers?.length??0)>0)))&&this.connection.snapshot().phase==='ready';
       failed=!(error instanceof PurchasePreflightError||canceledCreditCheckout||(code==='ACCOUNT_ALLOWANCE_EXHAUSTED'&&this.connection.snapshot().allowance?.exhausted));message=accountExperienceErrorCopy(error);throw error;
     }).finally(()=>{
       if(this.#pending?.work===work){if(!failed&&kind!=='billing'&&this.connection.snapshot().phase==='ready')this.#lastStatusAt=(this.config.endpoint.now??Date.now)();this.#pending=null;this.#update(failed,message);}

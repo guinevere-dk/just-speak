@@ -81,14 +81,16 @@ describe('iOS platform copy, adapters, and native bridge fallbacks', () => {
     const { readFileSync } = require('fs') as typeof import('fs');
     const membershipSrc = readFileSync('src/features/profile/CreditPackMembershipSection.tsx', 'utf8');
     expect(membershipSrc).toContain('testID="ios-restore-purchases"');
+    expect(membershipSrc).toContain('formatPreviewRestoreDiagnostic');
+    expect(membershipSrc).toContain("buildProfile==='preview'||buildProfile==='development'");
     expect(membershipSrc).toContain('syncBillingOnResume');
     expect(membershipSrc).toContain('◀ 매일 오픽');
     expect(membershipSrc).toContain('storeCopy.ordersUrl');
     expect(membershipSrc).toContain('storeCopy.refundUrl');
 
     const storeKitSwift = readFileSync('modules/verory-ios-native/ios/VeroryStoreKitModule.swift', 'utf8');
-    expect(storeKitSwift).toContain('var items = await self.collectLocalTransactions()');
-    expect(storeKitSwift).toContain('if sync && items.isEmpty');
+    expect(storeKitSwift).toContain('var res = await self.collectLocalTransactions()');
+    expect(storeKitSwift).toContain('if sync && res.items.isEmpty');
 
     const profileAccountSrc = readFileSync('src/features/profile/ProfileAccountSection.tsx', 'utf8');
     expect(profileAccountSrc).toContain("Apple로 연결됨");
@@ -105,6 +107,24 @@ describe('iOS platform copy, adapters, and native bridge fallbacks', () => {
     expect(profileAppSrc).toContain('deletionRequestsEnabled:true,allowCanaryDeletionRequests:true');
     expect(profileAppSrc).toContain('onOpenTransfer={ios?undefined:');
     expect(profileAppSrc).toContain('onOpenBackup={ios?undefined:');
+  });
+
+  test('formatPreviewRestoreDiagnostic only emits diagnostics for preview/dev and returns null in production', () => {
+    jest.resetModules();
+    const empty = () => null;
+    jest.doMock('react-native', () => ({ Platform: { OS: 'ios' }, Text: 'Text', View: 'View', Modal: 'Modal', ScrollView: 'ScrollView', TouchableOpacity: 'TouchableOpacity', ActivityIndicator: 'ActivityIndicator', Alert: { alert: jest.fn() }, AppState: { currentState: 'active', addEventListener: jest.fn(() => ({ remove: jest.fn() })) }, Linking: { openURL: jest.fn() }, useWindowDimensions: () => ({ width: 390, height: 844 }) }));
+    jest.doMock('react-native-safe-area-context', () => ({ SafeAreaView: empty }));
+    jest.doMock('../../src/ui/primitives', () => ({ ActionButton: empty, Icon: empty, ModalSafeAreaProvider: empty, ui: {} }));
+    jest.doMock('../../src/ui/theme', () => ({ colors: { muted: '#666' }, radius: { lg: 8, full: 99, xl: 16 }, space: { xs: 4, sm: 8, md: 12, lg: 16, xl: 20 } }));
+    try {
+      const { formatPreviewRestoreDiagnostic } = require('../../src/features/profile/CreditPackMembershipSection') as typeof import('../../src/features/profile/CreditPackMembershipSection');
+      expect(formatPreviewRestoreDiagnostic({ ce: 1, uf: 0, unv: 0, sync: 0 }, 'restored', false)).toBeNull();
+      expect(formatPreviewRestoreDiagnostic({ ce: 0, uf: 0, unv: 1, sync: 1 }, 'empty', true)).toBe('restore:ce=0/uf=0/unv=1/sync=1/out=empty');
+      expect(formatPreviewRestoreDiagnostic(null, 'PURCHASE_CANCELED', true)).toBe('restore:ce=0/uf=0/unv=0/sync=0/out=PURCHASE_CANCELED');
+    } finally {
+      ['react-native', 'react-native-safe-area-context', '../../src/ui/primitives', '../../src/ui/theme'].forEach(m => jest.dontMock(m));
+      jest.resetModules();
+    }
   });
 
   test('VeroryVaultModule uses space-free Library directory and POSIX realpath', () => {

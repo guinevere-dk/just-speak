@@ -153,10 +153,22 @@ describe('iOS StoreKit 2 CreditPackClient adapter', () => {
       jest.advanceTimersByTime(10_000);
       await offersAssertion;
 
-      const queryPromise = store.queryCreditPacks(true);
+      const queryPromise = store.queryCreditPacks(false);
       const queryAssertion = expect(queryPromise).rejects.toThrow('STOREKIT_QUERY_TIMEOUT');
       jest.advanceTimersByTime(10_000);
       await queryAssertion;
+
+      // Interactive AppStore.sync() (sync=true) must NOT time out during 2FA/password entry.
+      let resolveSync!: (v: unknown[]) => void;
+      mockNative.queryCreditPacks.mockImplementationOnce((() => new Promise(r => { resolveSync = r; })) as never);
+      const syncPromise = store.queryCreditPacks(true);
+      let syncSettled = false;
+      void syncPromise.then(() => { syncSettled = true; });
+      jest.advanceTimersByTime(30_000);
+      await Promise.resolve();
+      expect(syncSettled).toBe(false);
+      resolveSync([]);
+      await expect(syncPromise).resolves.toEqual([]);
 
       const finishPromise = store.finishPurchase!('jws', 'tx_99');
       const finishAssertion = expect(finishPromise).rejects.toThrow('STOREKIT_FINISH_TIMEOUT');
@@ -344,5 +356,31 @@ describe('iOS StoreKit 2 CreditPackClient adapter', () => {
     const view = await client.load(true, false);
     expect(queryCreditPacks).toHaveBeenCalledWith(false);
     expect(view.lastRestoreOutcome).toBeUndefined();
+  });
+
+  test('load(true, true) preserves already-loaded offers if restore fails or is canceled', async () => {
+    const account: BillingAccountClient = {
+      sessionKey: () => 'sess-preserve-offers',
+      request: async <T>(path: '/api/v1/billing/status' | '/api/v1/billing/verify'): Promise<T> => {
+        if (path === '/api/v1/billing/status') return makeStatus(false) as T;
+        throw Error('UNEXPECTED_VERIFY');
+      },
+    };
+    const store: CreditPackStoreClient = {
+      platform: 'ios',
+      getCreditPackOffers: async () => [usdOffer],
+      queryCreditPacks: jest.fn().mockRejectedValueOnce(Error('PURCHASE_CANCELED')),
+      purchaseCreditPack: async () => [],
+      finishPurchase: async () => {},
+      cancelPendingPurchase: () => {},
+      subscribe: () => ({ remove: () => {} }),
+    };
+    const client = new CreditPackClient(account, store);
+    await client.load(false);
+    expect(client.view().offers).toHaveLength(1);
+
+    await expect(client.load(true, true)).rejects.toThrow('PURCHASE_CANCELED');
+    expect(client.view().offers).toHaveLength(1);
+    expect(client.view().offers[0]?.productId).toBe('verory_coaching_5');
   });
 });
