@@ -158,7 +158,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
 
   return (
     <Screen focus>
-      <PageScroll style={{ flex: 1 }} contentContainerStyle={compactHeight ? styles.compactScroll : undefined}>
+      <PageScroll style={{ flex: 1 }} contentContainerStyle={[compactHeight && styles.compactScroll, { paddingBottom: space.md }]}>
         {showAccountHeader?<AccountStatusHeader inset={false} identity={accountIdentity} allowance={displayedAllowance} remaining={displayedRemaining} onRequestLogin={onRequestLogin}/>:null}
         {!onCancelAdditional ? (
           <DailyRetentionStrip
@@ -202,7 +202,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
             <ActionButton
               label={listening ? '중지' : '듣기'}
               accessibilityLabel={listening ? '질문 듣기 중지' : '질문 듣기'}
-              style={{minHeight:48,paddingHorizontal:space.sm,paddingVertical:space.sm}}
+              style={{minHeight:compactHeight?40:48,paddingHorizontal:space.sm,paddingVertical:compactHeight?space.xs:space.sm}}
               icon="volume-2"
               variant="quiet"
               disabled={!editable}
@@ -230,7 +230,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
               label={meaning ? '뜻 숨기기' : '뜻'}
               accessibilityLabel={meaning ? '뜻 숨기기' : '뜻 보기'}
               accessibilityState={{expanded:meaning}}
-              style={{minHeight:48,paddingHorizontal:space.sm,paddingVertical:space.sm}}
+              style={{minHeight:compactHeight?40:48,paddingHorizontal:space.sm,paddingVertical:compactHeight?space.xs:space.sm}}
               variant="quiet"
               icon={meaning ? 'eye-off' : 'eye'}
               onPress={() => setMeaning(!meaning)}
@@ -244,6 +244,31 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
           {goalContext.available&&goalContext.ready&&!goalContext.error?<PracticeClassPicker triggerStyle={state.phase==='ready'&&!goalContext.goal?'chip':'none'} openRequest={classPromptRequest} promptText="목표 반을 먼저 선택하면 문장 수와 시간에 맞춰 코칭해 드려요." />:null}
           {goalContext.error?<View><Text style={ui.muted}>연습 목표를 확인하지 못했어요.</Text><ActionButton label="다시 확인" variant="quiet" onPress={goalContext.reload}/></View>:null}
         </View>
+
+        {state.phase === 'ready' && !progress ? (
+          <View style={styles.discoveryRow}>
+            <ActionButton
+              label="다른 질문"
+              disabled={!editable || !hasAlternative}
+              testID="discovery-next"
+              icon="refresh-cw"
+              variant="quiet"
+              onPress={() => void nextQuestion()}
+              style={[styles.nextQuestionButton, compactHeight && styles.compactNextQuestionButton, onOpenSurvey ? { flex: 1 } : null]}
+            />
+            {onOpenSurvey ? (
+              <ActionButton
+                label="서베이·주제"
+                disabled={!editable}
+                testID="discovery-survey"
+                icon="sliders"
+                variant="quiet"
+                onPress={onOpenSurvey}
+                style={[styles.nextQuestionButton, compactHeight && styles.compactNextQuestionButton, { flex: 1 }]}
+              />
+            ) : null}
+          </View>
+        ) : null}
 
         {onCancelAdditional?<View style={ui.section}><Text style={ui.muted}>같은 질문에 새 답변을 남겨요.</Text><ActionButton testID="additional-answer-cancel" label="답변노트로 돌아가기" variant="quiet" onPress={onCancelAdditional}/></View>:null}
         {!accountExperience&&remaining===0&&!accountAllowance?<Text style={ui.muted}>무료 AI 코칭 횟수를 모두 사용했어요. 저장된 답변노트와 연습은 계속 무료로 이용할 수 있어요.</Text>:null}
@@ -284,7 +309,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
             state={state}
             active={active}
             compact={compactHeight}
-            readyPrompt={compactWide ? '영어로 막히면 한국어로 말해도 돼요. 추천 영어 답변으로 바꿔드려요.' : '영어로 막히면 한국어로 말해도 돼요.\n내 이야기로 추천 영어 답변을 만들어 드려요.'}
+            readyPrompt={compactHeight && !compactWide ? '한국어로 말해도 추천 영어 답변으로 바꿔드려요.' : compactWide ? '영어로 막히면 한국어로 말해도 돼요. 추천 영어 답변으로 바꿔드려요.' : '영어로 막히면 한국어로 말해도 돼요.\n내 이야기로 추천 영어 답변을 만들어 드려요.'}
             goalSeconds={recordingGoal.current?.seconds}
             disabled={discoveryBusy || switchingQuestion || savingLocal || !goalContext.ready}
             beforeStart={async () => {
@@ -307,30 +332,6 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
           {state.phase==='recorded'&&!state.committed?<ActionButton testID="local-recording-save" label="녹음 저장" icon="check" busy={savingLocal} onPress={()=>void saveLocal()}/>:null}
           {localSaveError?<Text accessibilityRole="alert" style={ui.body}>{localSaveError}</Text>:null}
         </View>:null}
-        {state.phase === 'ready' && !progress ? (
-          <View style={styles.discoveryRow}>
-            <ActionButton
-              label="다른 질문"
-              disabled={!editable || !hasAlternative}
-              testID="discovery-next"
-              icon="refresh-cw"
-              variant="quiet"
-              onPress={() => void nextQuestion()}
-              style={[styles.nextQuestionButton, compactHeight && styles.compactNextQuestionButton, onOpenSurvey ? { flex: 1 } : null]}
-            />
-            {onOpenSurvey ? (
-              <ActionButton
-                label="서베이·주제"
-                disabled={!editable}
-                testID="discovery-survey"
-                icon="sliders"
-                variant="quiet"
-                onPress={onOpenSurvey}
-                style={[styles.nextQuestionButton, compactHeight && styles.compactNextQuestionButton, { flex: 1 }]}
-              />
-            ) : null}
-          </View>
-        ) : null}
       </View>
       {active&&recordingExhausted&&quotaOpen?<Modal testID="speaking-quota-dialog" visible transparent animationType="none" onRequestClose={()=>setQuotaOpen(false)}>
         <ModalSafeAreaProvider><View style={styles.quotaScrim}>
@@ -384,9 +385,9 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   compactQuestionCard: {
-    padding: space.md,
-    marginVertical: space.xs,
-    gap: space.sm,
+    padding: space.sm,
+    marginVertical: 2,
+    gap: space.xs,
   },
   questionText: {
     color: colors.ink,

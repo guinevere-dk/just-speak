@@ -7,6 +7,25 @@ import { AudioPlayback } from './AudioPlayback';
 import { RecordingFeedbackBar } from './RecordingFeedbackBar';
 import { colors, radius, space, type } from './theme';
 import { RECORDING_AUTO_STOP_SECONDS } from '../config/recordingLimits';
+import { getNativeBuildInfo } from '../config/platformBuildInfo';
+import { isIosPlatform } from '../config/storePlatformCopy';
+
+const SAFE_RECORDING_CODE=/^[A-Za-z0-9_.-]{1,48}$/;
+export function formatPreviewRecordingDiagnostic(
+  stage: 'start' | 'stop',
+  error: unknown,
+  isPreviewBuild: boolean
+): string | null {
+  if (!isPreviewBuild) return null;
+  const rawCode = error && typeof error === 'object' && 'code' in error ? (error as { code?: unknown }).code : undefined;
+  const rawMsg = error instanceof Error ? error.message : typeof error === 'string' ? error : undefined;
+  const candidate = typeof rawCode === 'string' && SAFE_RECORDING_CODE.test(rawCode)
+    ? rawCode
+    : typeof rawMsg === 'string' && SAFE_RECORDING_CODE.test(rawMsg)
+      ? rawMsg
+      : 'ERR_OTHER';
+  return `rec:${stage}:${candidate}`;
+}
 
 export function RecorderPanel({ draft, state, active, disabled = false, submitDisabled = false, scriptVisible = false, confirmStop = true, statusText, readyPrompt, goalSeconds, startLabel = '녹음 시작', submitLabel = 'AI 코칭', showReadyMeter = false, inline = false, compact = false, beforeStart, onRequestStart, onCompleted, onRepeatPractice, onSubmit }: {
   draft: RecordingDraft; state: DraftState; active: boolean; disabled?: boolean; submitDisabled?: boolean; scriptVisible?: boolean;
@@ -14,6 +33,9 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
   onRequestStart?: () => boolean | Promise<boolean>;
   beforeStart?: () => Promise<void>; onCompleted?: () => Promise<void>; onRepeatPractice?: () => Promise<void>; onSubmit?: () => Promise<void>;
 }) {
+  const ios = isIosPlatform();
+  const buildProfile = getNativeBuildInfo()?.buildProfile;
+  const isIosPreview = ios && (buildProfile === 'preview' || buildProfile === 'development');
   const [seconds, setSeconds] = useState(0), [meter, setMeter] = useState<number | undefined>();
   const [preparing, setPreparing] = useState(false);
   const [stopConfirm, setStopConfirm] = useState(false);
@@ -43,7 +65,10 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
         const completion = draft.autoStop(status.durationMillis);
         stopDecision.current?.(false); stopDecision.current = null; setStopConfirm(false);
         void completion.then(async completed => {if(completed) await completedRef.current?.();})
-          .catch(() => Alert.alert('녹음을 확인해 주세요','녹음을 마치지 못했어요. 이전 녹음이 있으면 그대로 남아 있어요.'))
+          .catch((e) => {
+            const diag = formatPreviewRecordingDiagnostic('stop', e, isIosPreview);
+            Alert.alert('녹음을 확인해 주세요', diag ? `녹음을 마치지 못했어요. 이전 녹음이 있으면 그대로 남아 있어요.\n\n[진단] ${diag}` : '녹음을 마치지 못했어요. 이전 녹음이 있으면 그대로 남아 있어요.');
+          })
           .finally(() => {autoStopping.current=false;});
         return;
       }
@@ -66,10 +91,12 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
     stopDecision.current = null;
   }, []);
 
-  const act = async (work: () => Promise<void>) => {
+  const act = async (work: () => Promise<void>, stage: 'start' | 'stop' = 'start') => {
     try { await work(); } catch (e: any) {
-      Alert.alert('녹음을 확인해 주세요', e?.message === 'PERMISSION_DENIED'
-        ? '설정에서 마이크 권한을 허용한 뒤 다시 시도해 주세요.' : '녹음을 마치지 못했어요. 이전 녹음이 있으면 그대로 남아 있어요.');
+      const base = e?.message === 'PERMISSION_DENIED'
+        ? '설정에서 마이크 권한을 허용한 뒤 다시 시도해 주세요.' : '녹음을 마치지 못했어요. 이전 녹음이 있으면 그대로 남아 있어요.';
+      const diag = formatPreviewRecordingDiagnostic(stage, e, isIosPreview);
+      Alert.alert('녹음을 확인해 주세요', diag ? `${base}\n\n[진단] ${diag}` : base);
     }
   };
 
@@ -336,7 +363,7 @@ const styles = StyleSheet.create({
     gap: space.md,
     paddingVertical: space.lg,
   },
-  compactReadyBox: { paddingVertical: space.sm, gap: space.sm },
+  compactReadyBox: { paddingVertical: 4, gap: 6 },
   inlineReadyBox: { paddingVertical: 0, gap: space.sm },
   readyPrompt: {
     ...type.small,

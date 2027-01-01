@@ -138,12 +138,37 @@ describe('iOS platform copy, adapters, and native bridge fallbacks', () => {
     expect(vaultSwift).toContain('let err = ok ? 0 : errno');
     expect(vaultSwift).toContain('if let stale = self.active');
     expect(vaultSwift).toContain('try? FileManager.default.removeItem(at: inspected.url)');
+    expect(vaultSwift).toContain('rebaseContainerAudioURL');
+    expect(vaultSwift).toContain('Containers/Data/Application/');
 
     const storySrc = readFileSync('src/features/story/InitialStoryScreen.tsx', 'utf8');
     expect(storySrc).toContain('testID="speaking-cta-footer"');
     expect(storySrc).toContain('maxFontSizeMultiplier={1.2}');
     const recorderSrc = readFileSync('src/ui/RecorderPanel.tsx', 'utf8');
     expect(recorderSrc).toContain('maxFontSizeMultiplier={1.15}');
+    expect(recorderSrc).toContain('formatPreviewRecordingDiagnostic');
+  });
+
+  test('formatPreviewRecordingDiagnostic only emits diagnostics in preview/dev and returns null in production', () => {
+    jest.resetModules();
+    const empty = () => null;
+    jest.doMock('react-native', () => ({ Platform: { OS: 'ios' }, Alert: { alert: jest.fn() }, StyleSheet: { create: (s: unknown) => s }, Text: 'Text', View: 'View' }));
+    jest.doMock('../../src/services/audioService', () => ({ AudioService: {} }));
+    jest.doMock('../../src/services/recordingDraft', () => ({}));
+    jest.doMock('../../src/ui/primitives', () => ({ ActionButton: empty }));
+    jest.doMock('../../src/ui/AudioPlayback', () => ({ AudioPlayback: empty }));
+    jest.doMock('../../src/ui/RecordingFeedbackBar', () => ({ RecordingFeedbackBar: empty }));
+    jest.doMock('../../src/ui/theme', () => ({ colors: {}, radius: {}, space: {}, type: {} }));
+    try {
+      const { formatPreviewRecordingDiagnostic } = require('../../src/ui/RecorderPanel') as typeof import('../../src/ui/RecorderPanel');
+      expect(formatPreviewRecordingDiagnostic('start', Error('VAULT_STORAGE_ROOT_UNSAFE'), false)).toBeNull();
+      expect(formatPreviewRecordingDiagnostic('start', Error('VAULT_STORAGE_ROOT_UNSAFE'), true)).toBe('rec:start:VAULT_STORAGE_ROOT_UNSAFE');
+      expect(formatPreviewRecordingDiagnostic('stop', { code: 'VAULT_NATIVE_NSOSSTATUS_561145187' }, true)).toBe('rec:stop:VAULT_NATIVE_NSOSSTATUS_561145187');
+      expect(formatPreviewRecordingDiagnostic('start', Error('/private/var/mobile/secret'), true)).toBe('rec:start:ERR_OTHER');
+    } finally {
+      ['react-native', '../../src/services/audioService', '../../src/services/recordingDraft', '../../src/ui/primitives', '../../src/ui/AudioPlayback', '../../src/ui/RecordingFeedbackBar', '../../src/ui/theme'].forEach(m => jest.dontMock(m));
+      jest.resetModules();
+    }
   });
 
   test('formatPreviewStartupDiagnostic only emits sanitized codes for iOS preview', () => {

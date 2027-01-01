@@ -54,7 +54,11 @@ public class VeroryVaultModule: Module {
       } catch let err as VaultError {
         promise.reject(err.code, err.code)
       } catch {
-        promise.reject("VAULT_NATIVE_OPERATION_FAILED", "VAULT_NATIVE_OPERATION_FAILED")
+        let nsErr = error as NSError
+        let rawDomain = nsErr.domain.uppercased().replacingOccurrences(of: "[^A-Z0-9]", with: "_", options: .regularExpression)
+        let prefix = rawDomain.isEmpty ? "OS" : String(rawDomain.prefix(24))
+        let code = "VAULT_NATIVE_\(prefix)_\(nsErr.code)"
+        promise.reject(code, code)
       }
     }
   }
@@ -264,9 +268,36 @@ public class VeroryVaultModule: Module {
     let recorded: Bool
   }
 
+  private func rebaseContainerAudioURL(_ url: URL) throws -> URL {
+    let path = url.path
+    // Rebase historical sandbox container UUIDs (rotated across TestFlight/App Store updates)
+    // to the active Documents directory while rejecting any traversal.
+    let pattern = "^(?:/private)?/var/mobile/Containers/Data/Application/[0-9A-Fa-f-]+/Documents/(Audio|just_speak_recordings)/([^/]+)$|^/Users/[^/]+/Library/Developer/CoreSimulator/Devices/[^/]+/data/Containers/Data/Application/[0-9A-Fa-f-]+/Documents/(Audio|just_speak_recordings)/([^/]+)$"
+    guard let regex = try? NSRegularExpression(pattern: pattern) else { return url }
+    let range = NSRange(location: 0, length: path.utf16.count)
+    guard let match = regex.firstMatch(in: path, options: [], range: range) else { return url }
+    let ns = path as NSString
+    let dirName: String
+    let fileName: String
+    if match.range(at: 1).location != NSNotFound && match.range(at: 2).location != NSNotFound {
+      dirName = ns.substring(with: match.range(at: 1))
+      fileName = ns.substring(with: match.range(at: 2))
+    } else if match.range(at: 3).location != NSNotFound && match.range(at: 4).location != NSNotFound {
+      dirName = ns.substring(with: match.range(at: 3))
+      fileName = ns.substring(with: match.range(at: 4))
+    } else {
+      return url
+    }
+    guard !fileName.isEmpty, fileName != ".", fileName != "..", !fileName.contains("..") else {
+      throw VaultError(code: "VAULT_AUDIO_PATH_UNSAFE")
+    }
+    return try documentsBase().appendingPathComponent(dirName, isDirectory: true).appendingPathComponent(fileName)
+  }
+
   private func inspectAudio(_ uriString: String) throws -> InspectedAudio {
     let roots = try audioIdentityRoots()
-    let requested = try uriFile(uriString)
+    let rawRequested = try uriFile(uriString)
+    let requested = try rebaseContainerAudioURL(rawRequested)
     let leaf = try lstatPath(requested.path)
     if leaf == nil {
       let parent = try canonicalURL(requested.deletingLastPathComponent())
